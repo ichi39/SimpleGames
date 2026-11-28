@@ -10,6 +10,7 @@
 - [ナマステ食堂](games/namaste-shokudo/) — インド料理店のタイムマネジメントゲーム（[ドキュメント](games/namaste-shokudo/README.md)）
 - [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
+- [お米を食べよう！](games/okome-wo-tabeyou/) — 新潟の一粒から世界を米派にする米クリッカー。単位図鑑と種籾の収穫祭つき（[ドキュメント](games/okome-wo-tabeyou/README.md)）
 
 ## 設計中
 - ケンタのキッチンラン（B案：厨房ランナー版）— [設計書](docs/kenta-runner-design.md)
