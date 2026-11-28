@@ -175,8 +175,6 @@ const SP={
  cola:paint(P=>{glassP(P,'#4a2a1a',5);P.r(5,4,6,1,'#c8a888');P.p([[6,6],[9,7],[7,9]],'#a8c8d8');P.l(10,1,9,5,'#e0302a')}),
  shake:paint(P=>{P.r(4,6,8,8,'#f8f4ff');P.r(5,7,6,6,'#ff9fc0');P.e(8,5,4.6,2,'#ffffff');P.e(8,3,1.4,1.2,'#e0302a');P.l(10,0,9,4,'#4aa3df');P.r(5,13,6,1,'#c8a8c8')}),
 };
-const SPG={},SPB={};
-for(const k in SP){SPG[k]=tint(SP[k],'#000000',.55);SPB[k]=tint(SP[k],'#150a05',.72)}
 
 /* =====================================================================
    データ
@@ -203,7 +201,7 @@ const MENU={
  curry:{name:'バターチキンカレー',price:1000,parts:['rice','roux']},
  tandoori:{name:'タンドリーチキン',price:850,direct:'tandoori'},
  mango:{name:'マンゴーラッシー',price:450,direct:'mango'},
- don:{name:'ケバブ丼',price:1100,parts:['rice','chicken','veg']},
+ don:{name:'ケバブライス',price:1100,parts:['rice','chicken','veg']},
  cheese:{name:'チーズナン',price:700,direct:'cheese'},
  keema:{name:'キーマカレー',price:1000,parts:['rice','keemaroux']},
  margherita:{name:'マルゲリータ',price:1200,direct:'margherita'},
@@ -223,6 +221,67 @@ const MENU={
  deluxe:{name:'デラックスバーガー',price:1250,parts:['bun','patty','cheeseslice','lettuce']},
 };
 for(const id in MENU)MENU[id].id=id;
+
+/* ---------- お皿の上の料理は「土台 + のっている具材」を重ねて描く ----------
+   土台ごとに器を変え(まな板・青ふちの皿・赤ふちの皿・木のボウル・バスケット・紙トレイ)、
+   具材はのせた分だけ実際に上に描く。完成品の絵(ふきだし・レシピ)も同じ関数で作る */
+const STACK={
+ pita:(P,h)=>{ // 木のまな板にのせたピタ
+   P.r(0,12,16,3,'#b07840');P.r(0,12,16,1,'#d0a068');P.r(13,11,3,1,'#b07840');
+   P.e(8,10,7,2.4,'#e8b878');P.e(8,9.6,6,1.6,'#f6d49a');
+   if(!h.chicken&&!h.veg)P.p([[5,10],[9,9],[11,10]],'#c88a40');
+   if(h.chicken){[[4,8.6],[7,8],[10,8.4],[12.4,9]].forEach(q=>P.e(q[0],q[1],1.9,1.5,'#b8642a'));P.p([[4,7],[7,7],[10,7],[12,8]],'#e89a50');P.p([[5,9],[8,9],[11,9]],'#7a3a12')}
+   if(h.veg){P.p([[3,7],[5,6],[9,6],[11,6],[13,7],[6,8],[8,7]],'#4cb050');P.p([[7,6],[12,7],[4,6]],'#e0302a');P.p([[10,6],[6,6]],'#f2e8ff')}
+ },
+ rice:(P,h)=>{ // 青ふちの皿にごはん
+   P.e(8,10,7.4,3.8,'#4a7ac0');P.e(8,9.8,6.6,3.1,'#f8fafc');
+   const sauce=h.roux||h.keemaroux;
+   P.e(sauce?5.4:8,9.2,sauce?3.2:4.4,2.2,'#fffdf2');P.p([[4,8],[6,8],[8,8]],'#ffffff');
+   if(h.roux){P.e(10.6,9.6,3.8,2.5,'#f06a1e');P.p([[9,9],[10,10],[12,9]],'#fff3d8');P.p([[11,8],[12,8]],'#ffe27a');P.p([[10,8],[13,10]],'#3aa04a')}
+   if(h.keemaroux){P.e(10.6,9.6,3.8,2.5,'#7a3a12');P.p([[9,9],[11,10],[12,9],[10,8],[13,10],[9,10]],'#4a1e08');P.e(11,8.4,1.6,1.2,'#ffffff');P.d(11,8,'#ffb000');P.p([[9,8],[13,9]],'#7ad04a')}
+   if(h.chicken){[[5.5,8.4],[8.5,8],[10.5,9],[7,9.6]].forEach(q=>P.e(q[0],q[1],1.6,1.2,'#b8642a'));P.p([[5,7],[8,7],[10,8]],'#e89a50')}
+   if(h.veg){P.p([[3,9],[12,8],[13,9],[4,8],[11,10],[12,10]],'#4cb050');P.p([[9,7],[13,8],[4,10]],'#e0302a')}
+ },
+ dish:(P,h)=>{ // 赤ふちのパスタ皿
+   P.e(8,10,7.4,3.8,'#c84a3a');P.e(8,9.8,6.6,3.1,'#fffaf0');
+   if(!h.pasta)P.e(8,9.6,3.6,1.4,'#f0e8dc');
+   if(h.pasta){P.e(8,9,4.8,2.4,'#f6e08c');P.l(4,9,11,10,'#d8a838');P.l(5,8,12,8,'#d8a838');P.l(6,10,11,9,'#e8c060')}
+   if(h.meat){P.e(8,7.8,3.6,1.9,'#b0301e');P.p([[7,7],[9,8],[8,7],[10,7],[6,8]],'#7a1e12');P.p([[8,6],[9,6]],'#3aa04a')}
+   if(h.cream){P.e(8,7.8,3.8,1.9,'#fff3c8');P.p([[6,8],[10,7],[8,8],[9,7]],'#c86a50');P.e(8,6.8,1.1,.9,'#ffb000');P.p([[7,8],[10,8],[6,7]],'#3a2a20')}
+ },
+ bowl:(P,h)=>{ // 木のボウル
+   P.e(8,10,6.8,4,'#a8743a');P.r(5,14,6,1,'#6a4a2a');P.r(2,10,12,1,'#8a5a2a');P.e(8,7.5,6.6,2.4,'#c8945a');P.e(8,7.5,5.6,1.8,'#7a5a3a');
+   if(h.lettuce){P.e(8,6.4,5.8,2.8,'#4ca03a');P.p([[5,6],[7,5],[10,5],[11,7],[6,7],[9,7],[4,7],[12,6]],'#9ad860');P.p([[8,4],[4,6],[12,5],[6,5]],'#6ac040');P.p([[10,6],[7,7]],'#e0302a')}
+   if(h.crouton){[[4,5],[8,4],[11,5],[6,7],[10,7]].forEach(q=>P.r(q[0],q[1],2,2,'#e8a030'));P.p([[4,5],[8,4],[11,5],[6,7],[10,7]],'#ffe08a');P.p([[6,5],[9,6],[12,7],[7,6],[5,8]],'#ffffff')}
+ },
+ bun:(P,h)=>{ // 紙をしいたバスケット。具材は下から パティ → チーズ → レタス の順に積む
+   P.r(1,13,14,2,'#d9392b');P.p([[2,13],[5,13],[8,13],[11,13],[14,13]],'#ffffff');
+   P.e(8,12,5.8,1.3,'#d89040');
+   let y=11;
+   if(h.patty){P.r(2,y-1,12,2,'#5a2e14');P.r(3,y-1,10,1,'#8a5a3a');y-=2}
+   if(h.cheeseslice){P.r(2,y,12,1,'#ffd020');P.p([[3,y+1],[7,y+1],[12,y+1]],'#ffd020');y-=1}
+   if(h.lettuce){P.r(1,y,14,1,'#4cb050');P.p([[2,y-1],[6,y-1],[11,y-1],[14,y-1]],'#8ad870');y-=1}
+   if(y<11){P.e(8,y-2,5.8,2.4,'#e0a050');P.p([[6,y-3],[8,y-4],[10,y-3]],'#fff0c0')}
+   else{P.e(8,7.6,5.6,2.4,'#e0a050');P.p([[6,7],[8,6],[10,7]],'#fff0c0')} // 具がないときは、ふたのバンズを上に浮かせておく
+ },
+ dogbun:(P,h)=>{ // 赤い紙トレイのドッグパン
+   P.r(1,12,14,3,'#d9392b');P.r(2,12,12,1,'#f05a4a');
+   P.e(8,10.4,7,2.4,'#e0a860');P.e(8,9.3,6.2,1,'#f6d8a0');
+   if(h.sausage){P.e(8,8.8,6.8,1.6,'#b8452a');P.p([[3,8],[6,8],[9,8],[12,8]],'#e07050')}
+   if(h.mustard){const y=h.sausage?7:8;P.p([[3,y],[4,y-1],[5,y],[6,y-1],[7,y],[8,y-1],[9,y],[10,y-1],[11,y],[12,y-1],[13,y]],'#ffd020')}
+ },
+};
+const STACK_CACHE={};
+function stackSprite(parts){
+  const key=parts[0]+':'+parts.slice(1).sort().join(',');
+  if(!STACK_CACHE[key]){const h={};parts.forEach(p=>h[p]=true);STACK_CACHE[key]=paint(P=>STACK[parts[0]](P,h))}
+  return STACK_CACHE[key];
+}
+// 組み立てる料理と土台の絵は、重ね描きの絵にそろえる
+for(const id in MENU)if(MENU[id].parts)SP[id]=stackSprite(MENU[id].parts);
+for(const b in STACK)SP[b]=stackSprite([b]);
+const SPG={},SPB={};
+for(const k in SP){SPG[k]=tint(SP[k],'#000000',.55);SPB[k]=tint(SP[k],'#150a05',.72)}
 // お店。bins=ボタン(土台・具材)、cookers=調理器具(sup=作れるもの)、menu=[料理, 解禁レベル]
 const SHOPS=[
  {name:'ナマステ食堂',sign1:'ナマステ',sub:'インド料理',wall:'#f6e2ae',wall2:'#f3d99b',sign:'#b8662f',mult:1,
@@ -531,6 +590,12 @@ const BOYPAL={s:'#ffd9b3',p:'#ff9f9f',H:'#2a2230',C:'#ff8a3d',P:'#3a4a7a'};
 const BOY=mk('boy',BOYROWS,BOYPAL),BOY_JOY=mk('boyjoy',rep(BOYROWS,{5:"...kskssssksk...",6:hd("ssskksss")}),BOYPAL);
 const DAD=mk('dad',rep(PERSON,{3:"...kuuuuuuuuk...",7:"...ksMMMMMMsk...",6:"...kssssssssk..."}),{s:'#f3d0b0',p:'#ff7a7a',H:'#6a6a72',C:'#8fb8e0',P:'#8fb8e0',M:'#2a2230'});
 const DAD_OK=mk('dadok',rep(PERSON,{7:"...ksMMMMMMsk...",6:"...kssssssssk..."}),{s:'#e8b88a',p:'#ff9f9f',H:'#6a6a72',C:'#d95a3a',P:'#3a3a4a',M:'#2a2230'});
+// 物語の登場人物
+const MINA=mk('mina',STYLES.long,{s:'#ffd9b3',p:'#ff9f9f',H:'#5a3a22',C:'#ff8ab0',P:'#5a4a8a'});
+const HANA=mk('hana',STYLES.long,{s:'#f3c08f',p:'#ffb0a0',H:'#d8d8e0',C:'#9a6ad9',P:'#6a4a6a'});
+const CRITIC=mk('critic',rep(PERSON,{5:"...kxxxssxxxk...",7:hd('spMMMMps')}),{s:'#e8c098',p:'#e8a088',H:'#444a5a',C:'#2a2a33',P:'#2a2a33',M:'#6a6a72'});
+const MARCO=mk('marco',rep(STYLES.cap,{7:hd('spMMMMps')}),{s:'#f0c8a0',p:'#ff9f9f',H:'#2a2230',T:'#ffffff',C:'#f4f4f4',P:'#3a3a4a',M:'#2a2230'});
+const PEGGY=mk('peggy',STYLES.long,{s:'#ffd9b3',p:'#ff8a8a',H:'#f2c14e',C:'#e0302a',P:'#4a8ac0'});
 const HEART=mk('heart',[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."]);
 
 let AC=null,muted=false,bgmTimer=null,bgPaused=false,bgmStep=0;
@@ -604,7 +669,7 @@ function goList(){location.href='../../index.html'}
 const SC={};let scene='title',T=0;
 function drawChar(k,x,feet,s,opt){
   opt=opt||{};
-  const c=k==='boy'?(opt.joy?BOY_JOY:BOY):(opt.ok?DAD_OK:DAD);
+  const c=k==='boy'?(opt.joy?BOY_JOY:BOY):k==='dad'?(opt.ok?DAD_OK:DAD):{mina:MINA,hana:HANA,critic:CRITIC,marco:MARCO,peggy:PEGGY}[k]||BOY;
   const bob=opt.talk?Math.round(Math.abs(Math.sin(T*10))*-3):0;
   ctx.fillStyle='#00000033';ctx.beginPath();ctx.ellipse(x,feet,s*7,s*2,0,0,7);ctx.fill();
   spr(c,x-8*s,feet-16*s+bob,s);
@@ -667,36 +732,110 @@ SC.title={
 /* ===== ストーリー ===== */
 let S=null;
 function startStory(pages,done){S={pages,i:0,t:0,done};scene='story'}
-const K=(text,o)=>({bg:'shop',who:'ケンタ',text,chars:[{k:'boy',x:150,o:Object.assign({joy:true,talk:true},o||{})}]});
-const N=(text,bg)=>({bg:bg||'shop',who:'',text,chars:[]});
+// 話している人の名前 → キャラクター
+const WHO={'ケンタ':'boy','お父さん':'dad','ミナ':'mina','ハナさん':'hana','カラクチ先生':'critic','マルコ師匠':'marco','ペギー':'peggy'};
+// 会話ページ。cast は「キャラ:表情」をスペース区切り(例 'boy:joy dad:sick')。並び順に左から立つ
+function pg(who,text,cast,bg){
+  const list=(cast||'').split(' ').filter(Boolean);
+  const xs={1:[160],2:[120,350],3:[90,240,390]}[list.length]||[];
+  return{bg:bg||'shop',who,text,chars:list.map((c,i)=>{const [k,...m]=c.split(':'),o={};m.forEach(f=>o[f]=true);return{k,x:xs[i],o}})};
+}
+const NA=(text,bg)=>pg('',text,'',bg);
 const PROLOGUE=[
- N('ここは小さなインド料理のお店「ナマステ食堂」。\nカウンターの向こうから、スパイスの香りがただよってくる。'),
- {bg:'shop',who:'お父さん',text:'ゴホッ…ゴホッ…！\nすまん、ケンタ。風邪をひいてしまった…。',chars:[{k:'boy',x:120,o:{}},{k:'dad',x:340,o:{sick:true}}]},
- {bg:'shop',who:'ケンタ',text:'まかせて！ ぼくがカウンターに立つよ！',chars:[{k:'boy',x:120,o:{joy:true,talk:true}},{k:'dad',x:340,o:{sick:true}}]},
- {bg:'shop',who:'お父さん',text:'お客さんのふきだしを見るんだ。\nお皿に材料を順番にのせて、できたらお皿をタップで出す。それだけだ！',chars:[{k:'boy',x:120,o:{}},{k:'dad',x:340,o:{sick:true,talk:true}}]},
- {bg:'night',who:'ケンタ',text:'よーし！ お客さんをいっぱい笑顔にするぞ！',chars:[{k:'boy',x:240,o:{joy:true,talk:true}}]},
+ NA('スパイスの香りがただよう、小さなインド料理店「ナマステ食堂」。\nカウンター6席だけの、町のちいさな名店だ。'),
+ pg('お父さん','ゴホッ、ゴホッ…。\nすまん、ケンタ…。熱が、ちっとも下がらん…。','boy dad:sick'),
+ pg('ケンタ','お父さんは寝てなきゃダメ！\nお店は、ぼくが開けるよ！','boy dad:sick'),
+ pg('ミナ','えーっ、お兄ちゃんが？\nこの前、ナンを真っ黒こげにしてたじゃん！','boy mina'),
+ pg('ケンタ','あ、あれは…タンドールのごきげんが悪かったんだよ！','boy mina'),
+ pg('お父さん','ははっ…。いいか、ケンタ。むずかしく考えるな。\nお客さんのふきだしを見て、お皿に材料を順にのせる。\nできたらお皿をタップで出す。それだけだ。','boy dad:sick'),
+ pg('お父さん','それとな…お客さんの顔を見ろ。\n待たせすぎると、どんなにうまい料理でも、\n笑ってはくれんぞ。','boy dad:sick'),
+ pg('ミナ','しかたないなあ。あたしがレジ番してあげる！\nそのかわり、まかないはケバブ大盛りね！','boy:joy mina'),
+ pg('ケンタ','よーし！ ナマステ食堂、開店だ！','boy:joy mina'),
 ];
+// レベルを初めて遊ぶ前の話(お店番号→{LV:ページ})
+const LV_STORY=[
+ {3:[NA('開店から三日目の朝。\nシャッターを開けると、もう誰かが待っていた。'),
+     pg('ハナさん','あら、今日はケンタくんがコックさん？\nわたしね、お父さんの焼くナンが毎朝の楽しみなの。','boy hana'),
+     pg('ケンタ','常連のハナさん！ まかせてください！\nタンドールで、ふっくら焼きます！','boy:joy hana'),
+     pg('ハナさん','ふふ、焼きすぎには気をつけてね。\nタンドールは、ちょっと目をはなすとすぐ焦げるから。','boy hana')],
+  5:[pg('ミナ','お兄ちゃん、大ニュース！\nお父さんが、ひみつのカレーの作り方を教えてくれたよ！','boy mina'),
+     pg('お父さん','バターチキンは、なべでコトコト煮て、\nごはんの横にたっぷりかける。\n…これは、母さんがいちばん好きだった味だ。','boy dad:sick'),
+     pg('ケンタ','お母さんの…。\nうん。ぜったい、おいしく作ってみせる！','boy dad:sick')],
+  7:[NA('ナマステ食堂の評判は、口コミで町じゅうに広がった。\nお昼どきには、店の外まで行列ができるほどに。'),
+     pg('ミナ','お兄ちゃん、外までずらーっと並んでるよ！\nお皿、もっとはやく出して〜！','boy mina'),
+     pg('ケンタ','チキンとやさいを、ごはんにのせれば…\n一皿でおなかいっぱいの「ケバブライス」だ！','boy:joy mina')],
+  9:[NA('ある日の昼下がり。\n黒いサングラスの男が、カウンターのはしにすわった。'),
+     pg('カラクチ先生','…ふむ。ここが、うわさの店か。\nワタシはグルメ評論家のカラクチ。\nおいしくなければ、正直にそう書く主義だ。','boy critic'),
+     pg('ミナ','（お兄ちゃん、あの人テレビで見たことある！\nお店をいくつもつぶしたって、うわさの…！）','boy mina critic'),
+     pg('カラクチ先生','最終日に、もう一度来る。\nそのとき、この店の「本当の味」を見せてもらおう。','boy critic')],
+  10:[pg('ケンタ','今日はカラクチ先生が来る日…。\nうう、手がふるえてきた…。','boy mina'),
+      pg('お父さん','なんだ、その顔は。','boy dad:ok'),
+      pg('ケンタ','お父さん！ もう起きて大丈夫なの！？','boy:joy dad:ok'),
+      pg('お父さん','見守りに来ただけだ。今日の主役はお前だからな。\nいつも通りでいい。\nお前のケバブは、もう父さんの味だ。','boy dad:ok')]},
+ {3:[pg('マルコ師匠','パスタは三段がまえだ。\nお皿に、ゆでたパスタ、そしてソース。\n重ねる順番は、オマエの得意なやつだろう？','boy marco'),
+     pg('ケンタ','お皿にパスタ、その上にソース…。\nカウンターでやってきたことと、同じだ！','boy:joy marco')],
+  6:[pg('マルコ師匠','カルボナーラは、オレのばあちゃんの自慢の味でな。\nクリームでとろっと仕上げるんだ。','boy marco'),
+     pg('ケンタ','ミートソースとまちがえないようにしなきゃ…。\nソース鍋が、二つの味で大いそがしだ！','boy marco')],
+  8:[NA('港町の夏祭り。\nトラットリアの前に、観光客の長い列ができた。'),
+     pg('マルコ師匠','今夜の目玉は、4種チーズピザだ！\n窯の前をはなれるなよ。焦がしたら、祭りが台無しだ！','boy marco')],
+  10:[pg('マルコ師匠','ケンタ。今日で、オマエの修行は終わりだ。\n最後のお客は…ほら、来たぞ。','boy marco'),
+      pg('カラクチ先生','やあ、小僧。イタリアの味は、身についたかね？','boy critic')]},
+ {4:[pg('ペギー','チーズバーガーは、パティにチーズをのせるだけ。\nでもね、お客さんは「ハンバーガー」と\n「チーズバーガー」を、ちゃーんと見てるわよ。','boy peggy')],
+  5:[NA('町のホットドッグ大会に、ダイナーも出店することになった。'),
+     pg('ペギー','ソーセージはグリドルで、マスタードはジグザグに！\n優勝したら、看板にあんたの名前を入れてあげる！','boy peggy')],
+  7:[pg('ケンタ','パティにチーズにレタス…。\nぜんぶのせたら、どうなるんだろう？','boy peggy'),
+     pg('ペギー','それが「デラックス」よ！ この店いちばんの人気者。\nアタシの若いころは、これ一つで一日はたらけたもんさ。','boy peggy')],
+  10:[NA('ダイナーで迎える、最後の夜。\nカウンターのはしに、見なれたサングラスの男がいた。'),
+      pg('カラクチ先生','小僧。今夜は「キミだけの一皿」を見せてもらいに来た。','boy critic'),
+      pg('ケンタ','…はい。ぜんぶのお店で教わったこと、\nここで出しきります！','boy:joy critic')]},
+];
+// 新しいお店を開く話
 const SHOP_PRO=[null,
- [N('ナマステ食堂は町一番の人気店に。\n元気になったお父さんにお店をまかせて、ケンタはイタリアへ修行に出た。'),K('パスタをゆでて、ソースをからめて…。\nイタリアンのカウンター「トラットリア ケンタ」、オープン！')],
- [N('イタリアでも大評判になったケンタは、\n最後の修行の地、アメリカへ。'),K('バンズにパティ、チーズにレタス！\n重ねるほどおいしくなる「ケンタ・ダイナー」、オープン！')],
+ [NA('ケンタがやってきたのは、イタリアの港町。\n石だたみの路地に、ピザ窯の煙がのぼっている。'),
+  pg('マルコ師匠','チャオ！ オマエがケンタか。\nカラクチのじいさんから手紙が来たぞ。\n「面白い小僧がそっちに行く」とな。','boy marco'),
+  pg('ケンタ','カラクチ先生が…！？','boy marco'),
+  pg('マルコ師匠','オレはマルコ。この「トラットリア」の主人だ。\n今日からここのカウンターは、オマエにまかせる！','boy marco'),
+  pg('ケンタ','ええっ、いきなり！？','boy marco'),
+  pg('マルコ師匠','イタリアンは「タイミング」の料理だ。\nピザは焼きすぎず、パスタはゆですぎず。\nさあ、窯に火を入れろ！','boy marco')],
+ [NA('海をこえて、ケンタはアメリカの国道ぞいへ。\nネオンが光る、24時間営業のダイナーだ。'),
+  pg('ペギー','ハーイ！ あんたがマルコの言ってた子ね？\nアタシはペギー。この店を40年まわしてるの。','boy peggy'),
+  pg('ペギー','ダイナーの料理はシンプルよ。\nバンズにパティ、チーズにレタス。\nでもね、重ねる順番とスピードが命！','boy peggy'),
+  pg('ケンタ','重ねるのは得意です！ まかせてください！','boy:joy peggy'),
+  pg('ペギー','いい返事！ さ、トラックの運転手さんたちが、\nおなかをすかせて待ってるわよ！','boy:joy peggy')],
 ];
+// お店の最終レベルを初めてクリアしたあとの話
 const SHOP_END=[
- [K('ナマステ食堂の全メニュー、マスターしたよ！'),{bg:'shop',who:'お父さん',text:'すっかり一人前だな。\n世界には、まだまだ知らない料理がある。行ってこい、ケンタ！',chars:[{k:'boy',x:140,o:{joy:true}},{k:'dad',x:340,o:{ok:true,talk:true}}]}],
- [K('トラットリア ケンタも、毎日大にぎわい！\n次はアメリカだ！')],
- [N('アメリカでも行列のできる店になったケンタ。\nその評判は、世界中に広がっていった。','win'),
-  {bg:'win',who:'お父さん',text:'ケンタ…お前はもう、世界一のカウンター料理人だ！',chars:[{k:'boy',x:140,o:{joy:true}},{k:'dad',x:340,o:{ok:true,talk:true}}]},
-  {bg:'win',who:'ケンタ',text:'お父さんのケバブと、食べてくれたみんなのおかげだよ！',chars:[{k:'boy',x:140,o:{joy:true,talk:true}},{k:'dad',x:340,o:{ok:true}}]}],
+ [pg('カラクチ先生','……。','boy critic dad:ok'),
+  pg('カラクチ先生','ナンは香ばしく、カレーはコク深い。\nだが、ワタシの心を動かしたのは、料理ではない。','boy critic dad:ok'),
+  pg('カラクチ先生','客を待たせまいと走る、キミのその手だ。\n…合格だ。ナマステ食堂に、星ひとつを贈ろう。','boy critic dad:ok'),
+  pg('ミナ','やったぁぁ！ お兄ちゃん、すごいすごい！','boy:joy mina'),
+  pg('お父さん','ケンタ。世界には、まだお前の知らない味がある。\n…店は父さんにまかせて、旅に出てみないか？','boy dad:ok'),
+  pg('ケンタ','世界の味…！ 行きたい！\nぼく、もっといろんな料理を作ってみたい！','boy:joy dad:ok')],
+ [pg('カラクチ先生','ふむ…ピザのふちの焦げ目、パスタのゆで加減。\n見事だ。だが、まだ「キミだけの味」は見えん。','boy critic'),
+  pg('マルコ師匠','それを探しに行くんだろ、ケンタ？\nアメリカに、オレの昔なじみの店がある。','boy marco'),
+  pg('ケンタ','はい！ マルコ師匠、ありがとうございました！','boy:joy marco')],
+ [pg('カラクチ先生','ケバブのスパイス、パスタのタイミング、\nバーガーの豪快さ。キミの料理には、\n旅した国の味が、ぜんぶとけあっている。','boy critic'),
+  pg('カラクチ先生','そして何より、客を見る目だ。\nひとりも待たせまいとする、その心。\nそれこそが、キミだけの味だ。','boy critic'),
+  pg('カラクチ先生','ワタシの最高評価、星みっつを贈ろう。\n…キミのお父さんも、若いころはそうだった。','boy critic'),
+  pg('ケンタ','えっ…！？ お父さんを、知ってるんですか！？','boy:joy critic'),
+  pg('カラクチ先生','ワタシが最初に星をつけた店は、\n小さなインド料理店だったよ。…さあ、帰りたまえ。\nキミを待っている人がいる。','boy critic'),
+  NA('数か月後。','night'),
+  NA('ナマステ食堂のカウンターには、\n世界中の料理がならぶようになった。','home'),
+  pg('ハナさん','ケンタくんのナン、お父さんのとそっくりね。\nこれでまた、毎朝ここに来る楽しみがふえたわ。','boy:joy hana','home'),
+  pg('お父さん','おかえり、ケンタ。…いい顔になったな。','boy:joy dad:ok','home'),
+  pg('ミナ','お兄ちゃん、今日もお客さんいっぱいだよ！\nはやくはやく！','boy:joy mina dad:ok','home'),
+  pg('ケンタ','よーし！ ナマステ食堂、開店だ！','boy:joy mina dad:ok','home')],
 ];
 SC.story={
   update(dt){S.t+=dt},
   draw(){
     const p=S.pages[S.i];
-    if(p.bg==='night')drawNightBG();else if(p.bg==='win')drawWinBG();else drawShopBG(storySi);
-    (p.chars||[]).forEach(c=>{const talk=(c.k==='boy'&&p.who==='ケンタ')||(c.k==='dad'&&p.who==='お父さん');drawChar(c.k,c.x,166,5,Object.assign({},c.o,{talk:c.o&&c.o.talk&&talk}))});
+    if(p.bg==='night')drawNightBG();else if(p.bg==='win')drawWinBG();else drawShopBG(p.bg==='home'?0:storySi);
+    (p.chars||[]).forEach(c=>drawChar(c.k,c.x,166,5,Object.assign({},c.o,{talk:WHO[p.who]===c.k})));
     box(8,172,464,92,'#2a1a2eEE','#fff');box(10,174,460,88,'#2a1a2e','#ffd84a');
-    if(p.who){box(16,164,84,18,'#d9392b','#fff');txt(p.who,58,167,11,'#fff','center')}
+    if(p.who){ctx.font='bold 11px '+FONT;const nw=Math.max(84,ctx.measureText(p.who).width+20);box(16,164,nw,18,'#d9392b','#fff');txt(p.who,16+nw/2,167,11,'#fff','center')}
     const n=Math.min(p.text.length,Math.floor(S.t*32));
-    wrap(p.text.slice(0,n),436,12).slice(0,4).forEach((l,i)=>txt(l,22,190+i*17,12,'#fff'));
+    wrap(p.text.slice(0,n),436,12).slice(0,4).forEach((l,i)=>txt(l,22,188+i*17,12,'#fff'));
     if(n>=p.text.length&&Math.floor(T*3)%2)txt('▼',448,246,11,'#ffd84a');
     button(398,4,76,26,'スキップ',()=>S.done(),{sz:10,col:'#5a3a6a'});
   },
@@ -743,6 +882,8 @@ function goLevel(si,lv){
   storySi=si;
   const go=()=>{startLevel(si,lv);scene='play'};
   if(lv===1&&si>0&&!G.seen['pro'+si]){startStory(SHOP_PRO[si],()=>{G.seen['pro'+si]=true;saveGame();go()});return}
+  const key='lv'+si+'-'+lv,pages=LV_STORY[si][lv];
+  if(pages&&!G.seen[key]){startStory(pages,()=>{G.seen[key]=true;saveGame();go()});return}
   go();
 }
 
@@ -830,10 +971,10 @@ function drawPlate(pl,r,sel){
   if(sel){R(r.x-1,r.y-1,r.w+2,r.h+2,'#ffd84a')}
   box(r.x,r.y,r.w,r.h,pl.length?'#efe4cc':'#b98a58','#8a6a4a');
   if(!pl.length){ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.strokeStyle='#efe4cc';ctx.beginPath();ctx.ellipse(r.x+r.w/2,r.y+r.h/2+2,18,9,0,0,7);ctx.stroke();ctx.setLineDash([]);return}
+  spr(stackSprite(pl),r.x+7,r.y+5,2);
+  // 注文のある料理ができあがっていたら、金の枠と「できた！」
   const it=recipeOf(pl);
-  if(it){spr(SP[it.id],r.x+7,r.y+4,2);return}
-  spr(SP[pl[0]],r.x+7,r.y+8,2);
-  pl.slice(1).forEach((p,i)=>{box(r.x+1+i*15,r.y+1,15,15,'#fff','#8a6a4a');spr(SP[p],r.x+1+i*15,r.y+1,14/16)});
+  if(it&&wantedIds().has(it.id)){ctx.lineWidth=2;ctx.strokeStyle=Math.floor(T*4)%2?'#ffd84a':'#fff3b0';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);txt('できた！',r.x+r.w/2,r.y+r.h-11,9,'#fff','center','#d9392b')}
 }
 SC.play={
   // ヒント: 最初のお店の LV1〜3 は常に、それ以外は4秒なにもしないと、次にやるとよい場所を光らせる
