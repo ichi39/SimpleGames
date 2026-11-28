@@ -5,3 +5,11 @@
 ## ゲームを追加する
 1. `games/<ゲーム名>/index.html` を置く（1ファイル完結が前提）
 2. ルートの `index.html` にカードを1つ追加する
+
+## 収録ゲーム
+- [ナマステ食堂](games/namaste-shokudo/) — インド料理店のタイムマネジメントゲーム（[ドキュメント](games/namaste-shokudo/README.md)）
+- [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
+- [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
+
+## 設計中
+- ケンタのキッチンラン（B案：厨房ランナー版）— [設計書](docs/kenta-runner-design.md)
