@@ -135,15 +135,15 @@ const SP={
  cheese:mk('cheese',cheeseNaanRows()),
  tandoori:mk('tandoori',TANDOORI),
  lassi:mk('lassi',LASSI,{a:'#fffdf2',d:'#e6d9b8'}),
- mango:mk('mango',MANGO,{a:'#ffb42a',d:'#e08a10',h:'#fffbe0'}),
+ mango:paint(P=>{P.e(8,10,5.4,4.2,'#cfe6f4');P.e(8,10.4,4.4,3.2,'#ffb42a');P.e(8,8,4.4,1.2,'#fffbe8');P.r(11,3,3,3,'#ffb42a');P.d(11,3,'#ffe080');P.l(6,1,7,7,'#d9392b')}), // 丸いグラス＋ふちのマンゴー(ラッシーの細長いグラスと形で区別)
  curry:paint(P=>{plateP(P,10);P.e(5.5,8.6,3.4,2.4,'#fffdf2');P.p([[4,8],[6,7]],'#ffffff');P.e(10.2,9,3.8,2.6,'#e8541e');P.p([[9,8],[11,9],[10,10]],'#fff3d8');P.p([[12,8]],'#ffe27a');P.p([[10,7],[11,7]],'#3aa04a')}),
  keema:paint(P=>{plateP(P,10);P.e(5.5,8.6,3.4,2.4,'#fffdf2');P.e(10.2,9,3.8,2.6,'#9a4a1a');P.p([[9,8],[11,9],[12,8],[10,10],[9,10]],'#5a2a10');P.e(10.5,8,1.3,1,'#ffffff');P.d(10,8,'#ffb000');P.p([[8,7],[12,10]],'#3aa04a')}),
  pita:paint(P=>{P.e(8,9.5,7,3.6,'#e8b878');P.e(8,8.8,6,2.6,'#f6d49a');P.p([[5,8],[9,9],[11,8],[7,10]],'#c88a40')}),
  rice:paint(P=>{plateP(P,10);P.e(8,8.4,4.6,2.6,'#fffdf2');P.p([[6,7],[8,6],[10,7],[7,9],[9,9]],'#ffffff')}),
  veg:paint(P=>{P.e(5,9,3.4,2.6,'#5cc05a');P.e(10,9.5,3.4,2.4,'#3aa04a');P.e(8,7,2.6,2,'#e0302a');P.e(11,6.5,2,1.6,'#f2e8ff');P.p([[4,8],[6,10],[10,9]],'#8ad870')}),
  chicken:paint(P=>{P.l(1,12,14,4,'#9aa0aa');[[4,10.4],[7.5,9],[11,7.6]].forEach(q=>P.e(q[0],q[1],2.4,2,'#c8742a'));P.p([[4,9],[7,8],[11,7]],'#f0a050');P.p([[5,11],[8,10]],'#8a4a1a')}),
- roux:paint(P=>panP(P,'#e8541e',[[[5,8],[8,9],[9,8]],'#fff3d8'])),
- keemaroux:paint(P=>panP(P,'#9a4a1a',[[[5,8],[7,9],[9,8],[6,9]],'#5a2a10'])),
+ roux:paint(P=>{panP(P,'#f28a2a');P.p([[5,9],[6,8],[7,8],[8,8],[9,9],[8,10],[7,10],[7,9]],'#fff3d8')}), // 明るいソースにクリームの渦
+ keemaroux:paint(P=>{panP(P,'#4a1e08');P.p([[3,9],[5,8],[7,9],[9,8],[4,10],[8,10],[10,9],[6,10]],'#8a4a20');P.e(7,7.6,1.8,1.2,'#ffffff');P.d(7,7,'#ffb000')}), // 暗い挽き肉のつぶつぶ＋ゆで卵
  // --- イタリアン ---
  dish:paint(P=>{plateP(P,10);P.e(8,9.4,4,1.6,'#eef2f6')}),
  bowl:paint(P=>{bowlP(P,'#fff3d8','#c8a060','#f6efe0')}),
@@ -225,21 +225,29 @@ for(const id in MENU)MENU[id].id=id;
    土台ごとに器を変え(まな板・青ふちの皿・赤ふちの皿・木のボウル・バスケット・紙トレイ)、
    具材はのせた分だけ実際に上に描く。完成品の絵(ふきだし・レシピ)も同じ関数で作る */
 const STACK={
- pita:(P,h)=>{ // 木のまな板にのせたピタ
+ pita:(P,h)=>{ // 木のまな板にのせたピタ。チキンは串ごと、やさいはギザギザの葉
    P.r(0,12,16,3,'#b07840');P.r(0,12,16,1,'#d0a068');P.r(13,11,3,1,'#b07840');
    P.e(8,10,7,2.4,'#e8b878');P.e(8,9.6,6,1.6,'#f6d49a');
    if(!h.chicken&&!h.veg)P.p([[5,10],[9,9],[11,10]],'#c88a40');
-   if(h.chicken){[[4,8.6],[7,8],[10,8.4],[12.4,9]].forEach(q=>P.e(q[0],q[1],1.9,1.5,'#b8642a'));P.p([[4,7],[7,7],[10,7],[12,8]],'#e89a50');P.p([[5,9],[8,9],[11,9]],'#7a3a12')}
-   if(h.veg){P.p([[3,7],[5,6],[9,6],[11,6],[13,7],[6,8],[8,7]],'#4cb050');P.p([[7,6],[12,7],[4,6]],'#e0302a');P.p([[10,6],[6,6]],'#f2e8ff')}
+   if(h.chicken){P.l(1,11,15,6,'#8a8a96');[[4,9.2],[7.5,8],[11,6.8]].forEach(q=>P.e(q[0],q[1],1.8,1.4,'#7a3010'));P.p([[4,8],[7,7],[11,6]],'#d07a3a')}
+   if(h.veg){P.p([[1,8],[2,7],[2,8],[3,8],[3,9],[14,8],[13,7],[13,8],[12,8],[12,9]],'#3aa04a');P.p([[2,6],[13,6]],'#6ac040');P.d(3,7,'#e0302a');P.d(12,7,'#e0302a')}
  },
- rice:(P,h)=>{ // 青ふちの皿にごはん
-   P.e(8,10,7.4,3.8,'#4a7ac0');P.e(8,9.8,6.6,3.1,'#f8fafc');
-   const sauce=h.roux||h.keemaroux;
-   P.e(sauce?5.4:8,9.2,sauce?3.2:4.4,2.2,'#fffdf2');P.p([[4,8],[6,8],[8,8]],'#ffffff');
-   if(h.roux){P.e(10.6,9.6,3.8,2.5,'#f06a1e');P.p([[9,9],[10,10],[12,9]],'#fff3d8');P.p([[11,8],[12,8]],'#ffe27a');P.p([[10,8],[13,10]],'#3aa04a')}
-   if(h.keemaroux){P.e(10.6,9.6,3.8,2.5,'#7a3a12');P.p([[9,9],[11,10],[12,9],[10,8],[13,10],[9,10]],'#4a1e08');P.e(11,8.4,1.6,1.2,'#ffffff');P.d(11,8,'#ffb000');P.p([[9,8],[13,9]],'#7ad04a')}
-   if(h.chicken){[[5.5,8.4],[8.5,8],[10.5,9],[7,9.6]].forEach(q=>P.e(q[0],q[1],1.6,1.2,'#b8642a'));P.p([[5,7],[8,7],[10,8]],'#e89a50')}
-   if(h.veg){P.p([[3,9],[12,8],[13,9],[4,8],[11,10],[12,10]],'#4cb050');P.p([[9,7],[13,8],[4,10]],'#e0302a')}
+ rice:(P,h)=>{ // 青ふちの皿にごはん。カレーは手前に大きく流し、キーマは小さな器で立てる
+   P.e(8,11,7.4,3.4,'#4a7ac0');P.e(8,10.8,6.6,2.8,'#f8fafc');
+   if(h.roux){
+     P.e(5,8,3.6,2.6,'#fffdf2');P.p([[4,7],[6,7]],'#ffffff');
+     P.e(9.6,11,5.2,2.3,'#f28a2a');
+     P.p([[7,11],[8,10],[9,10],[10,10],[11,11],[10,12],[9,12],[8,12],[9,11]],'#fff3d8'); // クリームの渦
+   }else if(h.keemaroux){
+     P.e(4.6,9.4,3.4,2.4,'#fffdf2');P.p([[4,9],[5,8]],'#ffffff');
+     P.r(8,6,7,6,'#9aa4b0');P.r(8,6,7,1,'#d8e0ea');P.r(8,11,7,1,'#6a7480'); // 金属の器
+     P.e(11.5,5.6,3.5,1.4,'#4a1e08');P.p([[9,5],[11,6],[13,5],[10,6],[14,6]],'#8a4a20'); // 挽き肉のつぶつぶ
+     P.e(11.5,4,2,1.3,'#ffffff');P.p([[11,4],[12,4]],'#ffb000'); // ゆで卵
+   }else{
+     P.e(8,9,4.6,2.6,'#fffdf2');P.p([[6,8],[8,7],[10,8]],'#ffffff');
+   }
+   if(h.chicken){P.l(0,12,15,4,'#8a8a96');[[4.5,10],[8,8.6],[11.5,7.2]].forEach(q=>P.e(q[0],q[1],1.8,1.4,'#7a3010'));P.p([[4,9],[8,8],[11,6]],'#d07a3a')}
+   if(h.veg){P.p([[1,9],[2,8],[2,9],[3,9],[3,10],[1,10],[14,9],[13,8],[13,9],[12,9],[12,10],[14,10]],'#3aa04a');P.p([[2,7],[13,7]],'#6ac040');P.d(3,8,'#e0302a');P.d(12,8,'#e0302a')}
  },
  dish:(P,h)=>{ // 赤ふちのパスタ皿
    P.e(8,10,7.4,3.8,'#c84a3a');P.e(8,9.8,6.6,3.1,'#fffaf0');
@@ -253,15 +261,15 @@ const STACK={
    if(h.lettuce){P.e(8,6.4,5.8,2.8,'#4ca03a');P.p([[5,6],[7,5],[10,5],[11,7],[6,7],[9,7],[4,7],[12,6]],'#9ad860');P.p([[8,4],[4,6],[12,5],[6,5]],'#6ac040');P.p([[10,6],[7,7]],'#e0302a')}
    if(h.crouton){[[4,5],[8,4],[11,5],[6,7],[10,7]].forEach(q=>P.r(q[0],q[1],2,2,'#e8a030'));P.p([[4,5],[8,4],[11,5],[6,7],[10,7]],'#ffe08a');P.p([[6,5],[9,6],[12,7],[7,6],[5,8]],'#ffffff')}
  },
- bun:(P,h)=>{ // 紙をしいたバスケット。具材は下から パティ → チーズ → レタス の順に積む
-   P.r(1,13,14,2,'#d9392b');P.p([[2,13],[5,13],[8,13],[11,13],[14,13]],'#ffffff');
-   P.e(8,12,5.8,1.3,'#d89040');
-   let y=11;
-   if(h.patty){P.r(2,y-1,12,2,'#5a2e14');P.r(3,y-1,10,1,'#8a5a3a');y-=2}
-   if(h.cheeseslice){P.r(2,y,12,1,'#ffd020');P.p([[3,y+1],[7,y+1],[12,y+1]],'#ffd020');y-=1}
-   if(h.lettuce){P.r(1,y,14,1,'#4cb050');P.p([[2,y-1],[6,y-1],[11,y-1],[14,y-1]],'#8ad870');y-=1}
-   if(y<11){P.e(8,y-2,5.8,2.4,'#e0a050');P.p([[6,y-3],[8,y-4],[10,y-3]],'#fff0c0')}
-   else{P.e(8,7.6,5.6,2.4,'#e0a050');P.p([[6,7],[8,6],[10,7]],'#fff0c0')} // 具がないときは、ふたのバンズを上に浮かせておく
+ bun:(P,h)=>{ // 紙をしいたバスケット。具が増えるほど高くなる: パティ(厚い) → チーズ(左右にたれる) → レタス(全幅のギザギザ)
+   P.r(1,14,14,2,'#d9392b');P.p([[2,14],[5,14],[8,14],[11,14]],'#ffffff');
+   P.e(8,13,5.8,1.2,'#d89040');
+   let y=12;
+   if(h.patty){P.r(2,y-2,12,3,'#4a240e');P.r(3,y-2,10,1,'#7a4a2a');y-=3}
+   if(h.cheeseslice){P.r(1,y-1,14,2,'#ffd020');P.p([[1,y+1],[1,y+2],[14,y+1],[14,y+2],[7,y+1],[7,y+2]],'#ffd020');y-=2}
+   if(h.lettuce){for(let x=0;x<16;x++)P.d(x,y-(x%2),'#3aa04a');P.p([[0,y+1],[15,y+1]],'#3aa04a');y-=2}
+   if(y<12){P.e(8,y-2,5.8,2.4,'#e0a050');P.p([[6,y-3],[8,y-4],[10,y-3]],'#fff0c0')}
+   else{P.e(8,8,5.6,2.4,'#e0a050');P.p([[6,7],[8,6],[10,7]],'#fff0c0')} // 具がないときは、ふたのバンズを上に浮かせておく
  },
  dogbun:(P,h)=>{ // 赤い紙トレイのドッグパン
    P.r(1,12,14,3,'#d9392b');P.r(2,12,12,1,'#f05a4a');
@@ -269,12 +277,16 @@ const STACK={
    if(h.sausage){P.e(8,8.8,6.8,1.6,'#b8452a');P.p([[3,8],[6,8],[9,8],[12,8]],'#e07050')}
    if(h.mustard){const y=h.sausage?7:8;P.p([[3,y],[4,y-1],[5,y],[6,y-1],[7,y],[8,y-1],[9,y],[10,y-1],[11,y],[12,y-1],[13,y]],'#ffd020')}
  },
- dough:(P,h)=>{ // ピザピール(木のへら)にのせた生のピザ
+ dough:(P,h)=>{ // ピザピール(木のへら)にのせた生のピザ。トマト=大きな白いチーズ3つ / ミート=暗いソースに肉団子のつぶつぶ
    P.r(0,13,16,2,'#b07840');P.r(13,11,3,2,'#b07840');
    P.e(8,9.6,7,3.6,'#f2dcae');P.e(8,9.2,6,2.8,'#fbecc8');
-   if(h.tomato)P.e(8,9.2,5.2,2.4,'#d9392b');
-   if(h.meat){P.e(8,9.2,5.2,2.4,'#a8301e');P.p([[5,9],[7,8],[10,9],[9,10],[11,8],[6,10]],'#6a1a10')}
-   if(h.mozz){[[5,8],[9,8],[7,10],[11,10],[10,9],[6,9]].forEach(q=>P.e(q[0],q[1],1.1,.8,'#fffbe8'));if(!h.tomato&&!h.meat)P.p([[8,9],[4,10],[12,8]],'#ffe08a')}
+   if(h.tomato)P.e(8,9.2,5.2,2.4,'#e0402a');
+   if(h.meat){P.e(8,9.2,5.2,2.4,'#6a2410');[[5,9],[8,8],[11,9],[6.5,10.5],[9.5,10.5]].forEach(q=>{P.d(q[0],q[1],'#2a0c04');P.d(q[0]+1,q[1],'#2a0c04')});P.p([[5,8],[8,7],[11,8]],'#a8603a')}
+   if(h.mozz){
+     if(h.tomato)[[5,8.6],[10.5,8.6],[8,10.6]].forEach(q=>P.e(q[0],q[1],1.6,1.1,'#fffbe8'));
+     else if(h.meat)P.p([[6,8],[10,8],[7,11],[11,10]],'#fffbe8');
+     else{P.e(8,9.2,5,2.2,'#ffe8a0');P.l(3,9,13,9,'#c8a050');P.l(8,7,8,11,'#c8a050')} // チーズだけ(4種チーズ): 十字の切れ目
+   }
  },
 };
 const STACK_CACHE={};
@@ -284,12 +296,14 @@ function stackSprite(parts){
   return STACK_CACHE[key];
 }
 // 追加の絵(ピザ・スパイス・マーク類)
-SP.meatpizza=paint(P=>{pizzaP(P,()=>'#a8301e');[[5,6],[10,6],[7,9],[11,10],[6,11],[9,8]].forEach(q=>P.e(q[0],q[1],1.2,1,'#fffbe8'));P.p([[8,6],[6,8],[10,9],[8,11],[11,7]],'#5a1a0a')});
+SP.meatpizza=paint(P=>{pizzaP(P,()=>'#6a2410');[[5,5],[8,4.5],[11,5],[4.5,8],[8,8],[11.5,8],[6,11],[9.5,11]].forEach(q=>{P.e(q[0],q[1],1,1,'#2a0c04');P.d(q[0]-.5,q[1]-.5,'#b0683a')});P.p([[6,7],[10,6],[7,9],[10,10]],'#fffbe8')});
+SP.margherita=paint(P=>{pizzaP(P,()=>'#e0402a');[[5.5,6],[10.5,6.5],[7.5,10.5]].forEach(q=>P.e(q[0],q[1],1.9,1.7,'#fffbe8'));P.p([[9,9],[10,10],[11,9],[6,8]],'#2f9a3a')});
 SP.spice=paint(P=>{P.r(5,5,6,9,'#f4ece0');P.r(6,8,4,5,'#d9392b');P.p([[7,9],[8,11],[9,10]],'#ff7a4a');P.r(5,3,6,2,'#8a5a2a');P.r(6,2,4,1,'#6a3a1a');P.p([[12,4],[13,3],[13,5]],'#d9392b')});
-SP.tomato=paint(P=>{P.e(8,9,6,4,'#c8c8d0');P.e(8,8.6,5,3,'#d9392b');P.p([[6,7],[9,8],[10,7]],'#ff7a5a');P.r(13,3,2,6,'#8a5a2a');P.e(12,9,2.4,1.4,'#d9392b')});
+SP.tomato=paint(P=>{P.e(8,9.4,5.8,4.6,'#d9392b');P.p([[5,7],[6,7],[5,8]],'#ff9a7a');P.p([[7,4],[8,4],[9,4],[8,3],[6,5],[10,5],[8,5]],'#2f8a3a')}); // まるごとのトマト(ヘタつき)
 SP.mozz=paint(P=>{P.e(5.5,9,3.4,2.8,'#fffbe8');P.e(10.5,8,3.4,2.8,'#fff6d8');P.e(8,11,3,2.2,'#fffbe8');P.p([[5,8],[10,7],[8,10]],'#ffffff');P.p([[12,10],[4,11]],'#3aa04a')});
 SP.warm=paint(P=>{P.r(2,2,12,3,'#9aa0aa');P.r(4,5,8,1,'#ffd040');P.e(8,8,4,2,'#ffb030');P.r(1,12,14,2,'#c8c8d0');P.p([[5,9],[8,10],[11,9]],'#ffe080')});
 const CHILI=mk('chili',["...g.","..gg.",".rrr.","rrrr.","rrr..","rr...","r...."]);
+const CHILI_W=mk('chiliw',["...w.","..ww.",".www.","wwww.","www..","ww...","w...."]);
 const MARK={bolt:mk('bolt',["..yy.",".yy..","yyyy.","..yy.",".yy..","yy...","y...."],{y:'#ffd020'}),
  tea:mk('tea',[".w.w..","..w...","gggggk","gggggk",".ggg.k","......"],{g:'#5ca85a'}),
  group:mk('grp',["..b..b..",".bbb.bbb","..b..b..",".bbbbbb.","bbbbbbbb"],{b:'#6a4a8a'})};
@@ -377,10 +391,10 @@ const VIP_PLAN={
 const INTRO={
  '0-3':[{icon:'hana',title:'★ハナさんが来店',desc:'常連のハナさん。ナンが大好き。ゆっくり待ってくれて、チップがたくさん'}],
  '0-4':[{icon:'kid',title:'せっかちな子ども',desc:TYPES.kid.desc}],
- '0-5':[{icon:'spice',title:'辛さ指定',desc:'ふきだしの🌶の数だけ、スパイスをタップしてから出そう（0〜2回）'}],
+ '0-5':[{icon:'spice',title:'辛さ指定',desc:'ふきだしの「甘口・中辛・辛口」に合わせてスパイス。中辛は1回、辛口は2回'}],
  '0-6':[{icon:'elder',title:'のんびりなお年寄り',desc:TYPES.elder.desc}],
  '0-8':[{icon:'group',title:'団体さん',desc:TYPES.group.desc}],
- '0-9':[{icon:'critic',title:'★カラクチ先生',desc:'注文はいつも激辛。怒らせて帰すと★3なし'}],
+ '0-9':[{icon:'critic',title:'★カラクチ先生',desc:'注文はいつも辛口。待たせて怒らせると★3なし'}],
  '1-1':[{icon:'oven',title:'ピザは組み立ててから焼く',desc:'お皿に生地→具材をのせ、できた生ピザをタップで窯へ。焼けたらタップで出す'}],
  '1-6':[{icon:'marco',title:'★マルコ師匠が来店',desc:'師匠がお客さんとして味見に来る。待たせると「マンマ・ミーア！」'}],
  '1-10':[{icon:'critic',title:'★カラクチ先生',desc:'待たせて怒らせると★3なし'}],
@@ -642,7 +656,7 @@ function tapPlate(i){
   if(it){
     const o=needs().find(o=>o.nd.id===it.id&&o.nd.spice===pl.spice);
     if(o){P.plates[i]={parts:[],spice:0};if(P.sel===i)P.sel=-1;deliver(o.c,it.id,pl.spice);return true}
-    if(wantsId(it.id)){say('辛さがちがうよ！ ふきだしの🌶の数を見てね');SFX.bad()}
+    if(wantsId(it.id)){say('辛さがちがうよ！ ふきだしの「甘口・中辛・辛口」を見てね');SFX.bad()}
   }
   P.sel=P.sel===i?-1:i;SFX.click();return false;
 }
@@ -914,7 +928,7 @@ function drawRecipe(it,x,y,si){
     });
     const ex=x+54+it.parts.length*40;
     if(it.bake)txt('→ 窯',ex-6,y+10,11,'#ff9a6a','left','#3b2418');
-    else if(it.spicy&&spiceOn(si,P?P.lv:LEVELS)){txt('+',ex-10,y+10,12,'#ffe066','left','#3b2418');spr(SP.spice,ex,y+4,1.5);txt('0〜2',ex+12,y+24,8,'#fff','center','#3b2418')}
+    else if(it.spicy&&spiceOn(si,P?P.lv:LEVELS)){txt('+',ex-10,y+10,12,'#ffe066','left','#3b2418');spr(SP.spice,ex,y+4,1.5);txt('辛さ',ex+12,y+24,8,'#fff','center','#3b2418')}
   }
 }
 
@@ -988,8 +1002,8 @@ const LV_STORY=[
   5:[pg('ミナ','お兄ちゃん、大ニュース！\nお父さんが、ひみつのカレーの作り方を教えてくれたよ！','boy mina'),
      pg('お父さん','バターチキンは、なべでコトコト煮て、\nごはんの横にたっぷりかける。\n…これは、母さんがいちばん好きだった味だ。','boy dad:sick'),
      pg('ケンタ','お母さんの…。\nうん。ぜったい、おいしく作ってみせる！','boy dad:sick'),
-     pg('お父さん','それからな、カレーとケバブは「辛さ」が命だ。\nふきだしの唐辛子の数だけ、スパイスをふってやれ。\n甘口が好きな人もいれば、汗をかきたい人もいる。','boy dad:sick'),
-     pg('ミナ','唐辛子なしは甘口、1本は中辛、2本は辛口…。\nまちがえたら、お客さん、ひっくり返っちゃうね！','boy mina')],
+     pg('お父さん','それからな、カレーとケバブは「辛さ」が命だ。\nふきだしに「甘口」「中辛」「辛口」と書いてあるだろう。\nそれに合わせて、スパイスをふってやれ。','boy dad:sick'),
+     pg('ミナ','甘口はなし、中辛は1回、辛口は2回…。\nまちがえたら、お客さん、ひっくり返っちゃうね！','boy mina')],
   6:[pg('ハナさん','ケンタくん、きょうは老人会のお友だちを連れてきたわ。\nみんな、のんびり屋さんだから、ゆっくりでいいのよ。','boy hana'),
      pg('ケンタ','いらっしゃいませ！\nゆっくり待ってもらえるなら、ほかのお客さんを先に…\nいや、ちゃんと全員、笑顔にします！','boy:joy hana')],
   7:[NA('ナマステ食堂の評判は、口コミで町じゅうに広がった。\nお昼どきには、店の外まで行列ができるほどに。'),
@@ -1001,7 +1015,7 @@ const LV_STORY=[
   9:[NA('ある日の昼下がり。\n黒いサングラスの男が、カウンターのはしにすわった。'),
      pg('カラクチ先生','…ふむ。ここが、うわさの店か。\nワタシはグルメ評論家のカラクチ。\nおいしくなければ、正直にそう書く主義だ。','boy critic'),
      pg('ミナ','（お兄ちゃん、あの人テレビで見たことある！\nお店をいくつもつぶしたって、うわさの…！）','boy mina critic'),
-     pg('カラクチ先生','注文は、もちろん激辛だ。唐辛子2本。\nワタシを待たせたり、怒らせて帰したりすれば…\nこの店に、最高の評価はないと思いたまえ。','boy critic'),
+     pg('カラクチ先生','注文は、もちろん辛口だ。スパイスは2回。\nワタシを待たせたり、怒らせて帰したりすれば…\nこの店に、最高の評価はないと思いたまえ。','boy critic'),
      pg('カラクチ先生','最終日に、もう一度来る。\nそのとき、この店の「本当の味」を見せてもらおう。','boy critic')],
   10:[pg('ケンタ','今日はカラクチ先生が来る日…。\nうう、手がふるえてきた…。','boy mina'),
       pg('お父さん','なんだ、その顔は。','boy dad:ok'),
@@ -1114,7 +1128,8 @@ SC.map={
       ctx.fillStyle=open?(st?'#e8742a':'#3a8a5a'):'#6b6270';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle='#3b2418';ctx.stroke();
       txt(open?String(lv):'🔒',cx,cy-9,open?18:14,'#fff','center','#3b2418');
-      for(let k=0;k<3;k++)txt('★',cx-18+k*12,cy+22,12,k<st?'#ffd84a':'#5a4a50','center',k<st?'#8a4a00':null);
+      if(next)txt('つぎ',cx,cy+22,11,'#fff','center','#3b2418');
+      else for(let k=0;k<3;k++)txt('★',cx-18+k*12,cy+22,12,k<st?'#ffd84a':'#5a4a50','center',k<st?'#8a4a00':null);
       if(open)hit(cx-26,cy-26,52,62,()=>{SFX.click();goLevel(mapSi,lv)});
     }
     button(14,228,150,34,'キッチン強化',()=>{scene='kitchen'},{sz:12,col:'#3a8a5a'});
@@ -1182,7 +1197,7 @@ function actionRect(a){
 }
 function hintText(a){
   if(!a)return '';
-  if(a.t==='bin'){const pd=PARTS[a.part];return pd.kind==='base'?pd.name+'をお皿に置こう':pd.kind==='spice'?'スパイスをかけよう（ふきだしの🌶の数だけ）':pd.name+'をのせよう'}
+  if(a.t==='bin'){const pd=PARTS[a.part];return pd.kind==='base'?pd.name+'をお皿に置こう':pd.kind==='spice'?'スパイスをかけよう（中辛は1回、辛口は2回）':pd.name+'をのせよう'}
   if(a.t==='sup')return PARTS[a.part].name+'を作ろう';
   if(a.t==='pour')return PARTS[a.part].name+'のボタンを長押し。緑のところで指をはなそう';
   if(a.t==='slot'){const s=P.ck[a.ck][a.k];return s&&s.state==='burnt'?'こげたものをすてよう':PARTS[s.part].kind==='dish'?'できた！ タップで出そう':'できた具材をお皿へ'}
@@ -1191,26 +1206,33 @@ function hintText(a){
   if(a.t==='trash')return 'いらないお皿を選んで、ゴミ箱へ';
   return '';
 }
-// ふきだし: 同じ料理・同じ辛さはまとめて「×数」で出す。🌶は辛さ、左上のマークはお客さんの種類
+// ふきだし: 同じ料理・同じ辛さはまとめて「×数」で出す。辛さは料理の下の文字ラベル、左端のマークはお客さんの種類
+const SPICE_TXT=['甘口','中辛','辛口'];
+// 辛さのラベル: 濃い地に白い文字(色に頼らず読める)
+function spiceTag(sp,cx,y,wide){
+  const t=SPICE_TXT[sp],w=wide?34:26;
+  box(Math.round(cx-w/2),y,w,11,sp?'#3b2418':'#5a6a7a','#3b2418');
+  if(wide&&sp){txt(t,Math.round(cx-w/2)+3,y+1,9,'#fff','left');for(let j=0;j<sp;j++)spr(CHILI_W,Math.round(cx+w/2)-6-j*6,y+2,1.2)}
+  else txt(t,Math.round(cx),y+1,9,'#fff','center');
+}
 function drawBubble(c,x){
   const groups=[];
   c.need.forEach(nd=>{let g=groups.find(g=>g.id===nd.id&&g.spice===nd.spice);if(!g){g={id:nd.id,spice:nd.spice,n:0,done:0};groups.push(g)}g.n++;if(nd.done)g.done++});
-  const n=groups.length,sz=n<=2?2:1.5,px=sz*16,st=px+4,w=n*st+6,h=px+8,bx=Math.round(x-w/2),by=70-h;
+  const spicy=spiceOn(P.si,P.lv)&&groups.some(g=>MENU[g.id].spicy);
+  const n=groups.length,sz=n<=2?2:1.5,px=sz*16,st=px+(n<=2?6:4),w=n*st+6,h=px+8+(spicy?11:0),bx=Math.round(x-w/2),by=76-h;
   R(bx+1,by+3,w,h,'#00000033');box(bx,by,w,h,c.vip?'#fff6c8':'#fff',c.vip?'#c88a00':'#3b2418');
   R(Math.round(x)-3,by+h,6,3,c.vip?'#fff6c8':'#fff');
   groups.forEach((g,i)=>{
     const ix=bx+5+i*st,iy=by+4,all=g.done>=g.n;
     spr(SP[g.id],ix,iy,sz,all?.25:undefined);
     if(all)txt('✓',ix+px/2,iy+px/2-9,18,'#2fa04a','center','#fff');
-    else{
-      for(let j=0;j<g.spice;j++)spr(CHILI,ix-1+j*6,iy+px-9,1.4);
-      if(g.n-g.done>1)txt('×'+(g.n-g.done),ix+px+2,iy+px-10,10,'#d9392b','right','#fff');
-    }
+    else if(g.n-g.done>1)txt('×'+(g.n-g.done),ix+px+3,iy+px-10,10,'#3b2418','right','#fff');
+    if(spicy&&MENU[g.id].spicy&&!all)spiceTag(g.spice,ix+px/2,iy+px+1,n<=2);
   });
   const kd=TYPES[c.type];
-  // 種類のマークは、ふきだしの左下の角に(上はHUDとぶつかるため)
-  if(c.vip)txt('★',bx,by+h-12,14,'#ffb000','center','#3b2418');
-  else if(kd&&kd.mark)spr(MARK[kd.mark],bx-7,by+h-10,2);
+  // 種類のマークは、ふきだしの左端の中ほどに(どのふきだしのマークか分かるよう、枠に重ねる)
+  if(c.vip)txt('★',bx,by+h/2-8,14,'#ffb000','center','#3b2418');
+  else if(kd&&kd.mark){const m=MARK[kd.mark];box(bx-m.width-3,Math.round(by+h/2-m.height-2),m.width*2+2,m.height*2+4,'#fff','#3b2418');spr(m,bx-m.width-2,Math.round(by+h/2-m.height),2)}
 }
 function drawCust(c){
   const wait=c.state==='wait';
@@ -1224,9 +1246,11 @@ function drawCust(c){
   ctx.globalAlpha=1;
   if(wait){
     drawBubble(c,x);
-    const f=Math.max(0,c.pat/c.max);
-    R(Math.round(x)-20,72,40,5,'#2a1a1e');R(Math.round(x)-19,73,Math.round(38*f),3,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');
-    if(f<.3&&Math.floor(T*4)%2)txt('!',Math.round(x)+22,y,14,'#ff3a2a','center','#fff');
+    // 待ち時間: お客さんの横の縦バー(長さで分かる。少なくなると「!」が点滅)
+    const f=Math.max(0,c.pat/c.max),gx=Math.round(x)+25,gh=40,fh=Math.round((gh-2)*f);
+    R(gx,82,6,gh,'#2a1a1e');R(gx+1,82+gh-1-fh,4,fh,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');
+    R(gx,82+Math.round(gh*.7),6,1,'#ffffff');
+    if(f<.3&&Math.floor(T*4)%2)txt('!',gx+3,68,14,'#ff3a2a','center','#fff');
   }else if(c.state==='leave'){
     if(c.mood==='happy'){spr(HEART,x-4,y-8-(1-a)*14,2,a)}
     else txt('！！',x,y-8,12,'#ff3a2a','center','#fff');
@@ -1238,8 +1262,8 @@ function drawPlate(pl,r,sel){
   box(r.x,r.y,r.w,r.h,pl.parts.length?'#efe4cc':'#b98a58','#8a6a4a');
   if(!pl.parts.length){ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.strokeStyle='#efe4cc';ctx.beginPath();ctx.ellipse(r.x+r.w/2,r.y+r.h/2+2,18,9,0,0,7);ctx.stroke();ctx.setLineDash([]);return}
   spr(stackSprite(pl.parts),r.x+7,r.y+5,2);
-  // スパイス: 赤い粉と、かけた回数ぶんの唐辛子
-  if(pl.spice){for(let j=0;j<pl.spice*5;j++)R(r.x+12+((j*7)%22),r.y+14+((j*5)%10),1,1,'#c8201a');for(let j=0;j<pl.spice;j++)spr(CHILI,r.x+2+j*8,r.y+2,1.4)}
+  // 辛さ: 右上に文字ラベル(甘口/中辛/辛口)
+  if(pl.spice||(spiceOn(P.si,P.lv)&&P.menu.some(it=>it.spicy&&subset(pl.parts,it.parts))))spiceTag(pl.spice,r.x+r.w/2,r.y+1,true);
   const it=recipeOf(pl.parts);
   if(it&&it.bake){ctx.lineWidth=2;ctx.strokeStyle=Math.floor(T*4)%2?'#ff9a4a':'#ffd8b0';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);txt('窯へ！',r.x+r.w/2,r.y+r.h-11,9,'#fff','center','#a8401a')}
   else if(it&&wantsDish(it.id,pl.spice)){ctx.lineWidth=2;ctx.strokeStyle=Math.floor(T*4)%2?'#ffd84a':'#fff3b0';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);txt('できた！',r.x+r.w/2,r.y+r.h-11,9,'#fff','center','#d9392b')}
@@ -1315,11 +1339,13 @@ SC.play={
         }else if(s.state==='pour'){
           // 注いでいる最中: 縦のゲージ。緑の帯が「ちょうどいい」範囲
           spr(SPG[s.part],q.x+1,q.y+3,1.5,.8);
-          const gx=q.x+q.w-7,gh=q.h-4,lo=pourLo(P.si,o.c.id);
-          R(gx,q.y+2,5,gh,'#1e1214');R(gx,q.y+2,5,Math.round(gh*(1-lo)),'#2f8a3a');
-          R(gx+1,q.y+2+gh-Math.round(gh*Math.min(1,s.fill)),3,Math.round(gh*Math.min(1,s.fill)),s.fill>=lo?'#9affb0':'#ffd84a');
+          const gx=q.x+q.w-8,gh=q.h-4,lo=pourLo(P.si,o.c.id),zy=q.y+2+Math.round(gh*(1-lo));
+          R(gx,q.y+2,6,gh,'#1e1214');
+          const fh=Math.round(gh*Math.min(1,s.fill));R(gx+1,q.y+2+gh-fh,4,fh,s.fill>=lo?'#ffffff':'#c8a040');
+          R(gx-2,zy,10,1,'#ffffff');R(gx-2,q.y+2,10,1,'#ff5a4a'); // 白線から上が「ちょうどいい」、赤線をこえるとこぼれる
+          if(s.fill>=lo)txt('OK',q.x+11,q.y+q.h-11,9,'#fff','center','#2f8a3a');
         }else if(s.state==='ready'){
-          const b=Math.round(Math.abs(Math.sin(T*6))*2);spr(SP[s.part],q.x+3,q.y+1-b,1.5);
+          const b=Math.round(Math.abs(Math.sin(T*6))*2);spr(SP[s.part],q.x+3,q.y+1-b,1.5);txt('✓',q.x+q.w-5,q.y-2,10,'#fff','center','#2f8a3a');
           if(o.c.burn){const f=1-s.rt/burnWin(P.si,o.c);R(q.x+2,q.y+q.h-5,q.w-4,3,'#1e1214');R(q.x+2,q.y+q.h-5,Math.max(0,Math.round((q.w-4)*f)),3,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');if(f<.3&&Math.floor(T*6)%2)R(q.x,q.y,q.w,2,'#ff5a4a')}
         }else{spr(SPB[s.part],q.x+3,q.y+1,1.5);txt('×',q.x+15,q.y+5,16,'#ff5a4a','center','#000')}
         lhit(q.x,q.y,q.w,q.h,()=>{tapSlot(o.c.id,k,P.sel)});
