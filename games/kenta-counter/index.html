@@ -930,13 +930,27 @@ SC.title={
     txt('〜 タップで盛りつけ、どんどん出そう 〜',240,68,10,'#ffe066','center','#5a2a12');
     ['kebab','curry','lassi','margherita','meatpasta','cappuccino','cheeseburger','fries','shake'].forEach((id,i)=>{const b=Math.round(Math.abs(Math.sin(T*3+i*.6))*6);spr(SP[id],38+i*46,140-b,2)});
     drawChar('boy',120,250,4,{joy:true,talk:true});
-    button(250,184,200,36,G.seen.pro?'つづきから':'はじめる',()=>{
-      if(!G.seen.pro)startStory(PROLOGUE,()=>{G.seen.pro=true;saveGame();scene='map'});else scene='map';
-    },{sz:14});
-    button(250,228,96,32,'← 一覧',goList,{sz:11,col:'#5a3a6a'});
-    button(354,228,96,32,muted?'音: OFF':'音: ON',()=>{muted=!muted},{sz:11,col:'#5a3a6a'});
+    const begin=()=>startStory(PROLOGUE,()=>{G.seen.pro=true;saveGame();scene='map'});
+    if(G.seen.pro){
+      // セーブがあるとき: つづきから / はじめから(確認してからセーブを消す)
+      button(250,160,200,34,'つづきから',()=>{scene='map'},{sz:14});
+      button(250,200,200,28,'はじめから',()=>{titleConfirm=true},{sz:11,col:'#8a4a5a'});
+    }else button(250,170,200,36,'はじめる',begin,{sz:14});
+    button(250,236,96,28,'← 一覧',goList,{sz:11,col:'#5a3a6a'});
+    button(354,236,96,28,muted?'音: OFF':'音: ON',()=>{muted=!muted},{sz:11,col:'#5a3a6a'});
+    if(titleConfirm){
+      hits.length=0;
+      R(0,0,W,H,'#000000bb');
+      box(90,60,300,150,'#fff6dc','#3b2418');box(93,63,294,144,'#fff6dc','#d9392b');
+      txt('最初から始めますか？',240,76,16,'#d9392b','center','#fff');
+      txt('お金・★・強化・見たストーリーが',240,106,11,'#3b2418','center');
+      txt('すべて消えて、元にもどせません。',240,122,11,'#3b2418','center');
+      button(110,158,120,36,'やめる',()=>{titleConfirm=false},{sz:13,col:'#6a5a7a'});
+      button(250,158,120,36,'消して始める',()=>{titleConfirm=false;G=newGame();saveGame();mapSi=0;begin()},{sz:12,col:'#d9392b'});
+    }
   }
 };
+let titleConfirm=false;
 
 /* ===== ストーリー ===== */
 let S=null;
