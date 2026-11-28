@@ -34,7 +34,8 @@ canvas.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #app{display:grid;grid-template-columns:minmax(320px,46%) 1fr;height:calc(100% - 36px)}
 #left{display:flex;flex-direction:column;align-items:center;padding:12px 18px 16px;gap:10px;overflow:auto;border-right:3px solid var(--ink)}
 .stats{text-align:center;width:100%}
-h1{font-size:15px;margin:0 0 2px;color:var(--shu);letter-spacing:.12em}
+h1{font-size:15px;margin:0 0 2px;color:var(--shu);letter-spacing:.12em;position:relative}
+h1 .back{position:absolute;left:0;top:0;font-size:11px;letter-spacing:0;color:var(--ink2);text-decoration:none;border:2px solid var(--line);border-radius:10px;padding:0 6px;background:var(--paper)}
 #count{font-size:36px;font-weight:900;line-height:1.1;letter-spacing:.02em}
 #count small{font-size:16px;margin-left:3px}
 #cps{font-size:13px;color:var(--ink2)}
@@ -219,7 +220,7 @@ textarea{width:100%;height:80px;font:12px monospace;border:2px solid var(--ink);
 <div id="app">
   <section id="left">
     <div class="stats">
-      <h1>お米を食べよう！</h1>
+      <h1><a class="back" href="../../index.html" title="ゲーム一覧へ">← 一覧</a>お米を食べよう！</h1>
       <div id="count">0<small>粒</small></div>
       <div id="cps">毎秒 0 粒</div>
       <div id="readout">まだ一粒もない</div>
@@ -1155,7 +1156,7 @@ function renderSet(){
   <p class="note">これまでに増やした米：${fmt(S.allTotal)}粒<br>この春に増やした米：${fmt(S.runTotal)}粒<br>タップした回数：${fmt(S.taps)}回<br>黄金の稲穂：${S.goldClicks}回<br>読んだニュース：${S.news}本</p>
   <h2 class="sec">このゲームについて</h2>
   <p class="note">お米の豆知識・単位の数値は、一般的に知られている目安をもとにしています（精米1合=約150g=約6,500粒として換算）。物語とニュースの大半はフィクションです。じいちゃんは実在しません。たぶん。</p>
-  <div class="setrow"><button class="btn small" id="sReset" style="color:var(--shu)">はじめからやり直す</button></div>`;
+  <div class="setrow"><a class="btn small" href="../../index.html" style="text-decoration:none">← ゲーム一覧へ</a><button class="btn small" id="sReset" style="color:var(--shu)">はじめからやり直す</button></div>`;
   $('#sSound').onclick=()=>{S.sound=!S.sound;dirty.set=true;renderTab()};
   $('#sSave').onclick=()=>{save();toast('セーブしました','')};
   $('#sExp').onclick=()=>{save();$('#sTxt').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
