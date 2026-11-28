@@ -2,15 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>お米を食べよう！</title>
 <style>
 :root{
   --bg:#f4e8cf;--paper:#fffaf0;--paper2:#fbf3e1;--ink:#3a2618;--ink2:#7a5a3a;--line:#c9a97a;
   --ai:#2f4c8f;--ai2:#5b80d1;--shu:#d8462b;--ine:#5aa845;--gold:#f2b632;
 }
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
+*{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%}
 body{
   background-color:var(--bg);
   background-image:radial-gradient(#e9d9b6 1.2px,transparent 1.3px);
@@ -1239,6 +1239,19 @@ afterLoad();
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.querySelectorAll('.buyn button').forEach(b=>{b.classList.toggle('on',+b.dataset.n===S.buyN);b.onclick=()=>{S.buyN=+b.dataset.n;document.querySelectorAll('.buyn button').forEach(x=>x.classList.toggle('on',x===b));refreshShop()}});
 $('#stage').addEventListener('pointerdown',onTap);
+/* ダブルタップ・ピンチでの拡大縮小を止める（iOS Safari は viewport 指定を無視することがあるため） */
+$('#stage').addEventListener('touchend',e=>e.preventDefault(),{passive:false});
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<350&&!e.target.closest('textarea,input')){
+    e.preventDefault();
+    const btn=e.target.closest('button,a,[data-tab]');if(btn)btn.click(); // 素早い2回目のタップも押したことにする
+  }
+  lastTouchEnd=now;
+},{passive:false});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 $('#ticker').addEventListener('click',()=>{S.news++;nextTick()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('pagehide',save);
