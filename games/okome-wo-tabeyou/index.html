@@ -394,22 +394,22 @@ function defSprites(){
    データ
    ===================================================================== */
 const BLD=[
- {id:'tanbo',name:'田んぼ',short:'田んぼ',cost:15,cps:.1,spr:'b_tanbo',desc:'雪どけ水がたっぷり流れこむ、新潟の水田。1反(約1,000㎡)からは、およそ500kgの米がとれる。'},
- {id:'jii',name:'農家のじいちゃん',short:'じいちゃん',cost:100,cps:1,spr:'b_jii',desc:'「米という字は八十八と書く。米作りには八十八の手間がかかるんじゃ」が口ぐせ。言い終わると、だいたい昼寝する。'},
- {id:'combine',name:'コンバイン',short:'コンバイン',cost:1100,cps:8,spr:'b_combine',desc:'稲刈りと脱穀を一度にこなす機械。じいちゃんは、これに乗るとなぜか敬語になる。'},
- {id:'seimai',name:'精米所',short:'精米所',cost:12000,cps:47,spr:'b_seimai',desc:'玄米から ぬか を削って白米にする。削った ぬか は ぬか漬けになり、きゅうりも米派に寝返る。'},
- {id:'suihanki',name:'炊飯器',short:'炊飯器',cost:130000,cps:300,spr:'b_suihanki',desc:'1955年に自動式の電気炊飯器が登場し、台所はかまどの火の番から解放された。この最新型は、炊き上がると小さく拍手する。'},
- {id:'onigiriya',name:'おにぎり屋',short:'おにぎり屋',cost:1.4e6,cps:1800,spr:'b_onigiriya',desc:'梅干しも塩鮭も、定番の具はもともと日持ちのする食材。店主は客の顔を見ただけで、その日食べたい具を当てる。'},
- {id:'kyushoku',name:'学校給食',short:'給食',cost:2e7,cps:11000,spr:'b_kyushoku',desc:'米飯給食が正式に始まったのは1976年。この学校では、パンの日が静かに「ごはんの日(パン味)」に改名された。'},
- {id:'enzetsu',name:'ごはん街頭演説団',short:'演説団',cost:3.3e8,cps:66000,spr:'b_enzetsu',desc:'駅前で「炊きたてです」とだけ言い、深く一礼して去っていく集団。なぜか支持率が上がる。'},
- {id:'gohanto',name:'ごはん党',short:'ごはん党',cost:5.1e9,cps:400000,spr:'b_gohanto',desc:'公約は「全国民に炊きたてを」ただ一つ。当選会見は、全員の口がいっぱいで何も聞き取れなかった。'},
- {id:'rengo',name:'国際ごはん連合',short:'ごはん連合',cost:7.5e10,cps:2.6e6,spr:'b_rengo',desc:'パン派・麺派・米派の三者会談を主催。机の上には、なぜか全員分のおにぎり。世界の人口の半分以上が米を主食にしているという。'},
- {id:'sabaku',name:'砂漠の水田',short:'砂漠の水田',cost:1e12,cps:1.7e7,spr:'b_sabaku',desc:'水を引き、砂を田に変える。初めて田植えを見た日、ラクダは何も言わなかった。いつも言わない。'},
- {id:'getsumen',name:'月面棚田',short:'月面棚田',cost:1.4e13,cps:1.1e8,spr:'b_getsumen',desc:'日本では、月の模様を「餅をつくウサギ」に見立ててきた。交渉の結果、もち米の区画はウサギの担当になった。'},
- {id:'station',name:'宇宙炊飯ステーション',short:'ステーション',cost:1.7e14,cps:7.5e8,spr:'b_station',desc:'無重力では湯気が上にのぼらない。炊きたての香りがステーションじゅうにただよい、乗組員の士気は常に最高だ。'},
- {id:'kouro',name:'銀河おかわり航路',short:'おかわり航路',cost:2.1e15,cps:5e9,spr:'b_kouro',desc:'光の速さで「おかわり」を届ける。届くころには、注文した星の文明は三代目になっている。'},
- {id:'jikuu',name:'時空おかわり装置',short:'時空装置',cost:2.6e16,cps:3.7e10,spr:'b_jikuu',desc:'過去の自分の茶碗に、そっとごはんを足す装置。朝ごはんを食べた記憶が、少しずつ増えていく。'},
- {id:'bigbang',name:'ビッグバン炊飯',short:'ビッグバン',cost:3.1e17,cps:2.7e11,spr:'b_bigbang',desc:'はじめに、湯気があった。'}
+ {id:'tanbo',name:'田んぼ',short:'田んぼ',cost:15,cps:0.3,spr:'b_tanbo',desc:'雪どけ水がたっぷり流れこむ、新潟の水田。1反(約1,000㎡)からは、およそ500kgの米がとれる。'},
+ {id:'jii',name:'農家のじいちゃん',short:'じいちゃん',cost:100,cps:3,spr:'b_jii',desc:'「米という字は八十八と書く。米作りには八十八の手間がかかるんじゃ」が口ぐせ。言い終わると、だいたい昼寝する。'},
+ {id:'combine',name:'コンバイン',short:'コンバイン',cost:1100,cps:24,spr:'b_combine',desc:'稲刈りと脱穀を一度にこなす機械。じいちゃんは、これに乗るとなぜか敬語になる。'},
+ {id:'seimai',name:'精米所',short:'精米所',cost:12000,cps:141,spr:'b_seimai',desc:'玄米から ぬか を削って白米にする。削った ぬか は ぬか漬けになり、きゅうりも米派に寝返る。'},
+ {id:'suihanki',name:'炊飯器',short:'炊飯器',cost:130000,cps:900,spr:'b_suihanki',desc:'1955年に自動式の電気炊飯器が登場し、台所はかまどの火の番から解放された。この最新型は、炊き上がると小さく拍手する。'},
+ {id:'onigiriya',name:'おにぎり屋',short:'おにぎり屋',cost:1.4e6,cps:5400,spr:'b_onigiriya',desc:'梅干しも塩鮭も、定番の具はもともと日持ちのする食材。店主は客の顔を見ただけで、その日食べたい具を当てる。'},
+ {id:'kyushoku',name:'学校給食',short:'給食',cost:2e7,cps:33000,spr:'b_kyushoku',desc:'米飯給食が正式に始まったのは1976年。この学校では、パンの日が静かに「ごはんの日(パン味)」に改名された。'},
+ {id:'enzetsu',name:'ごはん街頭演説団',short:'演説団',cost:3.3e8,cps:198000,spr:'b_enzetsu',desc:'駅前で「炊きたてです」とだけ言い、深く一礼して去っていく集団。なぜか支持率が上がる。'},
+ {id:'gohanto',name:'ごはん党',short:'ごはん党',cost:5.1e9,cps:1.2e06,spr:'b_gohanto',desc:'公約は「全国民に炊きたてを」ただ一つ。当選会見は、全員の口がいっぱいで何も聞き取れなかった。'},
+ {id:'rengo',name:'国際ごはん連合',short:'ごはん連合',cost:7.5e10,cps:7.8e06,spr:'b_rengo',desc:'パン派・麺派・米派の三者会談を主催。机の上には、なぜか全員分のおにぎり。世界の人口の半分以上が米を主食にしているという。'},
+ {id:'sabaku',name:'砂漠の水田',short:'砂漠の水田',cost:1e12,cps:5.1e07,spr:'b_sabaku',desc:'水を引き、砂を田に変える。初めて田植えを見た日、ラクダは何も言わなかった。いつも言わない。'},
+ {id:'getsumen',name:'月面棚田',short:'月面棚田',cost:1.4e13,cps:3.3e08,spr:'b_getsumen',desc:'日本では、月の模様を「餅をつくウサギ」に見立ててきた。交渉の結果、もち米の区画はウサギの担当になった。'},
+ {id:'station',name:'宇宙炊飯ステーション',short:'ステーション',cost:1.7e14,cps:2.25e09,spr:'b_station',desc:'無重力では湯気が上にのぼらない。炊きたての香りがステーションじゅうにただよい、乗組員の士気は常に最高だ。'},
+ {id:'kouro',name:'銀河おかわり航路',short:'おかわり航路',cost:2.1e15,cps:1.5e10,spr:'b_kouro',desc:'光の速さで「おかわり」を届ける。届くころには、注文した星の文明は三代目になっている。'},
+ {id:'jikuu',name:'時空おかわり装置',short:'時空装置',cost:2.6e16,cps:1.11e11,spr:'b_jikuu',desc:'過去の自分の茶碗に、そっとごはんを足す装置。朝ごはんを食べた記憶が、少しずつ増えていく。'},
+ {id:'bigbang',name:'ビッグバン炊飯',short:'ビッグバン',cost:3.1e17,cps:8.1e11,spr:'b_bigbang',desc:'はじめに、湯気があった。'}
 ];
 const MENU=[
  {id:'shio',name:'塩むすび',cost:100,desc:'炊きたてのごはんを、水と塩をつけた手でふんわり握る。具がないからこそ、米そのものの甘みがいちばんよくわかる。'},
@@ -533,7 +533,7 @@ const WORDS=[
 ];
 
 /* ---------- 米派率と物語 ---------- */
-const PH=[{name:'新潟',a:0,b:7},{name:'日本',a:7,b:12},{name:'世界',a:12,b:17},{name:'宇宙',a:17,b:24}];
+const PH=[{name:'新潟',a:0,b:7},{name:'日本',a:7,b:12},{name:'世界',a:12,b:17},{name:'宇宙',a:17,b:23}];
 const MORI=[['ふつう盛り',10],['大盛り',16],['山盛り',24],['まんが盛り',32],['宇宙盛り',38]];
 const STORY=[
  {id:'e1',L:4.2,paper:'あぜ道新聞',ed:'新潟版',head:'謎の人物、米粒を数える',
@@ -555,11 +555,11 @@ const STORY=[
  {id:'e8',L:17,paper:'世界米派通信',ed:'国際版',head:'人類、完全米派化',
   body:'国連は全加盟国の米派化を確認した。総会の開会のあいさつは、各国語の「いただきます」で統一された。世界の田んぼは、足りなくなりつつある。',
   after:'あなたは夜空を見上げた。満月にウサギがいて、餅をついていた。――話が早い。'},
- {id:'e9',L:19.8,paper:'銀河炊きたて報',ed:'宇宙版',head:'月面交渉、妥結',
+ {id:'e9',L:19.5,paper:'銀河炊きたて報',ed:'宇宙版',head:'月面交渉、妥結',
   body:'月のウサギと人類の交渉がまとまった。もち米はウサギ、うるち米は人類が担当する。ウサギ側の代表は「そもそも、つくのに何年かかったと思ってるんですか」と語り、餅をひとつくれた。'},
- {id:'e10',L:24,paper:'銀河炊きたて報',ed:'宇宙版',head:'銀河系、完全米派化',
+ {id:'e10',L:23,paper:'銀河炊きたて報',ed:'宇宙版',head:'銀河系、完全米派化',
   body:'銀河系のすべての文明が米派になった。天の川は正式に「ごはんの川」と改名される予定だったが、英語の「Milky Way」との調整がつかず、「おかゆの道」で折り合った。'},
- {id:'e11',L:28,paper:'銀河炊きたて報',ed:'最終版',head:'最後のパン派',
+ {id:'e11',L:25.5,paper:'銀河炊きたて報',ed:'最終版',head:'最後のパン派',
   body:'すべてが米派になった宇宙に、ただ一人、パン派が残っていた。調査団が追跡すると、それは――寝坊した朝の、あなた自身だった。トースターの前で、あなたは静かに炊飯器を見た。保温ランプが、やさしく光っていた。',
   after:'物語はここでひと区切り。でも、おかわりは自由です。'}
 ];
@@ -705,7 +705,7 @@ const ACH=[
  {id:'yr2',name:'二年目の春',desc:'はじめて収穫祭をひらいた。',t:()=>S.year>=2},
  {id:'yr5',name:'五年目の春',desc:'5年目をむかえた。',t:()=>S.year>=5},
  {id:'yr10',name:'十年目の春',desc:'10年目をむかえた。じいちゃんは何も覚えていない。',t:()=>S.year>=10},
- {id:'offline',name:'米は寝て待て',desc:'留守のあいだに米がとれていた。',t:()=>false},
+ {id:'fast',name:'米は待たない',desc:'ひとつの春のうち、30分以内に日本を完全に米派にした。',t:()=>S.runTotal>=1e12&&S.runTime<=1800},
  {id:'news50',name:'米派新聞の愛読者',desc:'ニュースを50本読んだ。',t:()=>S.news>=50},
  {id:'koku',name:'ひとりの一年',desc:'一度に1石(1,000合)の米をためた。',t:()=>S.grains>=6.5e6},
  {id:'unitAll',name:'ものさし名人',desc:'米の単位をすべて図鑑に登録した。',t:()=>S.units.length>=UNITS.length},
@@ -714,7 +714,7 @@ const ACH=[
 const PERKS=[
  {id:'p_click',name:'浸種の記憶',cost:1,desc:'タップするたび、毎秒生産の1%ぶんも手に入る。',fl:'種籾は田植えの前に水に浸して目を覚まさせる。これを浸種という。'},
  {id:'p_start',name:'苗の持ち越し',cost:3,desc:'春のはじめから、田んぼ10枚・じいちゃん5人つき。',fl:'苗はふつう、育苗箱で育ててから田んぼに植える。'},
- {id:'p_offline',name:'米蔵の番人',cost:5,desc:'留守のあいだの生産が10%→60%に。',fl:'番人は寝ている。それでも米は減らない。'},
+ {id:'p_haru',name:'早苗の勢い',cost:5,desc:'春のはじめの3分間、すべての生産が5倍になる。',fl:'植えたばかりの苗は、驚くほどの速さで背を伸ばす。'},
  {id:'p_gold',name:'黄金の稲穂の伝説',cost:10,desc:'黄金の稲穂が1.5倍出やすく、長く残る。',fl:'穂が光る田んぼは豊作になる、と誰かのじいちゃんが言っていた。'},
  {id:'p_cheap',name:'新米のご祝儀',cost:20,desc:'施設の価格が10%安くなる。',fl:'「新米です、よろしくお願いします」で、だいたい値引きしてもらえる。'},
  {id:'p_mochi',name:'一升餅',cost:44,desc:'タップの力が5倍になる。',fl:'一升餅を背負った1歳児は、だいたい泣く。'},
@@ -725,7 +725,7 @@ const PERKS=[
 /* =====================================================================
    状態
    ===================================================================== */
-function fresh(){return {v:1,grains:0,runTotal:0,allTotal:0,taps:0,b:{},u:[],units:[],words:[],story:[],ach:[],dex:[],seeds:0,seedsSpent:0,perks:[],year:1,goldClicks:0,news:0,last:Date.now(),sound:true,buyN:1,started:false,lastDish:null}}
+function fresh(){return {v:1,runTime:0,grains:0,runTotal:0,allTotal:0,taps:0,b:{},u:[],units:[],words:[],story:[],ach:[],dex:[],seeds:0,seedsSpent:0,perks:[],year:1,goldClicks:0,news:0,last:Date.now(),sound:true,buyN:1,started:false,lastDish:null}}
 let S=fresh();
 const has=id=>S.u.includes(id);
 const perk=id=>S.perks.includes(id);
@@ -735,9 +735,10 @@ const buffMult=id=>buffs.filter(b=>b.id===id).reduce((m,b)=>m*b.mult,1);
 
 function bldMult(id){let m=1;for(let t=0;t<TIERS.length;t++)if(has('t_'+id+'_'+t))m*=2;return m}
 function globalMult(){
-  let m=(1+.03*S.seeds)*(1+(perk('p_ach')?.02:.01)*S.ach.length);
+  let m=(1+.5*S.seeds)*(1+(perk('p_ach')?.02:.01)*S.ach.length);
   COOK.forEach(c=>{if(has('c_'+c.id))m*=1+c.mult});
   if(perk('p_88'))m*=2;
+  if(perk('p_haru')&&S.runTime<180)m*=5;
   return m;
 }
 function bldCps(b){return (S.b[b.id]||0)*b.cps*bldMult(b.id)}
@@ -764,9 +765,13 @@ function moriLevel(){const p=phaseInfo();if(p.i===0)return p.pct<.5?0:1;return M
 function seedsPotential(){return Math.floor(Math.cbrt(S.allTotal/1e8))}
 
 /* ---------- セーブ ---------- */
+function migrate(){
+  S.ach=S.ach.filter(id=>ACH.some(a=>a.id===id));
+  if(S.perks.includes('p_offline')){S.perks=S.perks.filter(p=>p!=='p_offline');S.seedsSpent=Math.max(0,S.seedsSpent-5)}
+}
 function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 function load(){
-  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.v!==1)return false;S=Object.assign(fresh(),d);return true}catch(e){return false}
+  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||d.v!==1)return false;S=Object.assign(fresh(),d);migrate();return true}catch(e){return false}
 }
 
 /* =====================================================================
@@ -1130,10 +1135,10 @@ function renderSeed(){
   const el=$('#tab-seed'),pot=seedsPotential(),gain=Math.max(0,pot-S.seeds),avail=S.seeds-S.seedsSpent;
   const nextNeed=Math.pow(pot+1,3)*1e8;
   el.innerHTML=`<h2 class="sec">種籾と収穫祭</h2>
-  <p class="note">1粒の籾は、うまく育てば千粒以上の米になる。収穫祭をひらくと、施設も強化もすべてリセットされて新しい春が始まります。そのかわり、とれた米の量に応じて<b>種籾</b>が手に入り、種籾1粒につき、すべての生産がずっと<b>+3%</b>になります。単位図鑑・献立帳・実績・物語はそのまま残ります。</p>
+  <p class="note">1粒の籾は、うまく育てば千粒以上の米になる。収穫祭をひらくと、施設も強化もすべてリセットされて新しい春が始まります。そのかわり、とれた米の量に応じて<b>種籾</b>が手に入り、種籾1粒につき、すべての生産がずっと<b>+50%</b>になります（1粒の籾が千粒の米になるように）。単位図鑑・献立帳・実績・物語はそのまま残ります。</p>
   <div class="seedbox">
-    <div class="row"><span>いま</span><b>${S.year}年目</b></div>
-    <div class="row"><span>持っている種籾</span><b>${fmt(S.seeds)}粒（生産 +${fmt(S.seeds*3)}%）</b></div>
+    <div class="row"><span>いま</span><b>${S.year}年目（この春 ${Math.floor(S.runTime/60)}分）</b></div>
+    <div class="row"><span>持っている種籾</span><b>${fmt(S.seeds)}粒（生産 ×${fmtX(1+.5*S.seeds)}）</b></div>
     <div class="row"><span>伝承に使える種籾</span><b>${fmt(avail)}粒</b></div>
     <div class="row"><span>収穫祭で増える種籾</span><b style="color:var(--shu)">+${fmt(gain)}粒</b></div>
     <div class="row"><span>次の1粒まで</span><span>あと ${fmt(Math.max(0,nextNeed-S.allTotal))}粒</span></div>
@@ -1160,18 +1165,18 @@ function renderSet(){
   $('#sSound').onclick=()=>{S.sound=!S.sound;dirty.set=true;renderTab()};
   $('#sSave').onclick=()=>{save();toast('セーブしました','')};
   $('#sExp').onclick=()=>{save();$('#sTxt').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
-  $('#sImp').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#sTxt').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);afterLoad();toast('読み込みました','')}catch(e){toast('読み込めませんでした','文字列を確認してください')}};
+  $('#sImp').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#sTxt').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);migrate();afterLoad();toast('読み込みました','')}catch(e){toast('読み込めませんでした','文字列を確認してください')}};
   $('#sReset').onclick=()=>{if(confirm('本当にはじめからやり直しますか？ 種籾も図鑑もすべて消えます。')&&confirm('ほんとうに？ じいちゃんも忘れてしまいます。')){try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=fresh();afterLoad();opening()}};
 }
 function confirmPrestige(){
   const gain=seedsPotential()-S.seeds;if(gain<1)return;
   queueModal(`<div class="news"><div class="nhead"><span class="paper">収穫祭</span><span class="gogai">${S.year}年目</span></div>
   <p>一年が終わる。<br>あなたは収穫した米のうち、いちばん良い粒を種籾として残すことにした。<br>1粒の籾は、うまく育てば千粒以上の米になる。<br><br>田んぼも、じいちゃんも、強化も、すべてリセットされる。でも種籾だけは、来年に持っていける。</p>
-  <p class="after">手に入る種籾：<b>+${fmt(gain)}粒</b>（生産 +${fmt(gain*3)}%）</p></div>`,
+  <p class="after">手に入る種籾：<b>+${fmt(gain)}粒</b>（生産 ×${fmtX(1+.5*S.seeds)} → ×${fmtX(1+.5*(S.seeds+gain))}）</p></div>`,
   [{label:'まだ続ける'},{label:'収穫祭をひらく',primary:true,fn:doPrestige}]);
 }
 function doPrestige(){
-  S.seeds=seedsPotential();S.grains=0;S.runTotal=0;S.b={};S.u=[];S.year++;S.lastDish=null;
+  S.seeds=seedsPotential();S.grains=0;S.runTotal=0;S.runTime=0;S._autumn=false;S.b={};S.u=[];S.year++;S.lastDish=null;
   if(perk('p_start')){S.b.tanbo=10;S.b.jii=5}
   buffs=[];removeGold();goldNext=performance.now()+goldInterval();upgKey='';
   snd('fanfare');save();refreshShop();dirtyTabs();renderTab();
@@ -1190,6 +1195,7 @@ function checkAll(){
   ACH.forEach(a=>{if(!S.ach.includes(a.id)&&a.t())unlockAch(a.id)});
   const L=Math.log10(Math.max(1,S.runTotal));
   STORY.forEach(e=>{if(!S.story.includes(e.id)&&L>=e.L){S.story.push(e.id);queueModal(storyHTML(e),[{label:'読んだ',primary:true}])}});
+  if(S.runTime>=1800&&!S._autumn&&seedsPotential()>S.seeds){S._autumn=true;markNew('seed');toast('稲刈りの季節','この春も30分。「種籾」タブから収穫祭をひらいて、次の年へ進めます。')}
   if(seedsPotential()>S.seeds&&!S._seedHint){S._seedHint=true;markNew('seed');toast('種籾が実った','「種籾」タブから収穫祭をひらけます。')}
 }
 
@@ -1214,6 +1220,7 @@ let lastT=performance.now(),uiT=0,chkT=0,saveT=0;
 function loop(t){
   const dt=Math.min(1,(t-lastT)/1000);lastT=t;
   buffs=buffs.filter(b=>b.until>t);
+  if(S.started&&!modalOn){S.runTime+=dt}
   addGrains(cpsNow()*dt);
   if(!goldEl&&t>goldNext&&S.started)spawnGold();
   if(goldEl&&t>goldUntil){removeGold();goldNext=t+goldInterval()}
@@ -1258,11 +1265,6 @@ window.addEventListener('pagehide',save);
 window.addEventListener('resize',()=>nextTick());
 goldNext=performance.now()+goldInterval();
 if(!loaded||!S.started)opening();
-else{
-  const away=Math.min((Date.now()-S.last)/1000,3*86400);
-  const g=cpsBase()*away*(perk('p_offline')?.6:.1);
-  if(away>60&&g>=1){addGrains(g);unlockAch('offline');queueModal(`<div class="opening"><div class="logo" style="font-size:24px">おかえりなさい</div><p>留守のあいだ（約${away>=3600?Math.floor(away/3600)+'時間':Math.floor(away/60)+'分'}）に、<br>じいちゃんたちが<b>${fmt(g)}粒</b>の米をとっておいてくれた。<br><span style="font-size:13px;color:var(--ink2)">（留守中の生産は ${perk('p_offline')?'60':'10'}%）</span></p></div>`,[{label:'ありがとう',primary:true}])}
-}
 requestAnimationFrame(loop);
 </script>
 </body>
