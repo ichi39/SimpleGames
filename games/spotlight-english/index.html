@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotlight English 〜劇団員ソラのミュージカル物語〜</title>
+<style>
+:root{
+  --bg:#1a1020;--bg2:#24152c;--card:#2f2038;--card2:#3a2846;--line:#5a3a6a;
+  --gold:#ffd84a;--gold2:#f0b020;--text:#fff6e0;--sub:#cdb8d8;--dim:#9a86a6;
+  --ok:#5fe08a;--ng:#ff6b7a;--mid:#ffb84a;--curtain:#8e1f2f;--curtain2:#5e1220;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;line-height:1.6}
+body{min-height:100vh;background:
+  radial-gradient(ellipse 60% 40% at 50% 0%,#4a2a55 0%,transparent 70%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 80px}
+.curtain{height:14px;background:repeating-linear-gradient(90deg,var(--curtain) 0 18px,var(--curtain2) 18px 26px);box-shadow:0 3px 0 #0008}
+h1,h2,h3{margin:0}
+.en{font-family:Georgia,"Times New Roman",serif;letter-spacing:.01em}
+.muted{color:var(--sub)}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 4px 0 #0005}
+.card h3{font-size:17px;margin-bottom:8px;color:var(--gold)}
+.btn{background:var(--card2);border:2px solid var(--line);border-radius:8px;padding:9px 16px;font-size:15px;transition:transform .08s,border-color .1s}
+.btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:linear-gradient(#ffe066,#f0b020);color:#3b2418;border-color:#fff3b0;font-weight:bold}
+.btn.big{font-size:18px;padding:14px 26px}
+.btn.ghost{background:transparent}
+.btn.sm{font-size:13px;padding:5px 10px}
+.btn.rec{background:#5a1f2a;border-color:#ff6b7a}
+.btn.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #ff6b7a33}}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--gold)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.lock{color:var(--dim)}
+/* header */
+.top{display:flex;align-items:center;gap:12px;padding:10px 0}
+.top .title{font-size:22px;color:var(--gold);font-weight:bold;letter-spacing:.04em}
+.top .title small{display:block;font-size:12px;color:var(--sub);font-weight:normal;letter-spacing:0}
+.stat{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.stat b{color:var(--text);font-size:15px}
+/* stage hero */
+.hero{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--line);
+  background:radial-gradient(ellipse 40% 70% at 50% 100%,#fff3b044 0%,transparent 70%),linear-gradient(#2a1830,#120a16);padding:22px 18px 18px;text-align:center}
+.hero:before,.hero:after{content:"";position:absolute;top:0;bottom:0;width:38px;background:repeating-linear-gradient(90deg,var(--curtain) 0 10px,var(--curtain2) 10px 14px)}
+.hero:before{left:0}.hero:after{right:0}
+.hero .rank{font-size:13px;color:var(--sub)}
+.hero .rank b{color:var(--gold);font-size:20px;display:block}
+.bar{height:10px;background:#0006;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .3s}
+/* scene list */
+.scene{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg2)}
+.scene.lock{opacity:.5}
+.scene .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:bold;flex:none}
+.scene.done .num{background:var(--gold);color:#3b2418}
+.scene .info{flex:1;min-width:0}
+.scene .info b{display:block}
+.stars{color:var(--gold);letter-spacing:2px}
+/* stepper */
+.stepper{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}
+.stepper button{flex:none;font-size:12px;padding:4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--dim)}
+.stepper button.reach{color:var(--sub)}
+.stepper button.cur{background:var(--gold);color:#3b2418;border-color:var(--gold);font-weight:bold}
+.stepper button:disabled{cursor:default}
+.phase{font-size:11px;color:var(--gold);letter-spacing:.1em}
+/* dialogue */
+.line{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
+.line.me{flex-direction:row-reverse}
+.ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:bold;color:#1a1020;border:2px solid #fff5;font-size:15px}
+.bubble{background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:8px 12px;max-width:85%;min-width:0}
+.line.me .bubble{border-color:#8a7020;background:#3a2f18}
+.bubble .who{font-size:11px;color:var(--dim)}
+.bubble .en{font-size:18px}
+.bubble .ja{font-size:13px;color:var(--sub)}
+.bubble .tip{font-size:12px;color:#ffe9a8;margin-top:4px;border-top:1px dashed #ffffff22;padding-top:4px}
+.bubble.speaking{border-color:var(--gold);box-shadow:0 0 0 3px #ffd84a33}
+.stress{color:var(--gold);font-weight:bold;text-decoration:underline;text-decoration-color:#ffd84a77;text-underline-offset:3px}
+.emo{font-size:11px;color:#ffb0c8}
+/* speakers (listen without text) */
+.speakers{display:flex;justify-content:center;gap:22px;padding:18px 0}
+.spk{text-align:center;opacity:.45;transition:opacity .15s,transform .15s}
+.spk.on{opacity:1;transform:scale(1.15)}
+.spk .ava{width:62px;height:62px;font-size:22px;margin:0 auto 4px}
+/* word diff */
+.wd span{display:inline-block;margin:0 3px 2px 0;padding:0 3px;border-radius:4px}
+.wd .ok{color:var(--ok)}
+.wd .ng{color:var(--ng);text-decoration:line-through;text-decoration-thickness:1px;background:#ff6b7a18}
+.score{font-size:28px;font-weight:bold}
+.score.ok{color:var(--ok)}.score.mid{color:var(--mid)}.score.ng{color:var(--ng)}
+.heard{font-size:12px;color:var(--dim)}
+.live{min-height:24px;font-size:15px;color:var(--sub);font-style:italic}
+.reps{font-size:12px;color:var(--sub)}
+.reps b{color:var(--gold)}
+.dots{letter-spacing:2px}
+.quiz button{display:block;width:100%;text-align:left;margin:6px 0}
+.quiz button.right{border-color:var(--ok);background:#1f3a28}
+.quiz button.wrong{border-color:var(--ng);background:#3a1f24}
+.timer{height:8px;background:#0006;border-radius:4px;overflow:hidden}
+.timer>i{display:block;height:100%;background:var(--ng);width:100%}
+.big-num{font-size:56px;font-weight:bold;color:var(--gold);line-height:1}
+.narr{font-size:16px;line-height:1.9;margin:8px 0}
+.narr .say{font-family:Georgia,serif;color:var(--gold)}
+.grammar{background:#1d2a36;border-color:#3a5a7a}
+.grammar h3{color:#8fd0ff}
+.subs button{margin:4px 4px 0 0}
+table.res{width:100%;border-collapse:collapse;font-size:14px}
+table.res td{padding:6px 4px;border-bottom:1px solid #ffffff14;vertical-align:top}
+table.res td.s{text-align:right;font-weight:bold;white-space:nowrap}
+.road{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:10px 0 10px 6px;position:relative}
+.road:before{content:"";position:absolute;left:-9px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--card2);border:2px solid var(--line)}
+.road.play:before{background:var(--gold);border-color:var(--gold)}
+.road b{font-size:15px}
+.road .small{line-height:1.7}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#modal.show{display:flex}
+#modal .card{max-width:640px;width:100%;max-height:88vh;overflow:auto;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#3b2418;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:20;box-shadow:0 4px 0 #0006}
+.applause{font-size:40px;text-align:center;letter-spacing:6px;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.warn{background:#3a2a14;border:1px solid #8a6a20;border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe2a0;margin:8px 0}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+@media (max-width:520px){
+  .bubble .en{font-size:16px}
+  .top .title{font-size:19px}
+  .btn.big{font-size:16px;padding:12px 18px}
+}
+</style>
+</head>
+<body>
+<div class="curtain"></div>
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* =====================================================================
+   Spotlight English  1ファイル完結のスピーキング練習ゲーム
+   学習の流れ（NHKラジオ英語講座「視聴→復習→テスト」方式をゲーム化）
+     STEP① 視聴 : 台本なしで通しを聞く → あらすじクイズ → 台本なしシャドーイング
+     STEP② 復習 : 台本チェック → 意味と文法 → なりきり音読（オーバーラッピング）
+     テスト     : 日本語のきっかけだけでセリフを言う「本番」→ 採点
+     再演       : 1日後・2日後・4日後… に本番だけをもう一度（思い出しの復習）
+   ===================================================================== */
+
+/* ---------------- 小物 ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmtDate(new Date());
+const addDays=(ds,n)=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmtDate(d)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------------- 登場人物 ---------------- */
+const CAST={
+  me:{name:'ソラ',role:'主人公',color:'#ffd84a',icon:'ソ',lang:'en-US',pitch:1.08,
+      pref:['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Ava','Allison','Zira']},
+  M:{name:'マーガレット',role:'演出家',color:'#c58bff',icon:'M',lang:'en-GB',pitch:1.0,
+      pref:['Google UK English Female','Serena','Kate','Microsoft Libby','Microsoft Sonia','Martha','Stephanie','Hazel']},
+  L:{name:'レオ',role:'主演俳優',color:'#6fd3ff',icon:'L',lang:'en-US',pitch:0.85,
+      pref:['Alex','Aaron','Microsoft Guy','Microsoft Christopher','Microsoft David','Microsoft Eric','Fred','Tom','Google UK English Male','Daniel']},
+};
+
+/* ---------------- 第1章のデータ ----------------
+   who:'me' がプレイヤーのセリフ。stress は強く読む語（文の強勢＝内容語）。
+   tip は音のつながり・弱形などのヒント。emo は感情（なりきり音読用）。 */
+const CH1={
+  id:1,title:'第1章 入団',cefr:'Pre-A1 → A1',
+  scenes:[
+  {id:'1-1',title:'はじめての稽古場',en:'First Day',pass:65,
+   intro:[
+    '28歳の会社員・ソラ。子どものころからミュージカルが大好きだけど、英語は中学校以来ほとんど使っていない。',
+    'ある日、横浜の英語劇団「ランタン・プレイヤーズ」の団員募集ポスターを見つけた。',
+    '勇気を出して、稽古場のドアをノックする──。'],
+   lines:[
+    {who:'M',en:'Hello! Can I help you?',ja:'こんにちは！何かご用ですか？'},
+    {who:'me',en:"Hi. I'm Sora.",ja:'こんにちは。ソラです。',emo:'少し緊張しながら',stress:['Sora'],tip:"I'm は「アイム」と短く一息で。Hi のあとに軽く間を。"},
+    {who:'M',en:"Oh, Sora! Welcome. I'm Margaret, the director.",ja:'あら、ソラさん！ようこそ。演出家のマーガレットよ。'},
+    {who:'me',en:'Nice to meet you.',ja:'はじめまして。',emo:'笑顔で',stress:['Nice','meet'],tip:'meet you は t と y がつながって「ミーチュー」。'},
+    {who:'M',en:'Nice to meet you, too. Where are you from?',ja:'こちらこそ。出身はどこ？'},
+    {who:'me',en:"I'm from Osaka.",ja:'大阪出身です。',stress:['Osaka'],tip:'from は弱く短く「フム」くらい。Osaka は「オウサーカ」と真ん中を強く。'},
+    {who:'M',en:'Lovely. And what do you do?',ja:'すてき。お仕事は？'},
+    {who:'me',en:'I work in an office.',ja:'会社で働いています。',stress:['work','office'],tip:'work in an office →「ワーキナノフィス」と全部つなげる。'},
+    {who:'M',en:'Great. Do you like musicals?',ja:'いいわね。ミュージカルは好き？'},
+    {who:'me',en:'Yes, I love musicals!',ja:'はい、ミュージカルが大好きです！',emo:'うれしそうに',stress:['love','musicals'],tip:'love を一番強く、気持ちを込めて。'},
+    {who:'M',en:'Wonderful. Come in, Sora!',ja:'すばらしい。入って、ソラ！'},
+   ],
+   quiz:[
+    {q:'マーガレットは劇団で何をしている人？',c:['演出家（director）','衣装係','チケット係'],a:0},
+    {q:'ソラの出身地は？',c:['東京','大阪','横浜'],a:1},
+   ],
+   grammar:{title:"I'm ～. ／ I'm from ～.",
+     body:"自分のことを言う一番の基本形。I'm は I am の短縮形で、会話ではほぼ必ず I'm を使います。「出身」は I'm from ＋ 地名。",
+     phrases:[["Nice to meet you.","はじめまして（初対面のあいさつ）"],["What do you do?","お仕事は何ですか？（直訳は「何をしますか」）"],["Come in.","どうぞ入って"]],
+     pattern:"I'm from ___.",
+     subs:[["I'm from Tokyo.","東京出身です。"],["I'm from Japan.","日本出身です。"],["I'm from Kyoto.","京都出身です。"]]},
+   outro:['マーガレットはにっこり笑って、1冊の台本を手渡してくれた。','「来週から稽古に来てね。まずは発声からよ」','ソラの劇団員生活が始まった。'],
+  },
+  {id:'1-2',title:'ウォームアップ・チャント',en:'Warm-up',pass:65,
+   intro:[
+    '初めての稽古日。主演俳優のレオが、手拍子でみんなのウォームアップを仕切っている。',
+    '「英語はリズムが命。強いところと弱いところをはっきり！」',
+    'ソラも輪に入って、声を出す。'],
+   lines:[
+    {who:'L',en:'Good morning, everyone!',ja:'みんな、おはよう！'},
+    {who:'me',en:'Good morning, Leo!',ja:'おはよう、レオ！',emo:'元気よく',stress:['morning','Leo'],tip:'Good morning は「グッモーニン」。Good の d はほぼ聞こえない。'},
+    {who:'L',en:'How are you today?',ja:'今日の調子はどう？'},
+    {who:'me',en:"I'm fine, thank you. And you?",ja:'元気です、ありがとう。あなたは？',stress:['fine','thank','you'],tip:'thank は舌先を歯で軽くはさむ th。「センキュー」ではなく「θァンキュー」。最後の you を上げ調子で。'},
+    {who:'L',en:"I'm great! What's your name?",ja:'最高さ！君の名前は？'},
+    {who:'me',en:'My name is Sora.',ja:'私の名前はソラです。',stress:['name','Sora'],tip:'name is →「ネイミズ」とつなげる。'},
+    {who:'L',en:'Where do you live?',ja:'どこに住んでるの？'},
+    {who:'me',en:'I live in Yokohama.',ja:'横浜に住んでいます。',stress:['live','Yokohama'],tip:'live in →「リヴィン」。v は下くちびるを軽くかむ。'},
+    {who:'L',en:'Clap your hands! One, two, three!',ja:'手をたたいて！ワン、ツー、スリー！'},
+    {who:'me',en:'One, two, three!',ja:'ワン、ツー、スリー！',emo:'手拍子に合わせてリズムよく',stress:['One','two','three'],tip:'three の th も舌を歯の間に。1拍に1語ずつ。'},
+   ],
+   quiz:[
+    {q:'レオがみんなとやっていたことは？',c:['衣装合わせ','リズムと発声のウォームアップ','チケット販売'],a:1},
+    {q:'ソラが住んでいるのは？',c:['横浜','大阪','ロンドン'],a:0},
+   ],
+   grammar:{title:'質問と答え：How / What / Where',
+     body:'疑問詞（How＝どう, What＝何, Where＝どこ）で始まる質問には、Yes/No ではなく内容で答えます。答えは「主語＋動詞」から始めるのが基本。',
+     phrases:[["How are you?","調子はどう？"],["What's your name?","名前は？（What is の短縮）"],["Where do you live?","どこに住んでいるの？"]],
+     pattern:'I live in ___.',
+     subs:[["I live in Tokyo.","東京に住んでいます。"],["I live in Japan.","日本に住んでいます。"],["I live in a small town.","小さな町に住んでいます。"]]},
+   outro:['「いいね、ソラ！リズムに乗れてる」とレオが親指を立てた。','強く読む言葉と弱く読む言葉。英語が少しだけ「歌」に聞こえてきた。'],
+  },
+  {id:'1-3',title:'はじめての役：カフェの客',en:'The Café Scene',pass:65,
+   intro:[
+    'マーガレットから、ソラに初めての役が回ってきた。劇中のカフェにやって来る「お客さん」。',
+    '店員役はレオ。セリフは短いけれど、自然に注文できるかがカギ。',
+    '「本物のカフェだと思って言ってみて」'],
+   lines:[
+    {who:'L',en:'Hi there! What can I get you?',ja:'いらっしゃいませ！何にしましょう？'},
+    {who:'me',en:'Can I have a coffee, please?',ja:'コーヒーをください。',stress:['coffee','please'],tip:'Can I have a →「キャナイハヴァ」と一続きに。can は弱く。'},
+    {who:'L',en:'Sure. Hot or iced?',ja:'かしこまりました。ホットとアイス、どちらに？'},
+    {who:'me',en:'Hot, please.',ja:'ホットでお願いします。',stress:['Hot'],tip:'Hot は「ハット」に近い音。口を縦に大きく開ける。'},
+    {who:'L',en:'Small, medium, or large?',ja:'サイズはS、M、Lのどれに？'},
+    {who:'me',en:'Small, please.',ja:'Sでお願いします。',stress:['Small'],tip:'Small は「スモーゥ」。最後の l は舌を上の歯の裏につけるだけ。'},
+    {who:'L',en:'Anything else?',ja:'ほかにご注文は？'},
+    {who:'me',en:'No, thank you. How much is it?',ja:'いいえ、大丈夫です。おいくらですか？',stress:['much'],tip:'How much is it →「ハウマッチズィット」。is it はつなげて弱く。'},
+    {who:'L',en:"That's three dollars.",ja:'3ドルです。'},
+    {who:'me',en:'Here you are.',ja:'はい、どうぞ。',emo:'お金を渡しながら',stress:['Here'],tip:'Here you are →「ヒアユアー」。相手に手渡すときの決まり文句。'},
+    {who:'L',en:'Thanks! Have a nice day.',ja:'ありがとうございます！よい一日を。'},
+    {who:'me',en:'You too!',ja:'あなたも！',emo:'明るく',stress:['too'],tip:'too を強く、少し上げ調子で。'},
+   ],
+   quiz:[
+    {q:'ソラが注文したのは？',c:['アイスコーヒーのL','ホットコーヒーのS','紅茶'],a:1},
+    {q:'値段はいくら？',c:['3ドル','13ドル','30ドル'],a:0},
+   ],
+   grammar:{title:'Can I have ～, please?',
+     body:'「～をください」の一番便利な言い方。お店ならどこでも使えます。please を付けると丁寧に。答えるときは「～, please.」だけでもOK。',
+     phrases:[["Anything else?","ほかに何か？"],["How much is it?","いくらですか？"],["Here you are.","はい、どうぞ（物を渡すとき）"]],
+     pattern:'Can I have ___, please?',
+     subs:[["Can I have a tea, please?","紅茶をください。"],["Can I have some water, please?","お水をください。"],["Can I have a sandwich, please?","サンドイッチをください。"]]},
+   outro:['「とっても自然だったわ！」マーガレットが手をたたいた。','たった6つのセリフ。でも、ソラにとっては初めての「役」だった。'],
+  },
+  {id:'1-4',title:'稽古のあとで',en:'After Rehearsal',pass:65,
+   intro:['稽古が終わって、片付けをしていると、レオが話しかけてきた。','ちゃんと英語で雑談できるだろうか……。'],
+   lines:[
+    {who:'L',en:'Good job today, Sora!',ja:'今日はよかったよ、ソラ！'},
+    {who:'me',en:'Thank you. I was so nervous.',ja:'ありがとう。すごく緊張しました。',emo:'ほっとして',stress:['so','nervous'],tip:'so を少し伸ばして気持ちを込める。nervous は「ナーヴァス」、ナを強く。'},
+    {who:'L',en:'Do you sing?',ja:'歌はやるの？'},
+    {who:'me',en:"Yes, but I can't sing well.",ja:'はい、でも上手には歌えません。',emo:'照れながら',stress:["can't",'well'],tip:"can't は強く長く「キャーン(ト)」。最後の t はほぼ消える。can との違いは「強さと長さ」。"},
+    {who:'L',en:"Don't worry. Do you like dancing?",ja:'気にしないで。ダンスは好き？'},
+    {who:'me',en:'Yes! I can dance a little.',ja:'はい！少しなら踊れます。',stress:['dance','little'],tip:'can は弱く「クン」。a little →「アリル」とやわらかく。'},
+    {who:'L',en:'Cool. What music do you like?',ja:'いいね。どんな音楽が好き？'},
+    {who:'me',en:'I like jazz and pop.',ja:'ジャズとポップスが好きです。',stress:['jazz','pop'],tip:'jazz and pop →「ジャズンポップ」。and は「ン」だけでOK。'},
+    {who:'L',en:"Me too! Let's practice together.",ja:'僕も！一緒に練習しよう。'},
+    {who:'me',en:'Sure. See you on Saturday!',ja:'ぜひ。土曜日に会いましょう！',emo:'うれしそうに',stress:['Sure','Saturday'],tip:'See you →「シーユー」。Saturday は Sa を強く「サタデイ」。'},
+   ],
+   quiz:[
+    {q:'ソラが「上手じゃない」と言ったのは？',c:['歌','ダンス','料理'],a:0},
+    {q:'次にレオと会うのはいつ？',c:['明日','日曜日','土曜日'],a:2},
+   ],
+   grammar:{title:"can ／ can't（できる・できない）",
+     body:"can＋動詞の原形で「～できる」。会話では can は弱く短く「クン」、can't は強く長く「キャーン(ト)」。最後の t が聞こえないことも多いので、否定かどうかは「音の強さと長さ」で伝わります。",
+     phrases:[["Good job!","よくやったね！"],["Don't worry.","気にしないで"],["Let's ～.","～しよう"]],
+     pattern:'I can ___.',
+     subs:[["I can swim.","泳げます。"],["I can cook.","料理ができます。"],["I can play the piano.","ピアノが弾けます。"]]},
+   outro:['帰り道、ソラは小さくガッツポーズをした。','雑談ができた。それも、全部英語で。','そして掲示板には「来月：新メンバー入団オーディション」の貼り紙が……。'],
+  },
+  {id:'1-5',title:'入団オーディション',en:'The Audition',pass:70,final:true,
+   intro:['ついに正式入団のオーディション当日。','客席にはマーガレットと劇団のメンバーたち。スポットライトがソラを照らす。','これまでのセリフを全部使って、自分のことを伝えよう。'],
+   lines:[
+    {who:'M',en:'Okay, Sora. Please introduce yourself.',ja:'では、ソラ。自己紹介をどうぞ。'},
+    {who:'me',en:'Hello. My name is Sora.',ja:'こんにちは。私の名前はソラです。',emo:'堂々と',stress:['Hello','Sora'],tip:'最初のひと言は大きく、ゆっくり。'},
+    {who:'me',en:"I'm twenty-eight years old, and I'm from Osaka.",ja:'28歳で、大阪出身です。',stress:['twenty-eight','Osaka'],tip:'twenty-eight は「トゥエニエイト」。and の前で軽く区切る。'},
+    {who:'me',en:'I work in an office in Yokohama.',ja:'横浜の会社で働いています。',stress:['work','office','Yokohama'],tip:'work in an office →「ワーキナノフィス」。'},
+    {who:'M',en:'Why do you want to join us?',ja:'どうしてうちの劇団に入りたいの？'},
+    {who:'me',en:'Because I love musicals.',ja:'ミュージカルが大好きだからです。',emo:'気持ちを込めて',stress:['love','musicals'],tip:'Because は「ビコーズ」、後ろの cause を強く。'},
+    {who:'me',en:"I can't sing well yet, but I practice every day.",ja:'まだ上手に歌えませんが、毎日練習しています。',stress:["can't",'yet','practice','every','day'],tip:"can't は強く。but の前で一呼吸。every day は「エヴリデイ」。"},
+    {who:'M',en:'What is your dream?',ja:'あなたの夢は？'},
+    {who:'me',en:'I want to be a musical star someday.',ja:'いつかミュージカルスターになりたいです。',emo:'目をまっすぐ見て',stress:['star','someday'],tip:'want to →「ワナ」。be a →「ビーア」。star を一番強く。'},
+    {who:'M',en:'Thank you, Sora. Now, sing for us!',ja:'ありがとう、ソラ。では、歌ってみて！'},
+    {who:'me',en:'Okay. Here I go!',ja:'はい。いきます！',emo:'深呼吸して',stress:['go'],tip:'Here I go →「ヒアライゴウ」。go を伸ばして。'},
+   ],
+   quiz:[
+    {q:'ソラは何歳？',c:['18歳','28歳','38歳'],a:1},
+    {q:'ソラの夢は？',c:['いつかミュージカルスターになること','演出家になること','カフェを開くこと'],a:0},
+   ],
+   grammar:{title:'because ／ but ／ want to',
+     body:'理由は Because ～（なぜなら～）、逆接は ～, but ～（～だけど～）、願望は I want to ＋動詞（～したい）。この3つで、自分の気持ちを「理由つき」で話せるようになります。',
+     phrases:[["Please introduce yourself.","自己紹介をしてください"],["～ yet","まだ～（否定文で）"],["Here I go!","いきます！"]],
+     pattern:'I want to be ___.',
+     subs:[["I want to be a singer.","歌手になりたいです。"],["I want to be a teacher.","先生になりたいです。"],["I want to be an actor.","俳優になりたいです。"]]},
+   outro:['歌い終わると、一瞬の静けさ。そして──大きな拍手。','マーガレットが立ち上がった。「Welcome to the Lantern Players!」','ソラは正式に劇団員になった。次の目標は、本公演のアンサンブル（コーラス）だ。'],
+  },
+  ]
+};
+
+/* ---------------- 全体ロードマップ（CEFR 準拠） ---------------- */
+const ROADMAP=[
+  {ch:1,cefr:'Pre-A1 → A1',title:'第1章 入団',play:true,
+   story:'横浜の英語劇団に飛び込み、入団オーディションに挑む',
+   cando:'あいさつ・自己紹介・簡単な注文・好き嫌い／できることを言える',
+   grammar:"be動詞, I like, can/can't, Can I have ～?, want to",nhk:'中学生の基礎英語 レベル1',pass:'65〜70点'},
+  {ch:2,cefr:'A1',title:'第2章 アンサンブル',
+   story:'コーラスの一員として初舞台。楽屋で仲間と日常を語る',
+   cando:'毎日の習慣・昨日したことを短い文で話せる',
+   grammar:'一般動詞の現在形・過去形, 頻度の副詞, 時を表す前置詞',nhk:'中学生の基礎英語 レベル1〜2',pass:'70点'},
+  {ch:3,cefr:'A2',title:'第3章 端役デビュー',
+   story:'セリフ付きの小さな役。地方巡業で道に迷い、宿を探す',
+   cando:'道案内・買い物・予定・比較など、身近な用事をこなせる',
+   grammar:'未来（will / be going to）, 比較, 不定詞・動名詞, 助動詞',nhk:'中学生の基礎英語 レベル2／英会話タイムトライアル',pass:'70点'},
+  {ch:4,cefr:'B1',title:'第4章 脇役',
+   story:'主人公の親友役に抜擢。ライバル劇団員との衝突',
+   cando:'経験・意見・理由を筋道立てて話し、話し合いに加われる',
+   grammar:'現在完了, 関係代名詞, 受け身, 仮定法の入り口',nhk:'ラジオ英会話',pass:'75点'},
+  {ch:5,cefr:'B2',title:'第5章 主演',
+   story:'地方公演の主演。プロデューサーと出演条件を交渉する',
+   cando:'交渉・説得・抽象的な話題について自然な速さで議論できる',
+   grammar:'仮定法, 分詞構文, 間接話法, 丁寧さの調整（hedging）',nhk:'ラジオ英会話／ラジオビジネス英語',pass:'80点'},
+  {ch:6,cefr:'C1',title:'最終章 ブロードウェイへ',
+   story:'海外オーディション、そして本場の大舞台へ',
+   cando:'ニュアンス・皮肉・スピーチなど場面に応じて話し方を使い分けられる',
+   grammar:'慣用表現, 強調・倒置, 話し方の硬さの切り替え',nhk:'ラジオビジネス英語／ニュース英語',pass:'85点'},
+];
+const SIDE=[
+  {title:'昼の顔：ビジネス英語の基礎',cefr:'A2 → B1',unlock:'第3章クリアで解放予定',
+   desc:'会社員ソラの一日。電話の取り次ぎ、会議でのひと言、進捗報告、丁寧な依頼と断り。',
+   scenes:['電話を取り次ぐ','会議で意見を言う','上司への進捗報告','依頼する・やんわり断る','取引先とのスモールトーク']},
+  {title:'アドバンスト：AI / IT エンジニア',cefr:'B2 → C1',unlock:'第5章クリアで解放予定',
+   desc:'外資テック企業に転職したソラ。英語で働くエンジニアの定番場面。',
+   scenes:['デイリースタンドアップ','プルリクエストのレビュー','障害のポストモーテム','LLMの評価結果を説明する','技術面接（システム設計）']},
+];
+const RANKS=[[0,'見学者'],[30,'体験入団'],[120,'練習生'],[300,'新人団員'],[520,'正式団員'],[800,'アンサンブル候補']];
+const REVIEW_DAYS=[1,2,4,7,14,30];   // 再演（復習）の間隔
+const LIFE_GOAL=30;                  // 1セリフあたりの音読目標回数（記事：30回以上）
+
+/* ---------------- 保存 ---------------- */
+const KEY='spotlight-english-v1';
+let S=load();
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  return Object.assign({fame:0,days:[],scenes:{},settings:{rate:0.85,selfMode:false,tts:true},seenHelp:false,chapterClear:{}},d||{});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function SP(id){
+  if(!S.scenes[id])S.scenes[id]={step:0,reached:0,cleared:false,best:0,reps:{},weak:{},lineBest:{},review:null,quizDone:false};
+  return S.scenes[id];
+}
+function touchDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);if(S.days.length>400)S.days.shift()}save()}
+function rankOf(f){let r=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(f>=RANKS[i][0]){r=RANKS[i];next=RANKS[i+1]||null}}return{name:r[1],min:r[0],next}}
+function totalReps(){let n=0;for(const k in S.scenes){const r=S.scenes[k].reps;for(const i in r)n+=r[i]}return n}
+function sceneById(id){return CH1.scenes.find(s=>s.id===id)}
+function myLines(sc){return sc.lines.map((l,i)=>Object.assign({i},l)).filter(l=>l.who==='me')}
+function unlocked(idx){return idx===0||SP(CH1.scenes[idx-1].id).cleared}
+function dueReviews(){
+  const t=today();
+  return CH1.scenes.filter(sc=>{const p=SP(sc.id);return p.cleared&&p.review&&p.review.due<=t});
+}
+
+/* ---------------- 音声合成（お手本） ---------------- */
+let VOICES=[],VMAP={};
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  VMAP={};const used=new Set();
+  for(const k of ['M','L','me']){
+    const c=CAST[k];let v=null;
+    for(const p of c.pref){v=VOICES.find(x=>x.name.includes(p)&&!used.has(x.name));if(v)break}
+    if(!v)v=VOICES.find(x=>x.lang.replace('_','-').startsWith(c.lang)&&!used.has(x.name));
+    if(!v)v=VOICES.find(x=>!used.has(x.name))||VOICES[0]||null;
+    if(v){VMAP[k]=v;used.add(v.name)}
+  }
+}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+let playTok=0;
+function speak(text,who,rateMul){
+  return new Promise(res=>{
+    if(!('speechSynthesis' in window)){setTimeout(res,600);return}
+    const c=CAST[who]||CAST.me;const u=new SpeechSynthesisUtterance(text);
+    const v=VMAP[who];if(v){u.voice=v;u.lang=v.lang}else u.lang=c.lang;
+    u.rate=S.settings.rate*(rateMul||1);u.pitch=c.pitch;
+    let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);res()};
+    u.onend=fin;u.onerror=fin;
+    const t=setTimeout(fin,2500+text.length*110/u.rate);
+    speechSynthesis.speak(u);
+  });
+}
+function stopAudio(){playTok++;try{speechSynthesis.cancel()}catch(e){}stopRec()}
+let AC=null;
+function beep(f,d){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;o.type='sine';
+    g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}
+}
+
+/* ---------------- 音声認識と採点 ---------------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const useASR=()=>!!SR&&!S.settings.selfMode;
+let curRec=null;
+function stopRec(){if(curRec){try{curRec.abort()}catch(e){}curRec=null}}
+
+const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is",
+ "that's":"that is","what's":"what is","there's":"there is","where's":"where is","let's":"let us","don't":"do not","doesn't":"does not",
+ "didn't":"did not","can't":"can not","cannot":"can not","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not",
+ "i'll":"i will","you'll":"you will","i've":"i have","i'd":"i would","okay":"ok","o.k.":"ok"};
+const ALIAS={sarah:'sora',sara:'sora',zora:'sora',sorra:'sora',soda:'sora',sorah:'sora',laura:'sora',
+ lio:'leo',leah:'leo',yokahama:'yokohama',osak:'osaka',hi:'hi',hey:'hi',hello:'hello'};
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numWords(n){n=+n;if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'');
+  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+numWords(n%100):'');return String(n)}
+function norm(s){
+  s=String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/\$(\d+)/g,'$1 dollars');
+  s=s.replace(/\d+/g,m=>numWords(m)).replace(/-/g,' ');
+  const out=[];
+  for(let w of s.split(/\s+/)){
+    w=w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'');if(!w)continue;
+    if(CONTR[w]){out.push(...CONTR[w].split(' '));continue}
+    w=w.replace(/'s$/,'').replace(/'/g,'');
+    out.push(ALIAS[w]||w);
+  }
+  return out;
+}
+/* 表示用の単語（句読点付き）と、採点用の単語の対応を作る */
+function displayTokens(text){
+  return text.split(/\s+/).filter(Boolean).map(tok=>({tok,n:norm(tok)}));
+}
+function align(target,heard){
+  const n=target.length,m=heard.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=target[i]===heard[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const ok=new Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(target[i]===heard[j]){ok[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  return{ok,matched:dp[0][0]};
+}
+function scoreText(target,heardStr){
+  const toks=displayTokens(target);const tw=toks.flatMap(t=>t.n);const hw=norm(heardStr);
+  const {ok,matched}=align(tw,hw);
+  const extra=Math.max(0,hw.length-matched);
+  let acc=tw.length?matched/tw.length:0;acc=Math.max(0,acc-Math.min(.15,extra*.03));
+  let k=0;const words=toks.map(t=>{const len=t.n.length;let good=len===0?true:ok.slice(k,k+len).every(Boolean);k+=len;return{w:t.tok,ok:good}});
+  return{acc,words,heard:heardStr};
+}
+function bestScore(target,cands){
+  let best={acc:0,words:displayTokens(target).map(t=>({w:t.tok,ok:false})),heard:''};
+  for(const c of cands){if(!c)continue;const r=scoreText(target,c);if(r.acc>best.acc||(!best.heard&&r.acc===best.acc))best=r}
+  return best;
+}
+/* 1回分の聞き取り。continuous で受けて、1.6秒の無音で終了 */
+function recognize(opt){
+  return new Promise(resolve=>{
+    let rec;try{rec=new SR()}catch(e){resolve({cands:[],error:'init'});return}
+    rec.lang='en-US';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+    const t0=performance.now();let first=null,last=null,finals=[],interim='',error=null,silence=null;
+    const stop=()=>{try{rec.stop()}catch(e){}};
+    rec.onresult=e=>{
+      const now=performance.now();if(first===null)first=now;last=now;
+      finals=[];interim='';
+      for(let i=0;i<e.results.length;i++){const r=e.results[i];
+        if(r.isFinal)finals.push(Array.from(r).map(a=>a.transcript));else interim+=r[0].transcript+' '}
+      const live=(finals.map(f=>f[0]).join(' ')+' '+interim).trim();
+      opt.onLive&&opt.onLive(live);
+      clearTimeout(silence);silence=setTimeout(stop,opt.silence||1600);
+    };
+    rec.onerror=e=>{error=e.error};
+    rec.onend=()=>{
+      clearTimeout(silence);clearTimeout(st);clearTimeout(tt);if(curRec===rec)curRec=null;
+      const tops=finals.map(f=>f[0]);const cands=[];
+      if(finals.length===1)cands.push(...finals[0]);
+      else if(finals.length>1){cands.push(tops.join(' '));
+        finals.forEach((f,i)=>f.slice(1).forEach(a=>{const t=tops.slice();t[i]=a;cands.push(t.join(' '))}))}
+      if(interim.trim())cands.push((tops.join(' ')+' '+interim).trim());
+      resolve({cands,first,last,t0,error});
+    };
+    const st=setTimeout(()=>{if(first===null)stop()},opt.startLimit||8000);
+    const tt=setTimeout(stop,opt.maxTotal||20000);
+    curRec=rec;
+    try{rec.start();opt.onStart&&opt.onStart()}catch(e){resolve({cands:[],error:'start'})}
+  });
+}
+const ERRMSG={'not-allowed':'マイクが許可されていません。ブラウザのアドレスバー横のアイコンからマイクを許可してください。',
+  'service-not-allowed':'このブラウザでは音声認識が使えません。設定で「自己採点モード」に切り替えてください。',
+  'network':'音声認識にはネット接続が必要です（Chromeは音声をGoogleのサーバーで処理します）。',
+  'audio-capture':'マイクが見つかりません。','no-speech':'声が聞こえませんでした。マイクに近づいてもう一度。'};
+
+/* 自己採点（音声認識が使えないとき）：録音→聞き比べ→自分で判定 */
+function selfEval(box,line,opt){
+  return new Promise(resolve=>{
+    let mr=null,chunks=[],url=null;
+    box.innerHTML=`<div class="small muted">自己採点モード：録音して、お手本と聞き比べて判定してください。</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn rec sm" data-a="rec">● 録音</button>
+        <button class="btn sm" data-a="mine" disabled>▶ 自分の声</button>
+        <button class="btn sm" data-a="model">▶ お手本</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" data-s="100">◎ 言えた</button>
+        <button class="btn sm" data-s="75">○ だいたい</button>
+        <button class="btn sm" data-s="40">△ まだ</button>
+      </div>`;
+    const recBtn=box.querySelector('[data-a=rec]'),mine=box.querySelector('[data-a=mine]');
+    recBtn.onclick=async()=>{
+      if(mr&&mr.state==='recording'){mr.stop();return}
+      try{
+        const st=await navigator.mediaDevices.getUserMedia({audio:true});
+        mr=new MediaRecorder(st);chunks=[];
+        mr.ondataavailable=e=>chunks.push(e.data);
+        mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());url&&URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks));
+          mine.disabled=false;recBtn.textContent='● 録り直す';recBtn.classList.remove('on')};
+        mr.start();recBtn.textContent='■ 停止';recBtn.classList.add('on');
+      }catch(e){recBtn.disabled=true;recBtn.textContent='録音不可';}
+    };
+    mine.onclick=()=>{if(url)new Audio(url).play()};
+    box.querySelector('[data-a=model]').onclick=()=>speak(line.en,'me');
+    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+      if(mr&&mr.state==='recording')mr.stop();
+      const sc=+b.dataset.s;resolve({score:sc,acc:sc/100,flu:1,words:displayTokens(line.en).map(t=>({w:t.tok,ok:sc>=75})),heard:'(自己採点)',self:true});
+    });
+  });
+}
+
+/* セリフ1つを聞き取って採点する共通部品
+   mode:'read'（台本を見て音読）| 'perform'（本番：反応の速さも採点）| 'free'（置き換え練習） */
+async function takeLine(box,line,mode,opt){
+  opt=opt||{};
+  if(!useASR())return selfEval(box,line,opt);
+  const startLimit=opt.startLimit||(mode==='perform'?8000:10000);
+  box.innerHTML=`<div class="row"><span class="btn rec sm on" style="pointer-events:none">🎙 聞いています…</span>
+    ${mode==='perform'?'<div class="spacer"></div><div class="small dim" data-r="cd"></div>':''}</div>
+    ${mode==='perform'?'<div class="timer" style="margin-top:6px"><i data-r="tm"></i></div>':''}
+    <div class="live" data-r="live"></div>`;
+  const live=box.querySelector('[data-r=live]'),tm=box.querySelector('[data-r=tm]');
+  let heardAny=false;
+  if(tm){tm.style.transition=`width ${startLimit}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>{tm.style.width='0%'}))}
+  const r=await recognize({startLimit,onLive:t=>{live.textContent=t;if(!heardAny&&tm){heardAny=true;tm.style.transition='none';tm.style.width='100%';tm.style.background='var(--ok)'}}});
+  if(r.error&&r.error!=='no-speech'&&r.error!=='aborted'&&!r.cands.length){
+    return{score:0,acc:0,flu:0,words:displayTokens(line.en).map(t=>({w:t.tok,ok:false})),heard:'',error:r.error};
+  }
+  const b=bestScore(line.en,r.cands);
+  let flu=1;
+  if(mode==='perform'){
+    if(r.first===null)flu=0;
+    else{const lat=(r.first-r.t0)/1000;flu=clamp(1-(lat-2.5)/5,0,1)}
+  }
+  let score=mode==='perform'?Math.round(b.acc*80+flu*20):Math.round(b.acc*100);
+  if(opt.hint)score=Math.max(0,score-20);
+  return{score,acc:b.acc,flu,words:b.words,heard:b.heard,error:r.first===null?'no-speech':null};
+}
+function resultHTML(r,passLine){
+  const cls=r.score>=passLine?'ok':r.score>=passLine-20?'mid':'ng';
+  const err=r.error&&ERRMSG[r.error]?`<div class="warn">${ERRMSG[r.error]}</div>`:'';
+  return `<div class="row"><span class="score ${cls}">${r.score}</span><span class="small dim">点</span>
+    ${r.flu<1&&!r.self&&r.heard?`<span class="small dim">（反応の速さ ${Math.round(r.flu*100)}%）</span>`:''}</div>
+    <div class="wd en">${r.words.map(w=>`<span class="${w.ok?'ok':'ng'}">${esc(w.w)}</span>`).join('')}</div>
+    ${r.heard&&!r.self?`<div class="heard">聞き取り：${esc(r.heard)}</div>`:''}${err}`;
+}
+
+/* ---------------- 画面共通 ---------------- */
+let navTok=0;
+const app=$('#app');
+function go(fn,...a){stopAudio();navTok++;closeModal();window.scrollTo(0,0);fn(...a)}
+const alive=t=>t===navTok;
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function modal(html){const m=$('#modal');m.innerHTML=`<div class="card">${html}</div>`;m.classList.add('show');return m}
+function closeModal(){const m=$('#modal');m.classList.remove('show');m.innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function ava(who,big){const c=CAST[who];return `<div class="ava" style="background:${c.color}">${c.icon}</div>`}
+function stressHTML(line){
+  const st=(line.stress||[]).map(s=>s.toLowerCase());
+  return line.en.split(/(\s+)/).map(tok=>{const core=tok.toLowerCase().replace(/[^a-z'-]/g,'');
+    return st.includes(core)?`<span class="stress">${esc(tok)}</span>`:esc(tok)}).join('');
+}
+function bubble(line,o){
+  o=o||{};const c=CAST[line.who];
+  return `<div class="line ${line.who==='me'?'me':''}" data-li="${line.i!=null?line.i:''}">${ava(line.who)}
+    <div class="bubble"><div class="who">${c.name}${line.emo&&o.emo?` <span class="emo">（${esc(line.emo)}）</span>`:''}</div>
+    ${o.en===false?'':`<div class="en">${o.stress&&line.who==='me'?stressHTML(line):esc(line.en)}</div>`}
+    ${o.ja?`<div class="ja">${esc(line.ja)}</div>`:''}
+    ${o.tip&&line.tip?`<div class="tip">🔊 ${esc(line.tip)}</div>`:''}
+    ${o.extra?o.extra(line):''}</div></div>`;
+}
+
+/* ---------------- ホーム ---------------- */
+function home(){
+  const rk=rankOf(S.fame);const prog=rk.next?clamp((S.fame-rk.min)/(rk.next[0]-rk.min),0,1):1;
+  const due=dueReviews();
+  const nextIdx=CH1.scenes.findIndex(sc=>!SP(sc.id).cleared);
+  const cleared=CH1.scenes.filter(sc=>SP(sc.id).cleared).length;
+  let todayLabel,todayAct;
+  if(due.length){todayLabel=`再演（復習）：${due[0].title}`;todayAct=()=>go(sceneScreen,due[0].id,'review')}
+  else if(nextIdx>=0){const sc=CH1.scenes[nextIdx],p=SP(sc.id);todayLabel=`${p.reached>0?'つづき':'次のシーン'}：${sc.title}`;todayAct=()=>go(sceneScreen,sc.id)}
+  else{todayLabel='第1章クリア！好きなシーンを再演しよう';todayAct=()=>go(sceneScreen,CH1.scenes[4].id,'review')}
+  app.innerHTML=`
+  <div class="top"><div class="title">Spotlight English<small>劇団員ソラのミュージカル物語</small></div><div class="spacer"></div>
+    <button class="btn sm ghost" id="hHelp">遊び方</button><button class="btn sm ghost" id="hSet">設定</button></div>
+  <div class="hero">
+    <div class="rank">ソラの肩書き<b>${rk.name}</b></div>
+    <div style="max-width:320px;margin:8px auto 4px" class="bar"><i style="width:${prog*100}%"></i></div>
+    <div class="small dim">${rk.next?`次の肩書き「${rk.next[1]}」まで あと ${rk.next[0]-S.fame} 拍手`:'第1章の最高ランク！'}</div>
+    <div class="stat" style="justify-content:center;margin-top:10px">
+      <span>拍手 <b>${S.fame}</b></span><span>稽古した日 <b>${S.days.length}</b>日</span><span>音読 <b>${totalReps()}</b>回</span></div>
+    <div style="margin-top:14px"><button class="btn primary big" id="hToday">▶ 今日の稽古</button></div>
+    <div class="small muted" style="margin-top:6px">${esc(todayLabel)}</div>
+  </div>
+  ${!useASR()?`<div class="warn">${SR?'自己採点モードで遊んでいます（設定で変更できます）。':'このブラウザは音声認識に対応していません。<b>パソコンのChrome</b>で開くと自動採点できます。いまは録音して自分で判定する「自己採点モード」で遊べます。'}</div>`:''}
+  ${due.length?`<div class="card"><h3>🔁 今日の再演（復習）</h3>
+    <div class="small muted">忘れかけたころに「思い出す」と記憶に残ります。本番だけをもう一度。</div>
+    ${due.map(sc=>`<div class="scene"><div class="num">↻</div><div class="info"><b>${esc(sc.title)}</b><span class="small dim">${SP(sc.id).review.stage+1}回目の再演</span></div><button class="btn sm primary" data-rv="${sc.id}">再演する</button></div>`).join('')}</div>`:''}
+  <div class="card"><div class="row"><h3 style="margin:0">${CH1.title}</h3><span class="pill">${CH1.cefr}</span><div class="spacer"></div><span class="small dim">${cleared}/${CH1.scenes.length} クリア</span></div>
+    ${CH1.scenes.map((sc,i)=>{const p=SP(sc.id),ul=unlocked(i);const mine=myLines(sc);
+      const life=mine.reduce((a,l)=>a+Math.min(LIFE_GOAL,p.reps[l.i]||0),0)/(mine.length*LIFE_GOAL);
+      return `<div class="scene ${p.cleared?'done':''} ${ul?'':'lock'}">
+        <div class="num">${p.cleared?'★':i+1}</div>
+        <div class="info"><b>${esc(sc.title)} <span class="en dim small">${esc(sc.en)}</span></b>
+          <span class="small dim">${p.cleared?`ベスト ${p.best}点 ${stars(p.best,sc.pass)}`:ul?(p.reached>0?`進行中：${STEPS[p.reached].label}`:`合格ライン ${sc.pass}点`):'前のシーンをクリアすると解放'}</span>
+          ${p.cleared?`<div class="bar" style="height:6px;margin-top:4px" title="音読の熟練度"><i style="width:${life*100}%"></i></div><span class="small dim">熟練度 ${Math.round(life*100)}%（各セリフ${LIFE_GOAL}回で100%）</span>`:''}</div>
+        ${ul?`<button class="btn sm ${p.cleared?'':'primary'}" data-sc="${sc.id}">${p.cleared?'稽古する':p.reached>0?'つづき':'はじめる'}</button>`:''}
+      </div>`}).join('')}
+  </div>
+  <div class="card"><h3>🗺 ミュージカルスターへの道（全体ロードマップ）</h3>
+    <div class="small muted">レベルはヨーロッパ言語共通参照枠 <b>CEFR</b>（英国 Cambridge 英検・IELTS も準拠）に合わせています。各章の「できること（Can-do）」が言えるようになるのがゴールです。</div>
+    ${ROADMAP.map(r=>`<div class="road ${r.play?'play':''}"><div class="row"><b>${r.title}</b><span class="pill ${r.play?'ok':'lock'}">${r.cefr}</span>${r.play?'<span class="pill ok">プレイ可</span>':'<span class="pill lock">制作中</span>'}</div>
+      <div class="small"><span class="muted">物語：</span>${esc(r.story)}<br><span class="muted">Can-do：</span>${esc(r.cando)}<br>
+      <span class="muted">文法：</span>${esc(r.grammar)}<br><span class="muted">目安：</span>${esc(r.nhk)} ／ 合格ライン ${r.pass}</div></div>`).join('')}
+    <div style="margin-top:12px">${SIDE.map(s=>`<div class="road"><div class="row"><b>${s.title}</b><span class="pill lock">${s.cefr}</span><span class="pill lock">${s.unlock}</span></div>
+      <div class="small">${esc(s.desc)}<br><span class="muted">場面：</span>${s.scenes.map(esc).join(' / ')}</div></div>`).join('')}</div>
+  </div>
+  <div class="center small dim">進み具合はこのブラウザに自動保存されます</div>`;
+  $('#hToday').onclick=todayAct;
+  $('#hHelp').onclick=showHelp;$('#hSet').onclick=showSettings;
+  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.sc));
+  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.rv,'review'));
+  if(!S.seenHelp){S.seenHelp=true;save();showHelp()}
+}
+function stars(score,pass){const n=score>=95?3:score>=Math.max(85,pass+10)?2:score>=pass?1:0;return `<span class="stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`}
+
+function showHelp(){
+  const m=modal(`<h3>遊び方 ── 1シーン ＝ 1回の稽古（15〜25分）</h3>
+  <p class="small">ソラになって、セリフを「耳で覚えて、口で言える」ようにするゲームです。<br>NHKラジオ英語講座の効果的な使い方「<b>視聴 → 復習 → テスト</b>」をそのまま稽古の流れにしています。</p>
+  <div class="small">
+  <b class="phase">STEP① 視聴</b>
+  <ul class="tight"><li><b>通しを聞く</b>：台本は見ずに、耳だけで限界まで聞き取る。あらすじクイズで確認。</li>
+  <li><b>シャドーイング</b>：文字なしで、音声を少し遅れて追いかけて声に出す。</li></ul>
+  <b class="phase">STEP② 復習（いちばん大事）</b>
+  <ul class="tight"><li><b>台本チェック</b>：初めて台本を見る。聞き取れなかったセリフに印をつける。</li>
+  <li><b>意味と文法</b>：訳と文法を理解し、自分の文に置き換えて言ってみる。</li>
+  <li><b>なりきり音読</b>：感情を込めて音読・オーバーラッピング。各セリフ3回以上（印をつけたものは5回）。</li></ul>
+  <b class="phase">テスト</b>
+  <ul class="tight"><li><b>本番</b>：台本を覚える時間（60秒）のあと、日本語のきっかけだけを見てセリフを言う。正確さ80%＋反応の速さ20%で採点。合格ラインを超えると次のシーンへ。</li></ul>
+  <b class="phase">再演（復習）</b>
+  <ul class="tight"><li>クリアしたシーンは、1日後・2日後・4日後・1週間後…に「再演」が回ってきます。忘れる前に思い出すことで記憶に残ります。</li></ul>
+  <b>挫折しないためのルール</b>
+  <ul class="tight"><li>途中でやめても大丈夫。続きから再開できます。</li>
+  <li>本番で合格ラインに届かなくても、低かったセリフだけ「撮り直し」できます。</li>
+  <li>ヒントは何度でも使えます（そのセリフは −20点）。</li>
+  <li>難しすぎるときは設定で読み上げ速度を下げましょう。</li></ul>
+  <b>動作環境</b>
+  <ul class="tight"><li>自動採点は <b>パソコン版 Chrome / Edge</b> の音声認識を使います（ネット接続が必要。音声はGoogle/Microsoftのサーバーで処理されます）。</li>
+  <li>ほかのブラウザでは「録音して自分で判定する」自己採点モードになります。</li></ul></div>
+  <div class="center" style="margin-top:10px"><button class="btn primary" id="mClose">はじめる</button></div>`);
+  m.querySelector('#mClose').onclick=closeModal;
+}
+function showSettings(){
+  const st=S.settings;
+  const m=modal(`<h3>設定</h3>
+  <p class="small"><b>お手本の読み上げ速度</b></p>
+  <div class="row">${[[0.7,'ゆっくり'],[0.85,'ふつう（おすすめ）'],[1.0,'ナチュラル']].map(([v,l])=>`<button class="btn sm ${st.rate===v?'primary':''}" data-rate="${v}">${l}</button>`).join('')}</div>
+  <p class="small"><b>採点方法</b></p>
+  <div class="row"><button class="btn sm ${!st.selfMode?'primary':''}" data-self="0" ${SR?'':'disabled'}>自動採点（音声認識）</button>
+    <button class="btn sm ${st.selfMode?'primary':''}" data-self="1">自己採点（録音して判定）</button></div>
+  <p class="small"><b>声のテスト</b></p>
+  <div class="row"><button class="btn sm" data-voice="M">マーガレット</button><button class="btn sm" data-voice="L">レオ</button><button class="btn sm" data-voice="me">ソラ（お手本）</button></div>
+  <div class="small dim" style="margin-top:4px">${VOICES.length?`使用中の音声：${['M','L','me'].map(k=>CAST[k].name+'='+(VMAP[k]?VMAP[k].name:'標準')).join(' / ')}`:'英語の音声が見つかりません。OSに英語音声を追加すると改善します。'}</div>
+  <p class="small"><b>マイクのテスト</b></p>
+  <div class="row"><button class="btn sm" id="mMic">「Hello, my name is Sora.」と言ってみる</button></div>
+  <div id="mMicBox" style="margin-top:6px"></div>
+  <p class="small"><b>データ</b></p>
+  <button class="btn sm" id="mReset">進み具合をリセット</button>
+  <div class="center" style="margin-top:12px"><button class="btn primary" id="mClose">閉じる</button></div>`);
+  m.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{st.rate=+b.dataset.rate;save();showSettings()});
+  m.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st.selfMode=b.dataset.self==='1';save();showSettings()});
+  m.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.voice==='M'?"Hello, I'm Margaret, the director.":b.dataset.voice==='L'?"Hey, I'm Leo. Nice to meet you!":"Hi, I'm Sora.",b.dataset.voice)});
+  m.querySelector('#mMic').onclick=async()=>{const box=m.querySelector('#mMicBox');beep(880);
+    const r=await takeLine(box,{en:'Hello, my name is Sora.',ja:''},'read');box.innerHTML=resultHTML(r,65)};
+  m.querySelector('#mReset').onclick=()=>{if(confirm('本当にリセットしますか？')){try{localStorage.removeItem(KEY)}catch(e){}S=load();save();go(home)}};
+  m.querySelector('#mClose').onclick=()=>{closeModal();go(home)};
+}
+
+/* ---------------- シーン（稽古） ---------------- */
+const STEPS=[
+  {key:'intro',label:'あらすじ',phase:''},
+  {key:'listen',label:'通しを聞く',phase:'STEP① 視聴'},
+  {key:'shadow',label:'シャドーイング',phase:'STEP① 視聴'},
+  {key:'script',label:'台本チェック',phase:'STEP② 復習'},
+  {key:'meaning',label:'意味と文法',phase:'STEP② 復習'},
+  {key:'reading',label:'なりきり音読',phase:'STEP② 復習'},
+  {key:'perform',label:'本番',phase:'テスト'},
+];
+const STEPFN={};
+function sceneScreen(id,mode){
+  const sc=sceneById(id),p=SP(id);
+  if(mode==='review'){renderShell(sc,6,true);STEPFN.perform(sc,true);return}
+  const step=p.cleared?0:p.step;
+  openStep(sc,step);
+}
+function openStep(sc,k){
+  stopAudio();navTok++;window.scrollTo(0,0);
+  const p=SP(sc.id);p.step=k;p.reached=Math.max(p.reached,k);save();
+  renderShell(sc,k,false);STEPFN[STEPS[k].key](sc);
+}
+function nextStep(sc,k){touchDay();openStep(sc,k+1)}
+function renderShell(sc,k,review){
+  const p=SP(sc.id);
+  app.innerHTML=`<div class="top"><button class="btn sm ghost" id="back">← 劇場ロビー</button><div class="spacer"></div>
+    <span class="small dim">${esc(sc.id)} ${esc(sc.title)}</span></div>
+    ${review?`<div class="phase">再演（思い出しの復習）</div>`:`<div class="stepper">${STEPS.map((s,i)=>`<button data-st="${i}" class="${i===k?'cur':''} ${i<=p.reached||p.cleared?'reach':''}" ${i<=p.reached||p.cleared?'':'disabled'}>${i}. ${s.label}</button>`).join('')}</div>
+    <div class="phase">${STEPS[k].phase}</div>`}
+    <div id="stage"></div>`;
+  $('#back').onclick=()=>go(home);
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(!b.disabled)openStep(sc,+b.dataset.st)});
+}
+const stage=()=>$('#stage');
+
+/* 0. あらすじ */
+STEPFN.intro=sc=>{
+  stage().innerHTML=`<div class="card"><h3>${esc(sc.title)} <span class="en dim">${esc(sc.en)}</span></h3>
+    ${sc.intro.map(t=>`<p class="narr">${esc(t)}</p>`).join('')}
+    <div class="small muted" style="margin-top:10px">このシーンのソラのセリフ：<b>${myLines(sc).length}</b>つ ／ 合格ライン <b>${sc.pass}</b>点${sc.final?' ／ <b style="color:var(--gold)">章の最終試験</b>':''}</div>
+    <div class="row" style="margin-top:14px"><div class="spacer"></div><button class="btn primary" id="go">稽古をはじめる →</button></div></div>`;
+  $('#go').onclick=()=>nextStep(sc,0);
+};
+
+/* 1. 通しを聞く（台本なし）＋ あらすじクイズ */
+STEPFN.listen=sc=>{
+  const p=SP(sc.id);let plays=0;const tok=navTok;
+  const whos=[...new Set(sc.lines.map(l=>l.who))];
+  stage().innerHTML=`<div class="card"><h3>台本はまだ見ません。耳だけで聞こう</h3>
+    <div class="small muted">まず話の流れ（誰が・何を）をつかみ、次に細かいところまで聞き取ろうとしてみてください。分からなくてもすぐにあきらめず、耳だけで限界まで。</div>
+    <div class="speakers">${whos.map(w=>`<div class="spk" data-w="${w}">${ava(w)}<div class="small">${CAST[w].name}</div></div>`).join('')}</div>
+    <div class="center"><button class="btn primary" id="play">▶ 通しを聞く</button> <button class="btn" id="stop" disabled>■ 止める</button></div>
+    <div class="center small dim" id="cnt" style="margin-top:6px">聞いた回数：0</div></div>
+    <div class="card quiz" id="quiz" style="display:none"></div>`;
+  const playBtn=$('#play'),stopBtn=$('#stop');
+  playBtn.onclick=async()=>{
+    playBtn.disabled=true;stopBtn.disabled=false;const my=++playTok;
+    for(const l of sc.lines){
+      if(my!==playTok||!alive(tok))break;
+      app.querySelectorAll('.spk').forEach(e=>e.classList.toggle('on',e.dataset.w===l.who));
+      await speak(l.en,l.who);await sleep(350);
+    }
+    app.querySelectorAll('.spk').forEach(e=>e.classList.remove('on'));
+    if(!alive(tok))return;
+    if(my===playTok){plays++;$('#cnt').textContent='聞いた回数：'+plays;showQuiz()}
+    playBtn.disabled=false;stopBtn.disabled=true;playBtn.textContent='▶ もう一度聞く';
+  };
+  stopBtn.onclick=()=>{playTok++;try{speechSynthesis.cancel()}catch(e){};playBtn.disabled=false;stopBtn.disabled=true};
+  if(p.quizDone)showQuiz();
+  function showQuiz(){
+    const q=$('#quiz');if(q.dataset.on)return;q.dataset.on=1;q.style.display='block';
+    let answered=0,correct=0;
+    q.innerHTML=`<h3>あらすじクイズ</h3>${sc.quiz.map((qq,qi)=>`<div style="margin:10px 0"><b>Q${qi+1}. ${esc(qq.q)}</b>
+      ${qq.c.map((c,ci)=>`<button class="btn" data-q="${qi}" data-c="${ci}">${esc(c)}</button>`).join('')}</div>`).join('')}
+      <div id="qres"></div>`;
+    q.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+      const qi=+b.dataset.q,ci=+b.dataset.c,qq=sc.quiz[qi];
+      const grp=q.querySelectorAll(`[data-q="${qi}"]`);if(grp[0].dataset.done)return;
+      if(ci===qq.a){grp.forEach(x=>{x.dataset.done=1;x.disabled=+x.dataset.c!==qq.a});b.classList.add('right');answered++;
+        if(!b.dataset.miss)correct++;}
+      else{b.classList.add('wrong');b.disabled=true;grp.forEach(x=>x.dataset.miss=1)}
+      if(answered===sc.quiz.length)finish();
+    });
+    function finish(){
+      const first=!p.quizDone;p.quizDone=true;if(first&&correct===sc.quiz.length){S.fame+=5;toast('全問正解！ 拍手 +5')}save();
+      $('#qres').innerHTML=`<div class="card" style="background:var(--bg2);margin-top:12px"><b>今の聞こえ方は？</b>
+        <div class="small muted">ちょうどいいのは「台本を見ればほぼ分かるけど、音だけだと難しい」くらい。</div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" data-lv="easy">ほぼ全部聞き取れた</button><button class="btn sm" data-lv="ok">ところどころ分かった</button><button class="btn sm" data-lv="hard">ほとんど分からない</button></div>
+        <div id="lvmsg" class="small" style="margin-top:8px"></div></div>
+        <div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">シャドーイングへ →</button></div>`;
+      q.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
+        const msg={easy:'いいですね！このレベルはテンポよく進めましょう。設定で読み上げを「ナチュラル」にすると、より本番に近くなります。',
+          ok:'ちょうどいいレベルです。この「少し難しい」が一番伸びるところ。',
+          hard:'大丈夫、最初はみんなそうです。設定で読み上げを「ゆっくり」にして、次のシャドーイングでは「字幕をちら見」を使いましょう。'}[b.dataset.lv];
+        $('#lvmsg').textContent=msg;
+        if(b.dataset.lv==='hard'&&S.settings.rate>0.7){S.settings.rate=0.7;save();toast('読み上げを「ゆっくり」にしました')}
+      });
+      $('#nx').onclick=()=>nextStep(sc,1);
+    }
+  }
+};
+
+/* 2. シャドーイング（台本なし） */
+STEPFN.shadow=sc=>{
+  const tok=navTok;let rounds=0,peek=false;
+  stage().innerHTML=`<div class="card"><h3>シャドーイング：聞こえたまま、少し遅れて声に出す</h3>
+    <div class="small muted">文字は見ません。音声のすぐ後ろを影（shadow）のように追いかけて、全員のセリフを声に出します。意味より「音とリズムをまねる」ことに集中。聞くだけより集中が続きます。</div>
+    <div class="row" style="margin-top:10px"><label class="small"><input type="checkbox" id="peek"> 字幕をちら見（難しいときだけ）</label></div>
+    <div id="sh" style="min-height:120px;margin-top:8px"></div>
+    <div class="center"><button class="btn primary" id="play">▶ シャドーイング開始</button> <button class="btn" id="stop" disabled>■ 止める</button></div>
+    <div class="center small dim" id="cnt" style="margin-top:6px">完了：0回（1回以上で次へ）</div>
+    <div class="row" style="margin-top:12px"><div class="spacer"></div><button class="btn primary" id="nx" disabled>台本チェックへ →</button></div></div>`;
+  $('#peek').onchange=e=>{peek=e.target.checked};
+  const playBtn=$('#play'),stopBtn=$('#stop'),sh=$('#sh');
+  playBtn.onclick=async()=>{
+    playBtn.disabled=true;stopBtn.disabled=false;const my=++playTok;
+    for(const [i,l] of sc.lines.entries()){
+      if(my!==playTok||!alive(tok))break;
+      sh.innerHTML=`<div class="speakers" style="padding:6px 0"><div class="spk on">${ava(l.who)}<div class="small">${CAST[l.who].name}</div></div></div>
+        <div class="center en" style="font-size:18px;min-height:28px;${peek?'':'visibility:hidden'}">${esc(l.en)}</div>
+        <div class="center small dim">${i+1} / ${sc.lines.length}</div>`;
+      await speak(l.en,l.who,0.95);
+      await sleep(400+l.en.split(' ').length*180); // 追いかけて言い終わる余裕
+    }
+    if(!alive(tok))return;
+    if(my===playTok){rounds++;$('#cnt').textContent=`完了：${rounds}回（1回以上で次へ）`;$('#nx').disabled=false;sh.innerHTML='<div class="center muted" style="padding:30px 0">おつかれさま！もう1回やると、さらに耳がなじみます。</div>'}
+    playBtn.disabled=false;stopBtn.disabled=true;playBtn.textContent='▶ もう一度';
+  };
+  stopBtn.onclick=()=>{playTok++;try{speechSynthesis.cancel()}catch(e){};playBtn.disabled=false;stopBtn.disabled=true};
+  if(SP(sc.id).reached>2)$('#nx').disabled=false;
+  $('#nx').onclick=()=>nextStep(sc,2);
+};
+
+/* 3. 台本チェック */
+STEPFN.script=sc=>{
+  const p=SP(sc.id);
+  stage().innerHTML=`<div class="card"><h3>台本チェック：ここで初めて台本を見る</h3>
+    <div class="small muted">聞き取れたつもりの音と、実際の台本の違いを確かめましょう。<b>聞き取れなかったソラのセリフ</b>には印をつけてください（音読の回数が増え、重点的に練習できます）。<span class="stress">黄色の語</span>は強く読む語、🔊は音のつながりのヒントです。</div></div>
+    <div class="card" id="lines">${sc.lines.map((l,i)=>bubble(Object.assign({i},l),{tip:true,stress:true,extra:line=>`<div class="row" style="margin-top:4px">
+      <button class="btn sm" data-play="${line.i}">▶</button><button class="btn sm" data-slow="${line.i}">▶ ゆっくり</button>
+      ${line.who==='me'?`<label class="small"><input type="checkbox" data-weak="${line.i}" ${p.weak[line.i]?'checked':''}> 聞き取れなかった</label>`:''}</div>`})).join('')}</div>
+    <div class="row"><button class="btn" id="all">▶ 台本を見ながら通しを聞く</button><div class="spacer"></div><button class="btn primary" id="nx">意味と文法へ →</button></div>`;
+  wirePlay(sc);
+  app.querySelectorAll('[data-weak]').forEach(c=>c.onchange=()=>{p.weak[c.dataset.weak]=c.checked;save()});
+  $('#all').onclick=()=>playAll(sc);
+  $('#nx').onclick=()=>nextStep(sc,3);
+};
+function wirePlay(sc){
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{stopAudio();const l=sc.lines[+b.dataset.play];speak(l.en,l.who)});
+  app.querySelectorAll('[data-slow]').forEach(b=>b.onclick=()=>{stopAudio();const l=sc.lines[+b.dataset.slow];speak(l.en,l.who,0.75)});
+}
+async function playAll(sc){
+  stopAudio();const my=playTok,tok=navTok;
+  for(const [i,l] of sc.lines.entries()){
+    if(my!==playTok||!alive(tok))break;
+    const el=app.querySelector(`[data-li="${i}"] .bubble`);el&&el.classList.add('speaking');el&&el.scrollIntoView({block:'nearest',behavior:'smooth'});
+    await speak(l.en,l.who);el&&el.classList.remove('speaking');await sleep(300);
+  }
+}
+
+/* 4. 意味と文法 ＋ 置き換え練習 */
+STEPFN.meaning=sc=>{
+  const g=sc.grammar,tok=navTok;let done=0;
+  stage().innerHTML=`<div class="card"><h3>訳を確かめよう</h3>
+    ${sc.lines.map((l,i)=>bubble(Object.assign({i},l),{ja:true})).join('')}</div>
+    <div class="card grammar"><h3>📘 今日の文法：${esc(g.title)}</h3><p class="small">${esc(g.body)}</p>
+      <table class="res">${g.phrases.map(([e,j])=>`<tr><td class="en">${esc(e)}</td><td class="small muted">${esc(j)}</td></tr>`).join('')}</table></div>
+    <div class="card"><h3>自分の文を作って言ってみよう</h3>
+      <div class="small muted">型 <span class="en" style="color:var(--gold)">${esc(g.pattern)}</span> を使って、下の文を声に出します。自分のことに置き換えて言ってみるのが一番効きます（1つ以上で次へ）。</div>
+      <div class="subs" style="margin-top:8px">${g.subs.map(([e,j],i)=>`<div style="margin:8px 0"><div class="row"><button class="btn sm" data-sp="${i}">▶</button><span class="en" style="font-size:17px">${esc(e)}</span><span class="small dim">${esc(j)}</span><div class="spacer"></div><button class="btn sm rec" data-say="${i}">🎙 言う</button></div><div data-box="${i}" style="margin-top:4px"></div></div>`).join('')}</div></div>
+    <div class="row"><div class="spacer"></div><button class="btn primary" id="nx" ${SP(sc.id).reached>4?'':'disabled'}>なりきり音読へ →</button></div>`;
+  app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{stopAudio();speak(g.subs[+b.dataset.sp][0],'me')});
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{
+    stopAudio();const i=+b.dataset.say,box=app.querySelector(`[data-box="${i}"]`);b.disabled=true;beep(880);
+    const r=await takeLine(box,{en:g.subs[i][0],ja:g.subs[i][1]},'free');if(!alive(tok))return;
+    box.innerHTML=resultHTML(r,60);b.disabled=false;
+    if(r.score>=50){done++;$('#nx').disabled=false}
+  });
+  $('#nx').onclick=()=>nextStep(sc,4);
+};
+
+/* 5. なりきり音読（オーバーラッピング＋採点つき音読） */
+function needReps(p,i){return p.weak[i]?5:3}
+STEPFN.reading=sc=>{
+  const p=SP(sc.id),tok=navTok;p.sess=p.sess||{};
+  const mine=myLines(sc);
+  const ctx=i=>{const prev=sc.lines[i-1];return prev&&prev.who!=='me'?prev:null};
+  stage().innerHTML=`<div class="card"><h3>なりきり音読：ソラになりきって、感情を込めて</h3>
+    <div class="small muted">登場人物になりきって読むと、似た場面でフレーズが自然に出てくるようになります。<br>
+    <b>オーバーラッピング</b>＝お手本と同時に、台本を見ながら重ねて読む（自己申告で1回）。<b>🎙 音読</b>＝1人で読んで採点（50点以上で1回）。<br>
+    各セリフ <b>3回</b>（印をつけたセリフは <b>5回</b>）で本番へ進めます。プロは1つの台本を30回以上読み込みます。</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="olAll">▶ 全セリフをまとめてオーバーラッピング</button></div></div>
+    <div id="rl">${mine.map(l=>{const c=ctx(l.i);return `<div class="card" data-card="${l.i}">
+      ${c?`<div class="small dim" style="margin-bottom:-4px">${CAST[c.who].name}：<span class="en">${esc(c.en)}</span></div>`:''}
+      ${bubble(l,{ja:true,tip:true,stress:true,emo:true})}
+      <div class="row"><button class="btn sm" data-ol="${l.i}">▶ オーバーラッピング</button><button class="btn sm rec" data-rd="${l.i}">🎙 音読して採点</button>
+        <div class="spacer"></div><span class="reps" data-rp="${l.i}"></span></div>
+      <div data-rbox="${l.i}" style="margin-top:6px"></div></div>`}).join('')}</div>
+    <div class="card center"><div id="need" class="small muted"></div>
+      <button class="btn primary big" id="nx" style="margin-top:8px">本番へ →</button></div>`;
+  const refresh=()=>{
+    let ok=true;
+    mine.forEach(l=>{const s=p.sess[l.i]||0,need=needReps(p,l.i);if(s<need)ok=false;
+      const el=app.querySelector(`[data-rp="${l.i}"]`);
+      el.innerHTML=`今回 <b>${Math.min(s,need)}/${need}</b>　<span class="dots">${'●'.repeat(Math.min(s,need))}${'○'.repeat(Math.max(0,need-s))}</span><br><span class="dim">通算 ${p.reps[l.i]||0}/${LIFE_GOAL}回</span>`});
+    const nx=$('#nx');nx.disabled=!ok&&!(p.reached>5);
+    $('#need').textContent=ok?'準備OK！台本を覚える時間のあと、本番が始まります。':'すべてのセリフの回数を満たすと本番に進めます。';
+  };
+  const addRep=i=>{p.sess[i]=(p.sess[i]||0)+1;p.reps[i]=(p.reps[i]||0)+1;save();refresh()};
+  app.querySelectorAll('[data-ol]').forEach(b=>b.onclick=async()=>{
+    stopAudio();const i=+b.dataset.ol,el=app.querySelector(`[data-card="${i}"] .line.me .bubble`);
+    el.classList.add('speaking');await speak(sc.lines[i].en,'me');el.classList.remove('speaking');
+    if(alive(tok))addRep(i);
+  });
+  $('#olAll').onclick=async()=>{
+    stopAudio();const my=playTok;
+    for(const l of mine){if(my!==playTok||!alive(tok))break;
+      const card=app.querySelector(`[data-card="${l.i}"]`);card.scrollIntoView({block:'center',behavior:'smooth'});
+      const el=card.querySelector('.line.me .bubble');el.classList.add('speaking');
+      await speak(l.en,'me');el.classList.remove('speaking');if(my===playTok&&alive(tok))addRep(l.i);await sleep(700);}
+  };
+  app.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{
+    stopAudio();const i=+b.dataset.rd,box=app.querySelector(`[data-rbox="${i}"]`);
+    app.querySelectorAll('[data-rd]').forEach(x=>x.disabled=true);beep(880);
+    const r=await takeLine(box,sc.lines[i],'read');if(!alive(tok))return;
+    app.querySelectorAll('[data-rd]').forEach(x=>x.disabled=false);
+    box.innerHTML=resultHTML(r,50)+(r.score>=50?'':'<div class="small dim">赤い語に注意して、▶で聞き直してからもう一度。</div>');
+    if(r.score>=50)addRep(i);
+  });
+  refresh();
+  $('#nx').onclick=()=>{p.sess={};save();nextStep(sc,5)};
+};
+
+/* 6. 本番（テスト）。review=true は再演 */
+STEPFN.perform=(sc,review)=>{
+  const tok=navTok,p=SP(sc.id),mine=myLines(sc);
+  const memSec=review?0:60;
+  // 台本を覚える時間
+  stage().innerHTML=`<div class="card"><h3>${review?'再演：思い出せるかな？':'本番前：台本を覚える時間'}</h3>
+    ${review?`<div class="small muted">前回の稽古から時間が経ちました。台本は見ずに、日本語のきっかけだけで言ってみましょう。忘れていたら、いったんロビーに戻って稽古し直してもOK。</div>`:
+    `<div class="small muted">台本を見られるのはあと <b id="memT">${memSec}</b> 秒。本番では日本語のきっかけしか出ません。</div>
+     <div class="timer" style="margin-top:6px"><i id="memBar" style="background:var(--gold)"></i></div>
+     ${mine.map(l=>bubble(l,{ja:true,stress:true})).join('')}`}
+    <div class="center" style="margin-top:12px"><button class="btn primary big" id="start">${review?'再演スタート':'覚えた！本番スタート'}</button></div></div>`;
+  let timer=null;
+  if(!review){
+    const bar=$('#memBar');bar.style.transition=`width ${memSec}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));
+    let left=memSec;timer=setInterval(()=>{if(!alive(tok)){clearInterval(timer);return}left--;const t=$('#memT');if(t)t.textContent=left;if(left<=0){clearInterval(timer);run()}},1000);
+  }
+  $('#start').onclick=()=>{clearInterval(timer);run()};
+  const res={};
+  async function run(){
+    if(!alive(tok))return;
+    stage().innerHTML=`<div class="card" style="text-align:center;padding:30px"><div class="applause">🎭</div><div class="big-num" id="cd">3</div><div class="muted">幕が上がります…</div></div>`;
+    for(let n=3;n>=1;n--){if(!alive(tok))return;$('#cd').textContent=n;beep(520,.1);await sleep(800)}
+    stage().innerHTML=`<div class="card" id="perf"></div>`;
+    const perf=$('#perf');
+    for(const [i,l] of sc.lines.entries()){
+      if(!alive(tok))return;
+      if(l.who!=='me'){
+        perf.insertAdjacentHTML('beforeend',bubble(Object.assign({i},l),{}));
+        const b=perf.lastElementChild.querySelector('.bubble');b.classList.add('speaking');b.scrollIntoView({block:'center',behavior:'smooth'});
+        await speak(l.en,l.who);b.classList.remove('speaking');await sleep(250);continue;
+      }
+      await performLine(perf,Object.assign({i},l),false);
+    }
+    if(alive(tok))showResult();
+  }
+  async function performLine(perf,l,retake){
+    perf.insertAdjacentHTML('beforeend',`<div class="line me">${ava('me')}<div class="bubble" style="width:85%">
+      <div class="who">ソラ${l.emo?` <span class="emo">（${esc(l.emo)}）</span>`:''}${retake?' <span class="pill">撮り直し</span>':''}</div>
+      <div class="ja" style="font-size:16px;color:var(--text)">${esc(l.ja)}</div>
+      <div class="row" style="margin-top:4px"><button class="btn sm ghost" data-hint>💡 ヒント（−20点）</button><span class="small en" data-ht style="color:var(--gold)"></span></div>
+      <div data-box style="margin-top:4px"></div></div></div>`);
+    const node=perf.lastElementChild,box=node.querySelector('[data-box]');let hint=false;
+    node.scrollIntoView({block:'center',behavior:'smooth'});
+    node.querySelector('[data-hint]').onclick=e=>{hint=true;e.target.disabled=true;const w=l.en.split(' ');
+      node.querySelector('[data-ht]').textContent=w.slice(0,Math.max(1,Math.ceil(w.length*0.4))).join(' ')+' …'};
+    await sleep(300);beep(880);
+    const r=await takeLine(box,l,'perform',{hint:false,startLimit:8000});
+    if(hint)r.score=Math.max(0,r.score-20);
+    if(!alive(tok))return;
+    node.querySelector('[data-hint]').disabled=true;
+    box.innerHTML=resultHTML(r,sc.pass);
+    p.reps[l.i]=(p.reps[l.i]||0)+1;
+    if(!res[l.i]||r.score>res[l.i].score)res[l.i]=r;
+    p.lineBest[l.i]=Math.max(p.lineBest[l.i]||0,r.score);save();
+    if(r.error&&ERRMSG[r.error]&&r.error!=='no-speech'){await waitClick(box,'続ける')}
+    else await sleep(r.self?200:1400);
+  }
+  function waitClick(box,label){return new Promise(res=>{box.insertAdjacentHTML('beforeend',`<button class="btn sm" style="margin-top:6px">${label}</button>`);box.lastElementChild.onclick=res})}
+  function showResult(){
+    const scores=mine.map(l=>res[l.i]?res[l.i].score:0);
+    const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+    const pass=avg>=sc.pass;const low=mine.filter(l=>(res[l.i]?res[l.i].score:0)<sc.pass);
+    stage().innerHTML=`<div class="card center">
+      ${pass?'<div class="applause">👏👏👏</div>':'<div class="applause">🎭</div>'}
+      <div class="muted">${review?'再演':'本番'}の結果</div><div class="big-num">${avg}<span style="font-size:20px">点</span></div>
+      <div>${stars(avg,sc.pass)}</div><div class="small muted">合格ライン ${sc.pass}点</div>
+      <div style="margin-top:8px;font-size:17px">${pass?(avg>=90?'ブラボー！客席が総立ちです！':'合格！あたたかい拍手が起きました。'):'あと少し！低かったセリフだけ撮り直せます。'}</div></div>
+    <div class="card"><h3>セリフごとの点数</h3><table class="res">${mine.map(l=>{const r=res[l.i];const s=r?r.score:0;
+      return `<tr><td><div class="small muted">${esc(l.ja)}</div><div class="wd en">${(r?r.words:[]).map(w=>`<span class="${w.ok?'ok':'ng'}">${esc(w.w)}</span>`).join('')}</div></td>
+      <td class="s" style="color:${s>=sc.pass?'var(--ok)':s>=sc.pass-20?'var(--mid)':'var(--ng)'}">${s}</td></tr>`}).join('')}</table></div>
+    <div class="row" style="justify-content:center">
+      ${!pass||low.length?`<button class="btn ${pass?'':'primary'}" id="retake" ${low.length?'':'disabled'}>NGのセリフだけ撮り直す（${low.length}）</button>`:''}
+      ${!review?`<button class="btn" id="back5">なりきり音読に戻る</button>`:''}
+      <button class="btn" id="again">${review?'もう一度再演':'最初から本番'}</button>
+      ${pass?`<button class="btn primary" id="ok">${review?'ロビーへ':'カーテンコールへ →'}</button>`:''}</div>`;
+    const rt=$('#retake');if(rt)rt.onclick=async()=>{
+      stage().innerHTML=`<div class="card" id="perf"><div class="small muted">撮り直し：前後の相手のセリフも流れます。</div></div>`;const perf=$('#perf');
+      for(const l of low){if(!alive(tok))return;const prev=sc.lines[l.i-1];
+        if(prev&&prev.who!=='me'){perf.insertAdjacentHTML('beforeend',bubble(Object.assign({i:l.i-1},prev),{}));await speak(prev.en,prev.who);await sleep(200)}
+        await performLine(perf,l,true)}
+      if(alive(tok))showResult();
+    };
+    const b5=$('#back5');if(b5)b5.onclick=()=>openStep(sc,5);
+    $('#again').onclick=()=>{if(review)go(sceneScreen,sc.id,'review');else openStep(sc,6)};
+    const ok=$('#ok');if(ok)ok.onclick=()=>review?finishReview(sc,avg):curtainCall(sc,avg);
+  }
+};
+
+function finishReview(sc,avg){
+  const p=SP(sc.id);touchDay();
+  const st=Math.min((p.review?p.review.stage:0)+1,REVIEW_DAYS.length-1);
+  p.review={stage:st,due:addDays(today(),REVIEW_DAYS[st])};p.best=Math.max(p.best,avg);
+  const gain=10+Math.round(avg/10);S.fame+=gain;save();
+  toast(`再演成功！ 拍手 +${gain}（次の再演：${REVIEW_DAYS[st]}日後）`);
+  go(home);
+}
+function curtainCall(sc,avg){
+  const p=SP(sc.id);const first=!p.cleared;touchDay();
+  const gain=(first?40:10)+Math.max(0,avg-sc.pass)+(avg>=90?20:0);
+  p.cleared=true;p.best=Math.max(p.best,avg);p.step=0;
+  if(first||!p.review)p.review={stage:0,due:addDays(today(),REVIEW_DAYS[0])};
+  S.fame+=gain;save();
+  const idx=CH1.scenes.indexOf(sc),next=CH1.scenes[idx+1];
+  const chapterDone=sc.final&&!S.chapterClear[1];if(chapterDone){S.chapterClear[1]=today();S.fame+=100;save()}
+  app.innerHTML=`<div class="top"><div class="spacer"></div><span class="small dim">${esc(sc.id)} ${esc(sc.title)}</span></div>
+  <div class="hero" style="padding:28px 50px">
+    <div class="applause">👏🌹👏</div><h2 style="color:var(--gold)">カーテンコール</h2>
+    <div class="big-num" style="margin-top:6px">${avg}<span style="font-size:20px">点</span></div><div>${stars(avg,sc.pass)}</div>
+    <div class="muted" style="margin-top:6px">拍手 +${gain}${chapterDone?' ／ 章クリアボーナス +100':''}</div></div>
+  <div class="card">${sc.outro.map(t=>`<p class="narr">${esc(t)}</p>`).join('')}</div>
+  ${chapterDone?`<div class="card" style="border-color:var(--gold)"><h3>🎉 第1章クリア！ ソラは正式な劇団員になった</h3>
+    <p class="small">あなたは CEFR <b>A1</b> の「できること」──あいさつ・自己紹介・簡単な注文・好き嫌いやできることを言う──を英語で通しました。</p>
+    <p class="small">ここからが本当の稽古です。クリアしたシーンは「再演」として1日後・2日後・4日後…に回ってきます。<b>各セリフ通算30回</b>を目指して、毎日15分だけ続けましょう。第2章「アンサンブル」は制作中です。</p></div>`:''}
+  <div class="card"><h3>📅 次の再演（復習）</h3><div class="small">このシーンは <b>${REVIEW_DAYS[p.review.stage]}日後</b>（${p.review.due}）に再演が回ってきます。記憶は「忘れかけたころに思い出す」と定着します。できれば2日以内にもう一度、口に出してみましょう。</div></div>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="lobby">劇場ロビーへ</button>
+    ${next?`<button class="btn primary big" id="next">次のシーン「${esc(next.title)}」へ →</button>`:''}</div>`;
+  $('#lobby').onclick=()=>go(home);
+  const n=$('#next');if(n)n.onclick=()=>go(sceneScreen,next.id);
+}
+
+/* ---------------- 起動 ---------------- */
+go(home);
+</script>
+</body>
+</html>
