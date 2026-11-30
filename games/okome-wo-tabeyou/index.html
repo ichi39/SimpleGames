@@ -244,7 +244,6 @@ textarea{width:100%;height:80px;font:12px monospace;border:2px solid var(--ink);
       <div id="jbub" hidden></div>
     </div>
     <div id="buffs"></div>
-    <button id="springBtn" class="btn primary" hidden>準備ができたら 春を迎える</button>
     <div id="komeha">
       <div class="lbl"><span id="khName">新潟の米派率</span><span id="khPct">0%</span></div>
       <div class="bar"><i id="khBar"></i></div>
@@ -261,7 +260,6 @@ textarea{width:100%;height:80px;font:12px monospace;border:2px solid var(--ink);
     </nav>
     <div id="panel">
       <div class="tab on" id="tab-shop">
-        <p class="note" id="shopNote" style="background:#fff1c4;border:2px solid var(--ink);border-radius:6px;padding:8px 10px" hidden>いまは田んぼの仕事で手がいっぱい。施設や強化は、冬に「来年の計画」として買えます。</p>
         <div class="buyn"><button data-n="1" class="on">×1</button><button data-n="10">×10</button><button data-n="100">×100</button></div>
         <h2 class="sec">強化</h2>
         <div id="upgs"></div>
@@ -474,9 +472,9 @@ const JII_TIERS=[
  ['じいちゃん、米になる','じいちゃんと米の区別が、ついに誰にもつかなくなった。じいちゃんは「そうか」とだけ言った。']
 ];
 const UPG=[];
-MENU.forEach((m,i)=>UPG.push({id:'m_'+m.id,kind:'menu',name:m.name,cost:m.cost,spr:'d_'+m.id,desc:m.desc,eff:i<2?'腹ごしらえ：作業の力 ×2':'腹ごしらえ：収穫 ×1.2',vis:()=>S.allTotal>=m.cost*.4}));
-COOK.forEach(c=>UPG.push({id:'c_'+c.id,kind:'cook',name:c.name,cost:c.cost,spr:c.spr,desc:c.desc,eff:'収穫 +'+Math.round(c.mult*100)+'%',mult:c.mult,vis:()=>S.allTotal>=c.cost*.4}));
-BLD.forEach(b=>TIERS.forEach((t,ti)=>UPG.push({id:'t_'+b.id+'_'+ti,kind:'tier',bld:b.id,tier:ti,name:b.id==='jii'?JII_TIERS[ti][0]:t.n.replace('{b}',b.short),cost:b.cost*t.c,spr:b.id==='jii'?'b_jii':b.spr,desc:b.id==='jii'?JII_TIERS[ti][1]:t.d.replace('{b}',b.short),eff:b.name+'の力 ×2',vis:()=>(S.b[b.id]||0)>=t.req})));
+MENU.forEach((m,i)=>UPG.push({id:'m_'+m.id,kind:'menu',name:m.name,cost:m.cost,spr:'d_'+m.id,desc:m.desc,eff:i<2?'タップの力 ×2':'タップの力 ×2 ＋ 毎秒生産の1%ぶん上乗せ',vis:()=>S.runTotal>=m.cost*.4}));
+COOK.forEach(c=>UPG.push({id:'c_'+c.id,kind:'cook',name:c.name,cost:c.cost,spr:c.spr,desc:c.desc,eff:'すべての生産 +'+Math.round(c.mult*100)+'%',mult:c.mult,vis:()=>S.runTotal>=c.cost*.4}));
+BLD.forEach(b=>TIERS.forEach((t,ti)=>UPG.push({id:'t_'+b.id+'_'+ti,kind:'tier',bld:b.id,tier:ti,name:b.id==='jii'?JII_TIERS[ti][0]:t.n.replace('{b}',b.short),cost:b.cost*t.c,spr:b.id==='jii'?'b_jii':b.spr,desc:b.id==='jii'?JII_TIERS[ti][1]:t.d.replace('{b}',b.short),eff:b.name+'の生産 ×2',vis:()=>(S.b[b.id]||0)>=t.req})));
 UPG.push({id:'g_1',kind:'gold',name:'稲穂のささやき',cost:7.7e6,spr:'gold',desc:'風に耳をすますと、どこで穂が光ったかわかる気がする。',eff:'秋の黄金の稲穂が1.5倍出やすくなる',vis:()=>S.goldClicks>=3});
 UPG.push({id:'g_2',kind:'gold',name:'稲穂の大合唱',cost:7.7e9,spr:'gold',desc:'田んぼじゅうの稲穂が、そろってさわさわ鳴った。',eff:'黄金の稲穂の効果が2倍長く続く',vis:()=>S.goldClicks>=7});
 const UPG_BY={};UPG.forEach(u=>UPG_BY[u.id]=u);
@@ -734,17 +732,14 @@ const NEWS=[
 
 /* ---------- 実績・伝承 ---------- */
 const ACH=[
- {id:'tap1',name:'はじめの一歩',desc:'はじめて田んぼをタップした。',t:()=>S.taps>=1},
+ {id:'tap1',name:'はじめの一粒',desc:'はじめて米をタップした。',t:()=>S.taps>=1},
  {id:'tap1k',name:'指が米派',desc:'1,000回タップした。',t:()=>S.taps>=1000},
  {id:'tap10k',name:'腱鞘炎の予感',desc:'10,000回タップした。',t:()=>S.taps>=10000},
  {id:'rapid',name:'連打の鬼',desc:'1秒間に12回タップした。',t:()=>false},
- {id:'cpsgo',name:'一年で一石',desc:'一年で1石(大人ひとりの一年分)の米がとれた。',t:()=>S.best>=6.5e6},
- {id:'cpskoku',name:'一年で一万石',desc:'一年で1万石。米の量だけなら大名だ。',t:()=>S.best>=6.5e10},
- {id:'cpsdome',name:'一年でドーム',desc:'一年で東京ドーム1杯ぶんの米がとれた。',t:()=>S.best>=4.3e13},
- {id:'cpsjapan',name:'日本の一年を超えて',desc:'一年の収穫が、日本の年間生産量を超えた。',t:()=>S.best>=3e14},
- {id:'plant',name:'田植え名人',desc:'1,000区画に苗を植えた。',t:()=>(S.planted||0)>=1000},
- {id:'weed',name:'草取り名人',desc:'雑草を300本抜いた。',t:()=>(S.weeds||0)>=300},
- {id:'kari',name:'稲刈りの鬼',desc:'1,000区画を刈った。',t:()=>(S.cutCount||0)>=1000},
+ {id:'cpsgo',name:'一秒一合',desc:'毎秒の生産が1合(約6,500粒)に届いた。',t:()=>cpsNow()>=6500},
+ {id:'cpskoku',name:'一秒一石',desc:'毎秒、大人ひとりの一年分の米が生まれる。',t:()=>cpsNow()>=6.5e6},
+ {id:'cpsdome',name:'毎秒ドーム',desc:'毎秒、東京ドーム1杯ぶんの米。',t:()=>cpsNow()>=4.3e13},
+ {id:'cpsjapan',name:'一秒で日本の一年',desc:'毎秒の生産が、日本の年間生産量を超えた。',t:()=>cpsNow()>=3e14},
  {id:'b100',name:'村ができた',desc:'施設を合計100個もった。',t:()=>bldTotal()>=100},
  {id:'b500',name:'国ができた',desc:'施設を合計500個もった。',t:()=>bldTotal()>=500},
  {id:'b1000',name:'星ができた',desc:'施設を合計1,000個もった。',t:()=>bldTotal()>=1000},
@@ -755,10 +750,10 @@ const ACH=[
  {id:'gold77',name:'稲穂長者',desc:'黄金の稲穂を77回拾った。',t:()=>S.goldClicks>=77},
  {id:'menuAll',name:'献立帳コンプリート',desc:'すべての献立をそろえた。',t:()=>MENU.every(m=>S.dex.includes('m_'+m.id))},
  {id:'cookAll',name:'炊き方の達人',desc:'炊き方をすべて身につけた。',t:()=>COOK.every(c=>S.dex.includes('c_'+c.id))},
- {id:'yr2',name:'二年目の春',desc:'はじめての収穫祭をむかえた。',t:()=>S.year>=2},
+ {id:'yr2',name:'二年目の春',desc:'はじめて収穫祭をひらいた。',t:()=>S.year>=2},
  {id:'yr5',name:'五年目の春',desc:'5年目をむかえた。',t:()=>S.year>=5},
  {id:'yr10',name:'十年目の春',desc:'10年目をむかえた。じいちゃんは何も覚えていない。',t:()=>S.year>=10},
- {id:'fast',name:'一年で日本一',desc:'一年で1兆粒の米がとれた。',t:()=>S.best>=1e12},
+ {id:'fast',name:'一年で日本一',desc:'ひとつの年のうちに、日本を完全に米派にした。',t:()=>S.runTotal>=1e12},
  {id:'typhoon',name:'台風一過',desc:'台風から田んぼを守りきった。',t:()=>false},
  {id:'variety',name:'品種の目利き',desc:'すべての品種を育てた。',t:()=>VARIETIES.every(v=>S.grown.includes(v.id))},
  {id:'age88',name:'米寿',desc:'じいちゃんが88歳になった。米という字は八十八。',t:()=>(S.jiiAge||81)>=88},
@@ -769,26 +764,24 @@ const ACH=[
  {id:'story',name:'おかわりは自由です',desc:'物語の最後まで見届けた。',t:()=>S.story.includes('e11')}
 ];
 const PERKS=[
- {id:'p_click',name:'浸種の記憶',cost:1,desc:'作業の力（田植え・草取り・稲刈り）が2倍になる。',fl:'種籾は田植えの前に水に浸して目を覚まさせる。これを浸種という。'},
- {id:'p_start',name:'苗の持ち越し',cost:3,desc:'春のはじめから、田んぼの4分の1が植わっている。',fl:'苗はふつう、育苗箱で育ててから田んぼに植える。'},
- {id:'p_haru',name:'早苗の勢い',cost:5,desc:'弟子の田植えが2倍速くなる。',fl:'植えたばかりの苗は、驚くほどの速さで背を伸ばす。'},
+ {id:'p_click',name:'浸種の記憶',cost:1,desc:'タップするたび、毎秒生産の1%ぶんも手に入る。',fl:'種籾は田植えの前に水に浸して目を覚まさせる。これを浸種という。'},
+ {id:'p_start',name:'苗の持ち越し',cost:3,desc:'春のはじめから、田んぼ10枚・弟子5人つき。',fl:'苗はふつう、育苗箱で育ててから田んぼに植える。'},
+ {id:'p_haru',name:'早苗の勢い',cost:5,desc:'春のあいだ、すべての生産が3倍になる。',fl:'植えたばかりの苗は、驚くほどの速さで背を伸ばす。'},
  {id:'p_gold',name:'黄金の稲穂の伝説',cost:10,desc:'秋の黄金の稲穂が1.5倍出やすく、長く残る。',fl:'穂が光る田んぼは豊作になる、と誰かのじいちゃんが言っていた。'},
  {id:'p_cheap',name:'新米のご祝儀',cost:20,desc:'施設の価格が10%安くなる。',fl:'「新米です、よろしくお願いします」で、だいたい値引きしてもらえる。'},
- {id:'p_mochi',name:'一升餅',cost:44,desc:'作業の力が3倍になる。',fl:'一升餅を背負った1歳児は、だいたい泣く。'},
- {id:'p_88',name:'八十八の手間',cost:88,desc:'収穫が2倍になる。',fl:'米という字は「八十八」と書く。'},
- {id:'p_ach',name:'実績の口伝',cost:150,desc:'実績1つあたりの収穫ボーナスが1%→2%に。',fl:'話を盛るのも、伝承のうち。'}
+ {id:'p_mochi',name:'一升餅',cost:44,desc:'タップの力が5倍になる。',fl:'一升餅を背負った1歳児は、だいたい泣く。'},
+ {id:'p_88',name:'八十八の手間',cost:88,desc:'すべての生産が2倍になる。',fl:'米という字は「八十八」と書く。'},
+ {id:'p_ach',name:'実績の口伝',cost:150,desc:'実績1つあたりの生産ボーナスが1%→2%に。',fl:'話を盛るのも、伝承のうち。'}
 ];
 
 /* ---------- 季節と品種 ---------- */
-const SEASON_LEN=50; // 春・夏・秋はそれぞれ50秒（プレイ時間）。冬は「春を迎える」を押すまで
+const SEASON_LEN=150; // 1季節 = 2分30秒（プレイ時間）。冬が終わると収穫祭
 const SEED_DIV=1e6,SEED_BONUS=.03;
-const COLS=8,ROWS=4,NPLOT=COLS*ROWS,FX0=32,FY0=56,FCW=15,FCH=11;
-const PLANT_TAPS=4,HARVEST_TAPS=3,BASE_CAP=3000,YEAR_K=250;
 const SEASONS=[
- {id:'haru',name:'春',sub:'田植え',eff:'田んぼをタップして苗を植えよう',col:'#ffd0dc',toast:'田植えの季節。新潟の田植えは5月ごろ。水を張った田んぼに、苗をまっすぐ植えていこう。'},
- {id:'natsu',name:'夏',sub:'草取り',eff:'生えてきた雑草をタップして抜こう・台風に注意',col:'#c8ecb0',toast:'夏。稲がぐんぐん育つ。そのぶん雑草も伸びる。抜かないと、稲の栄養を取られてしまう。'},
- {id:'aki',name:'秋',sub:'稲刈り',eff:'田んぼをタップして稲を刈ろう・黄金の稲穂が実る',col:'#ffe08a',toast:'実りの秋。稲刈りは9月から10月。穂が重くなって垂れてきたら、刈りどき。'},
- {id:'fuyu',name:'冬',sub:'来年の計画',eff:'お店で施設や強化を買って、来年の準備をしよう',col:'#dbe8ff',toast:'冬。新潟は雪に包まれ、田んぼはひと休み。炊きたてを味わいながら、来年の計画を立てよう。'}
+ {id:'haru',name:'春',sub:'田植え',eff:'施設が10%安い・雪どけ水で生産×1.5',col:'#ffd0dc',toast:'田植えの季節。新潟の田植えは5月ごろ。水を張った田んぼに、苗がまっすぐ並んでいく。'},
+ {id:'natsu',name:'夏',sub:'日差し',eff:'生産×1.5・台風に注意',col:'#c8ecb0',toast:'夏。7月ごろには田んぼの水をいったん抜いて土を乾かす「中干し」で、稲の根を強くする。'},
+ {id:'aki',name:'秋',sub:'実り',eff:'生産×1.5・黄金の稲穂が実る',col:'#ffe08a',toast:'実りの秋。稲刈りは9月から10月。穂が重くなって垂れてきたら、刈りどき。'},
+ {id:'fuyu',name:'冬',sub:'雪',eff:'施設の生産×0.7・タップ×3',col:'#dbe8ff',toast:'冬。新潟は雪に包まれ、田んぼはひと休み。寒い日ほど炊きたてがうまい。冬が終われば、収穫祭。'}
 ];
 const SEASON_FACTS=[
  ['田植えの前に、種籾を塩水に入れて、沈んだ重い籾だけを選ぶ。これを「塩水選」という。','苗はふつう、育苗箱で20〜30日ほど育ててから田んぼに植える。','田植えの前に、水を張った田んぼの土を細かく砕いて平らにならす作業を「代かき」という。'],
@@ -797,18 +790,18 @@ const SEASON_FACTS=[
  ['新潟の冬は雪が多い。山に積もった雪は春から夏にかけてゆっくりとけ、田んぼの水になる。','冬の寒い時期に仕込む日本酒の「寒造り」は、雑菌が少なく、発酵をじっくり進められる。','冬の田んぼでは、稲の切り株を土にすき込んで、次の年の土づくりをする。']
 ];
 const VARIETIES=[
- {id:'koshi',name:'コシヒカリ',year:1,eff:'収穫 ×1.2',desc:'1956年に名づけられた品種。粘りと甘みが強く、日本でいちばん多く作られている。「越の国に光り輝く」という願いがこめられている。'},
- {id:'mochi',name:'こがねもち',year:2,eff:'作業の力 ×3、収穫 ×0.8',desc:'新潟を代表する もち米の品種。でんぷんがほぼアミロペクチンだけでできていて、ついてお餅にすると、よく伸びてなめらか。'},
- {id:'sake',name:'五百万石',year:2,eff:'収穫 ×1.6、作業の力 ×0.5',desc:'新潟で生まれた酒米。県の米の生産量が五百万石を超えたことを記念して名づけられた。粒の中心の「心白」が大きく、酒造りに向く。'},
+ {id:'koshi',name:'コシヒカリ',year:1,eff:'すべての生産 ×1.2',desc:'1956年に名づけられた品種。粘りと甘みが強く、日本でいちばん多く作られている。「越の国に光り輝く」という願いがこめられている。'},
+ {id:'mochi',name:'こがねもち',year:2,eff:'タップ ×5、施設の生産 ×0.8',desc:'新潟を代表する もち米の品種。でんぷんがほぼアミロペクチンだけでできていて、ついてお餅にすると、よく伸びてなめらか。'},
+ {id:'sake',name:'五百万石',year:2,eff:'施設の生産 ×1.6、タップ ×0.5',desc:'新潟で生まれた酒米。県の米の生産量が五百万石を超えたことを記念して名づけられた。粒の中心の「心白」が大きく、酒造りに向く。'},
  {id:'sasa',name:'ササニシキ',year:3,eff:'秋の黄金の稲穂が1.5倍出やすく、効果が1.5倍長い',desc:'宮城県生まれの品種。粘りが控えめで、あっさりとした味わい。寿司の酢飯にも好まれてきた。'},
- {id:'kodai',name:'古代米（黒米）',year:4,eff:'丈夫で、雑草が半分しか生えない',desc:'玄米の表面に紫黒色の色素をもつ米。白米に少し混ぜて炊くと、ごはんがほんのり紫色に染まる。'},
- {id:'yume',name:'ゆめぴりか',year:5,eff:'刈り残しても8割とれる（ふつうは半分）',desc:'北海道生まれの品種。寒い土地でもおいしく育つよう改良され、強い甘みと粘りが特長。「ピリカ」はアイヌ語で「美しい」。'}
+ {id:'kodai',name:'古代米（黒米）',year:4,eff:'季節の良い効果が2倍（稲穂も出やすい）',desc:'玄米の表面に紫黒色の色素をもつ米。白米に少し混ぜて炊くと、ごはんがほんのり紫色に染まる。'},
+ {id:'yume',name:'ゆめぴりか',year:5,eff:'冬でも施設の生産が落ちない',desc:'北海道生まれの品種。寒い土地でもおいしく育つよう改良され、強い甘みと粘りが特長。「ピリカ」はアイヌ語で「美しい」。'}
 ];
 
 /* =====================================================================
    状態
    ===================================================================== */
-function fresh(){return {v:1,v2:true,field:newField(),best:0,planted:0,weeds:0,cutCount:0,jiiAge:81,_warned:false,runTime:0,variety:'koshi',grown:['koshi'],typhoonAt:SEASON_LEN+10+Math.random()*25,typhoonDone:false,_season:0,grains:0,runTotal:0,allTotal:0,taps:0,b:{},u:[],units:[],words:[],story:[],ach:[],dex:[],seeds:0,seedsSpent:0,perks:[],year:1,goldClicks:0,news:0,last:Date.now(),sound:true,buyN:1,started:false,lastDish:null}}
+function fresh(){return {v:1,jiiAge:81,_warned:false,runTime:0,variety:'koshi',grown:['koshi'],typhoonAt:SEASON_LEN+20+Math.random()*80,typhoonDone:false,_season:0,grains:0,runTotal:0,allTotal:0,taps:0,b:{},u:[],units:[],words:[],story:[],ach:[],dex:[],seeds:0,seedsSpent:0,perks:[],year:1,goldClicks:0,news:0,last:Date.now(),sound:true,buyN:1,started:false,lastDish:null}}
 let S=fresh();
 const has=id=>S.u.includes(id);
 const perk=id=>S.perks.includes(id);
@@ -821,32 +814,37 @@ function bldMult(id){let m=1;for(let t=0;t<TIERS.length;t++)if(has('t_'+id+'_'+t
 function globalMult(){
   let m=(1+SEED_BONUS*S.seeds)*(1+(perk('p_ach')?.02:.01)*S.ach.length);
   COOK.forEach(c=>{if(has('c_'+c.id))m*=1+c.mult});
-  MENU.forEach((x,i)=>{if(i>=2&&has('m_'+x.id))m*=1.2});
   if(perk('p_88'))m*=2;
   m*=1+.05*nenki();
-  m*=({koshi:1.2,mochi:.8,sake:1.6}[S.variety]||1);
+  if(perk('p_haru')&&seasonIdx()===0)m*=3;
+  m*=seasonMult()*({koshi:1.2,mochi:.8,sake:1.6}[S.variety]||1);
   return m;
 }
 const seasonIdx=()=>Math.min(3,Math.floor(S.runTime/SEASON_LEN));
-function newField(){const f=[];for(let i=0;i<NPLOT;i++)f.push({p:0,w:0,h:1,c:0});return f}
-function workPower(){
-  let m=1;MENU.forEach((x,i)=>{if(i<2&&has('m_'+x.id))m*=2});
-  if(perk('p_click'))m*=2;if(perk('p_mochi'))m*=3;
-  return m*({mochi:3,sake:.5}[S.variety]||1)*buffMult('fever');
+function seasonMult(){
+  const i=seasonIdx(),k=S.variety==='kodai'?2:1;
+  if(i===0)return 1+.5*k;
+  if(i<3)return 1+.5*k;
+  return S.variety==='yume'?1:.7;
 }
-function yearCap(){let s=BASE_CAP;BLD.forEach(b=>s+=bldCps(b)*YEAR_K);return s*globalMult()}
-function plotYield(i,late){const f=S.field[i];return yearCap()/NPLOT*Math.min(1,f.p)*f.h*buffMult('harvest')*(late?(S.variety==='yume'?.8:.5):1)}
-function expectYield(){let t=0;for(let i=0;i<NPLOT;i++){const f=S.field[i];if(!f.c)t+=yearCap()/NPLOT*Math.min(1,f.p)*f.h}return t}
-function autoPlantRate(){return .02*(S.b.jii||0)*bldMult('jii')*(perk('p_haru')?2:1)}
-function autoCutRate(){return .03*(S.b.combine||0)*bldMult('combine')}
 function bldCps(b){return (S.b[b.id]||0)*b.cps*bldMult(b.id)}
+function cpsBase(){let s=0;BLD.forEach(b=>s+=bldCps(b));return s*globalMult()}
+function cpsNow(){return cpsBase()*buffMult('harvest')*buffMult('typhoon')*buffMult('clear')}
+function clickValue(){
+  let m=1,pct=0;
+  MENU.forEach((x,i)=>{if(has('m_'+x.id)){m*=2;if(i>=2)pct+=.01}});
+  if(perk('p_click'))pct+=.01;
+  if(perk('p_mochi'))m*=5;
+  const tm=(seasonIdx()===3?3:1)*({mochi:5,sake:.5}[S.variety]||1);
+  return (m+cpsNow()*pct)*buffMult('fever')*tm;
+}
 function bldCost(b,n){
-  const o=S.b[b.id]||0,base=b.cost*(perk('p_cheap')?.9:1);
+  const o=S.b[b.id]||0,base=b.cost*(perk('p_cheap')?.9:1)*(seasonIdx()===0?(S.variety==='kodai'?.8:.9):1);
   return base*Math.pow(1.14,o)*(Math.pow(1.14,n)-1)/.14;
 }
 function addGrains(n){S.grains+=n;S.runTotal+=n;S.allTotal+=n}
 function phaseInfo(){
-  const L=Math.log10(Math.max(1,S.allTotal));
+  const L=Math.log10(Math.max(1,S.runTotal));
   for(let i=0;i<PH.length;i++)if(L<PH[i].b)return {i,pct:clamp((L-PH[i].a)/(PH[i].b-PH[i].a),0,1)};
   return {i:4,pct:1};
 }
@@ -855,8 +853,6 @@ function seedsGain(){return Math.max(1,Math.floor(Math.cbrt(S.runTotal/SEED_DIV)
 
 /* ---------- セーブ ---------- */
 function migrate(){
-  if(!S.v2){S.v2=true;S.field=newField();S.runTime=0;S.runTotal=0;S._season=0;S.typhoonAt=SEASON_LEN+10+Math.random()*25;S.typhoonDone=false;S.best=S.best||0}
-  if(!S.field||S.field.length!==NPLOT)S.field=newField();
   if(!S.jiiAge||S.jiiAge<81)S.jiiAge=80+S.year;
   S.ach=S.ach.filter(id=>ACH.some(a=>a.id===id));
   if(S.perks.includes('p_offline')){S.perks=S.perks.filter(p=>p!=='p_offline');S.seedsSpent=Math.max(0,S.seedsSpent-5)}
@@ -1021,8 +1017,6 @@ function drawStage(){
     if(ag>=100){ctx.fillStyle='#ffffff';ctx.fillRect(13,92,4,2);ctx.fillRect(14,94,2,2);ctx.fillStyle='#3a2618';ctx.fillRect(12,92,1,2);ctx.fillRect(17,92,1,2);ctx.fillRect(13,94,1,2);ctx.fillRect(16,94,1,2);ctx.fillRect(14,96,2,1)}
     if(ag>=90){ctx.fillStyle='#6e4422';ctx.fillRect(22,92,1,12);ctx.fillRect(21,91,2,1)}
     if($('#jbub').hidden){const z=(frame%120)/120;ctx.globalAlpha=1-z;ctx.fillStyle='#3a2618';const zx=22+Math.round(z*6),zy=80-Math.round(z*12);ctx.fillRect(zx,zy,3,1);ctx.fillRect(zx+1,zy+1,1,1);ctx.fillRect(zx,zy+2,3,1);ctx.globalAlpha=1}}
-  const winter=!S.started||seasonIdx()===3;
-  if(!winter){drawField();drawSeason();drawParts();return}
   if(S.lastDish&&SPR[S.lastDish]){ctx.drawImage(SPR[S.lastDish],122,74,32,32)}
   // 湯気（後ろ）
   if(Math.random()<.22)spawnSteam(H);
@@ -1037,36 +1031,9 @@ function drawStage(){
   steam=steam.filter(s=>{s.life++;if(s.life>s.max)return false;s.y-=.28;const x=Math.round(s.x+Math.sin(s.ph+s.life*.05)*3);const a=Math.sin(Math.PI*s.life/s.max)*.55;ctx.globalAlpha=a;ctx.fillStyle='#ffffff';if(s.sz===2){ctx.fillRect(x,Math.round(s.y),2,2)}else{ctx.fillRect(x,Math.round(s.y)-1,1,3);ctx.fillRect(x-1,Math.round(s.y),3,1)}ctx.globalAlpha=1;return true});
   // 季節の演出
   drawSeason();
-  drawParts();
+  // 飛び散る米粒
+  parts=parts.filter(p=>{p.vy+=.12;p.x+=p.vx;p.y+=p.vy;p.life++;if(p.y>118||p.life>90)return false;ctx.fillStyle='#3a2618';ctx.fillRect(Math.round(p.x)-1,Math.round(p.y),4,2);ctx.fillRect(Math.round(p.x),Math.round(p.y)-1,2,4);ctx.fillStyle='#fffdf6';ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2);return true});
 }
-function drawParts(){
-  parts=parts.filter(p=>{p.vy+=.12;p.x+=p.vx;p.y+=p.vy;p.life++;if(p.y>118||p.life>90)return false;ctx.fillStyle='#3a2618';ctx.fillRect(Math.round(p.x)-1,Math.round(p.y),4,2);ctx.fillRect(Math.round(p.x),Math.round(p.y)-1,2,4);ctx.fillStyle=p.col||'#fffdf6';ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2);return true});
-}
-
-function plotXY(i){return [FX0+(i%COLS)*FCW,FY0+Math.floor(i/COLS)*FCH]}
-function targetPlot(kind){for(let i=0;i<NPLOT;i++){const f=S.field[i];if(kind==='plant'&&f.p<1)return i;if(kind==='cut'&&!f.c&&f.p>0)return i}return -1}
-function drawField(){
-  const si=seasonIdx(),F=S.field;
-  ctx.fillStyle='#6e4a2a';ctx.fillRect(FX0-1,FY0-1,COLS*FCW+1,ROWS*FCH+1);
-  const tgt=si===0?targetPlot('plant'):si===2?targetPlot('cut'):-1;
-  for(let i=0;i<NPLOT;i++){
-    const [x,y]=plotXY(i),f=F[i];
-    if(si<2){ctx.fillStyle='#6fb6d8';ctx.fillRect(x,y,FCW-1,FCH-1);ctx.fillStyle='#a8dcf2';ctx.fillRect(x+1,y+1,FCW-4,1);if((i+Math.floor(frame/30))%5===0)ctx.fillRect(x+3,y+5,3,1)}
-    else{ctx.fillStyle=f.c?'#b08a50':'#a07a44';ctx.fillRect(x,y,FCW-1,FCH-1)}
-    const n=Math.round(Math.min(1,f.p)*6);
-    for(let k=0;k<n;k++){
-      const px=x+2+(k%3)*4,py=y+(k<3?4:8);
-      if(si===0){ctx.fillStyle='#5cbf42';ctx.fillRect(px,py-2,1,3);ctx.fillStyle='#8fe06a';ctx.fillRect(px+1,py-3,1,2)}
-      else if(si===1){const hc=f.h>.75?'#3f9a34':f.h>.5?'#7a9a34':'#a89a40';ctx.fillStyle=hc;ctx.fillRect(px,py-5,1,6);ctx.fillRect(px-1,py-3,1,3);ctx.fillRect(px+1,py-4,1,4);ctx.fillStyle=f.h>.75?'#5ab845':'#b8b050';ctx.fillRect(px+1,py-6,1,2)}
-      else if(!f.c){ctx.fillStyle='#8a7a2a';ctx.fillRect(px,py-4,1,5);ctx.fillStyle='#e8b83a';ctx.fillRect(px+1,py-5,2,2);ctx.fillStyle='#c8902a';ctx.fillRect(px+2,py-3,1,2)}
-      else{ctx.fillStyle='#d8b878';ctx.fillRect(px,py,2,1)}
-    }
-    if(si===2&&f.c&&f.p>0){ctx.fillStyle='#e0b050';ctx.fillRect(x+9,y+2,3,5);ctx.fillStyle='#8a6a30';ctx.fillRect(x+9,y+4,3,1)}
-    if(f.w){const wx=x+8,wy=y+1,wg=(frame>>3)%2;ctx.fillStyle='#3a2618';ctx.fillRect(wx-1,wy+2,6,6);ctx.fillStyle='#6aa020';ctx.fillRect(wx,wy+3+wg,1,4);ctx.fillRect(wx+2,wy+2,1,5);ctx.fillRect(wx+4,wy+3-wg,1,4);ctx.fillStyle='#9ad040';ctx.fillRect(wx+1,wy+4,1,2);ctx.fillRect(wx+3,wy+4,1,2);ctx.fillStyle='#e8d040';ctx.fillRect(wx+2,wy+1,1,1)}
-    if(i===tgt&&(frame>>4)%2){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(x,y,FCW-1,1);ctx.fillRect(x,y+FCH-2,FCW-1,1);ctx.fillRect(x,y,1,FCH-1);ctx.fillRect(x+FCW-2,y,1,FCH-1)}
-  }
-}
-function burst(x,y,col,n){for(let k=0;k<n;k++)parts.push({x,y,vx:rand(-1,1),vy:rand(-2,-.8),life:0,col})}
 
 let amb=[];
 function drawSeason(){
@@ -1173,15 +1140,15 @@ function refreshShop(){
     el.querySelector('.nm').textContent=b.name;
     el.querySelector('.cs').textContent=(n>1?'×'+n+'　':'')+fmt(cost)+'粒';
     el.querySelector('.own').textContent=own;
-    const each=b.cps*YEAR_K*bldMult(b.id)*globalMult();
-    el.querySelector('.pr').textContent='1つで 1年の収穫 +'+fmtD(each)+'粒'+(b.id==='jii'?'・田植えを手伝う':b.id==='combine'?'・稲刈りを手伝う':'')+(own?'　/　合計 +'+fmtD(each*own)+'粒':'');
-    el.classList.toggle('poor',S.grains<cost||!shopOpen());
+    const each=b.cps*bldMult(b.id)*globalMult();
+    el.querySelector('.pr').textContent='1つで毎秒 '+fmtD(each)+'粒'+(own?'　/　合計 毎秒 '+fmtD(each*own)+'粒':'');
+    el.classList.toggle('poor',S.grains<cost);
   });
   const vis=UPG.filter(u=>!has(u.id)&&u.vis()).sort((a,b)=>a.cost-b.cost);
   const key=vis.map(u=>u.id).join(',');
   if(key!==upgKey){
     upgKey=key;const box=$('#upgs');box.innerHTML='';
-    if(!vis.length)box.innerHTML='<p class="note">いまは強化できるものがありません。米がとれると、新しい献立や炊き方が見つかります。</p>';
+    if(!vis.length)box.innerHTML='<p class="note">いまは強化できるものがありません。米を増やすと、新しい献立や炊き方が見つかります。</p>';
     vis.slice(0,12).forEach(u=>{
       const el=document.createElement('button');el.className='upg';el.dataset.id=u.id;
       const kn={menu:'献立',cook:'炊き方',tier:'施設',gold:'稲穂'}[u.kind];
@@ -1191,19 +1158,17 @@ function refreshShop(){
       box.appendChild(el);
     });
   }
-  document.querySelectorAll('.upg').forEach(el=>el.classList.toggle('poor',S.grains<UPG_BY[el.dataset.id].cost||!shopOpen()));
-  const sn=$('#shopNote');if(sn)sn.hidden=shopOpen();
+  document.querySelectorAll('.upg').forEach(el=>el.classList.toggle('poor',S.grains<UPG_BY[el.dataset.id].cost));
 }
-const shopOpen=()=>!S.started||seasonIdx()===3;
 function buyBld(id){
   const b=BLD.find(x=>x.id===id),cost=bldCost(b,S.buyN);
-  if(S.grains<cost||!shopOpen())return;
+  if(S.grains<cost)return;
   S.grains-=cost;const first=!(S.b[id]);S.b[id]=(S.b[id]||0)+S.buyN;snd('buy');
   if(first)toast(b.name+' がやってきた','<span style="font-size:12px">'+b.desc+'</span>');
   refreshShop();
 }
 function buyUpg(id){
-  const u=UPG_BY[id];if(!u||has(id)||S.grains<u.cost||!shopOpen())return;
+  const u=UPG_BY[id];if(!u||has(id)||S.grains<u.cost)return;
   S.grains-=u.cost;S.u.push(id);snd('buy');
   if(u.kind==='menu'||u.kind==='cook'){
     if(!S.dex.includes(id)){S.dex.push(id);markNew('menu')}
@@ -1227,9 +1192,9 @@ function addBuff(id,name,mult,sec,raw){if(!raw){if(has('g_2'))sec*=2;if(S.variet
 function clickGold(){
   if(!goldEl)return;removeGold();S.goldClicks++;snd('gold');
   const r=Math.random();
-  if(r<.5){addBuff('harvest','大豊作',3,15);toast('大豊作！','しばらく、刈った稲の実りが3倍になる。','gold');floatText('大豊作！',50,40,true)}
-  else if(r<.8){const g=Math.max(13,yearCap()*.05);addGrains(g);toast('おかわり！','+'+fmt(g)+'粒。茶碗が勝手に差し出された。','gold');floatText('+'+fmt(g),50,40,true)}
-  else{addBuff('fever','稲刈りフィーバー',10,8);toast('稲刈りフィーバー！','しばらく作業の力が10倍。鎌が見えない速さ。','gold');floatText('フィーバー！',50,40,true)}
+  if(r<.5){addBuff('harvest','大豊作',3,30);toast('大豊作！','しばらく生産が3倍になる。田んぼが金色に光っている。','gold');floatText('大豊作！',50,40,true)}
+  else if(r<.8){const g=Math.max(13,Math.min(S.grains*.1,cpsNow()*60));addGrains(g);toast('おかわり！','+'+fmt(g)+'粒。茶碗が勝手に差し出された。','gold');floatText('+'+fmt(g),50,40,true)}
+  else{addBuff('fever','炊きたてフィーバー',30,10);toast('炊きたてフィーバー！','しばらくタップの力が30倍。湯気で前が見えない。','gold');floatText('フィーバー！',50,40,true)}
   goldNext=performance.now()+goldInterval();
 }
 
@@ -1243,14 +1208,14 @@ function jiiTick(t){
 }
 
 /* ---- 台風 ---- */
-let typhoon=null,weedT=2;
+let typhoon=null;
 function startTyphoon(){
-  S.typhoonDone=true;typhoon={taps:0,need:Math.max(10,30-2*nenki()),until:performance.now()+15000};
-  toast('台風接近！','田んぼを'+typhoon.need+'回タップして、稲を守ろう。','gold');snd('gold');
+  S.typhoonDone=true;typhoon={taps:0,need:Math.max(10,30-2*nenki()),until:performance.now()+20000};
+  addBuff('typhoon','台風',.5,20,true);toast('台風接近！','ごはんを'+typhoon.need+'回タップして、田んぼを守ろう。','gold');snd('gold');
 }
 function tapTyphoon(){
   if(!typhoon)return;typhoon.taps++;
-  if(typhoon.taps>=typhoon.need){typhoon=null;S.field.forEach(f=>{if(f.p>0)f.h=Math.min(1.2,f.h+.1)});toast('台風一過！','田んぼを守りきった。雨をたっぷり浴びて、稲が元気になった（実り+10%）。','gold');jiiSay('ようやった。稲もありがとうと言うとる。');snd('fanfare');unlockAch('typhoon')}
+  if(typhoon.taps>=typhoon.need){typhoon=null;buffs=buffs.filter(b=>b.id!=='typhoon');addBuff('clear','台風一過',3,60,true);toast('台風一過！','田んぼを守りきった。しばらく生産が3倍。','gold');jiiSay('ようやった。稲もありがとうと言うとる。');snd('fanfare');unlockAch('typhoon')}
 }
 
 /* ---- タップ ---- */
@@ -1259,32 +1224,20 @@ function floatText(t,xp,yp,big){
   const el=document.createElement('div');el.className='float'+(big?' big':'');el.textContent=t;el.style.left=xp+'%';el.style.top=yp+'%';
   const fx=$('#fx');fx.appendChild(el);if(fx.children.length>30)fx.firstChild.remove();setTimeout(()=>el.remove(),1000);
 }
-function stageXY(ev){const r=$('#stage').getBoundingClientRect();return [(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100]}
-function plantWork(amt){
-  while(amt>0){const i=targetPlot('plant');if(i<0)return;const f=S.field[i],need=1-f.p,d=Math.min(need,amt);f.p+=d;amt-=d;
-    if(f.p>=1){f.p=1;S.planted=(S.planted||0)+1;const [x,y]=plotXY(i);burst(x+6,y+4,'#8fe06a',3)}}
-}
-function cutWork(amt,show){
-  while(amt>0){const i=targetPlot('cut');if(i<0)return;const f=S.field[i];f.cw=(f.cw||0)+amt;
-    if(f.cw<1)return;amt=f.cw-1;f.c=1;f.cw=0;S.cutCount=(S.cutCount||0)+1;
-    const g=plotYield(i);addGrains(g);const [x,y]=plotXY(i);burst(x+6,y+3,'#ffe27a',4);
-    if(show)floatText('+'+fmt(g),(x+6)/1.6,(y-2)/1.2)}
-}
 function onTap(ev){
   if(ev.button>0)return;
-  const [xp,yp]=stageXY(ev),sx=xp*1.6,sy=yp*1.2;
-  S.taps++;snd('tap');
-  {const now2=performance.now();if(sx>=5&&sx<=25&&sy>=76&&sy<=106&&now2>jiiTapT){jiiTapT=now2+2500;jiiSay(Math.random()<.4?pick(JII_SEASON[seasonIdx()]):pick(JII_LINES))}}
+  const r=$('#stage').getBoundingClientRect();
+  const xp=(ev.clientX-r.left)/r.width*100,yp=(ev.clientY-r.top)/r.height*100;
+  const v=clickValue();addGrains(v);S.taps++;squash=1;snd('tap');tapTyphoon();
+  {const sx=xp*1.6,sy=yp*1.2,now2=performance.now();if(sx>=5&&sx<=25&&sy>=76&&sy<=106&&now2>jiiTapT){jiiTapT=now2+2500;jiiSay(Math.random()<.4?pick(JII_SEASON[seasonIdx()]):pick(JII_LINES))}}
+  floatText('+'+(v<10?fmtD(v):fmt(v)),xp,yp);
+  const H=MORI[moriLevel()][1];
+  const np=parts.length>60?1:3+Math.floor(Math.random()*3);
+  for(let i=0;i<np;i++){const x=BOWL_X+rand(-18,18);parts.push({x,y:moundTop(x,H)+2,vx:rand(-1.4,1.4),vy:rand(-2.6,-1.2),life:0})}
+  for(let i=0;i<2;i++)spawnSteam(H);
   const now=performance.now();tapTimes.push(now);tapTimes=tapTimes.filter(t=>now-t<1000);
   if(tapTimes.length>=12)unlockAch('rapid');
-  if(!S.started)return;
-  const si=seasonIdx();
-  if(typhoon){tapTyphoon();floatText('守れ！',xp,yp);return}
-  if(si===0){const before=targetPlot('plant');plantWork(workPower()/PLANT_TAPS);if(before>=0&&Math.random()<.4){const [x,y]=plotXY(before);burst(x+6,y+4,'#bfe8ff',1)}if(targetPlot('plant')!==before&&before>=0)floatText('植えた！',xp,yp)}
-  else if(si===1){let best=-1,bd=1e9;S.field.forEach((f,i)=>{if(!f.w)return;const [x,y]=plotXY(i);const d=(x+10-sx)**2+(y+5-sy)**2;if(d<bd){bd=d;best=i}});
-    if(best>=0&&bd<26*26){S.field[best].w=0;S.weeds=(S.weeds||0)+1;const [x,y]=plotXY(best);burst(x+10,y+4,'#6aa020',4);floatText('草取り！',xp,yp)}}
-  else if(si===2){cutWork(workPower()/HARVEST_TAPS,true)}
-  else{squash=1;const H=MORI[moriLevel()][1];for(let i=0;i<3;i++){const x=BOWL_X+rand(-18,18);parts.push({x,y:moundTop(x,H)+2,vx:rand(-1.4,1.4),vy:rand(-2.6,-1.2),life:0})}for(let i=0;i<2;i++)spawnSteam(H);if(Math.random()<.25)floatText(pick(['おいしい','ふっくら','あまい','つやつや','もう一杯']),xp,yp)}
+  if(!S.units.includes('tsubu'))checkUnits();
 }
 
 /* ---- ティッカー ---- */
@@ -1346,24 +1299,24 @@ function renderAch(){
 function renderSeed(){
   const el=$('#tab-seed'),avail=S.seeds-S.seedsSpent;
   el.innerHTML=`<h2 class="sec">種籾と収穫祭</h2>
-  <p class="note">1年は春（田植え）・夏（草取り）・秋（稲刈り）・冬（来年の計画）。稲刈りが終わると収穫祭になり、その年にとれた米の量に応じて<b>種籾</b>が手に入ります。種籾1粒につき、すべての収穫がずっと<b>+${Math.round(SEED_BONUS*100)}%</b>（1粒の籾が千粒の米になるように）。施設・強化・図鑑・実績は年をまたいで残ります。</p>
+  <p class="note">1年は春・夏・秋・冬。冬が終わると収穫祭になり、施設も強化もリセットされて新しい春が始まります。そのかわり、その年にとれた米の量に応じて<b>種籾</b>が手に入り、種籾1粒につき、すべての生産がずっと<b>+${Math.round(SEED_BONUS*100)}%</b>になります（1粒の籾が千粒の米になるように）。単位図鑑・献立帳・実績・物語はそのまま残ります。</p>
   <div class="seedbox">
     <div class="row"><span>いま</span><b>${S.year}年目・${SEASONS[seasonIdx()].name}</b></div>
-    <div class="row"><span>持っている種籾</span><b>${fmt(S.seeds)}粒（収穫 ×${fmtX(1+SEED_BONUS*S.seeds)}）</b></div>
+    <div class="row"><span>持っている種籾</span><b>${fmt(S.seeds)}粒（生産 ×${fmtX(1+SEED_BONUS*S.seeds)}）</b></div>
     <div class="row"><span>伝承に使える種籾</span><b>${fmt(avail)}粒</b></div>
     <div class="row"><span>今年の収穫祭でもらえそうな種籾</span><b style="color:var(--shu)">+${fmt(seedsGain())}粒</b></div>
   </div>
   <h2 class="sec">じいちゃん</h2>
   <div class="jiibox" style="margin:0 0 14px"><b>じいちゃん、${S.jiiAge||81}歳（年季 ${nenki()}年）</b>
-  <p style="font-size:13px">新しい春のたびに1歳ずつ年をとる。年季1年ごとに、弟子の力（収穫と田植えの手伝い）+50%・すべての収穫+5%。天気を読んで台風を前もって知らせ、年季が増えるほど少ないタップで台風を守れる（いまは${Math.max(10,30-2*nenki())}回）。秋は黄金の稲穂を見つけて教えてくれ、稲穂も長く残る。ステージのじいちゃんをタップすると、話してくれる。</p>
-  <small>いまの効果：弟子の力 ×${fmtX(1+.5*nenki())}、すべての収穫 ×${(1+.05*nenki()).toFixed(2)}</small></div>
+  <p style="font-size:13px">収穫祭のたびに1歳ずつ年をとり、リセットされない。年季1年ごとに、弟子の生産+50%・すべての生産+5%。天気を読んで台風を前もって知らせ、年季が増えるほど少ないタップで台風を守れる（いまは${Math.max(10,30-2*nenki())}回）。秋は黄金の稲穂を見つけて教えてくれ、稲穂も長く残る。ステージのじいちゃんをタップすると、話してくれる。</p>
+  <small>いまの効果：弟子の生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}</small></div>
   <h2 class="sec">品種</h2>
-  <p class="note">2年目からは、春を迎えるときに品種を選べます。今年の品種：<b>${VARIETIES.find(v=>v.id===S.variety).name}</b>（${VARIETIES.find(v=>v.id===S.variety).eff}）</p>
+  <p class="note">2年目からは、収穫祭のあと年のはじめに品種を選べます。今年の品種：<b>${VARIETIES.find(v=>v.id===S.variety).name}</b>（${VARIETIES.find(v=>v.id===S.variety).eff}）</p>
   <div class="cards">${VARIETIES.map(v=>`<div class="card ${S.year>=v.year?'':'locked'}"><div><div class="nm">${S.year>=v.year?v.name:'？？？'}${S.grown.includes(v.id)?' <small style="color:var(--ine)">育てた</small>':''}</div><div class="ds">${S.year>=v.year?'<b>'+v.eff+'</b><br>'+v.desc:v.year+'年目から選べる。'}</div></div></div>`).join('')}</div>
   <h2 class="sec">季節</h2>
-  <p class="note">${SEASONS.map(x=>'<b>'+x.name+'・'+x.sub+'</b>：'+x.eff).join('<br>')}<br>春は植えた区画の数、夏は雑草の少なさ、秋は刈り取りの速さで、その年の収穫が決まります。弟子は田植えを、コンバインは稲刈りを手伝ってくれます。夏には一度、台風がやってきます（守りきれば実り+10%、守れなければ-15%）。刈り残しは秋の終わりにじいちゃんが刈りますが、刈り遅れで実りは半分になります。</p>
+  <p class="note">1年は春・夏・秋・冬の4つで、季節は少しずつ移り変わります。<br>${SEASONS.map(x=>'<b>'+x.name+'</b>：'+x.eff).join('<br>')}<br>夏には一度、台風がやってきます。黄金の稲穂は秋にだけ実ります。</p>
   <h2 class="sec">伝承（種籾を使って覚える）</h2>
-  <p class="note">伝承に種籾を使っても、収穫ボーナスは減りません。</p>
+  <p class="note">伝承に種籾を使っても、生産ボーナスは減りません。</p>
   ${PERKS.map(p=>`<div class="perk ${perk(p.id)?'have':''}"><div class="info"><div class="nm">${p.name}</div><div class="ds">${p.desc}</div><div class="fl">${p.fl}</div></div>${perk(p.id)?'<b style="color:var(--ine)">習得ずみ</b>':`<button class="btn small" data-p="${p.id}" ${avail<p.cost?'disabled':''}>種籾 ${p.cost}</button>`}</div>`).join('')}`;
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PERKS.find(x=>x.id===b.dataset.p);if(S.seeds-S.seedsSpent<p.cost)return;S.seedsSpent+=p.cost;S.perks.push(p.id);snd('fanfare');toast('伝承「'+p.name+'」',p.desc);dirty.seed=true;renderTab();upgKey='';refreshShop()});
 }
@@ -1375,7 +1328,7 @@ function renderSet(){
   <div class="setrow"><button class="btn small" id="sExp">書き出す</button><button class="btn small" id="sImp">読み込む</button></div>
   <textarea id="sTxt" placeholder="ここにセーブデータの文字列"></textarea>
   <h2 class="sec" style="margin-top:18px">記録</h2>
-  <p class="note">これまでに増やした米：${fmt(S.allTotal)}粒<br>今年とれた米：${fmt(S.runTotal)}粒<br>タップした回数：${fmt(S.taps)}回<br>黄金の稲穂：${S.goldClicks}回<br>読んだニュース：${S.news}本</p>
+  <p class="note">これまでに増やした米：${fmt(S.allTotal)}粒<br>今年増やした米：${fmt(S.runTotal)}粒<br>タップした回数：${fmt(S.taps)}回<br>黄金の稲穂：${S.goldClicks}回<br>読んだニュース：${S.news}本</p>
   <h2 class="sec">このゲームについて</h2>
   <p class="note">お米の豆知識・単位の数値は、一般的に知られている目安をもとにしています（精米1合=約150g=約6,500粒として換算）。物語とニュースの大半はフィクションです。じいちゃんは実在しません。たぶん。</p>
   <div class="setrow"><a class="btn small" href="../../index.html" style="text-decoration:none">← ゲーム一覧へ</a><button class="btn small" id="sReset" style="color:var(--shu)">はじめからやり直す</button></div>`;
@@ -1385,33 +1338,28 @@ function renderSet(){
   $('#sImp').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#sTxt').value.trim()))));if(!d||d.v!==1)throw 0;S=Object.assign(fresh(),d);migrate();afterLoad();toast('読み込みました','')}catch(e){toast('読み込めませんでした','文字列を確認してください')}};
   $('#sReset').onclick=()=>{if(confirm('本当にはじめからやり直しますか？ 種籾も図鑑もすべて消えます。')&&confirm('ほんとうに？ じいちゃんも忘れてしまいます。')){try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=fresh();afterLoad();opening()}};
 }
-function finishAutumn(){
-  let late=0,lateN=0;
-  for(let i=0;i<NPLOT;i++){const f=S.field[i];if(!f.c&&f.p>0){const g=plotYield(i,true);addGrains(g);late+=g;lateN++;f.c=1}}
-  S.runTime=SEASON_LEN*3;removeGold();typhoon=null;buffs=[];
-  const got=S.runTotal,gain=seedsGain();S.best=Math.max(S.best||0,got);
-  if(lateN)toast('刈り残しはじいちゃんが刈った',lateN+'区画、+'+fmt(late)+'粒（刈り遅れで実りは'+(S.variety==='yume'?'8割':'半分')+'）');
-  const ro=got>=3000?readout(got).replace('≒','およそ')+'。':'茶碗にして、まだ一杯に届かない。でも、来年がある。';
+function endYear(){
+  if(modalOn)return;
+  const gain=seedsGain(),got=S.runTotal;
+  S.runTime=SEASON_LEN*4;S.started=true;
+  removeGold();typhoon=null;buffs=[];
   queueModal(`<div class="news"><div class="nhead"><span class="paper">収穫祭</span><span class="gogai">${S.year}年目</span></div>
-  <p>稲刈りが終わった。<br>今年とれた米は <b>${fmt(got)}粒</b>。${ro}<br>あなたはその中から、いちばん良い粒を種籾として残した。1粒の籾は、うまく育てば千粒以上の米になる。</p>
-  <p class="after">手に入った種籾：<b>+${fmt(gain)}粒</b>（収穫 ×${(1+SEED_BONUS*S.seeds).toFixed(2)} → ×${(1+SEED_BONUS*(S.seeds+gain)).toFixed(2)}）<br><span style="font-size:12px;color:var(--ink2)">冬のあいだに、とれた米で来年の計画を立てよう。施設や強化は来年も残る。</span></p></div>`,
-  [{label:'冬じたくをする',primary:true,fn:()=>{S.seeds+=gain;save();dirtyTabs();flushInfo();jiiSay('ようやった。今年もええ米じゃ。さて、来年はどうする？',6000)}}]);
+  <p>冬が終わり、一年が終わった。<br>今年とれた米は <b>${fmt(got)}粒</b>。${readout(got).replace('≒','およそ')}。<br>あなたはその中から、いちばん良い粒を種籾として残した。1粒の籾は、うまく育てば千粒以上の米になる。</p>
+  <p class="after">手に入った種籾：<b>+${fmt(gain)}粒</b>（生産 ×${fmtX(1+SEED_BONUS*S.seeds)} → ×${fmtX(1+SEED_BONUS*(S.seeds+gain))}）<br><span style="font-size:12px;color:var(--ink2)">田んぼも、じいちゃんも、強化も、また一からやり直し。種籾と図鑑・献立帳・実績は持ちこせる。</span></p></div>`,
+  [{label:'次の年へ',primary:true,fn:()=>doPrestige(gain)}]);
   snd('fanfare');
 }
-function startSpring(){
-  if(!S.started||seasonIdx()!==3||modalOn)return;
-  S.year++;S.jiiAge=(S.jiiAge||81)+1;S._warned=false;S.runTotal=0;S.runTime=0;S.typhoonAt=SEASON_LEN+10+Math.random()*25;S.typhoonDone=false;S._season=0;typhoon=null;
-  S.field=newField();if(perk('p_start'))for(let i=0;i<NPLOT/4;i++)S.field[i].p=1;
-  buffs=[];removeGold();jiiNextTalk=performance.now()+8000;
+function doPrestige(gain){
+  S.seeds+=gain;S.jiiAge=(S.jiiAge||81)+1;S._warned=false;S.grains=0;S.runTotal=0;S.runTime=0;S.typhoonAt=SEASON_LEN+20+Math.random()*80;S.typhoonDone=false;S._season=0;typhoon=null;S.b={};S.u=[];S.year++;S.lastDish=null;
+  if(perk('p_start')){S.b.tanbo=10;S.b.jii=5}
+  buffs=[];removeGold();upgKey='';jiiNextTalk=performance.now()+8000;
   save();refreshShop();dirtyTabs();renderTab();
   chooseVariety();
   const a=S.jiiAge;
   queueModal(`<div class="opening"><div class="logo">新しい春が来た</div><p>${pick(YEAR_MSG).replace('{n}',S.year).replace('{a}',a)}</p>
-  <div class="jiibox"><b>じいちゃん、${a}歳</b><p>${AGE_MSG[a]||pick(['また一つ年をとった。田んぼを見る目が、少しだけ深くなった。','また一つ年をとった。昼寝の腕も、少しだけ上がった。','また一つ年をとった。弟子たちが小さな餅でお祝いした。'])}</p><small>年季 ${nenki()}年：弟子の力 ×${fmtX(1+.5*nenki())}、すべての収穫 ×${(1+.05*nenki()).toFixed(2)}、台風は${Math.max(10,30-2*nenki())}回のタップで守れる</small></div></div>`,[{label:'田植えをする',primary:true}]);
+  <div class="jiibox"><b>じいちゃん、${a}歳</b><p>${AGE_MSG[a]||pick(['また一つ年をとった。田んぼを見る目が、少しだけ深くなった。','また一つ年をとった。昼寝の腕も、少しだけ上がった。','また一つ年をとった。弟子たちが小さな餅でお祝いした。'])}</p><small>年季 ${nenki()}年：弟子の生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}、台風は${Math.max(10,30-2*nenki())}回のタップで守れる</small></div></div>`,[{label:'田植えをする',primary:true}]);
   nextTick();
 }
-let pendingInfo=false;
-function flushInfo(){pendingInfo=false;checkInfo()}
 
 function chooseVariety(){
   const vs=VARIETIES.filter(v=>S.year>=v.year);
@@ -1426,29 +1374,20 @@ function checkUnits(){
   UNITS.forEach(u=>{if(!S.units.includes(u.id)&&S.allTotal>=u.g){S.units.push(u.id);markNew('dex');dirty.dex=true;queueModal(unitHTML(u,true),[{label:'なるほど',primary:true}],'unitm')}});
   WORDS.forEach(w=>{if(!S.words.includes(w.w)&&S.allTotal>=w.v){S.words.push(w.w);markNew('dex');dirty.dex=true;toast('数のことば「'+w.w+'（'+w.y+'）」','図鑑に追加されました')}});
 }
-function checkInfo(){
-  checkUnits();
-  const L=Math.log10(Math.max(1,S.allTotal));
-  STORY.forEach(e=>{if(!S.story.includes(e.id)&&L>=e.L){S.story.push(e.id);queueModal(storyHTML(e),[{label:'読んだ',primary:true}])}});
-}
 function checkAll(){
-  if(!S.started||(seasonIdx()===3&&!modalOn))checkInfo();
+  checkUnits();
   ACH.forEach(a=>{if(!S.ach.includes(a.id)&&a.t())unlockAch(a.id)});
+  const L=Math.log10(Math.max(1,S.runTotal));
+  STORY.forEach(e=>{if(!S.story.includes(e.id)&&L>=e.L){S.story.push(e.id);queueModal(storyHTML(e),[{label:'読んだ',primary:true}])}});
   const si=seasonIdx();
-  if(S.started&&si!==S._season){S._season=si;const se=SEASONS[si];if(si<3)toast(se.name+'・'+se.sub,se.toast);snd('paper');if(si===2)goldNext=performance.now()+rand(3000,7000)}
+  if(S.started&&si!==S._season){S._season=si;const se=SEASONS[si];toast(se.name+'・'+se.sub+'（'+se.eff+'）',se.toast);snd('paper');if(si===2)goldNext=performance.now()+rand(3000,7000)}
 }
 
 /* ---- 表示更新 ---- */
 let lastMori=-1;
 function updateUI(){
   $('#count').innerHTML=fmt(S.grains)+'<small>粒</small>';
-  {const si=seasonIdx();let t;
-   if(!S.started||si===3)t='来年の収穫力 約'+fmt(yearCap())+'粒';
-   else if(si===0)t='植えた区画 '+S.field.filter(f=>f.p>=1).length+'/'+NPLOT+'　見込み 約'+fmt(expectYield())+'粒';
-   else if(si===1)t='見込み 約'+fmt(expectYield())+'粒　雑草 '+S.field.filter(f=>f.w).length+'本';
-   else t='今年の収穫 '+fmt(S.runTotal)+'粒'+(buffMult('harvest')>1?'（大豊作中）':'');
-   $('#cps').textContent=t;
-   const sb=$('#springBtn');if(sb)sb.hidden=!(S.started&&si===3&&!modalOn);}
+  const c=cpsNow();$('#cps').textContent='毎秒 '+fmtD(c)+' 粒'+(buffMult('harvest')>1?'（大豊作中）':'');
   $('#readout').textContent=readout(S.grains);
   const p=phaseInfo();
   if(p.i<4){$('#khName').textContent=PH[p.i].name+'の米派率';$('#khPct').textContent=(p.pct*100).toFixed(1)+'%';$('#khBar').style.width=(p.pct*100)+'%'}
@@ -1469,22 +1408,12 @@ let lastT=performance.now(),uiT=0,chkT=0,saveT=0;
 function loop(t){
   const dt=Math.min(1,(t-lastT)/1000);lastT=t;
   buffs=buffs.filter(b=>b.until>t);
-  if(S.started&&!modalOn){
-    const s0=seasonIdx();
-    if(s0<3)S.runTime+=dt;
-    const si=seasonIdx();
-    if(s0===1&&si===2){let n=0;S.field.forEach(f=>{if(f.w){f.w=0;f.h=Math.max(.3,f.h-.1);n++}});if(n)toast('抜けなかった雑草が残った','雑草'+n+'本のぶん、実りが減った。')}
-    if(s0===2&&si===3){S.runTime=SEASON_LEN*3-.001;finishAutumn()}
-    else if(si===0)plantWork(autoPlantRate()*dt);
-    else if(si===1){
-      weedT-=dt;if(weedT<=0){weedT=rand(1.2,2.4)*(S.variety==='kodai'?2:1);const c=S.field.map((f,i)=>i).filter(i=>S.field[i].p>0&&!S.field[i].w);if(c.length)S.field[pick(c)].w=1}
-      S.field.forEach(f=>{if(f.w)f.h=Math.max(.3,f.h-.03*dt)});
-      if(!S._warned&&!S.typhoonDone&&S.runTime>=S.typhoonAt-8){S._warned=true;jiiSay('……風が湿っとる。台風が来るぞ。田んぼを守る支度をせい。',7000);toast('じいちゃん「風が湿っとる…」','もうすぐ台風が来そうだ。')}
-      if(!S.typhoonDone&&S.runTime>=S.typhoonAt)startTyphoon();
-    }
-    else if(si===2)cutWork(autoCutRate()*dt,false);
-  }
-  if(typhoon&&t>typhoon.until){typhoon=null;S.field.forEach(f=>{f.h*=.85});toast('台風が過ぎていった','稲がずいぶん倒れた（実り-15%）。じいちゃんが起こして回った。')}
+  if(S.started&&!modalOn){S.runTime+=dt;
+    if(!S._warned&&!S.typhoonDone&&S.runTime>=S.typhoonAt-12){S._warned=true;jiiSay('……風が湿っとる。台風が来るぞ。田んぼを守る支度をせい。',7000);toast('じいちゃん「風が湿っとる…」','もうすぐ台風が来そうだ。')}
+    if(!S.typhoonDone&&S.runTime>=S.typhoonAt&&S.runTime<SEASON_LEN*2)startTyphoon();
+    if(S.runTime>=SEASON_LEN*4)endYear();}
+  if(typhoon&&t>typhoon.until){typhoon=null;toast('台風が過ぎていった','稲が少し倒れたが、じいちゃんが起こして回った。')}
+  addGrains(cpsNow()*dt);
   if(seasonIdx()!==2){if(goldEl)removeGold()}else if(!goldEl&&t>goldNext&&S.started&&!modalOn)spawnGold();
   if(goldEl&&t>goldUntil){removeGold();goldNext=t+goldInterval()}
   drawStage();jiiTick(t);
@@ -1497,8 +1426,8 @@ function loop(t){
 
 function opening(){
   queueModal(`<div class="opening"><div class="logo">お米を食べよう！</div><div data-bowl="1"></div>
-  <p>新潟の、とある田んぼのあぜ道。<br>あなたは足もとに、一粒の米を見つけた。<br>拾い上げると、ほのかに甘い香りがした。<br>となりで昼寝していたじいちゃんが、片目を開けて言った。<br>「田植え、手伝うか？」<br><br>――この一粒を、増やそう。<br>新潟を、日本を、世界を、米派にしよう。<br><br>理由はない。ごはんが、おいしいからだ。</p></div>`,
-  [{label:'いただきます',primary:true,fn:()=>{S.started=true;save();toast('春です。田植えをしよう','田んぼをタップして苗を植えよう。夏は雑草を抜き、秋に稲を刈ると米がとれます。')}}]);
+  <p>新潟の、とある田んぼのあぜ道。<br>あなたは足もとに、一粒の米を見つけた。<br>拾い上げると、ほのかに甘い香りがした。<br><br>――この一粒を、増やそう。<br>新潟を、日本を、世界を、米派にしよう。<br><br>理由はない。ごはんが、おいしいからだ。</p></div>`,
+  [{label:'いただきます',primary:true,fn:()=>{S.started=true;save();toast('ごはんをタップしよう','タップするたび、米が一粒ずつ増えます。春・夏・秋・冬が過ぎると一年が終わり、収穫祭で種籾が手に入ります。')}}]);
 }
 function afterLoad(){upgKey='';buildShop();refreshShop();dirtyTabs();renderTab();lastMori=-1;nextTick()}
 
@@ -1523,7 +1452,6 @@ document.addEventListener('touchend',e=>{
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 $('#ticker').addEventListener('click',()=>{S.news++;nextTick()});
-$('#springBtn').addEventListener('click',startSpring);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('pagehide',save);
 window.addEventListener('resize',()=>nextTick());
