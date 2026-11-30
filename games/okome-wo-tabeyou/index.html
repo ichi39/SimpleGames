@@ -263,7 +263,7 @@ textarea{width:100%;height:80px;font:12px monospace;border:2px solid var(--ink);
         <div class="buyn"><button data-n="1" class="on">×1</button><button data-n="10">×10</button><button data-n="100">×100</button></div>
         <h2 class="sec">強化</h2>
         <div id="upgs"></div>
-        <h2 class="sec">施設</h2>
+        <h2 class="sec">宝物</h2>
         <div id="blds"></div>
       </div>
       <div class="tab" id="tab-menu"></div>
@@ -393,6 +393,22 @@ function defSprites(){
   SPR.b_kouro=SP(16,16,g=>{g.rows([[1,7,8],[2,7,8],[3,6,9]],K.SHU);g.r(6,4,4,7,K.W);g.e(8,6.5,1.3,1.3,K.AI2);g.rows([[9,4,5],[10,4,5],[11,5,5],[9,10,11],[10,10,11],[11,10,10]],K.SHU);g.rows([[11,6,9],[12,7,8],[13,7,8]],K.Y2);g.p(7,12,K.Y3);g.p(8,14,K.Y)});
   SPR.b_jikuu=SP(16,16,g=>{g.rows([[3,4,11],[4,5,10],[5,6,9],[6,7,8],[7,7,8],[8,6,9],[9,5,10],[10,4,11],[11,4,11],[12,4,11]],'#dff2ff');g.rows([[4,6,9],[5,6,9]],K.W);g.p(7,7,K.W);g.p(8,8,K.W);g.p(7,9,K.W);g.rows([[10,6,9],[11,5,10],[12,4,11]],K.W);g.r(3,1,10,2,K.BR);g.r(3,13,10,2,K.BR)});
   SPR.b_bigbang=SP(16,16,g=>{for(let k=0;k<8;k++){const a=k*Math.PI/4+.2;for(let r=3;r<=7;r++)g.p(8+Math.round(Math.cos(a)*r)-.5,8+Math.round(Math.sin(a)*r)-.5,r<5?K.Y:K.Y2)}g.e(8,8,3.6,3.6,K.Y3);g.e(8,8,2,2,K.WH)});
+  /* --- 昔話の宝物 --- */
+  SPR.s_kami=SP(16,16,g=>{g.e(8,8.5,4.2,6.4,K.W);g.tex(K.W,K.W2,(x,y)=>(x*3+y)%7===0);g.p(6,4,K.WH);g.p(6,5,K.WH);[[7,6,K.SHU],[9,7,K.Y2],[6,9,K.AI2],[10,10,K.G],[8,12,K.PINK],[7,10,'#9a6bd1'],[9,4,K.CAR]].forEach(([x,y,c])=>{g.p(x,y,c);g.p(x,y+1,K.O)})});
+  SPR.s_zashiki=SP(16,16,g=>{g.rows([[2,5,10],[3,4,11],[4,3,12],[5,3,12],[6,3,12],[7,3,4],[7,11,12],[8,3,4],[8,11,12],[9,3,4],[9,11,12]],'#2a2230');g.r(5,6,6,4,K.SKIN);g.r(5,6,6,1,'#2a2230');g.p(6,8,K.O);g.p(9,8,K.O);g.p(5,9,K.PINK);g.p(10,9,K.PINK);g.p(7,9,K.SHU);g.p(8,9,K.SHU);g.rows([[10,4,11],[11,3,12],[12,3,12],[13,3,12],[14,4,11]],K.SHU);g.p(7,10,K.W);g.p(8,10,K.W);g.p(6,11,K.W);g.p(9,11,K.W);g.tex(K.SHU,'#f7a8a0',(x,y)=>(x+y)%4===0&&y>11)});
+  SPR.s_jizo=SP(16,16,g=>{g.rows([[3,2,13],[2,4,11]],K.Y2);g.r(3,4,10,1,K.Y);g.e(8,7,3.4,3,'#b8bcc4');g.p(6,7,K.O);g.p(7,7,K.O);g.p(9,7,K.O);g.p(10,7,K.O);g.rows([[10,4,11],[11,4,11],[12,3,12],[13,3,12]],'#a3a8b2');g.rows([[9,5,10],[10,6,9]],K.SHU);g.r(2,14,4,1,K.W);g.r(10,14,4,1,K.W);g.p(4,13,K.W);g.p(12,13,K.W)});
+  SPR.s_kozuchi=SP(16,16,g=>{for(let k=0;k<7;k++)g.r(7+k,8+k,2,1,K.BR3);g.e(6.5,6,4.6,3.6,'#c8402a');g.r(3,4,1,4,K.Y);g.r(9,4,1,4,K.Y);g.p(6,5,'#ff8a70');g.e(6.5,6,1.2,1.2,K.Y3);g.p(13,2,K.Y3);g.p(14,4,K.Y);g.p(12,3,K.Y)});
+  SPR.s_tsuru=SP(16,16,g=>{g.e(7,9,4.5,3,K.W);g.rows([[8,1,3],[9,1,3],[10,2,3]],'#2a2230');g.r(10,5,1,4,K.W);g.r(10,4,3,2,K.W);g.p(11,3,K.SHU);g.p(12,4,K.O);g.r(13,5,2,1,K.Y2);g.p(14,6,K.Y);g.p(14,7,K.Y);g.p(13,8,K.Y);g.r(6,12,1,3,K.GR2);g.r(8,12,1,3,K.GR2);g.tex(K.W,K.W2,(x,y)=>y>9&&x%2===0)});
+  SPR.s_hakucho=SP(16,16,g=>{g.e(8,5,3,2,K.W);g.rows([[3,1,4],[4,2,5],[3,11,14],[4,10,13]],K.W);g.p(11,4,K.Y2);g.p(9,4,K.O);g.e(8,12,4,2.2,'#fffaf0');g.tex('#fffaf0',K.W2,(x,y)=>y>12);g.p(8,9,K.G);g.p(7,9,K.G3);g.p(8,10,K.G2)});
+  SPR.s_tawara=SP(16,16,g=>{g.e(8,8.5,6.5,4.5,'#e8c878');g.tex('#e8c878','#d8b060',(x,y)=>(x+y)%3===0);g.r(4,4,1,9,K.BR);g.r(11,4,1,9,K.BR);g.e(2.5,8.5,1.5,3.5,'#c8a050');g.e(13.5,8.5,1.5,3.5,'#c8a050');g.r(6,13,4,1,K.W);g.p(5,14,K.W);g.p(10,14,K.W);g.p(7,14,K.W)});
+  SPR.s_usu=SP(16,16,g=>{g.e(8,10,6,2.5,'#8a8f98');g.r(2,7,12,3,'#9aa0aa');g.e(8,7,6,2,'#b4bac4');g.r(2,4,12,2,'#a3a8b2');g.e(8,4,6,1.8,'#c4cad4');g.r(13,2,1,3,K.BR);g.r(12,1,3,1,K.BR);g.e(8,4,1,.8,'#5a5f68');g.r(1,12,3,2,K.W);g.p(0,13,K.W);g.r(12,12,3,2,K.W)});
+  SPR.s_momi=SP(16,16,g=>{for(let k=0;k<8;k++){const a=k*Math.PI/4;g.p(8+Math.round(Math.cos(a)*6.5)-.5,9+Math.round(Math.sin(a)*6.5)-.5,K.Y3)}g.e(8,9,2.8,4,K.Y2);g.e(7.6,8.5,1.6,2.8,K.Y);g.p(7,7,K.Y3);g.r(8,3,1,3,K.G);g.p(9,3,K.G3);g.p(7,4,K.G3)});
+  SPR.s_iwa=SP(16,16,g=>{g.rows([[3,5,10],[4,3,12],[5,2,13],[6,2,13],[7,1,14],[8,1,14],[9,1,14],[10,2,13]],'#8a8f98');g.tex('#8a8f98','#a3a8b2',(x,y)=>x<6&&y<8);g.p(8,4,K.O);g.p(8,5,K.O);g.p(9,6,K.O);g.p(9,7,K.W);g.p(9,9,K.W);g.p(10,11,K.W);g.rows([[12,7,12],[13,6,13]],K.W);g.tex(K.W,K.W2,(x,y)=>(x+y)%3===0)});
+  SPR.s_nabe=SP(16,16,g=>{g.e(8,10.5,6,3.5,K.GR3);g.r(1,8,2,1,K.GR3);g.r(13,8,2,1,K.GR3);g.e(8,7.5,6,2,'#f4e6c0');g.rows([[5,4,6],[4,9,10],[5,8,11],[6,2,3]],'#f4e6c0');g.r(1,9,1,3,'#f4e6c0');g.r(14,10,1,2,'#f4e6c0');g.tex('#f4e6c0',K.W,(x,y)=>(x+y)%4===0);g.p(5,12,'#5f6873')});
+  SPR.s_tsukiusu=SP(16,16,g=>{g.e(8,8,6.5,6.5,K.Y3);g.tex(K.Y3,'#f4dc80',(x,y)=>(x*5+y*3)%9===0);g.rows([[4,5,5],[5,5,6],[6,5,7],[7,4,7]],K.W);g.p(6,6,K.SHU);g.e(9.5,11,2.5,1.6,K.BR);g.r(8,9,3,1,K.BR3);g.r(10,6,1,4,K.BR2)});
+  SPR.s_patra=SP(16,16,g=>{g.rows([[8,2,13],[9,2,13],[10,3,12],[11,4,11],[12,5,10]],'#c87a3a');g.tex('#c87a3a','#e09a50',(x,y)=>x<6);g.r(6,13,4,1,'#a85c25');mound(g);[[1,3],[14,3],[8,0],[2,0],[13,0]].forEach(([x,y])=>g.p(x,y,K.Y))});
+  SPR.s_sampo=SP(16,16,g=>{g.r(3,6,10,7,'#b8862a');g.tex('#b8862a',K.Y,(x,y)=>(x+y)%3===0);g.r(2,5,12,1,K.AI);g.r(2,12,12,1,K.AI);g.e(8,4,5,1.8,'#d8a840');g.r(7,1,2,3,'#d8a840');g.p(8,8,K.SHU);g.p(6,9,K.AI2);g.p(10,9,K.AI2);g.r(4,14,2,1,K.W);g.r(10,14,2,1,K.Y);g.p(7,14,K.WH)});
+  SPR.s_takama=SP(16,16,g=>{g.e(4,13,3.5,2,K.W);g.e(10,13.5,4.5,2,K.W);g.e(7,12,3,2,K.W);g.r(7,4,1,8,K.Y2);[[8,3],[9,4],[10,5],[10,7],[10,9]].forEach(([x,y])=>{g.e(x+.5,y+.5,1.3,1.6,K.Y);g.p(x,y,K.Y3)});g.p(2,2,K.Y3);g.p(13,2,K.Y3);g.p(1,6,K.Y3);g.p(14,7,K.Y3)});
   /* --- その他 --- */
   SPR.gold=SP(16,16,g=>{
     [[4,14],[4,13],[5,12],[5,11],[5,10],[6,9],[6,8],[6,7],[7,6],[7,5],[7,4],[8,3]].forEach(([x,y])=>g.p(x,y,K.G2));
@@ -408,21 +424,21 @@ function defSprites(){
    データ
    ===================================================================== */
 const BLD=[
- {id:'tanbo',name:'田んぼ',short:'田んぼ',cost:15,cps:0.525,spr:'b_tanbo',desc:'雪どけ水がたっぷり流れこむ、新潟の水田。1反(約1,000㎡)からは、およそ500kgの米がとれる。'},
- {id:'jii',name:'じいちゃんの弟子',short:'弟子',cost:100,cps:5.25,spr:'b_deshi',desc:'じいちゃんに弟子入りした若者たち。教わることの半分は昼寝の仕方。じいちゃんが年をとるほど、教えが深くなる。'},
- {id:'combine',name:'コンバイン',short:'コンバイン',cost:1100,cps:42,spr:'b_combine',desc:'稲刈りと脱穀を一度にこなす機械。じいちゃんは、これに乗るとなぜか敬語になる。'},
- {id:'seimai',name:'精米所',short:'精米所',cost:12000,cps:247,spr:'b_seimai',desc:'玄米から ぬか を削って白米にする。削った ぬか は ぬか漬けになり、きゅうりも米派に寝返る。'},
- {id:'suihanki',name:'炊飯器',short:'炊飯器',cost:130000,cps:1580,spr:'b_suihanki',desc:'1955年に自動式の電気炊飯器が登場し、台所はかまどの火の番から解放された。この最新型は、炊き上がると小さく拍手する。'},
- {id:'onigiriya',name:'おにぎり屋',short:'おにぎり屋',cost:1.4e6,cps:9450,spr:'b_onigiriya',desc:'梅干しも塩鮭も、定番の具はもともと日持ちのする食材。店主は客の顔を見ただけで、その日食べたい具を当てる。'},
- {id:'kyushoku',name:'学校給食',short:'給食',cost:2e7,cps:57800,spr:'b_kyushoku',desc:'米飯給食が正式に始まったのは1976年。この学校では、パンの日が静かに「ごはんの日(パン味)」に改名された。'},
- {id:'enzetsu',name:'ごはん街頭演説団',short:'演説団',cost:3.3e8,cps:348000,spr:'b_enzetsu',desc:'駅前で「炊きたてです」とだけ言い、深く一礼して去っていく集団。なぜか支持率が上がる。'},
- {id:'gohanto',name:'ごはん党',short:'ごはん党',cost:5.1e9,cps:2.1e6,spr:'b_gohanto',desc:'公約は「全国民に炊きたてを」ただ一つ。当選会見は、全員の口がいっぱいで何も聞き取れなかった。'},
- {id:'rengo',name:'国際ごはん連合',short:'ごはん連合',cost:7.5e10,cps:1.36e7,spr:'b_rengo',desc:'パン派・麺派・米派の三者会談を主催。机の上には、なぜか全員分のおにぎり。世界の人口の半分以上が米を主食にしているという。'},
- {id:'sabaku',name:'砂漠の水田',short:'砂漠の水田',cost:1e12,cps:8.92e7,spr:'b_sabaku',desc:'水を引き、砂を田に変える。初めて田植えを見た日、ラクダは何も言わなかった。いつも言わない。'},
- {id:'getsumen',name:'月面棚田',short:'月面棚田',cost:1.4e13,cps:5.78e8,spr:'b_getsumen',desc:'日本では、月の模様を「餅をつくウサギ」に見立ててきた。交渉の結果、もち米の区画はウサギの担当になった。'},
- {id:'station',name:'宇宙炊飯ステーション',short:'ステーション',cost:1.7e14,cps:3.95e9,spr:'b_station',desc:'無重力では湯気が上にのぼらない。炊きたての香りがステーションじゅうにただよい、乗組員の士気は常に最高だ。'},
- {id:'kouro',name:'銀河おかわり航路',short:'おかわり航路',cost:2.1e15,cps:2.62e10,spr:'b_kouro',desc:'光の速さで「おかわり」を届ける。届くころには、注文した星の文明は三代目になっている。'},
- {id:'jikuu',name:'時空おかわり装置',short:'時空装置',cost:2.6e16,cps:1.94e11,spr:'b_jikuu',desc:'過去の自分の茶碗に、そっとごはんを足す装置。朝ごはんを食べた記憶が、少しずつ増えていく。'},
+ {id:'tanbo',name:'七人の神さま',short:'七人の神さま',cost:15,cps:0.525,spr:'s_kami',desc:'「お米一粒には七人の神さまがいる」と言われる。その七人が茶碗の底で相談を始めた。議題はいつも「もう一粒」。'},
+ {id:'jii',name:'座敷わらし',short:'座敷わらし',cost:100,cps:5.25,spr:'s_zashiki',desc:'座敷わらしのいる家は栄えると『遠野物語』にもある。じいちゃんの家に住みつき、茶碗をのぞいてはくすくす笑う。じいちゃんが年をとるほど、なついてくる。'},
+ {id:'combine',name:'かさ地蔵',short:'かさ地蔵',cost:1100,cps:42,spr:'s_jizo',desc:'雪の日に笠をかぶせてもらったお地蔵さま。西日本には、地蔵の体から米があふれ出す話も伝わる。欲を出して腹を叩くと止まるので、誰も叩かない。'},
+ {id:'seimai',name:'打ち出の小槌',short:'小槌',cost:12000,cps:247,spr:'s_kozuchi',desc:'一寸法師が鬼から手に入れ、大黒さまも持っている宝。振ると望むものが出る。じいちゃんは何度振っても「米」としか言わない。'},
+ {id:'suihanki',name:'鶴の穂落とし',short:'鶴',cost:130000,cps:1580,spr:'s_tsuru',desc:'伊勢の伊雑宮には、1株で千穂にもなる稲をくわえた鶴の伝説がある。今日も茶碗の上を旋回しては、穂をぽとりと落としていく。'},
+ {id:'onigiriya',name:'稲荷の白鳥',short:'白鳥',cost:1.4e6,cps:9450,spr:'s_hakucho',desc:'餅を的にして矢を射ると、餅は白鳥になって飛び、降りた山の峰に稲が生えた。これが「稲荷」の由来という説がある。弓は没収した。'},
+ {id:'kyushoku',name:'俵藤太の尽きぬ俵',short:'尽きぬ俵',cost:2e7,cps:57800,spr:'s_tawara',desc:'大百足を退治した俵藤太が、竜宮から贈られた俵。取っても取っても米が尽きない。数えるのをあきらめた人から順に、幸せそうな顔になる。'},
+ {id:'enzetsu',name:'米吹き臼',short:'米吹き臼',cost:3.3e8,cps:348000,spr:'s_usu',desc:'海の水がからいのは、海の底で臼が今も塩を挽いているから、という昔話がある。こちらは米を挽く臼。止め方は書いてあるが、じいちゃんが読めない。'},
+ {id:'gohanto',name:'一粒万倍の籾',short:'籾',cost:5.1e9,cps:2.1e6,spr:'s_momi',desc:'一粒の籾が万倍に実る「一粒万倍」。暦には一粒万倍日という吉日もある。この籾は吉日を待たない。毎日やる。'},
+ {id:'rengo',name:'出米岩',short:'出米岩',cost:7.5e10,cps:1.36e7,spr:'s_iwa',desc:'中国に伝わる、毎日ちょうど一人分の米が出る岩。欲張って穴を広げると二度と出なくなる。全人類が一人分ずつ受け取りに、行儀よく並んでいる。'},
+ {id:'sabaku',name:'おかゆの鍋',short:'おかゆの鍋',cost:1e12,cps:8.92e7,spr:'s_nabe',desc:'グリム童話の「お鍋よ、煮えろ」でおかゆが出る鍋。止める言葉を知らない人が使い、町じゅうがおかゆに沈んだ。帰る人は、食べながら道をあけた。'},
+ {id:'getsumen',name:'月のうさぎの臼',short:'うさぎの臼',cost:1.4e13,cps:5.78e8,spr:'s_tsukiusu',desc:'日本では、月でうさぎが餅をついていると言われてきた。交渉の結果、ついた餅の一部を米に戻して茶碗へ届けてもらえることになった。'},
+ {id:'station',name:'アクシャヤ・パトラ',short:'尽きない器',cost:1.7e14,cps:3.95e9,spr:'s_patra',desc:'インドの叙事詩『マハーバーラタ』で、太陽神スーリヤが授けた尽きない器。器に残った米一粒で、神さまが満腹になったという。茶碗と器は、すぐに仲良くなった。'},
+ {id:'kouro',name:'サンポ',short:'サンポ',cost:2.1e15,cps:2.62e10,spr:'s_sampo',desc:'フィンランドの叙事詩『カレワラ』で、粉と塩と金を何もないところから挽き出す臼。話し合いの結果、粉の担当が米になった。'},
+ {id:'jikuu',name:'高天原の稲穂',short:'稲穂',cost:2.6e16,cps:1.94e11,spr:'s_takama',desc:'天照大神が、高天原の神聖な田の稲穂を地上へ授けたという神話がある（斎庭の稲穂）。茶碗の底が、天上の田んぼとつながった。'},
  {id:'bigbang',name:'ビッグバン炊飯',short:'ビッグバン',cost:3.1e17,cps:1.42e12,spr:'b_bigbang',desc:'はじめに、湯気があった。'}
 ];
 const MENU=[
@@ -452,8 +468,8 @@ const COOK=[
  {id:'yasai',name:'米は野菜室へ',cost:2e11,mult:.3,spr:'i_fridge',desc:'精米した米は、じつは生鮮食品。涼しい冷蔵庫の野菜室で保存すると、味が落ちにくい。'}
 ];
 const TIERS=[
- {req:1,c:10,n:'{b}の手入れ',d:'{b}をていねいに手入れする。まずはそこから。'},
- {req:5,c:50,n:'{b}の改良',d:'{b}を少しずつ改良する。昨日より、ちょっとだけ良い。'},
+ {req:1,c:10,n:'{b}にあいさつ',d:'{b}に、毎朝ていねいにあいさつする。まずはそこから。'},
+ {req:5,c:50,n:'{b}にお供え',d:'{b}に炊きたてを一膳お供えした。茶碗の米が、少し増えた気がする。'},
  {req:25,c:500,n:'{b}の名人芸',d:'{b}の仕事ぶりに、見物人が拍手しはじめた。'},
  {req:50,c:5e4,n:'{b}の秘伝',d:'{b}の秘伝。代々、口伝えでしか伝わらない。'},
  {req:100,c:5e6,n:'{b}の境地',d:'{b}は、もう言葉を必要としない。'},
@@ -462,13 +478,13 @@ const TIERS=[
  {req:250,c:5e12,n:'{b}、米になる',d:'{b}と米の区別が、だんだんつかなくなってきた。'}
 ];
 const JII_TIERS=[
- ['じいちゃんの手入れ','じいちゃんの麦わら帽子をていねいに洗った。じいちゃんは何も言わなかったが、少しうれしそうだった。'],
- ['八十八の手間（講義）','じいちゃん、弟子たちに米作りの八十八の手間を一つずつ語る。三十あたりで寝る。続きは来年。'],
- ['苗半作','「苗半作じゃ」。苗の出来で、米の出来の半分が決まるという意味。弟子たちがメモを取り終えたころ、じいちゃんはもう寝ていた。'],
- ['田の神さまにあいさつ','春に山から降りてきて田を守り、秋に山へ帰るという田の神さま。じいちゃんは毎朝あいさつしている。たまに返事が来るらしい。'],
- ['足音の教え','「稲は人の足音を聞いて育つ」。じいちゃんは田んぼのまわりを一日三回歩く。弟子たちは五回歩くようになった。田んぼが少し照れている。'],
- ['寝言の奥義','じいちゃんの寝言を書き起こしたら、稲作の奥義だった。半分は、おにぎりの具の話だった。'],
- ['じいちゃん、宇宙へ','月面棚田の視察に招かれたじいちゃん。無重力でも昼寝の姿勢がまったく崩れず、宇宙飛行士たちが拍手した。'],
+ ['じいちゃんの手入れ','じいちゃんの麦わら帽子をていねいに洗った。じいちゃんは何も言わなかったが、少しうれしそうだった。座敷わらしも、少しうれしそうだった。'],
+ ['おはじき','座敷わらしとおはじきで遊んだ。負けると茶碗の米が増える。勝っても増える。'],
+ ['小豆飯のお供え','座敷わらしには小豆飯を供える家がある、と言われる。炊いて置いておくと、朝には茶碗が山盛りになっていた。'],
+ ['じいちゃんとかくれんぼ','じいちゃんと座敷わらしがかくれんぼを始めて三日。どちらも見つからない。米だけが増えていく。'],
+ ['枕返し','座敷わらしは夜、寝ている人の枕をひっくり返すという。じいちゃんは昼寝なので無事だった。'],
+ ['寝言の奥義','じいちゃんの寝言を座敷わらしが書き起こしたら、米を増やす奥義だった。半分は、おにぎりの具の話だった。'],
+ ['じいちゃん、宇宙へ','月のうさぎに招かれたじいちゃん。無重力でも昼寝の姿勢がまったく崩れず、うさぎたちが拍手した。'],
  ['じいちゃん、米になる','じいちゃんと米の区別が、ついに誰にもつかなくなった。じいちゃんは「そうか」とだけ言った。']
 ];
 const UPG=[];
@@ -589,7 +605,7 @@ const STORY=[
 ];
 const AGE_MSG={
  82:'82歳。「八十八には、まだまだ遠いのう」',
- 85:'85歳。弟子の顔と名前が、だいたい一致するようになった。',
+ 85:'85歳。座敷わらしが、ひざの上で昼寝するようになった。',
  88:'米寿。米という字は八十八と書く。「わしはついに、米になった」。……それはまだ早い。',
  90:'卒寿。杖をついてみたら「似合う」と言われ、少しうれしそうにしている。',
  95:'95歳。昼寝の時間が、起きている時間を正式に上回った。',
@@ -740,11 +756,11 @@ const ACH=[
  {id:'cpskoku',name:'一秒一石',desc:'毎秒、大人ひとりの一年分の米が生まれる。',t:()=>cpsNow()>=6.5e6},
  {id:'cpsdome',name:'毎秒ドーム',desc:'毎秒、東京ドーム1杯ぶんの米。',t:()=>cpsNow()>=4.3e13},
  {id:'cpsjapan',name:'一秒で日本の一年',desc:'毎秒の生産が、日本の年間生産量を超えた。',t:()=>cpsNow()>=3e14},
- {id:'b100',name:'村ができた',desc:'施設を合計100個もった。',t:()=>bldTotal()>=100},
- {id:'b500',name:'国ができた',desc:'施設を合計500個もった。',t:()=>bldTotal()>=500},
- {id:'b1000',name:'星ができた',desc:'施設を合計1,000個もった。',t:()=>bldTotal()>=1000},
- {id:'ta100',name:'見わたすかぎり田んぼ',desc:'田んぼを100枚もった。',t:()=>(S.b.tanbo||0)>=100},
- {id:'jii50',name:'弟子が多すぎる',desc:'じいちゃんの弟子が50人になった。じいちゃんはまだ全員の名前を覚えていない。',t:()=>(S.b.jii||0)>=50},
+ {id:'b100',name:'村ができた',desc:'宝物を合計100個集めた。',t:()=>bldTotal()>=100},
+ {id:'b500',name:'国ができた',desc:'宝物を合計500個集めた。',t:()=>bldTotal()>=500},
+ {id:'b1000',name:'星ができた',desc:'宝物を合計1,000個集めた。',t:()=>bldTotal()>=1000},
+ {id:'ta100',name:'七人どころではない',desc:'七人の神さまを100組集めた。総勢700人。',t:()=>(S.b.tanbo||0)>=100},
+ {id:'jii50',name:'座敷わらしが多すぎる',desc:'座敷わらしが50人になった。家が栄えすぎて、床が抜けそう。',t:()=>(S.b.jii||0)>=50},
  {id:'gold1',name:'黄金の稲穂',desc:'黄金の稲穂を拾った。',t:()=>S.goldClicks>=1},
  {id:'gold7',name:'七つの稲穂',desc:'黄金の稲穂を7回拾った。',t:()=>S.goldClicks>=7},
  {id:'gold77',name:'稲穂長者',desc:'黄金の稲穂を77回拾った。',t:()=>S.goldClicks>=77},
@@ -754,7 +770,7 @@ const ACH=[
  {id:'yr5',name:'五年目の春',desc:'5年目をむかえた。',t:()=>S.year>=5},
  {id:'yr10',name:'十年目の春',desc:'10年目をむかえた。じいちゃんは何も覚えていない。',t:()=>S.year>=10},
  {id:'fast',name:'一年で日本一',desc:'ひとつの年のうちに、日本を完全に米派にした。',t:()=>S.runTotal>=1e12},
- {id:'typhoon',name:'台風一過',desc:'台風から田んぼを守りきった。',t:()=>false},
+ {id:'typhoon',name:'台風一過',desc:'台風から茶碗を守りきった。',t:()=>false},
  {id:'variety',name:'品種の目利き',desc:'すべての品種を育てた。',t:()=>VARIETIES.every(v=>S.grown.includes(v.id))},
  {id:'age88',name:'米寿',desc:'じいちゃんが88歳になった。米という字は八十八。',t:()=>(S.jiiAge||81)>=88},
  {id:'age100',name:'百寿',desc:'じいちゃんが100歳になった。まだ現役。',t:()=>(S.jiiAge||81)>=100},
@@ -765,10 +781,10 @@ const ACH=[
 ];
 const PERKS=[
  {id:'p_click',name:'浸種の記憶',cost:1,desc:'タップするたび、毎秒生産の1%ぶんも手に入る。',fl:'種籾は田植えの前に水に浸して目を覚まさせる。これを浸種という。'},
- {id:'p_start',name:'苗の持ち越し',cost:3,desc:'春のはじめから、田んぼ10枚・弟子5人つき。',fl:'苗はふつう、育苗箱で育ててから田んぼに植える。'},
+ {id:'p_start',name:'苗の持ち越し',cost:3,desc:'春のはじめから、七人の神さま10組・座敷わらし5人つき。',fl:'苗はふつう、育苗箱で育ててから田んぼに植える。'},
  {id:'p_haru',name:'早苗の勢い',cost:5,desc:'春のあいだ、すべての生産が3倍になる。',fl:'植えたばかりの苗は、驚くほどの速さで背を伸ばす。'},
  {id:'p_gold',name:'黄金の稲穂の伝説',cost:10,desc:'秋の黄金の稲穂が1.5倍出やすく、長く残る。',fl:'穂が光る田んぼは豊作になる、と誰かのじいちゃんが言っていた。'},
- {id:'p_cheap',name:'新米のご祝儀',cost:20,desc:'施設の価格が10%安くなる。',fl:'「新米です、よろしくお願いします」で、だいたい値引きしてもらえる。'},
+ {id:'p_cheap',name:'新米のご祝儀',cost:20,desc:'宝物の価格が10%安くなる。',fl:'「新米です、よろしくお願いします」で、だいたい値引きしてもらえる。'},
  {id:'p_mochi',name:'一升餅',cost:44,desc:'タップの力が5倍になる。',fl:'一升餅を背負った1歳児は、だいたい泣く。'},
  {id:'p_88',name:'八十八の手間',cost:88,desc:'すべての生産が2倍になる。',fl:'米という字は「八十八」と書く。'},
  {id:'p_ach',name:'実績の口伝',cost:150,desc:'実績1つあたりの生産ボーナスが1%→2%に。',fl:'話を盛るのも、伝承のうち。'}
@@ -778,10 +794,10 @@ const PERKS=[
 const SEASON_LEN=150; // 1季節 = 2分30秒（プレイ時間）。冬が終わると収穫祭
 const SEED_DIV=1e6,SEED_BONUS=.03;
 const SEASONS=[
- {id:'haru',name:'春',sub:'田植え',eff:'施設が10%安い・雪どけ水で生産×1.5',col:'#ffd0dc',toast:'田植えの季節。新潟の田植えは5月ごろ。水を張った田んぼに、苗がまっすぐ並んでいく。'},
+ {id:'haru',name:'春',sub:'田植え',eff:'宝物が10%安い・雪どけ水で生産×1.5',col:'#ffd0dc',toast:'田植えの季節。新潟の田植えは5月ごろ。水を張った田んぼに、苗がまっすぐ並んでいく。'},
  {id:'natsu',name:'夏',sub:'日差し',eff:'生産×1.5・台風に注意',col:'#c8ecb0',toast:'夏。7月ごろには田んぼの水をいったん抜いて土を乾かす「中干し」で、稲の根を強くする。'},
  {id:'aki',name:'秋',sub:'実り',eff:'生産×1.5・黄金の稲穂が実る',col:'#ffe08a',toast:'実りの秋。稲刈りは9月から10月。穂が重くなって垂れてきたら、刈りどき。'},
- {id:'fuyu',name:'冬',sub:'雪',eff:'施設の生産×0.7・タップ×3',col:'#dbe8ff',toast:'冬。新潟は雪に包まれ、田んぼはひと休み。寒い日ほど炊きたてがうまい。冬が終われば、収穫祭。'}
+ {id:'fuyu',name:'冬',sub:'雪',eff:'宝物の生産×0.7・タップ×3',col:'#dbe8ff',toast:'冬。新潟は雪に包まれ、田んぼはひと休み。寒い日ほど炊きたてがうまい。冬が終われば、収穫祭。'}
 ];
 const SEASON_FACTS=[
  ['田植えの前に、種籾を塩水に入れて、沈んだ重い籾だけを選ぶ。これを「塩水選」という。','苗はふつう、育苗箱で20〜30日ほど育ててから田んぼに植える。','田植えの前に、水を張った田んぼの土を細かく砕いて平らにならす作業を「代かき」という。'],
@@ -791,11 +807,11 @@ const SEASON_FACTS=[
 ];
 const VARIETIES=[
  {id:'koshi',name:'コシヒカリ',year:1,eff:'すべての生産 ×1.2',desc:'1956年に名づけられた品種。粘りと甘みが強く、日本でいちばん多く作られている。「越の国に光り輝く」という願いがこめられている。'},
- {id:'mochi',name:'こがねもち',year:2,eff:'タップ ×5、施設の生産 ×0.8',desc:'新潟を代表する もち米の品種。でんぷんがほぼアミロペクチンだけでできていて、ついてお餅にすると、よく伸びてなめらか。'},
- {id:'sake',name:'五百万石',year:2,eff:'施設の生産 ×1.6、タップ ×0.5',desc:'新潟で生まれた酒米。県の米の生産量が五百万石を超えたことを記念して名づけられた。粒の中心の「心白」が大きく、酒造りに向く。'},
+ {id:'mochi',name:'こがねもち',year:2,eff:'タップ ×5、宝物の生産 ×0.8',desc:'新潟を代表する もち米の品種。でんぷんがほぼアミロペクチンだけでできていて、ついてお餅にすると、よく伸びてなめらか。'},
+ {id:'sake',name:'五百万石',year:2,eff:'宝物の生産 ×1.6、タップ ×0.5',desc:'新潟で生まれた酒米。県の米の生産量が五百万石を超えたことを記念して名づけられた。粒の中心の「心白」が大きく、酒造りに向く。'},
  {id:'sasa',name:'ササニシキ',year:3,eff:'秋の黄金の稲穂が1.5倍出やすく、効果が1.5倍長い',desc:'宮城県生まれの品種。粘りが控えめで、あっさりとした味わい。寿司の酢飯にも好まれてきた。'},
  {id:'kodai',name:'古代米（黒米）',year:4,eff:'季節の良い効果が2倍（稲穂も出やすい）',desc:'玄米の表面に紫黒色の色素をもつ米。白米に少し混ぜて炊くと、ごはんがほんのり紫色に染まる。'},
- {id:'yume',name:'ゆめぴりか',year:5,eff:'冬でも施設の生産が落ちない',desc:'北海道生まれの品種。寒い土地でもおいしく育つよう改良され、強い甘みと粘りが特長。「ピリカ」はアイヌ語で「美しい」。'}
+ {id:'yume',name:'ゆめぴりか',year:5,eff:'冬でも宝物の生産が落ちない',desc:'北海道生まれの品種。寒い土地でもおいしく育つよう改良され、強い甘みと粘りが特長。「ピリカ」はアイヌ語で「美しい」。'}
 ];
 
 /* =====================================================================
@@ -1151,7 +1167,7 @@ function refreshShop(){
     if(!vis.length)box.innerHTML='<p class="note">いまは強化できるものがありません。米を増やすと、新しい献立や炊き方が見つかります。</p>';
     vis.slice(0,12).forEach(u=>{
       const el=document.createElement('button');el.className='upg';el.dataset.id=u.id;
-      const kn={menu:'献立',cook:'炊き方',tier:'施設',gold:'稲穂'}[u.kind];
+      const kn={menu:'献立',cook:'炊き方',tier:'宝物',gold:'稲穂'}[u.kind];
       el.innerHTML=`<div class="ico">${u.kind==='tier'?`<span class="tb">${u.tier+1}</span>`:''}</div><div><div class="nm"><span class="kind ${u.kind}">${kn}</span>${u.name}</div><div class="ef">${u.eff}</div><div class="ds">${u.desc}</div><div class="cs">${fmt(u.cost)}粒</div></div>`;
       el.querySelector('.ico').prepend(sprCanvas(u.spr));
       el.onclick=()=>buyUpg(u.id);
@@ -1211,11 +1227,11 @@ function jiiTick(t){
 let typhoon=null;
 function startTyphoon(){
   S.typhoonDone=true;typhoon={taps:0,need:Math.max(10,30-2*nenki()),until:performance.now()+20000};
-  addBuff('typhoon','台風',.5,20,true);toast('台風接近！','ごはんを'+typhoon.need+'回タップして、田んぼを守ろう。','gold');snd('gold');
+  addBuff('typhoon','台風',.5,20,true);toast('台風接近！','茶碗を'+typhoon.need+'回タップして押さえ、飛ばされないように守ろう。','gold');snd('gold');
 }
 function tapTyphoon(){
   if(!typhoon)return;typhoon.taps++;
-  if(typhoon.taps>=typhoon.need){typhoon=null;buffs=buffs.filter(b=>b.id!=='typhoon');addBuff('clear','台風一過',3,60,true);toast('台風一過！','田んぼを守りきった。しばらく生産が3倍。','gold');jiiSay('ようやった。稲もありがとうと言うとる。');snd('fanfare');unlockAch('typhoon')}
+  if(typhoon.taps>=typhoon.need){typhoon=null;buffs=buffs.filter(b=>b.id!=='typhoon');addBuff('clear','台風一過',3,60,true);toast('台風一過！','茶碗を守りきった。雨水まで米に変わり、しばらく生産が3倍。','gold');jiiSay('ようやった。稲もありがとうと言うとる。');snd('fanfare');unlockAch('typhoon')}
 }
 
 /* ---- タップ ---- */
@@ -1299,7 +1315,7 @@ function renderAch(){
 function renderSeed(){
   const el=$('#tab-seed'),avail=S.seeds-S.seedsSpent;
   el.innerHTML=`<h2 class="sec">種籾と収穫祭</h2>
-  <p class="note">1年は春・夏・秋・冬。冬が終わると収穫祭になり、施設も強化もリセットされて新しい春が始まります。そのかわり、その年にとれた米の量に応じて<b>種籾</b>が手に入り、種籾1粒につき、すべての生産がずっと<b>+${Math.round(SEED_BONUS*100)}%</b>になります（1粒の籾が千粒の米になるように）。単位図鑑・献立帳・実績・物語はそのまま残ります。</p>
+  <p class="note">1年は春・夏・秋・冬。冬が終わると収穫祭になり、宝物も強化もリセットされて新しい春が始まります。そのかわり、その年にとれた米の量に応じて<b>種籾</b>が手に入り、種籾1粒につき、すべての生産がずっと<b>+${Math.round(SEED_BONUS*100)}%</b>になります（1粒の籾が千粒の米になるように）。単位図鑑・献立帳・実績・物語はそのまま残ります。</p>
   <div class="seedbox">
     <div class="row"><span>いま</span><b>${S.year}年目・${SEASONS[seasonIdx()].name}</b></div>
     <div class="row"><span>持っている種籾</span><b>${fmt(S.seeds)}粒（生産 ×${fmtX(1+SEED_BONUS*S.seeds)}）</b></div>
@@ -1308,8 +1324,8 @@ function renderSeed(){
   </div>
   <h2 class="sec">じいちゃん</h2>
   <div class="jiibox" style="margin:0 0 14px"><b>じいちゃん、${S.jiiAge||81}歳（年季 ${nenki()}年）</b>
-  <p style="font-size:13px">収穫祭のたびに1歳ずつ年をとり、リセットされない。年季1年ごとに、弟子の生産+50%・すべての生産+5%。天気を読んで台風を前もって知らせ、年季が増えるほど少ないタップで台風を守れる（いまは${Math.max(10,30-2*nenki())}回）。秋は黄金の稲穂を見つけて教えてくれ、稲穂も長く残る。ステージのじいちゃんをタップすると、話してくれる。</p>
-  <small>いまの効果：弟子の生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}</small></div>
+  <p style="font-size:13px">収穫祭のたびに1歳ずつ年をとり、リセットされない。年季1年ごとに、座敷わらしの生産+50%・すべての生産+5%。天気を読んで台風を前もって知らせ、年季が増えるほど少ないタップで台風を守れる（いまは${Math.max(10,30-2*nenki())}回）。秋は黄金の稲穂を見つけて教えてくれ、稲穂も長く残る。ステージのじいちゃんをタップすると、話してくれる。</p>
+  <small>いまの効果：座敷わらしの生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}</small></div>
   <h2 class="sec">品種</h2>
   <p class="note">2年目からは、収穫祭のあと年のはじめに品種を選べます。今年の品種：<b>${VARIETIES.find(v=>v.id===S.variety).name}</b>（${VARIETIES.find(v=>v.id===S.variety).eff}）</p>
   <div class="cards">${VARIETIES.map(v=>`<div class="card ${S.year>=v.year?'':'locked'}"><div><div class="nm">${S.year>=v.year?v.name:'？？？'}${S.grown.includes(v.id)?' <small style="color:var(--ine)">育てた</small>':''}</div><div class="ds">${S.year>=v.year?'<b>'+v.eff+'</b><br>'+v.desc:v.year+'年目から選べる。'}</div></div></div>`).join('')}</div>
@@ -1357,7 +1373,7 @@ function doPrestige(gain){
   chooseVariety();
   const a=S.jiiAge;
   queueModal(`<div class="opening"><div class="logo">新しい春が来た</div><p>${pick(YEAR_MSG).replace('{n}',S.year).replace('{a}',a)}</p>
-  <div class="jiibox"><b>じいちゃん、${a}歳</b><p>${AGE_MSG[a]||pick(['また一つ年をとった。田んぼを見る目が、少しだけ深くなった。','また一つ年をとった。昼寝の腕も、少しだけ上がった。','また一つ年をとった。弟子たちが小さな餅でお祝いした。'])}</p><small>年季 ${nenki()}年：弟子の生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}、台風は${Math.max(10,30-2*nenki())}回のタップで守れる</small></div></div>`,[{label:'田植えをする',primary:true}]);
+  <div class="jiibox"><b>じいちゃん、${a}歳</b><p>${AGE_MSG[a]||pick(['また一つ年をとった。田んぼを見る目が、少しだけ深くなった。','また一つ年をとった。昼寝の腕も、少しだけ上がった。','また一つ年をとった。座敷わらしが小さな餅でお祝いしてくれた。'])}</p><small>年季 ${nenki()}年：座敷わらしの生産 ×${fmtX(1+.5*nenki())}、すべての生産 ×${(1+.05*nenki()).toFixed(2)}、台風は${Math.max(10,30-2*nenki())}回のタップで守れる</small></div></div>`,[{label:'田植えをする',primary:true}]);
   nextTick();
 }
 
@@ -1397,7 +1413,7 @@ function updateUI(){
   const si=seasonIdx(),se=SEASONS[si];let sc='';
   if(S.started){
     sc=`<span class="buff" style="background:${se.col}">${S.year}年目の${se.name}・${se.sub}　${se.eff}</span>`;
-    if(typhoon)sc+=`<span class="buff" style="background:#ffb0a0">台風！ 田んぼを守れ ${typhoon.taps}/${typhoon.need}</span>`;}
+    if(typhoon)sc+=`<span class="buff" style="background:#ffb0a0">台風！ 茶碗を押さえろ ${typhoon.taps}/${typhoon.need}</span>`;}
   $('#buffs').innerHTML=sc+buffs.filter(b=>b.id!=='typhoon').map(b=>`<span class="buff">${b.name} ×${b.mult}</span>`).join('');
   document.title=fmt(S.grains)+'粒 - お米を食べよう！';
   refreshShop();
@@ -1409,10 +1425,10 @@ function loop(t){
   const dt=Math.min(1,(t-lastT)/1000);lastT=t;
   buffs=buffs.filter(b=>b.until>t);
   if(S.started&&!modalOn){S.runTime+=dt;
-    if(!S._warned&&!S.typhoonDone&&S.runTime>=S.typhoonAt-12){S._warned=true;jiiSay('……風が湿っとる。台風が来るぞ。田んぼを守る支度をせい。',7000);toast('じいちゃん「風が湿っとる…」','もうすぐ台風が来そうだ。')}
+    if(!S._warned&&!S.typhoonDone&&S.runTime>=S.typhoonAt-12){S._warned=true;jiiSay('……風が湿っとる。台風が来るぞ。茶碗をしっかり押さえるんじゃ。',7000);toast('じいちゃん「風が湿っとる…」','もうすぐ台風が来そうだ。')}
     if(!S.typhoonDone&&S.runTime>=S.typhoonAt&&S.runTime<SEASON_LEN*2)startTyphoon();
     if(S.runTime>=SEASON_LEN*4)endYear();}
-  if(typhoon&&t>typhoon.until){typhoon=null;toast('台風が過ぎていった','稲が少し倒れたが、じいちゃんが起こして回った。')}
+  if(typhoon&&t>typhoon.until){typhoon=null;toast('台風が過ぎていった','茶碗が少し転がったが、じいちゃんが拾ってきた。')}
   addGrains(cpsNow()*dt);
   if(seasonIdx()!==2){if(goldEl)removeGold()}else if(!goldEl&&t>goldNext&&S.started&&!modalOn)spawnGold();
   if(goldEl&&t>goldUntil){removeGold();goldNext=t+goldInterval()}
@@ -1426,8 +1442,8 @@ function loop(t){
 
 function opening(){
   queueModal(`<div class="opening"><div class="logo">お米を食べよう！</div><div data-bowl="1"></div>
-  <p>新潟の、とある田んぼのあぜ道。<br>あなたは足もとに、一粒の米を見つけた。<br>拾い上げると、ほのかに甘い香りがした。<br><br>――この一粒を、増やそう。<br>新潟を、日本を、世界を、米派にしよう。<br><br>理由はない。ごはんが、おいしいからだ。</p></div>`,
-  [{label:'いただきます',primary:true,fn:()=>{S.started=true;save();toast('ごはんをタップしよう','タップするたび、米が一粒ずつ増えます。春・夏・秋・冬が過ぎると一年が終わり、収穫祭で種籾が手に入ります。')}}]);
+  <p>新潟の、とある田んぼのあぜ道。<br>昼寝しているじいちゃんの横に、古い茶碗がひとつ転がっていた。<br>のぞきこむと、底に一粒の米。<br>指でつつくと、二粒になった。<br>じいちゃんが片目を開けて言った。「……それは、増える茶碗じゃ」<br><br>――この茶碗で、米を増やそう。<br>新潟を、日本を、世界を、米派にしよう。<br><br>理由はない。ごはんが、おいしいからだ。</p></div>`,
+  [{label:'いただきます',primary:true,fn:()=>{S.started=true;save();toast('茶碗をタップしよう','タップするたび、茶碗から米が一粒ずつ出てきます。昔話の宝物を集めると、ひとりでに増えていきます。春・夏・秋・冬が過ぎると一年が終わり、収穫祭で種籾が手に入ります。')}}]);
 }
 function afterLoad(){upgKey='';buildShop();refreshShop();dirtyTabs();renderTab();lastMori=-1;nextTick()}
 
