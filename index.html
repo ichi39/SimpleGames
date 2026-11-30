@@ -22,6 +22,11 @@ main{max-width:960px;margin:0 auto;padding:20px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;color:var(--accent)}
 footer{text-align:center;padding:24px;color:#9a86a6;font-size:12px}
+.sub{display:flex;align-items:center;gap:14px;margin:36px 0 0;padding:14px 18px;border:2px dashed var(--line);border-radius:6px;color:inherit;text-decoration:none;transition:border-color .1s}
+.sub:hover,.sub:focus-visible{border-color:var(--accent);outline:none}
+.sub b{display:block;font-size:15px;color:var(--accent)}
+.sub span{font-size:12px;color:#cdb8d8}
+.sub i{margin-left:auto;font-style:normal;font-size:20px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -40,15 +45,35 @@ footer{text-align:center;padding:24px;color:#9a86a6;font-size:12px}
         <div class="tags"><span>ドット絵</span><span>タイムマネジメント</span><span>全10日</span></div>
       </div>
     </a>
-    <a class="card" href="games/spotlight-english/">
-      <img class="thumb" src="games/spotlight-english/thumb.png" alt="Spotlight English のタイトル画面">
+    <a class="card" href="games/kenta-restaurant-v2/">
+      <img class="thumb" src="games/kenta-restaurant-v2/thumb.png" alt="ケンタのレストラン物語のドット絵メニュー">
       <div class="body">
-        <h2>Spotlight English</h2>
-        <p>アマチュア劇団員ソラになって、セリフを聞いて・まねて・覚えて・声に出す英語スピーキング練習。マイクで採点、合格すると次の舞台へ。</p>
-        <div class="tags"><span>英語学習</span><span>音声認識</span><span>第1章 A1</span></div>
+        <h2>ケンタのレストラン物語（ver2）</h2>
+        <p>ナマステ食堂の改良版。調理工程を一つずつこなしながら、インド、アジア、イタリアン、和食、中華、アメリカン、フレンチと7つのお店を開き、最後は世界料理王決定戦へ。ステージごとに違うギミックと調理場が登場。帳簿つき。</p>
+        <div class="tags"><span>ドット絵</span><span>タイムマネジメント</span><span>全10ステージ</span><span>ver2</span></div>
+      </div>
+    </a>
+    <a class="card" href="games/kenta-counter/">
+      <img class="thumb" src="games/kenta-counter/thumb.png" alt="ケンタのカウンターキッチンのプレイ画面">
+      <div class="body">
+        <h2>ケンタのカウンターキッチン</h2>
+        <p>歩かずにタップだけで、お皿に材料を重ねて出すカウンター型クッキングゲーム。辛さ指定のインド、組み立ててから焼くピザのイタリアン、長押しドリンクのアメリカンの3店×10レベル。せっかちな子どもや団体さん、辛口評論家も来店。スマホ横向き対応。</p>
+        <div class="tags"><span>ドット絵</span><span>カウンター</span><span>3店×10レベル</span><span>スマホ対応</span></div>
+      </div>
+    </a>
+    <a class="card" href="games/okome-wo-tabeyou/">
+      <img class="thumb" src="games/okome-wo-tabeyou/thumb.png" alt="お米を食べよう！のドット絵の山盛りごはん">
+      <div class="body">
+        <h2>お米を食べよう！</h2>
+        <p>新潟の田んぼで拾った一粒から、日本を、世界を、宇宙を米派に。タップで米を増やすクリッカーゲーム。合・升・石から琵琶湖まで、米の単位も覚えられる。</p>
+        <div class="tags"><span>ドット絵</span><span>クリッカー</span><span>強くてニューゲーム</span></div>
       </div>
     </a>
   </div>
+  <!-- 大人向けのゲームはサブページ adults/ に並べる -->
+  <a class="sub" href="adults/">
+    <div><b>大人向けコーナー</b><span>英語のスピーキング練習など、大人向けの学習ゲームはこちら</span></div><i>→</i>
+  </a>
 </main>
 <footer>© ichi39</footer>
 </body>
