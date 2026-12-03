@@ -13,8 +13,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;line-height:1.6}
-body{min-height:100vh;background:
-  radial-gradient(ellipse 60% 40% at 50% 0%,#4a2a55 0%,transparent 70%),var(--bg)}
+body{min-height:100vh;background:radial-gradient(ellipse 60% 40% at 50% 0%,#4a2a55 0%,transparent 70%),var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:820px;margin:0 auto;padding:16px 16px 80px}
 .curtain{height:14px;background:repeating-linear-gradient(90deg,var(--curtain) 0 18px,var(--curtain2) 18px 26px);box-shadow:0 3px 0 #0008}
@@ -28,7 +27,7 @@ h1,h2,h3{margin:0}
 .spacer{flex:1}
 .card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;box-shadow:0 4px 0 #0005}
 .card h3{font-size:17px;margin-bottom:8px;color:var(--gold)}
-.btn{background:var(--card2);border:2px solid var(--line);border-radius:8px;padding:9px 16px;font-size:15px;transition:transform .08s,border-color .1s}
+.btn{background:var(--card2);border:2px solid var(--line);border-radius:8px;padding:9px 16px;font-size:15px;transition:transform .08s,border-color .1s;text-decoration:none;display:inline-block}
 .btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-1px)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.primary{background:linear-gradient(#ffe066,#f0b020);color:#3b2418;border-color:#fff3b0;font-weight:bold}
@@ -38,25 +37,22 @@ h1,h2,h3{margin:0}
 .btn.rec{background:#5a1f2a;border-color:#ff6b7a}
 .btn.rec.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px #ff6b7a33}}
-.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--gold)}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--gold);white-space:nowrap}
 .pill.ok{color:var(--ok);border-color:var(--ok)}
 .pill.lock{color:var(--dim)}
-/* header */
-.top{display:flex;align-items:center;gap:12px;padding:10px 0}
+.top{display:flex;align-items:center;gap:8px;padding:10px 0;flex-wrap:wrap}
 .top .title{font-size:22px;color:var(--gold);font-weight:bold;letter-spacing:.04em}
 .top .title small{display:block;font-size:12px;color:var(--sub);font-weight:normal;letter-spacing:0}
 .stat{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
 .stat b{color:var(--text);font-size:15px}
-/* stage hero */
 .hero{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--line);
-  background:radial-gradient(ellipse 40% 70% at 50% 100%,#fff3b044 0%,transparent 70%),linear-gradient(#2a1830,#120a16);padding:22px 18px 18px;text-align:center}
+  background:radial-gradient(ellipse 40% 70% at 50% 100%,#fff3b044 0%,transparent 70%),linear-gradient(#2a1830,#120a16);padding:22px 50px 18px;text-align:center}
 .hero:before,.hero:after{content:"";position:absolute;top:0;bottom:0;width:38px;background:repeating-linear-gradient(90deg,var(--curtain) 0 10px,var(--curtain2) 10px 14px)}
 .hero:before{left:0}.hero:after{right:0}
 .hero .rank{font-size:13px;color:var(--sub)}
 .hero .rank b{color:var(--gold);font-size:20px;display:block}
 .bar{height:10px;background:#0006;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .3s}
-/* scene list */
 .scene{display:flex;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:8px;margin:8px 0;background:var(--bg2)}
 .scene.lock{opacity:.5}
 .scene .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:bold;flex:none}
@@ -64,14 +60,12 @@ h1,h2,h3{margin:0}
 .scene .info{flex:1;min-width:0}
 .scene .info b{display:block}
 .stars{color:var(--gold);letter-spacing:2px}
-/* stepper */
 .stepper{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}
 .stepper button{flex:none;font-size:12px;padding:4px 9px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--dim)}
 .stepper button.reach{color:var(--sub)}
 .stepper button.cur{background:var(--gold);color:#3b2418;border-color:var(--gold);font-weight:bold}
 .stepper button:disabled{cursor:default}
 .phase{font-size:11px;color:var(--gold);letter-spacing:.1em}
-/* dialogue */
 .line{display:flex;gap:10px;margin:10px 0;align-items:flex-start}
 .line.me{flex-direction:row-reverse}
 .ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:bold;color:#1a1020;border:2px solid #fff5;font-size:15px}
@@ -84,12 +78,10 @@ h1,h2,h3{margin:0}
 .bubble.speaking{border-color:var(--gold);box-shadow:0 0 0 3px #ffd84a33}
 .stress{color:var(--gold);font-weight:bold;text-decoration:underline;text-decoration-color:#ffd84a77;text-underline-offset:3px}
 .emo{font-size:11px;color:#ffb0c8}
-/* speakers (listen without text) */
-.speakers{display:flex;justify-content:center;gap:22px;padding:18px 0}
+.speakers{display:flex;justify-content:center;gap:22px;padding:18px 0;flex-wrap:wrap}
 .spk{text-align:center;opacity:.45;transition:opacity .15s,transform .15s}
 .spk.on{opacity:1;transform:scale(1.15)}
 .spk .ava{width:62px;height:62px;font-size:22px;margin:0 auto 4px}
-/* word diff */
 .wd span{display:inline-block;margin:0 3px 2px 0;padding:0 3px;border-radius:4px}
 .wd .ok{color:var(--ok)}
 .wd .ng{color:var(--ng);text-decoration:line-through;text-decoration-thickness:1px;background:#ff6b7a18}
@@ -97,7 +89,7 @@ h1,h2,h3{margin:0}
 .score.ok{color:var(--ok)}.score.mid{color:var(--mid)}.score.ng{color:var(--ng)}
 .heard{font-size:12px;color:var(--dim)}
 .live{min-height:24px;font-size:15px;color:var(--sub);font-style:italic}
-.reps{font-size:12px;color:var(--sub)}
+.reps{font-size:12px;color:var(--sub);text-align:right}
 .reps b{color:var(--gold)}
 .dots{letter-spacing:2px}
 .quiz button{display:block;width:100%;text-align:left;margin:6px 0}
@@ -107,31 +99,37 @@ h1,h2,h3{margin:0}
 .timer>i{display:block;height:100%;background:var(--ng);width:100%}
 .big-num{font-size:56px;font-weight:bold;color:var(--gold);line-height:1}
 .narr{font-size:16px;line-height:1.9;margin:8px 0}
-.narr .say{font-family:Georgia,serif;color:var(--gold)}
 .grammar{background:#1d2a36;border-color:#3a5a7a}
 .grammar h3{color:#8fd0ff}
-.subs button{margin:4px 4px 0 0}
 table.res{width:100%;border-collapse:collapse;font-size:14px}
 table.res td{padding:6px 4px;border-bottom:1px solid #ffffff14;vertical-align:top}
 table.res td.s{text-align:right;font-weight:bold;white-space:nowrap}
-.road{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:10px 0 10px 6px;position:relative}
-.road:before{content:"";position:absolute;left:-9px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--card2);border:2px solid var(--line)}
-.road.play:before{background:var(--gold);border-color:var(--gold)}
-.road b{font-size:15px}
-.road .small{line-height:1.7}
+.track .th{cursor:pointer;user-select:none}
+.track .th h3{margin:0}
+.track.locked{opacity:.8}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:10px 0}
+.meters .bar{height:7px;margin-top:3px}
+.meters .lab{font-size:12px;color:var(--sub);display:flex;justify-content:space-between}
+.sec{margin-top:14px;padding-top:10px;border-top:1px dashed #ffffff1c}
+.sec h4{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.cando label{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0}
+.cando input{margin-top:4px}
+.badge{display:inline-block;background:linear-gradient(#ffe066,#f0b020);color:#3b2418;font-size:11px;font-weight:bold;padding:1px 8px;border-radius:10px}
 #modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 #modal.show{display:flex}
 #modal .card{max-width:640px;width:100%;max-height:88vh;overflow:auto;margin:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#3b2418;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:20;box-shadow:0 4px 0 #0006}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#3b2418;padding:8px 16px;border-radius:20px;font-weight:bold;z-index:20;box-shadow:0 4px 0 #0006;max-width:90vw;text-align:center}
 .applause{font-size:40px;text-align:center;letter-spacing:6px;animation:pop .6s}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 .warn{background:#3a2a14;border:1px solid #8a6a20;border-radius:8px;padding:8px 12px;font-size:13px;color:#ffe2a0;margin:8px 0}
 ul.tight{margin:6px 0;padding-left:20px}
 ul.tight li{margin:3px 0}
+.drill-ja{font-size:22px;margin:14px 0;line-height:1.5}
 @media (max-width:520px){
   .bubble .en{font-size:16px}
   .top .title{font-size:19px}
   .btn.big{font-size:16px;padding:12px 18px}
+  .hero{padding:20px 44px 16px}
 }
 </style>
 </head>
@@ -143,11 +141,13 @@ ul.tight li{margin:3px 0}
 'use strict';
 /* =====================================================================
    Spotlight English  1ファイル完結のスピーキング練習ゲーム
-   学習の流れ（NHKラジオ英語講座「視聴→復習→テスト」方式をゲーム化）
+   1シーンの流れ（NHKラジオ英語講座「視聴→復習→テスト」方式をゲーム化）
      STEP① 視聴 : 台本なしで通しを聞く → あらすじクイズ → 台本なしシャドーイング
      STEP② 復習 : 台本チェック → 意味と文法 → なりきり音読（オーバーラッピング）
      テスト     : 日本語のきっかけだけでセリフを言う「本番」→ 採点
      再演       : 1日後・2日後・4日後… に本番だけをもう一度（思い出しの復習）
+   1章の組み立て（＝CEFR 1レベル）
+     ストーリー5シーン ＋ 瞬発ドリル（日→英の反射練習・間隔反復）＋ Can-do 自己チェック ＋ 並行学習ガイド
    ===================================================================== */
 
 /* ---------------- 小物 ---------------- */
@@ -158,224 +158,1468 @@ const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+
 const today=()=>fmtDate(new Date());
 const addDays=(ds,n)=>{const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return fmtDate(d)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=x=>Math.round(x*100)+'%';
 
-/* ---------------- 登場人物 ---------------- */
+/* ---------------- 登場人物と声 ---------------- */
+const VP={
+  fUS:['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Ava','Allison','Zira','Susan','Nicky'],
+  fGB:['Google UK English Female','Serena','Kate','Microsoft Libby','Microsoft Sonia','Martha','Stephanie','Hazel','Moira'],
+  mUS:['Alex','Aaron','Microsoft Guy','Microsoft Christopher','Microsoft David','Microsoft Eric','Fred','Tom','Evan','Nathan'],
+  mGB:['Google UK English Male','Daniel','Arthur','Microsoft Ryan','Microsoft George','Oliver','Rishi'],
+};
 const CAST={
-  me:{name:'ソラ',role:'主人公',color:'#ffd84a',icon:'ソ',lang:'en-US',pitch:1.08,
-      pref:['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Ava','Allison','Zira']},
-  M:{name:'マーガレット',role:'演出家',color:'#c58bff',icon:'M',lang:'en-GB',pitch:1.0,
-      pref:['Google UK English Female','Serena','Kate','Microsoft Libby','Microsoft Sonia','Martha','Stephanie','Hazel']},
-  L:{name:'レオ',role:'主演俳優',color:'#6fd3ff',icon:'L',lang:'en-US',pitch:0.85,
-      pref:['Alex','Aaron','Microsoft Guy','Microsoft Christopher','Microsoft David','Microsoft Eric','Fred','Tom','Google UK English Male','Daniel']},
+  me:{name:'ソラ',color:'#ffd84a',icon:'ソ',lang:'en-US',pitch:1.08,v:'fUS'},
+  M:{name:'マーガレット',color:'#c58bff',icon:'M',lang:'en-GB',pitch:1.0,v:'fGB'},
+  L:{name:'レオ',color:'#6fd3ff',icon:'L',lang:'en-US',pitch:0.85,v:'mUS'},
+  N:{name:'ニーナ',color:'#ff9fc8',icon:'N',lang:'en-US',pitch:1.2,v:'fUS'},
+  S:{name:'通りの人',color:'#9fe0a8',icon:'通',lang:'en-GB',pitch:1.1,v:'fGB'},
+  I:{name:'ラジオ司会',color:'#ffb36b',icon:'司',lang:'en-US',pitch:1.0,v:'mUS'},
+  R:{name:'ライアン',color:'#ff7a6b',icon:'R',lang:'en-GB',pitch:0.95,v:'mGB'},
+  P:{name:'グラント（プロデューサー）',color:'#e0c070',icon:'P',lang:'en-US',pitch:0.75,v:'mUS'},
+  K:{name:'ケン（上司）',color:'#8fb8ff',icon:'K',lang:'en-US',pitch:0.9,v:'mUS'},
+  V:{name:'ヴィクター（演出家）',color:'#b0a0ff',icon:'V',lang:'en-GB',pitch:0.8,v:'mGB'},
+  W:{name:'記者',color:'#a0d8d0',icon:'記',lang:'en-US',pitch:0.95,v:'fUS'},
+  D:{name:'ダイアン（キャスティング）',color:'#ff8fb0',icon:'D',lang:'en-US',pitch:0.9,v:'fUS'},
+  A:{name:'アレックス（共演者）',color:'#7fd0ff',icon:'A',lang:'en-US',pitch:1.05,v:'mUS'},
+  G:{name:'グレッグ（エージェント）',color:'#c0c0c0',icon:'G',lang:'en-US',pitch:0.8,v:'mUS'},
+  C:{name:'ローラ（取引先）',color:'#ffc0a0',icon:'C',lang:'en-GB',pitch:1.05,v:'fGB'},
+  Y:{name:'ユキ（同僚）',color:'#ffd0f0',icon:'Y',lang:'en-US',pitch:1.25,v:'fUS'},
+  T:{name:'プリヤ（テックリード）',color:'#c0ff9f',icon:'T',lang:'en-GB',pitch:0.95,v:'fGB'},
+  J:{name:'ジョーダン（同僚）',color:'#9fe0ff',icon:'J',lang:'en-US',pitch:1.0,v:'mUS'},
+  Q:{name:'サム（PM）',color:'#ffe0a0',icon:'Q',lang:'en-US',pitch:0.9,v:'mUS'},
+  X:{name:'クリス（面接官）',color:'#d0d0ff',icon:'X',lang:'en-US',pitch:0.85,v:'mUS'},
 };
 
-/* ---------------- 第1章のデータ ----------------
-   who:'me' がプレイヤーのセリフ。stress は強く読む語（文の強勢＝内容語）。
-   tip は音のつながり・弱形などのヒント。emo は感情（なりきり音読用）。 */
-const CH1={
-  id:1,title:'第1章 入団',cefr:'Pre-A1 → A1',
-  scenes:[
-  {id:'1-1',title:'はじめての稽古場',en:'First Day',pass:65,
-   intro:[
-    '28歳の会社員・ソラ。子どものころからミュージカルが大好きだけど、英語は中学校以来ほとんど使っていない。',
-    'ある日、横浜の英語劇団「ランタン・プレイヤーズ」の団員募集ポスターを見つけた。',
-    '勇気を出して、稽古場のドアをノックする──。'],
-   lines:[
-    {who:'M',en:'Hello! Can I help you?',ja:'こんにちは！何かご用ですか？'},
-    {who:'me',en:"Hi. I'm Sora.",ja:'こんにちは。ソラです。',emo:'少し緊張しながら',stress:['Sora'],tip:"I'm は「アイム」と短く一息で。Hi のあとに軽く間を。"},
-    {who:'M',en:"Oh, Sora! Welcome. I'm Margaret, the director.",ja:'あら、ソラさん！ようこそ。演出家のマーガレットよ。'},
-    {who:'me',en:'Nice to meet you.',ja:'はじめまして。',emo:'笑顔で',stress:['Nice','meet'],tip:'meet you は t と y がつながって「ミーチュー」。'},
-    {who:'M',en:'Nice to meet you, too. Where are you from?',ja:'こちらこそ。出身はどこ？'},
-    {who:'me',en:"I'm from Osaka.",ja:'大阪出身です。',stress:['Osaka'],tip:'from は弱く短く「フム」くらい。Osaka は「オウサーカ」と真ん中を強く。'},
-    {who:'M',en:'Lovely. And what do you do?',ja:'すてき。お仕事は？'},
-    {who:'me',en:'I work in an office.',ja:'会社で働いています。',stress:['work','office'],tip:'work in an office →「ワーキナノフィス」と全部つなげる。'},
-    {who:'M',en:'Great. Do you like musicals?',ja:'いいわね。ミュージカルは好き？'},
-    {who:'me',en:'Yes, I love musicals!',ja:'はい、ミュージカルが大好きです！',emo:'うれしそうに',stress:['love','musicals'],tip:'love を一番強く、気持ちを込めて。'},
-    {who:'M',en:'Wonderful. Come in, Sora!',ja:'すばらしい。入って、ソラ！'},
-   ],
-   quiz:[
-    {q:'マーガレットは劇団で何をしている人？',c:['演出家（director）','衣装係','チケット係'],a:0},
-    {q:'ソラの出身地は？',c:['東京','大阪','横浜'],a:1},
-   ],
-   grammar:{title:"I'm ～. ／ I'm from ～.",
-     body:"自分のことを言う一番の基本形。I'm は I am の短縮形で、会話ではほぼ必ず I'm を使います。「出身」は I'm from ＋ 地名。",
-     phrases:[["Nice to meet you.","はじめまして（初対面のあいさつ）"],["What do you do?","お仕事は何ですか？（直訳は「何をしますか」）"],["Come in.","どうぞ入って"]],
-     pattern:"I'm from ___.",
-     subs:[["I'm from Tokyo.","東京出身です。"],["I'm from Japan.","日本出身です。"],["I'm from Kyoto.","京都出身です。"]]},
-   outro:['マーガレットはにっこり笑って、1冊の台本を手渡してくれた。','「来週から稽古に来てね。まずは発声からよ」','ソラの劇団員生活が始まった。'],
-  },
-  {id:'1-2',title:'ウォームアップ・チャント',en:'Warm-up',pass:65,
-   intro:[
-    '初めての稽古日。主演俳優のレオが、手拍子でみんなのウォームアップを仕切っている。',
-    '「英語はリズムが命。強いところと弱いところをはっきり！」',
-    'ソラも輪に入って、声を出す。'],
-   lines:[
-    {who:'L',en:'Good morning, everyone!',ja:'みんな、おはよう！'},
-    {who:'me',en:'Good morning, Leo!',ja:'おはよう、レオ！',emo:'元気よく',stress:['morning','Leo'],tip:'Good morning は「グッモーニン」。Good の d はほぼ聞こえない。'},
-    {who:'L',en:'How are you today?',ja:'今日の調子はどう？'},
-    {who:'me',en:"I'm fine, thank you. And you?",ja:'元気です、ありがとう。あなたは？',stress:['fine','thank','you'],tip:'thank は舌先を歯で軽くはさむ th。「センキュー」ではなく「θァンキュー」。最後の you を上げ調子で。'},
-    {who:'L',en:"I'm great! What's your name?",ja:'最高さ！君の名前は？'},
-    {who:'me',en:'My name is Sora.',ja:'私の名前はソラです。',stress:['name','Sora'],tip:'name is →「ネイミズ」とつなげる。'},
-    {who:'L',en:'Where do you live?',ja:'どこに住んでるの？'},
-    {who:'me',en:'I live in Yokohama.',ja:'横浜に住んでいます。',stress:['live','Yokohama'],tip:'live in →「リヴィン」。v は下くちびるを軽くかむ。'},
-    {who:'L',en:'Clap your hands! One, two, three!',ja:'手をたたいて！ワン、ツー、スリー！'},
-    {who:'me',en:'One, two, three!',ja:'ワン、ツー、スリー！',emo:'手拍子に合わせてリズムよく',stress:['One','two','three'],tip:'three の th も舌を歯の間に。1拍に1語ずつ。'},
-   ],
-   quiz:[
-    {q:'レオがみんなとやっていたことは？',c:['衣装合わせ','リズムと発声のウォームアップ','チケット販売'],a:1},
-    {q:'ソラが住んでいるのは？',c:['横浜','大阪','ロンドン'],a:0},
-   ],
-   grammar:{title:'質問と答え：How / What / Where',
-     body:'疑問詞（How＝どう, What＝何, Where＝どこ）で始まる質問には、Yes/No ではなく内容で答えます。答えは「主語＋動詞」から始めるのが基本。',
-     phrases:[["How are you?","調子はどう？"],["What's your name?","名前は？（What is の短縮）"],["Where do you live?","どこに住んでいるの？"]],
-     pattern:'I live in ___.',
-     subs:[["I live in Tokyo.","東京に住んでいます。"],["I live in Japan.","日本に住んでいます。"],["I live in a small town.","小さな町に住んでいます。"]]},
-   outro:['「いいね、ソラ！リズムに乗れてる」とレオが親指を立てた。','強く読む言葉と弱く読む言葉。英語が少しだけ「歌」に聞こえてきた。'],
-  },
-  {id:'1-3',title:'はじめての役：カフェの客',en:'The Café Scene',pass:65,
-   intro:[
-    'マーガレットから、ソラに初めての役が回ってきた。劇中のカフェにやって来る「お客さん」。',
-    '店員役はレオ。セリフは短いけれど、自然に注文できるかがカギ。',
-    '「本物のカフェだと思って言ってみて」'],
-   lines:[
-    {who:'L',en:'Hi there! What can I get you?',ja:'いらっしゃいませ！何にしましょう？'},
-    {who:'me',en:'Can I have a coffee, please?',ja:'コーヒーをください。',stress:['coffee','please'],tip:'Can I have a →「キャナイハヴァ」と一続きに。can は弱く。'},
-    {who:'L',en:'Sure. Hot or iced?',ja:'かしこまりました。ホットとアイス、どちらに？'},
-    {who:'me',en:'Hot, please.',ja:'ホットでお願いします。',stress:['Hot'],tip:'Hot は「ハット」に近い音。口を縦に大きく開ける。'},
-    {who:'L',en:'Small, medium, or large?',ja:'サイズはS、M、Lのどれに？'},
-    {who:'me',en:'Small, please.',ja:'Sでお願いします。',stress:['Small'],tip:'Small は「スモーゥ」。最後の l は舌を上の歯の裏につけるだけ。'},
-    {who:'L',en:'Anything else?',ja:'ほかにご注文は？'},
-    {who:'me',en:'No, thank you. How much is it?',ja:'いいえ、大丈夫です。おいくらですか？',stress:['much'],tip:'How much is it →「ハウマッチズィット」。is it はつなげて弱く。'},
-    {who:'L',en:"That's three dollars.",ja:'3ドルです。'},
-    {who:'me',en:'Here you are.',ja:'はい、どうぞ。',emo:'お金を渡しながら',stress:['Here'],tip:'Here you are →「ヒアユアー」。相手に手渡すときの決まり文句。'},
-    {who:'L',en:'Thanks! Have a nice day.',ja:'ありがとうございます！よい一日を。'},
-    {who:'me',en:'You too!',ja:'あなたも！',emo:'明るく',stress:['too'],tip:'too を強く、少し上げ調子で。'},
-   ],
-   quiz:[
-    {q:'ソラが注文したのは？',c:['アイスコーヒーのL','ホットコーヒーのS','紅茶'],a:1},
-    {q:'値段はいくら？',c:['3ドル','13ドル','30ドル'],a:0},
-   ],
-   grammar:{title:'Can I have ～, please?',
-     body:'「～をください」の一番便利な言い方。お店ならどこでも使えます。please を付けると丁寧に。答えるときは「～, please.」だけでもOK。',
-     phrases:[["Anything else?","ほかに何か？"],["How much is it?","いくらですか？"],["Here you are.","はい、どうぞ（物を渡すとき）"]],
-     pattern:'Can I have ___, please?',
-     subs:[["Can I have a tea, please?","紅茶をください。"],["Can I have some water, please?","お水をください。"],["Can I have a sandwich, please?","サンドイッチをください。"]]},
-   outro:['「とっても自然だったわ！」マーガレットが手をたたいた。','たった6つのセリフ。でも、ソラにとっては初めての「役」だった。'],
-  },
-  {id:'1-4',title:'稽古のあとで',en:'After Rehearsal',pass:65,
-   intro:['稽古が終わって、片付けをしていると、レオが話しかけてきた。','ちゃんと英語で雑談できるだろうか……。'],
-   lines:[
-    {who:'L',en:'Good job today, Sora!',ja:'今日はよかったよ、ソラ！'},
-    {who:'me',en:'Thank you. I was so nervous.',ja:'ありがとう。すごく緊張しました。',emo:'ほっとして',stress:['so','nervous'],tip:'so を少し伸ばして気持ちを込める。nervous は「ナーヴァス」、ナを強く。'},
-    {who:'L',en:'Do you sing?',ja:'歌はやるの？'},
-    {who:'me',en:"Yes, but I can't sing well.",ja:'はい、でも上手には歌えません。',emo:'照れながら',stress:["can't",'well'],tip:"can't は強く長く「キャーン(ト)」。最後の t はほぼ消える。can との違いは「強さと長さ」。"},
-    {who:'L',en:"Don't worry. Do you like dancing?",ja:'気にしないで。ダンスは好き？'},
-    {who:'me',en:'Yes! I can dance a little.',ja:'はい！少しなら踊れます。',stress:['dance','little'],tip:'can は弱く「クン」。a little →「アリル」とやわらかく。'},
-    {who:'L',en:'Cool. What music do you like?',ja:'いいね。どんな音楽が好き？'},
-    {who:'me',en:'I like jazz and pop.',ja:'ジャズとポップスが好きです。',stress:['jazz','pop'],tip:'jazz and pop →「ジャズンポップ」。and は「ン」だけでOK。'},
-    {who:'L',en:"Me too! Let's practice together.",ja:'僕も！一緒に練習しよう。'},
-    {who:'me',en:'Sure. See you on Saturday!',ja:'ぜひ。土曜日に会いましょう！',emo:'うれしそうに',stress:['Sure','Saturday'],tip:'See you →「シーユー」。Saturday は Sa を強く「サタデイ」。'},
-   ],
-   quiz:[
-    {q:'ソラが「上手じゃない」と言ったのは？',c:['歌','ダンス','料理'],a:0},
-    {q:'次にレオと会うのはいつ？',c:['明日','日曜日','土曜日'],a:2},
-   ],
-   grammar:{title:"can ／ can't（できる・できない）",
-     body:"can＋動詞の原形で「～できる」。会話では can は弱く短く「クン」、can't は強く長く「キャーン(ト)」。最後の t が聞こえないことも多いので、否定かどうかは「音の強さと長さ」で伝わります。",
-     phrases:[["Good job!","よくやったね！"],["Don't worry.","気にしないで"],["Let's ～.","～しよう"]],
-     pattern:'I can ___.',
-     subs:[["I can swim.","泳げます。"],["I can cook.","料理ができます。"],["I can play the piano.","ピアノが弾けます。"]]},
-   outro:['帰り道、ソラは小さくガッツポーズをした。','雑談ができた。それも、全部英語で。','そして掲示板には「来月：新メンバー入団オーディション」の貼り紙が……。'],
-  },
-  {id:'1-5',title:'入団オーディション',en:'The Audition',pass:70,final:true,
-   intro:['ついに正式入団のオーディション当日。','客席にはマーガレットと劇団のメンバーたち。スポットライトがソラを照らす。','これまでのセリフを全部使って、自分のことを伝えよう。'],
-   lines:[
-    {who:'M',en:'Okay, Sora. Please introduce yourself.',ja:'では、ソラ。自己紹介をどうぞ。'},
-    {who:'me',en:'Hello. My name is Sora.',ja:'こんにちは。私の名前はソラです。',emo:'堂々と',stress:['Hello','Sora'],tip:'最初のひと言は大きく、ゆっくり。'},
-    {who:'me',en:"I'm twenty-eight years old, and I'm from Osaka.",ja:'28歳で、大阪出身です。',stress:['twenty-eight','Osaka'],tip:'twenty-eight は「トゥエニエイト」。and の前で軽く区切る。'},
-    {who:'me',en:'I work in an office in Yokohama.',ja:'横浜の会社で働いています。',stress:['work','office','Yokohama'],tip:'work in an office →「ワーキナノフィス」。'},
-    {who:'M',en:'Why do you want to join us?',ja:'どうしてうちの劇団に入りたいの？'},
-    {who:'me',en:'Because I love musicals.',ja:'ミュージカルが大好きだからです。',emo:'気持ちを込めて',stress:['love','musicals'],tip:'Because は「ビコーズ」、後ろの cause を強く。'},
-    {who:'me',en:"I can't sing well yet, but I practice every day.",ja:'まだ上手に歌えませんが、毎日練習しています。',stress:["can't",'yet','practice','every','day'],tip:"can't は強く。but の前で一呼吸。every day は「エヴリデイ」。"},
-    {who:'M',en:'What is your dream?',ja:'あなたの夢は？'},
-    {who:'me',en:'I want to be a musical star someday.',ja:'いつかミュージカルスターになりたいです。',emo:'目をまっすぐ見て',stress:['star','someday'],tip:'want to →「ワナ」。be a →「ビーア」。star を一番強く。'},
-    {who:'M',en:'Thank you, Sora. Now, sing for us!',ja:'ありがとう、ソラ。では、歌ってみて！'},
-    {who:'me',en:'Okay. Here I go!',ja:'はい。いきます！',emo:'深呼吸して',stress:['go'],tip:'Here I go →「ヒアライゴウ」。go を伸ばして。'},
-   ],
-   quiz:[
-    {q:'ソラは何歳？',c:['18歳','28歳','38歳'],a:1},
-    {q:'ソラの夢は？',c:['いつかミュージカルスターになること','演出家になること','カフェを開くこと'],a:0},
-   ],
-   grammar:{title:'because ／ but ／ want to',
-     body:'理由は Because ～（なぜなら～）、逆接は ～, but ～（～だけど～）、願望は I want to ＋動詞（～したい）。この3つで、自分の気持ちを「理由つき」で話せるようになります。',
-     phrases:[["Please introduce yourself.","自己紹介をしてください"],["～ yet","まだ～（否定文で）"],["Here I go!","いきます！"]],
-     pattern:'I want to be ___.',
-     subs:[["I want to be a singer.","歌手になりたいです。"],["I want to be a teacher.","先生になりたいです。"],["I want to be an actor.","俳優になりたいです。"]]},
-   outro:['歌い終わると、一瞬の静けさ。そして──大きな拍手。','マーガレットが立ち上がった。「Welcome to the Lantern Players!」','ソラは正式に劇団員になった。次の目標は、本公演のアンサンブル（コーラス）だ。'],
-  },
-  ]
-};
+/* ---------------- データの書き方 ----------------
+   セリフ1行 = 「話者|英語|日本語」。ソラ（me）は「me|英語|日本語|感情|強く読む語(カンマ区切り)|音のヒント」
+   クイズ1行 = 「問題|選択肢|*正解|選択肢」  ドリル1行 = 「日本語|英語」 */
+const rows=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.split('|').map(y=>y.trim()));
+const paras=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function SC(id,title,en,pass,o){
+  const lines=rows(o.lines).map(f=>f[0]==='me'
+    ?{who:'me',en:f[1],ja:f[2],emo:f[3]||'',stress:f[4]?f[4].split(',').map(s=>s.trim()).filter(Boolean):[],tip:f[5]||''}
+    :{who:f[0],en:f[1],ja:f[2]});
+  const quiz=rows(o.quiz).map(f=>{const c=f.slice(1);return{q:f[0],c:c.map(x=>x.replace(/^\*/,'')),a:c.findIndex(x=>x.startsWith('*'))}});
+  const g=o.g;
+  return{id,title,en,pass,final:!!o.final,intro:paras(o.intro),outro:paras(o.outro),lines,quiz,
+    grammar:{title:g.t,body:g.b,phrases:rows(g.ph),pattern:g.pat,subs:rows(g.subs)}};
+}
+function TR(o){
+  o.scenes.forEach(s=>s.track=o.id);
+  o.drills=rows(o.drills).map((f,i)=>({id:o.id+'-d'+i,ja:f[0],en:f[1]}));
+  o.cando=paras(o.cando);
+  return o;
+}
 
-/* ---------------- 全体ロードマップ（CEFR 準拠） ---------------- */
-const ROADMAP=[
-  {ch:1,cefr:'Pre-A1 → A1',title:'第1章 入団',play:true,
-   story:'横浜の英語劇団に飛び込み、入団オーディションに挑む',
-   cando:'あいさつ・自己紹介・簡単な注文・好き嫌い／できることを言える',
-   grammar:"be動詞, I like, can/can't, Can I have ～?, want to",nhk:'中学生の基礎英語 レベル1',pass:'65〜70点'},
-  {ch:2,cefr:'A1',title:'第2章 アンサンブル',
-   story:'コーラスの一員として初舞台。楽屋で仲間と日常を語る',
-   cando:'毎日の習慣・昨日したことを短い文で話せる',
-   grammar:'一般動詞の現在形・過去形, 頻度の副詞, 時を表す前置詞',nhk:'中学生の基礎英語 レベル1〜2',pass:'70点'},
-  {ch:3,cefr:'A2',title:'第3章 端役デビュー',
-   story:'セリフ付きの小さな役。地方巡業で道に迷い、宿を探す',
-   cando:'道案内・買い物・予定・比較など、身近な用事をこなせる',
-   grammar:'未来（will / be going to）, 比較, 不定詞・動名詞, 助動詞',nhk:'中学生の基礎英語 レベル2／英会話タイムトライアル',pass:'70点'},
-  {ch:4,cefr:'B1',title:'第4章 脇役',
-   story:'主人公の親友役に抜擢。ライバル劇団員との衝突',
-   cando:'経験・意見・理由を筋道立てて話し、話し合いに加われる',
-   grammar:'現在完了, 関係代名詞, 受け身, 仮定法の入り口',nhk:'ラジオ英会話',pass:'75点'},
-  {ch:5,cefr:'B2',title:'第5章 主演',
-   story:'地方公演の主演。プロデューサーと出演条件を交渉する',
-   cando:'交渉・説得・抽象的な話題について自然な速さで議論できる',
-   grammar:'仮定法, 分詞構文, 間接話法, 丁寧さの調整（hedging）',nhk:'ラジオ英会話／ラジオビジネス英語',pass:'80点'},
-  {ch:6,cefr:'C1',title:'最終章 ブロードウェイへ',
-   story:'海外オーディション、そして本場の大舞台へ',
-   cando:'ニュアンス・皮肉・スピーチなど場面に応じて話し方を使い分けられる',
-   grammar:'慣用表現, 強調・倒置, 話し方の硬さの切り替え',nhk:'ラジオビジネス英語／ニュース英語',pass:'85点'},
-];
-const SIDE=[
-  {title:'昼の顔：ビジネス英語の基礎',cefr:'A2 → B1',unlock:'第3章クリアで解放予定',
-   desc:'会社員ソラの一日。電話の取り次ぎ、会議でのひと言、進捗報告、丁寧な依頼と断り。',
-   scenes:['電話を取り次ぐ','会議で意見を言う','上司への進捗報告','依頼する・やんわり断る','取引先とのスモールトーク']},
-  {title:'アドバンスト：AI / IT エンジニア',cefr:'B2 → C1',unlock:'第5章クリアで解放予定',
-   desc:'外資テック企業に転職したソラ。英語で働くエンジニアの定番場面。',
-   scenes:['デイリースタンドアップ','プルリクエストのレビュー','障害のポストモーテム','LLMの評価結果を説明する','技術面接（システム設計）']},
-];
-const RANKS=[[0,'見学者'],[30,'体験入団'],[120,'練習生'],[300,'新人団員'],[520,'正式団員'],[800,'アンサンブル候補']];
-const REVIEW_DAYS=[1,2,4,7,14,30];   // 再演（復習）の間隔
+/* =====================================================================
+   第1章 入団（Pre-A1 → A1）
+   ===================================================================== */
+const C1=TR({id:'c1',kind:'main',no:1,title:'第1章 入団',short:'第1章',cefr:'Pre-A1 → A1',req:null,
+ story:'横浜の英語劇団に飛び込み、入団オーディションに挑む',
+ grammar:"be動詞, 疑問詞の質問, Can I have ～?, like / can / can't, because / want to",
+ guide:{hours:'A1 到達まで合計 約90〜100時間（Cambridge の学習時間の目安）',vocab:'Oxford 3000 の A1 語（約900語）',
+   nhk:'中学生の基礎英語 レベル1',extra:'中1の文法（be動詞・一般動詞・疑問文・can）を並行して復習'},
+ cando:`自分の名前・出身・住んでいる所・仕事を言える
+簡単なあいさつと、調子をたずねる・答えるやり取りができる
+お店で「～をください」「いくらですか」と注文できる
+好きなこと・できること・できないことを言える
+自分の夢を理由つきで短く言える`,
+ clearMsg:'ソラは正式に劇団員になった。次は本公演のアンサンブル（コーラス）だ。',
+ scenes:[
+ SC('1-1','はじめての稽古場','First Day',65,{
+  intro:`28歳の会社員・ソラ。子どものころからミュージカルが大好きだけど、英語は中学校以来ほとんど使っていない。
+ある日、横浜の英語劇団「ランタン・プレイヤーズ」の団員募集ポスターを見つけた。
+勇気を出して、稽古場のドアをノックする──。`,
+  lines:`M|Hello! Can I help you?|こんにちは！何かご用ですか？
+me|Hi. I'm Sora.|こんにちは。ソラです。|少し緊張しながら|Sora|I'm は「アイム」と短く一息で。Hi のあとに軽く間を。
+M|Oh, Sora! Welcome. I'm Margaret, the director.|あら、ソラさん！ようこそ。演出家のマーガレットよ。
+me|Nice to meet you.|はじめまして。|笑顔で|Nice,meet|meet you は t と y がつながって「ミーチュー」。
+M|Nice to meet you, too. Where are you from?|こちらこそ。出身はどこ？
+me|I'm from Osaka.|大阪出身です。||Osaka|from は弱く短く「フム」くらい。Osaka は「オウサーカ」と真ん中を強く。
+M|Lovely. And what do you do?|すてき。お仕事は？
+me|I work in an office.|会社で働いています。||work,office|work in an office →「ワーキナノフィス」と全部つなげる。
+M|Great. Do you like musicals?|いいわね。ミュージカルは好き？
+me|Yes, I love musicals!|はい、ミュージカルが大好きです！|うれしそうに|love,musicals|love を一番強く、気持ちを込めて。
+M|Wonderful. Come in, Sora!|すばらしい。入って、ソラ！`,
+  quiz:`マーガレットは劇団で何をしている人？|*演出家（director）|衣装係|チケット係
+ソラの出身地は？|東京|*大阪|横浜`,
+  g:{t:"I'm ～. ／ I'm from ～.",b:"自分のことを言う一番の基本形。I'm は I am の短縮形で、会話ではほぼ必ず I'm を使います。「出身」は I'm from ＋ 地名。",
+   ph:`Nice to meet you.|はじめまして（初対面のあいさつ）
+What do you do?|お仕事は何ですか？（直訳は「何をしますか」）
+Come in.|どうぞ入って`,pat:"I'm from ___.",
+   subs:`I'm from Tokyo.|東京出身です。
+I'm from Japan.|日本出身です。
+I'm from Kyoto.|京都出身です。`},
+  outro:`マーガレットはにっこり笑って、1冊の台本を手渡してくれた。
+「来週から稽古に来てね。まずは発声からよ」
+ソラの劇団員生活が始まった。`}),
+ SC('1-2','ウォームアップ・チャント','Warm-up',65,{
+  intro:`初めての稽古日。主演俳優のレオが、手拍子でみんなのウォームアップを仕切っている。
+「英語はリズムが命。強いところと弱いところをはっきり！」
+ソラも輪に入って、声を出す。`,
+  lines:`L|Good morning, everyone!|みんな、おはよう！
+me|Good morning, Leo!|おはよう、レオ！|元気よく|morning,Leo|Good morning は「グッモーニン」。Good の d はほぼ聞こえない。
+L|How are you today?|今日の調子はどう？
+me|I'm fine, thank you. And you?|元気です、ありがとう。あなたは？||fine,thank,you|thank は舌先を歯で軽くはさむ th。「センキュー」ではなく「θァンキュー」。最後の you を上げ調子で。
+L|I'm great! What's your name?|最高さ！君の名前は？
+me|My name is Sora.|私の名前はソラです。||name,Sora|name is →「ネイミズ」とつなげる。
+L|Where do you live?|どこに住んでるの？
+me|I live in Yokohama.|横浜に住んでいます。||live,Yokohama|live in →「リヴィン」。v は下くちびるを軽くかむ。
+L|Clap your hands! One, two, three!|手をたたいて！ワン、ツー、スリー！
+me|One, two, three!|ワン、ツー、スリー！|手拍子に合わせてリズムよく|One,two,three|three の th も舌を歯の間に。1拍に1語ずつ。`,
+  quiz:`レオがみんなとやっていたことは？|衣装合わせ|*リズムと発声のウォームアップ|チケット販売
+ソラが住んでいるのは？|*横浜|大阪|ロンドン`,
+  g:{t:'質問と答え：How / What / Where',b:'疑問詞（How＝どう, What＝何, Where＝どこ）で始まる質問には、Yes/No ではなく内容で答えます。答えは「主語＋動詞」から始めるのが基本。',
+   ph:`How are you?|調子はどう？
+What's your name?|名前は？（What is の短縮）
+Where do you live?|どこに住んでいるの？`,pat:'I live in ___.',
+   subs:`I live in Tokyo.|東京に住んでいます。
+I live in Japan.|日本に住んでいます。
+I live in a small town.|小さな町に住んでいます。`},
+  outro:`「いいね、ソラ！リズムに乗れてる」とレオが親指を立てた。
+強く読む言葉と弱く読む言葉。英語が少しだけ「歌」に聞こえてきた。`}),
+ SC('1-3','はじめての役：カフェの客','The Café Scene',65,{
+  intro:`マーガレットから、ソラに初めての役が回ってきた。劇中のカフェにやって来る「お客さん」。
+店員役はレオ。セリフは短いけれど、自然に注文できるかがカギ。
+「本物のカフェだと思って言ってみて」`,
+  lines:`L|Hi there! What can I get you?|いらっしゃいませ！何にしましょう？
+me|Can I have a coffee, please?|コーヒーをください。||coffee,please|Can I have a →「キャナイハヴァ」と一続きに。can は弱く。
+L|Sure. Hot or iced?|かしこまりました。ホットとアイス、どちらに？
+me|Hot, please.|ホットでお願いします。||Hot|Hot は「ハット」に近い音。口を縦に大きく開ける。
+L|Small, medium, or large?|サイズはS、M、Lのどれに？
+me|Small, please.|Sでお願いします。||Small|Small は「スモーゥ」。最後の l は舌を上の歯の裏につけるだけ。
+L|Anything else?|ほかにご注文は？
+me|No, thank you. How much is it?|いいえ、大丈夫です。おいくらですか？||much|How much is it →「ハウマッチズィット」。is it はつなげて弱く。
+L|That's three dollars.|3ドルです。
+me|Here you are.|はい、どうぞ。|お金を渡しながら|Here|Here you are →「ヒアユアー」。相手に手渡すときの決まり文句。
+L|Thanks! Have a nice day.|ありがとうございます！よい一日を。
+me|You too!|あなたも！|明るく|too|too を強く、少し上げ調子で。`,
+  quiz:`ソラが注文したのは？|アイスコーヒーのL|*ホットコーヒーのS|紅茶
+値段はいくら？|*3ドル|13ドル|30ドル`,
+  g:{t:'Can I have ～, please?',b:'「～をください」の一番便利な言い方。お店ならどこでも使えます。please を付けると丁寧に。答えるときは「～, please.」だけでもOK。',
+   ph:`Anything else?|ほかに何か？
+How much is it?|いくらですか？
+Here you are.|はい、どうぞ（物を渡すとき）`,pat:'Can I have ___, please?',
+   subs:`Can I have a tea, please?|紅茶をください。
+Can I have some water, please?|お水をください。
+Can I have a sandwich, please?|サンドイッチをください。`},
+  outro:`「とっても自然だったわ！」マーガレットが手をたたいた。
+たった6つのセリフ。でも、ソラにとっては初めての「役」だった。`}),
+ SC('1-4','稽古のあとで','After Rehearsal',65,{
+  intro:`稽古が終わって、片付けをしていると、レオが話しかけてきた。
+ちゃんと英語で雑談できるだろうか……。`,
+  lines:`L|Good job today, Sora!|今日はよかったよ、ソラ！
+me|Thank you. I was so nervous.|ありがとう。すごく緊張しました。|ほっとして|so,nervous|so を少し伸ばして気持ちを込める。nervous は「ナーヴァス」、ナを強く。
+L|Do you sing?|歌はやるの？
+me|Yes, but I can't sing well.|はい、でも上手には歌えません。|照れながら|can't,well|can't は強く長く「キャーン(ト)」。最後の t はほぼ消える。can との違いは「強さと長さ」。
+L|Don't worry. Do you like dancing?|気にしないで。ダンスは好き？
+me|Yes! I can dance a little.|はい！少しなら踊れます。||dance,little|can は弱く「クン」。a little →「アリル」とやわらかく。
+L|Cool. What music do you like?|いいね。どんな音楽が好き？
+me|I like jazz and pop.|ジャズとポップスが好きです。||jazz,pop|jazz and pop →「ジャズンポップ」。and は「ン」だけでOK。
+L|Me too! Let's practice together.|僕も！一緒に練習しよう。
+me|Sure. See you on Saturday!|ぜひ。土曜日に会いましょう！|うれしそうに|Sure,Saturday|See you →「シーユー」。Saturday は Sa を強く「サタデイ」。`,
+  quiz:`ソラが「上手じゃない」と言ったのは？|*歌|ダンス|料理
+次にレオと会うのはいつ？|明日|日曜日|*土曜日`,
+  g:{t:"can ／ can't（できる・できない）",b:"can＋動詞の原形で「～できる」。会話では can は弱く短く「クン」、can't は強く長く「キャーン(ト)」。最後の t が聞こえないことも多いので、否定かどうかは「音の強さと長さ」で伝わります。",
+   ph:`Good job!|よくやったね！
+Don't worry.|気にしないで
+Let's ～.|～しよう`,pat:'I can ___.',
+   subs:`I can swim.|泳げます。
+I can cook.|料理ができます。
+I can play the piano.|ピアノが弾けます。`},
+  outro:`帰り道、ソラは小さくガッツポーズをした。
+雑談ができた。それも、全部英語で。
+そして掲示板には「来月：新メンバー入団オーディション」の貼り紙が……。`}),
+ SC('1-5','入団オーディション','The Audition',70,{final:true,
+  intro:`ついに正式入団のオーディション当日。
+客席にはマーガレットと劇団のメンバーたち。スポットライトがソラを照らす。
+これまでのセリフを全部使って、自分のことを伝えよう。`,
+  lines:`M|Okay, Sora. Please introduce yourself.|では、ソラ。自己紹介をどうぞ。
+me|Hello. My name is Sora.|こんにちは。私の名前はソラです。|堂々と|Hello,Sora|最初のひと言は大きく、ゆっくり。
+me|I'm twenty-eight years old, and I'm from Osaka.|28歳で、大阪出身です。||twenty-eight,Osaka|twenty-eight は「トゥエニエイト」。and の前で軽く区切る。
+me|I work in an office in Yokohama.|横浜の会社で働いています。||work,office,Yokohama|work in an office →「ワーキナノフィス」。
+M|Why do you want to join us?|どうしてうちの劇団に入りたいの？
+me|Because I love musicals.|ミュージカルが大好きだからです。|気持ちを込めて|love,musicals|Because は「ビコーズ」、後ろの cause を強く。
+me|I can't sing well yet, but I practice every day.|まだ上手に歌えませんが、毎日練習しています。||can't,yet,practice,every,day|can't は強く。but の前で一呼吸。every day は「エヴリデイ」。
+M|What is your dream?|あなたの夢は？
+me|I want to be a musical star someday.|いつかミュージカルスターになりたいです。|目をまっすぐ見て|star,someday|want to →「ワナ」。be a →「ビーア」。star を一番強く。
+M|Thank you, Sora. Now, sing for us!|ありがとう、ソラ。では、歌ってみて！
+me|Okay. Here I go!|はい。いきます！|深呼吸して|go|Here I go →「ヒアライゴウ」。go を伸ばして。`,
+  quiz:`ソラは何歳？|18歳|*28歳|38歳
+ソラの夢は？|*いつかミュージカルスターになること|演出家になること|カフェを開くこと`,
+  g:{t:'because ／ but ／ want to',b:'理由は Because ～（なぜなら～）、逆接は ～, but ～（～だけど～）、願望は I want to ＋動詞（～したい）。この3つで、自分の気持ちを「理由つき」で話せるようになります。',
+   ph:`Please introduce yourself.|自己紹介をしてください
+～ yet|まだ～（否定文で）
+Here I go!|いきます！`,pat:'I want to be ___.',
+   subs:`I want to be a singer.|歌手になりたいです。
+I want to be a teacher.|先生になりたいです。
+I want to be an actor.|俳優になりたいです。`},
+  outro:`歌い終わると、一瞬の静けさ。そして──大きな拍手。
+マーガレットが立ち上がった。「Welcome to the Lantern Players!」
+ソラは正式に劇団員になった。次の目標は、本公演のアンサンブル（コーラス）だ。`}),
+ ],
+ drills:`私は会社員です。|I'm an office worker.
+私は東京出身です。|I'm from Tokyo.
+はじめまして。|Nice to meet you.
+私の名前はケンです。|My name is Ken.
+私は横浜に住んでいます。|I live in Yokohama.
+私は音楽が好きです。|I like music.
+私は映画が大好きです。|I love movies.
+あなたはコーヒーが好きですか？|Do you like coffee?
+私は泳げます。|I can swim.
+私は上手に歌えません。|I can't sing well.
+少しなら踊れます。|I can dance a little.
+紅茶をください。|Can I have a tea, please?
+お水をください。|Can I have some water, please?
+いくらですか？|How much is it?
+はい、どうぞ。|Here you are.
+お元気ですか？|How are you?
+元気です、ありがとう。|I'm fine, thank you.
+お名前は何ですか？|What's your name?
+どこに住んでいますか？|Where do you live?
+お仕事は何ですか？|What do you do?
+私は歌手になりたいです。|I want to be a singer.
+ミュージカルが大好きだからです。|Because I love musicals.
+土曜日に会いましょう。|See you on Saturday.
+よい一日を。|Have a nice day.`
+});
+
+/* =====================================================================
+   第2章 アンサンブル（A1）
+   ===================================================================== */
+const C2=TR({id:'c2',kind:'main',no:2,title:'第2章 アンサンブル',short:'第2章',cefr:'A1',req:'c1',
+ story:'コーラスの一員として初舞台。楽屋で仲間と毎日のことや昨日の出来事を語る',
+ grammar:'現在形と頻度の副詞, There is / are, 過去形（規則・不規則）, some / any, Would you like ～?',
+ guide:{hours:'A1 完成（合計 約90〜100時間）',vocab:'Oxford 3000 の A1 語を一通り',nhk:'中学生の基礎英語 レベル1〜2',
+   extra:'不規則動詞の過去形（went, came, ate, took など）を30個ほど口で言えるように'},
+ cando:`毎日の習慣（何時に起きる・仕事のあと何をする）を説明できる
+昨日・先週したことを短い文で話せる
+物の場所や数を There is / There are で言える
+食べ物や飲み物を勧めたり、頼んだりできる
+過去の出来事と気持ちを3〜4文のスピーチにできる`,
+ clearMsg:'初舞台をやり遂げたソラ。次はついにセリフのある役──巡業公演が待っている。',
+ scenes:[
+ SC('2-1','楽屋の新しい仲間','Dressing Room',70,{
+  intro:`本公演の稽古が始まった。ソラはアンサンブル（コーラス）の一員だ。
+楽屋で隣の席になったのは、明るい歌い手のニーナ。
+まずはお互いの毎日の話から。`,
+  lines:`N|Hi! You're new, right? I'm Nina.|こんにちは！新人さんよね？ニーナよ。
+me|Yes, I'm Sora. Nice to meet you, Nina.|はい、ソラです。よろしく、ニーナ。|笑顔で|Sora,Nina|Nice to meet you を一息で。名前を最後に添えると親しみが出る。
+N|So, what do you do during the day?|昼間は何をしてるの？
+me|I work at a trading company.|商社で働いています。||work,trading,company|work at a →「ワーカタ」とつなげる。
+N|Oh, busy! What time do you get up?|忙しそう！何時に起きるの？
+me|I usually get up at six.|たいてい6時に起きます。||usually,six|get up at →「ゲラパット」。usually は「ユージュアリ」。
+N|Wow, early. And after work?|早いね。仕事のあとは？
+me|I often go to the gym, but on Wednesdays I come here.|よくジムに行きますが、水曜日はここに来ます。||often,gym,Wednesdays,here|Wednesday の最初の d は発音しない「ウェンズデイ」。
+N|Me too. I practice singing every night.|私も。毎晩、歌の練習をしてるの。
+me|Really? How long do you practice?|本当？どのくらい練習するの？|驚いて|Really,long|How long do you →「ハウロンドゥユ」。
+N|About an hour. My neighbors hate it!|1時間くらい。お隣さんには嫌がられてる！
+me|That's so funny!|それはおもしろい！|笑いながら|funny|so を伸ばすと感情が乗る。`,
+  quiz:`ソラの昼間の仕事は？|*商社で働いている|銀行で働いている|学生
+水曜日の仕事のあと、ソラが行く場所は？|ジム|*劇団の稽古場|カフェ`,
+  g:{t:'現在形と頻度の副詞',b:'習慣は現在形で言います。always（いつも）, usually（たいてい）, often（よく）, sometimes（ときどき）, never（決して～ない）は、一般動詞の前に置きます。主語が he / she なら動詞に -s（She practices）。',
+   ph:`What time do you get up?|何時に起きますか？
+How long do you ～?|どのくらいの時間～しますか？
+during the day|昼間に`,pat:'I usually ___.',
+   subs:`I usually walk to work.|たいてい歩いて通勤します。
+I often cook dinner.|よく夕食を作ります。
+I sometimes watch movies.|ときどき映画を見ます。`},
+  outro:`「ソラって真面目なのね。気に入った！」ニーナが笑う。
+楽屋に、初めての友達ができた。`}),
+ SC('2-2','衣装合わせ','Costume Fitting',70,{
+  intro:`今日は衣装合わせ。オープニングナンバー用の衣装が届いた。
+サイズが合わなかったら、自分で伝えなければならない。`,
+  lines:`M|Sora, this is your costume for the opening number.|ソラ、これがオープニングナンバーの衣装よ。
+me|Wow, it's beautiful! Can I try it on?|わあ、すてき！着てみてもいいですか？|うれしそうに|beautiful,try|try it on →「トライイロン」とつなげる。
+M|Of course. The fitting room is over there.|もちろん。試着室はあちらよ。
+me|Hmm, it's a little too big.|うーん、ちょっと大きすぎます。|困って|little,big|a little too →「アリルトゥー」。
+M|No problem. Is there a smaller one, Nina?|大丈夫。ニーナ、小さいのはある？
+N|Yes, there are two on the rack. A red one and a blue one.|ええ、ラックに2着あるわ。赤いのと青いの。
+me|Can I see the blue one, please?|青いのを見せてもらえますか？||blue,please|the blue one。one は「ワン」で、blue を強く。
+N|Here you go.|はい、どうぞ。
+me|This one is perfect. Thank you so much.|これはぴったりです。本当にありがとう。||perfect,much|perfect は per を弱く fect を強く「パフェクト」。
+M|Lovely. There are twenty costumes, so please put yours back after rehearsal.|すてき。衣装は20着あるから、稽古のあとは戻してね。
+me|Sure. Where do I put it?|わかりました。どこに置けばいいですか？||Where,put|put it →「プディット」。
+M|In the box with your name on it.|あなたの名前が書いてある箱の中よ。`,
+  quiz:`最初の衣装はどうだった？|*大きすぎた|小さすぎた|ぴったりだった
+ソラが選んだのは何色？|赤|*青|黄色`,
+  g:{t:'There is / There are と one',b:'「～がある・いる」は There is ＋1つのもの、There are ＋2つ以上。同じ種類のものをくり返すときは one（a red one＝赤いの）を使います。',
+   ph:`Can I try it on?|試着してもいいですか？
+a little too ～|ちょっと～すぎる
+over there|あちらに`,pat:'There is ___ in my room.',
+   subs:`There is a piano in my room.|私の部屋にはピアノがあります。
+There is a big bed in my room.|私の部屋には大きなベッドがあります。
+There are two windows in my room.|私の部屋には窓が2つあります。`},
+  outro:`青い衣装を着て鏡の前に立つ。少しだけ、舞台の人になった気がした。`}),
+ SC('2-3','初舞台の前の日','The Night Before',70,{
+  intro:`初日の前日。ソラは目の下にくまを作って稽古場に来た。
+レオが心配そうに声をかけてくる。`,
+  lines:`L|Hey Sora, you look tired. Are you okay?|やあソラ、疲れてるみたいだけど大丈夫？
+me|I'm okay. I didn't sleep well last night.|大丈夫です。昨日の夜あまり眠れなかったんです。|あくびをこらえて|didn't,sleep,night|didn't は「ディドゥン」。最後の t はほぼ聞こえない。
+L|Why? What happened?|どうして？何かあったの？
+me|I practiced my lines until two in the morning.|夜中の2時までセリフを練習しました。||practiced,two,morning|practiced の -ed は「t」の音。「プラクティスト」。
+L|Wow! I did that before my first show, too.|わあ！僕も初舞台の前はそうだったよ。
+me|Really? Were you nervous?|本当？緊張しましたか？|驚いて|Really,nervous|Were you →「ワーユ」。
+L|Very! I forgot my first line.|すごく！最初のセリフを忘れたんだ。
+me|No way! What did you do?|うそ！どうしたんですか？||No,way,What|What did you →「ワディジュ」。
+L|I just smiled, and the audience laughed. Then I remembered.|ただ笑ったら、お客さんが笑ってくれて、それで思い出した。
+me|That's a great story. I feel better now.|いい話ですね。気が楽になりました。|ほっとして|great,better|feel better →「フィーベター」。
+L|Good. Go home and get some sleep!|よかった。帰って寝なよ！
+me|I will. See you tomorrow!|そうします。また明日！||will,tomorrow|tomorrow は mor を強く「トゥモーロウ」。`,
+  quiz:`ソラが疲れている理由は？|*夜中までセリフを練習した|仕事が忙しかった|風邪をひいた
+レオは初舞台で何をしてしまった？|*最初のセリフを忘れた|舞台で転んだ|衣装を忘れた`,
+  g:{t:'過去形（規則・不規則）',b:'過去のことは動詞を過去形に。規則動詞は -ed（practiced, smiled）、不規則動詞は形が変わります（forget→forgot, do→did）。否定は didn\'t ＋ 原形、疑問は Did you ～? / Were you ～?',
+   ph:`What happened?|何があったの？
+No way!|うそでしょ！
+get some sleep|ひと眠りする`,pat:'Yesterday, I ___.',
+   subs:`Yesterday, I went to the gym.|昨日、ジムに行きました。
+Yesterday, I cooked curry.|昨日、カレーを作りました。
+Yesterday, I didn't watch TV.|昨日、テレビを見ませんでした。`},
+  outro:`その夜、ソラはぐっすり眠った。
+「忘れたら笑えばいい」──レオの言葉がお守りになった。`}),
+ SC('2-4','楽屋の打ち上げ','After the Show',70,{
+  intro:`初日の幕が下りた！ ソラは一度もミスせずに歌いきった。
+楽屋ではささやかな打ち上げが始まっている。`,
+  lines:`N|Sora, you were great tonight! Are you hungry?|ソラ、今夜すごくよかったよ！お腹すいてる？
+me|Thank you! Yes, I'm starving.|ありがとう！うん、お腹ぺこぺこ。|うれしそうに|Thank,starving|starving は「スターヴィン」。とてもお腹がすいている。
+N|There's pizza and some sandwiches. Would you like some?|ピザとサンドイッチがあるよ。食べる？
+me|Yes, please. I'd like a slice of pizza.|うん、お願い。ピザを1切れほしいな。||please,slice,pizza|I'd like a →「アイドライカ」。slice of →「スライサヴ」。
+N|Do you want something to drink?|何か飲む？
+me|Do you have any orange juice?|オレンジジュースはある？||orange,juice|have any →「ハヴェニ」。
+N|Sorry, there isn't any juice. We have water and tea.|ごめん、ジュースはないの。水とお茶ならある。
+me|Tea is fine, thanks.|お茶でいいよ、ありがとう。||Tea,fine|is fine →「イズファイン」。
+N|So, how did you feel on stage?|で、舞台ではどんな気分だった？
+me|I was scared at first, but then I really enjoyed it.|最初は怖かったけど、そのあと本当に楽しめた。|思い出しながら|scared,first,really,enjoyed|at first →「アッファースト」。
+N|That's the magic of theater!|それが劇場の魔法よ！
+me|I want to do it again and again.|何度でもやりたい。|目を輝かせて|again|again and again →「アゲンナンダゲン」。`,
+  quiz:`ソラが食べたのは？|*ピザ|サンドイッチ|ケーキ
+ソラが飲んだのは？|オレンジジュース|*お茶|水`,
+  g:{t:"some / any と Would you like ～?",b:"肯定文では some、疑問文・否定文では any（Do you have any juice? / There isn't any juice.）。人に勧めるときは Would you like ～?、自分が頼むときは I'd like ～（I would like）。どちらも want より丁寧。",
+   ph:`I'm starving.|お腹ぺこぺこ
+at first|最初は
+again and again|何度も`,pat:"I'd like ___, please.",
+   subs:`I'd like some water, please.|お水をください。
+I'd like a sandwich, please.|サンドイッチをください。
+I'd like two tickets, please.|チケットを2枚ください。`},
+  outro:`ピザを片手に、みんなで今日の舞台を振り返る。
+英語の笑い声の中に、ソラの笑い声も混ざっていた。`}),
+ SC('2-5','千秋楽のスピーチ','Closing Night Speech',72,{final:true,
+  intro:`1か月の公演が千秋楽を迎えた。打ち上げの席で、マーガレットがソラを指名する。
+「新人から、ひと言もらいましょう」
+この2か月を、自分の言葉で振り返ろう。`,
+  lines:`M|Sora, would you say a few words to everyone?|ソラ、みんなにひと言お願いできる？
+me|Oh, me? Okay.|え、私？わかりました。|照れながら|me,Okay|me を上げ調子で驚きを表す。
+me|Thank you, everyone. This was my first show.|みなさん、ありがとうございます。これが私の初舞台でした。||Thank,first,show|first show →「ファースショウ」。t は消えてOK。
+me|Two months ago, I didn't know anyone here.|2か月前、ここには知り合いが一人もいませんでした。||Two,months,didn't,anyone|months ago →「マンツァゴウ」。
+me|Every Wednesday, I came here after work and practiced with you.|毎週水曜日、仕事のあとここに来て、みなさんと練習しました。||Wednesday,came,practiced|came here →「ケイミア」。
+M|And how do you feel now?|それで、今の気持ちは？
+me|I feel very happy. You are like a family to me.|とても幸せです。みなさんは私にとって家族のようです。|心を込めて|happy,family|like a →「ライカ」。
+me|Nina always helped me, and Leo taught me a lot.|ニーナはいつも助けてくれて、レオはたくさん教えてくれました。||Nina,helped,Leo,taught|taught は「トート」。
+M|What do you want to do next?|次は何がしたい？
+me|Next time, I want to have a speaking role.|次は、セリフのある役をやりたいです。|まっすぐに|Next,speaking,role|want to →「ワナ」。role は「ロウル」。
+L|You can do it, Sora!|君ならできるよ、ソラ！
+me|Thank you. Cheers!|ありがとう。乾杯！|グラスを上げて|Cheers|Cheers は「チアーズ」。元気よく。`,
+  quiz:`2か月前のソラは？|*劇団に知り合いがいなかった|すでに主役だった|英語がまったく話せなかった
+ソラの次の目標は？|*セリフのある役をやること|演出家になること|劇団をやめること`,
+  g:{t:'過去の出来事を語る ＋ like a ～',b:'スピーチは「過去（～しました）→ 今（～です）→ 未来（～したい）」の順にすると伝わりやすくなります。like a ～ は「～のような」。',
+   ph:`say a few words|ひと言あいさつする
+like a family|家族のような
+Cheers!|乾杯！`,pat:'Two years ago, I ___.',
+   subs:`Two years ago, I moved to Yokohama.|2年前、横浜に引っ越しました。
+Two years ago, I started yoga.|2年前、ヨガを始めました。
+Two years ago, I didn't speak English.|2年前、英語を話しませんでした。`},
+  outro:`大きな拍手と「Cheers!」の声。
+翌週、マーガレットから一通のメールが届く。件名は「巡業公演のキャストについて」。`}),
+ ],
+ drills:`私はたいてい7時に起きます。|I usually get up at seven.
+私はよく料理をします。|I often cook.
+私はときどき映画を見ます。|I sometimes watch movies.
+私は朝ごはんを食べません。|I don't eat breakfast.
+彼女は毎晩歌の練習をします。|She practices singing every night.
+彼は銀行で働いています。|He works at a bank.
+私の部屋にはピアノがあります。|There is a piano in my room.
+机の上に本が2冊あります。|There are two books on the desk.
+着てみてもいいですか？|Can I try it on?
+これはちょっと大きすぎます。|This is a little too big.
+昨日、私はジムに行きました。|Yesterday, I went to the gym.
+昨夜はよく眠れませんでした。|I didn't sleep well last night.
+何があったの？|What happened?
+緊張しましたか？|Were you nervous?
+先週、京都を訪れました。|I visited Kyoto last week.
+ピザを1切れください。|I'd like a slice of pizza.
+何か飲みますか？|Would you like something to drink?
+オレンジジュースはありますか？|Do you have any orange juice?
+牛乳はありません。|There isn't any milk.
+最初は怖かったです。|I was scared at first.
+本当に楽しかったです。|I really enjoyed it.
+2年前、横浜に引っ越しました。|Two years ago, I moved to Yokohama.
+あなたたちは私にとって家族のようです。|You are like a family to me.
+次はセリフのある役をやりたいです。|Next time, I want to have a speaking role.`
+});
+
+/* =====================================================================
+   第3章 端役デビュー（A2）
+   ===================================================================== */
+const C3=TR({id:'c3',kind:'main',no:3,title:'第3章 端役デビュー',short:'第3章',cefr:'A2',req:'c2',
+ story:'セリフ付きの小さな役で地方巡業へ。道に迷い、観光し、ラジオにも出演する',
+ grammar:'be going to / will, 道案内, 丁寧な依頼 May I / Could you, 比較級・最上級, should / have to',
+ guide:{hours:'A2 到達まで合計 約180〜200時間',vocab:'Oxford 3000 の A1〜A2 語（約1,800語）',
+   nhk:'中学生の基礎英語 レベル2 ／ 英会話タイムトライアル',extra:'中2〜中3の文法（未来・比較・不定詞・動名詞）を並行して。エンジョイ・シンプル・イングリッシュでやさしい英語を多聴'},
+ cando:`予定や計画（来週・来年）について話せる
+道をたずね、教えてもらった道順を理解・復唱できる
+ホテルや店で丁寧に用件を伝え、簡単な問題に対応できる
+2つ以上のものを比べて、理由つきで意見を言える
+旅の出来事と今後の予定をインタビューで答えられる`,
+ clearMsg:'巡業を終えたソラに、次は「脇役」のオファー。そして、ライバルも現れる。',
+ scenes:[
+ SC('3-1','巡業の発表','Tour Announcement',70,{
+  intro:`稽古場に集まった劇団員たちに、マーガレットが大きなニュースを告げる。
+来月から、劇団初の地方巡業。そしてソラには──。`,
+  lines:`M|Good news, everyone. We're going on tour next month!|みんな、いい知らせよ。来月、巡業に出るわ！
+me|A tour? Where are we going to perform?|巡業？どこで公演するんですか？|わくわくして|tour,Where,perform|going to →「ゴナ」。
+M|Nagoya, Kyoto, and Fukuoka. Sora, you'll have a small role this time.|名古屋、京都、福岡。ソラ、今回は小さな役があるわよ。
+me|Really? What kind of role is it?|本当ですか？どんな役ですか？|信じられない様子で|Really,kind,role|What kind of →「ワッカインダヴ」。
+M|You'll play a hotel receptionist. You have five lines.|ホテルの受付係よ。セリフは5つ。
+me|Five lines! I'm going to practice every day.|5つも！毎日練習します。||Five,practice,every|I'm going to →「アイムゴナ」。
+M|Good. We'll leave on the first of June.|よろしい。6月1日に出発するわ。
+me|How will we travel? By bus?|どうやって移動するんですか？バスですか？||How,travel,bus|By bus? は上げ調子で。
+M|By train. It's faster and more comfortable.|電車よ。速いし快適だから。
+me|I'll need to take some days off from work.|仕事を何日か休まないといけないな。|独り言のように|need,days,off|days off →「デイゾフ」。
+M|Can you do that?|大丈夫？
+me|I think so. I'll ask my boss tomorrow.|大丈夫だと思います。明日上司に聞いてみます。||think,ask,boss|I think so は so を強く。`,
+  quiz:`巡業で回らない都市は？|名古屋|*大阪|福岡
+ソラの役は？|*ホテルの受付係|警察官|ウェイター`,
+  g:{t:'be going to と will',b:'前から決めている予定は be going to（I\'m going to practice）。その場で決めたことや予測は will（I\'ll ask my boss）。会話では going to は「ゴナ」、I will は「アイル」と短くなります。',
+   ph:`go on tour|巡業に出る
+What kind of ～?|どんな種類の～？
+take days off|休みを取る`,pat:"I'm going to ___ next week.",
+   subs:`I'm going to visit Kyoto next week.|来週、京都を訪れる予定です。
+I'm going to see a movie next week.|来週、映画を見に行く予定です。
+I'm going to clean my room next week.|来週、部屋を掃除するつもりです。`},
+  outro:`帰り道、ソラは手帳に大きく書いた。「6月1日 出発」。
+上司のケンは笑って言った。「行っておいで。お土産よろしく」`}),
+ SC('3-2','名古屋で迷子','Lost in Nagoya',70,{
+  intro:`名古屋に到着。会場の市民劇場まで一人で向かったソラは、見事に迷ってしまった。
+通りかかった人に、英語で道をたずねる。`,
+  lines:`me|Excuse me. Could you help me?|すみません。ちょっと助けていただけますか？|申し訳なさそうに|Excuse,help|Could you →「クッジュ」。
+S|Sure. What's the matter?|いいですよ。どうしました？
+me|I'm looking for the City Theater. Is it near here?|市民劇場を探しているんですが、この近くですか？||looking,City,Theater,near|looking for →「ルッキンフォ」。
+S|It's not far. Go straight down this street.|遠くないですよ。この通りをまっすぐ行ってください。
+me|Go straight down this street. Okay.|この通りをまっすぐですね。はい。|確認しながら|straight,street|straight の gh は発音しない「ストレイト」。復唱は聞き間違いを防ぐ技。
+S|Then turn left at the second traffic light.|それから2つ目の信号を左に曲がってください。
+me|Turn left at the second light. And then?|2つ目の信号を左。それから？||left,second,then|turn left at →「ターンレフタット」。
+S|The theater is on your right, next to a big bookstore.|劇場は右手、大きな本屋さんの隣です。
+me|How long does it take to walk there?|歩いてどのくらいかかりますか？||long,walk|does it take →「ダズィッテイク」。
+S|About ten minutes.|10分くらいですね。
+me|Thank you so much. You saved me!|本当にありがとうございます。助かりました！|ほっとして|much,saved|saved me →「セイヴドミ」。
+S|No problem. Enjoy your show!|どういたしまして。公演がんばって！`,
+  quiz:`劇場はどこにある？|*大きな本屋の隣|駅の前|公園の中
+劇場まで歩いて何分？|5分|*10分|20分`,
+  g:{t:'道をたずねる・道順を確かめる',b:'Could you ～? は Can you ～? より丁寧な依頼。道順は命令文（Go straight / Turn left）で説明されます。聞いた道順を復唱すると、聞き間違いを防げます。',
+   ph:`What's the matter?|どうしましたか？
+next to ～|～の隣に
+How long does it take?|どのくらい時間がかかりますか？`,pat:'Could you tell me the way to ___?',
+   subs:`Could you tell me the way to the station?|駅への行き方を教えていただけますか？
+Could you tell me the way to the hospital?|病院への行き方を教えていただけますか？
+Could you tell me the way to the post office?|郵便局への行き方を教えていただけますか？`},
+  outro:`10分後、劇場の看板が見えた。開演1時間前、ぎりぎりセーフ。
+「道をたずねる英語」が、こんなに役立つなんて。`}),
+ SC('3-3','ホテルの受付の役','The Receptionist',70,{
+  intro:`いよいよ劇中劇の本番。ソラはホテルの受付係、宿泊客の「ブラウン氏」を演じるのはレオだ。
+丁寧な接客英語で、満室トラブルを乗り切ろう。`,
+  lines:`L|Good evening. I have a reservation under the name Brown.|こんばんは。ブラウンの名前で予約しています。
+me|Good evening, Mr. Brown. Welcome to the Grand Hotel.|こんばんは、ブラウン様。グランドホテルへようこそ。|にこやかに、丁寧に|evening,Brown,Grand,Hotel|Mr. は「ミスター」。名前で呼ぶと丁寧な印象に。
+me|May I see your passport, please?|パスポートを拝見できますか？||passport,please|May I は「メイアイ」。Can I より丁寧。
+L|Here it is. Is breakfast included?|はいどうぞ。朝食は付いていますか？
+me|Yes, breakfast is served from seven to ten.|はい、朝食は7時から10時までです。||breakfast,seven,ten|is served →「イズサーヴド」。
+L|Great. And I'd like a room with a view, if possible.|よかった。それと、できれば眺めのいい部屋がいいんですが。
+me|I'm afraid all our ocean view rooms are full tonight.|あいにく、今夜はオーシャンビューのお部屋はすべて満室です。|申し訳なさそうに|afraid,ocean,full|I'm afraid は断るときの丁寧な前置き。
+L|Oh, that's too bad.|ああ、それは残念。
+me|But we can upgrade you to a larger room for free.|ですが、無料でより広いお部屋にアップグレードできます。||larger,free|upgrade は up を強く。
+L|Really? That's wonderful. Thank you!|本当？すばらしい。ありがとう！
+me|Your room is on the eighth floor. Have a pleasant stay.|お部屋は8階です。どうぞ快適にお過ごしください。||eighth,pleasant|eighth は「エイトθ」、最後に th。`,
+  quiz:`朝食の時間は？|*7時から10時|6時から9時|8時から11時
+ソラが提案したのは？|*無料で広い部屋にアップグレード|料金の割引|別のホテルの紹介`,
+  g:{t:"丁寧な接客 May I ～? / I'm afraid ～ と比較級",b:"May I ～? は「～してもよろしいですか」。I'm afraid ～ は悪い知らせの前のクッション。比較級は短い語なら -er（larger）、長い語は more ～（more comfortable）。",
+   ph:`under the name ～|～の名前で
+if possible|できれば
+Have a pleasant stay.|快適にお過ごしください`,pat:'This one is ___ than that one.',
+   subs:`This one is cheaper than that one.|こちらのほうがあちらより安いです。
+This one is bigger than that one.|こちらのほうがあちらより大きいです。
+This one is more comfortable than that one.|こちらのほうがあちらより快適です。`},
+  outro:`カーテンが下りると、客席から笑いと拍手。
+初めての「セリフのある役」は、大成功だった。`}),
+ SC('3-4','京都のオフ日','A Day Off in Kyoto',70,{
+  intro:`京都公演の前日はオフ。ニーナと観光の計画を立てる。
+ソラは日本人として、京都案内を任された。`,
+  lines:`N|We have a day off tomorrow. What should we do?|明日はオフだね。何しようか？
+me|Why don't we visit a temple? Kyoto has so many.|お寺に行かない？京都にはたくさんあるよ。|提案するように|temple,many|Why don't we →「ワイドンウィ」。
+N|Good idea. Which one is the best?|いいね。どれが一番いいの？
+me|I think the Golden Pavilion is the most beautiful.|金閣寺が一番きれいだと思う。||Golden,Pavilion,most,beautiful|the most →「ザモウスト」。Pavilion は vi を強く。
+N|Is it crowded?|混んでる？
+me|Yes, it's busier than other places, so we should go early.|うん、ほかの場所より混むから、早めに行ったほうがいいよ。||busier,early|should は弱く「シュド」。
+N|How early?|どのくらい早く？
+me|It opens at nine. Let's meet in the hotel lobby at eight.|9時に開くよ。8時にホテルのロビーで会おう。||nine,lobby,eight|meet in the →「ミーティンザ」。
+N|Okay. What about lunch?|わかった。お昼は？
+me|We have to try tofu. It's a Kyoto specialty.|湯豆腐は食べなきゃ。京都の名物だから。|楽しそうに|have,tofu,specialty|have to →「ハフタ」。
+N|Sounds delicious. I can't wait!|おいしそう。待ちきれない！
+me|Me too! It's going to be fun.|私も！楽しくなりそう。||too,fun|It's going to be →「イッツゴナビ」。`,
+  quiz:`何時にロビーで会う？|7時|*8時|9時
+お昼に食べたいのは？|*湯豆腐|ラーメン|寿司`,
+  g:{t:'最上級と should / have to',b:'3つ以上の中で一番は the most ～ / the -est。should は「～したほうがいい」（アドバイス）、have to は「～しなければならない」（必要）。Why don\'t we ～? は「～しない？」という提案。',
+   ph:`Why don't we ～?|～しない？
+What about ～?|～はどう？
+I can't wait!|待ちきれない！`,pat:'We should ___.',
+   subs:`We should leave early.|早めに出たほうがいいね。
+We should take a taxi.|タクシーに乗ったほうがいいね。
+We should bring an umbrella.|傘を持っていったほうがいいね。`},
+  outro:`朝の金閣寺は、池に映ってきらきら光っていた。
+「ソラ、最高のガイドね！」ニーナが写真を撮りまくる。`}),
+ SC('3-5','福岡ラジオに出演','Radio Interview',75,{final:true,
+  intro:`巡業最後の福岡で、地元ラジオ局から出演依頼が来た。なぜかソラが指名された。
+生放送のインタビュー。巡業のこと、これからのことを話そう。`,
+  lines:`I|Welcome to Fukuoka Radio. Can you tell us about yourself?|福岡ラジオへようこそ。自己紹介をお願いします。
+me|Sure. I'm Sora, and I'm a member of the Lantern Players.|はい。ソラです。ランタン・プレイヤーズの団員です。||Sora,member,Lantern,Players|member of the →「メンバロブザ」。
+I|How was the tour?|巡業はどうでしたか？
+me|It was amazing. We performed in three cities in two weeks.|最高でした。2週間で3つの都市で公演しました。|生き生きと|amazing,three,cities,two,weeks|performed in →「パフォームディン」。
+I|Which city did you like best?|どの都市が一番気に入りましたか？
+me|That's difficult. Kyoto was more beautiful, but Fukuoka has better food!|難しいですね。京都のほうがきれいでしたが、福岡のほうが食べ物がおいしいです！|笑いながら|difficult,beautiful,better,food|but の前で少し間を。
+I|Ha ha! Was there any trouble on the tour?|ははは！巡業中にトラブルはありましたか？
+me|Yes. I got lost in Nagoya, but a kind woman helped me.|はい。名古屋で道に迷いましたが、親切な女性が助けてくれました。||lost,Nagoya,kind,helped|got lost in →「ガッロスティン」。
+I|What are your plans for the future?|今後の予定は？
+me|I'm going to take singing lessons, because I want a bigger role.|歌のレッスンを受けるつもりです。もっと大きな役がほしいので。||singing,lessons,bigger|going to →「ゴナ」。
+I|Any message for our listeners?|リスナーへメッセージを。
+me|Please come and see our next show. You won't forget it!|次の公演をぜひ見に来てください。忘れられない舞台になりますよ！|力強く|come,see,next,won't,forget|won't は「ウォウント」。want と区別して。`,
+  quiz:`一番気に入った都市について、ソラは何と言った？|*京都はきれい、福岡は食べ物がおいしい|名古屋が一番|全部同じ
+ソラの今後の予定は？|*歌のレッスンを受ける|仕事をやめる|海外に住む`,
+  g:{t:'過去・比較・未来をまとめて話す',b:'インタビューでは「過去の出来事（performed, got lost）」「比較（more beautiful, better）」「未来の予定（going to）」をすばやく切り替えます。because で理由を足すと、答えに深みが出ます。',
+   ph:`a member of ～|～の一員
+Which ～ did you like best?|どの～が一番好きでしたか？
+You won't forget it.|忘れられないものになります`,pat:"Next year, I'm going to ___.",
+   subs:`Next year, I'm going to travel abroad.|来年、海外旅行をするつもりです。
+Next year, I'm going to change jobs.|来年、転職するつもりです。
+Next year, I'm going to run a marathon.|来年、マラソンを走るつもりです。`},
+  outro:`放送後、局のスタッフが言った。「英語、すごく自然でしたよ」
+巡業から戻ったソラを待っていたのは、マーガレットからの新作キャスティングの知らせだった。`}),
+ ],
+ drills:`来週、京都を訪れる予定です。|I'm going to visit Kyoto next week.
+明日、上司に聞いてみます。|I'll ask my boss tomorrow.
+どうやって行くんですか？|How will we get there?
+電車のほうが速いです。|The train is faster.
+駅への行き方を教えていただけますか？|Could you tell me the way to the station?
+この通りをまっすぐ行ってください。|Go straight down this street.
+2つ目の角を右に曲がってください。|Turn right at the second corner.
+銀行は郵便局の隣です。|The bank is next to the post office.
+歩いてどのくらいかかりますか？|How long does it take to walk there?
+パスポートを拝見できますか？|May I see your passport, please?
+あいにく満室です。|I'm afraid we're fully booked.
+朝食は付いていますか？|Is breakfast included?
+こちらのほうがあちらより安いです。|This one is cheaper than that one.
+これが一番人気のある料理です。|This is the most popular dish.
+早めに出たほうがいいです。|We should leave early.
+今日は早く帰らなければなりません。|I have to go home early today.
+お寺に行きませんか？|Why don't we visit a temple?
+8時にロビーで会いましょう。|Let's meet in the lobby at eight.
+傘を持っていったほうがいいですよ。|You should take an umbrella.
+来年、海外旅行をするつもりです。|Next year, I'm going to travel abroad.
+道に迷ってしまいました。|I got lost.
+助かりました！|You saved me!
+どの都市が一番気に入りましたか？|Which city did you like best?
+ぜひ見に来てください。|Please come and see it.`
+});
+
+/* =====================================================================
+   第4章 脇役（B1）
+   ===================================================================== */
+const C4=TR({id:'c4',kind:'main',no:4,title:'第4章 脇役',short:'第4章',cefr:'B1',req:'c3',
+ story:'新作ミュージカルで主人公の親友役に抜擢。ライバルとの衝突、稽古場の事故を乗り越える',
+ grammar:'現在完了（経験・継続・完了）, 丁寧な反論, 関係代名詞 who / that, 受け身, 伝聞 said that, if / used to',
+ guide:{hours:'B1 到達まで合計 約350〜400時間',vocab:'Oxford 3000（約3,000語）を一通り',
+   nhk:'ラジオ英会話',extra:'高校基礎の文法（現在完了・関係詞・受け身・仮定法の入り口）。やさしい洋書の多読を始める'},
+ cando:`経験（～したことがある）や続けていることを話せる
+意見と理由を述べ、相手の意見を認めつつ丁寧に反対できる
+人物や物事を関係代名詞を使って説明できる
+起きた問題を受け身や伝聞を使って報告できる
+自分の経験をもとに、人にアドバイスできる`,
+ clearMsg:'脇役で評価を得たソラに、ついにプロデューサーから主演の話が届く。',
+ scenes:[
+ SC('4-1','キャスティング発表','Casting News',75,{
+  intro:`劇団の新作ミュージカルのキャスティング発表の日。
+主人公ダニエルの親友役は、物語の鍵を握る大役だ。マーガレットが名前を読み上げる。`,
+  lines:`M|Sora, I've decided to cast you as Daniel's best friend in our new musical.|ソラ、新作ミュージカルで、ダニエルの親友役にあなたを選んだわ。
+me|Me? I've never played such a big role before.|私がですか？こんなに大きな役はやったことがありません。|驚いて|never,big,role|I've never →「アイヴネヴァ」。
+M|I know. But you've improved so much this year.|知ってる。でも今年あなたはすごく上達したわ。
+me|Thank you. I've been taking singing lessons since April.|ありがとうございます。4月から歌のレッスンを受けているんです。||singing,lessons,April|I've been taking →「アイヴビンテイキン」。
+M|It shows. The role has two solo songs. Can you handle that?|わかるわ。この役にはソロ曲が2曲あるの。こなせる？
+me|To be honest, I'm a bit worried, but I'll do my best.|正直に言うと少し不安ですが、全力を尽くします。|正直に|honest,worried,best|honest の h は発音しない「オネスト」。
+M|That's all I ask. Rehearsals start on Monday.|それで十分よ。稽古は月曜から始まるわ。
+L|Congratulations, Sora! Have you read the script yet?|おめでとう、ソラ！もう台本は読んだ？
+me|Not yet. I've only just received it.|まだです。たった今受け取ったばかりなので。||Not,yet,just,received|just received →「ジャスリスィーヴド」。
+L|You'll love it. Your character is the one who saves the story.|気に入るよ。君の役は物語を救う人物なんだ。
+me|Really? Then I have a lot of work to do.|本当に？じゃあやることがたくさんありますね。|気を引き締めて|Really,lot,work|a lot of →「アラダヴ」。`,
+  quiz:`ソラの新しい役は？|*主人公ダニエルの親友|悪役|主人公の父親
+ソラはいつから歌のレッスンを受けている？|*4月|1月|去年の秋`,
+  g:{t:'現在完了（経験・継続・完了）',b:'have ＋ 過去分詞で「今につながる過去」を表します。経験：I\'ve never played ～（～したことがない）／継続：I\'ve been taking ～ since April（4月からずっと）／完了：I\'ve just received it（ちょうど受け取った）。',
+   ph:`It shows.|（努力が）表に出ているよ
+To be honest, ～|正直に言うと
+That's all I ask.|それだけで十分よ`,pat:"I've never ___.",
+   subs:`I've never been to Europe.|ヨーロッパに行ったことがありません。
+I've never ridden a horse.|馬に乗ったことがありません。
+I've never played golf.|ゴルフをしたことがありません。`},
+  outro:`台本の表紙には、自分の役名が太字で印刷されていた。
+その日の夜、ソラは台本を最後まで3回読んだ。`}),
+ SC('4-2','ライバル登場','The Rival',75,{
+  intro:`稽古初日。ベテラン劇団員のライアンが、冷たい目でソラを見ている。
+彼もこの役を狙っていたらしい。`,
+  lines:`R|So you're the new "best friend." I've been in this company for ten years, you know.|君が新しい「親友役」か。僕はこの劇団に10年いるんだけどね。
+me|Nice to meet you, Ryan. I've heard a lot about you.|はじめまして、ライアン。お噂はかねがね聞いています。|落ち着いて|Ryan,heard,lot|heard a lot about →「ハーダラタバウト」。
+R|Then you know I wanted that role.|じゃあ、僕がその役をやりたかったことも知ってるよね。
+me|I understand how you feel. But Margaret made the decision.|お気持ちはわかります。でも決めたのはマーガレットです。||understand,feel,Margaret,decision|how you feel →「ハウユフィール」。
+R|Honestly, I don't think a beginner can sing those songs.|正直、初心者にあの曲が歌えるとは思えないね。
+me|I see your point, but I've been practicing very hard.|おっしゃることはわかりますが、とても熱心に練習してきました。|きっぱりと|point,practicing,hard|I see your point は反論の前の丁寧なクッション。
+R|Practice isn't everything.|練習がすべてじゃないよ。
+me|That's true. That's why I'd like to learn from you.|その通りです。だからこそ、あなたから学びたいんです。||true,why,learn|That's why →「ザッツワイ」。
+R|From me? Well, I suppose I could give you some advice.|僕から？……まあ、アドバイスくらいはしてもいいけど。
+me|I'd really appreciate it. Could we practice together sometime?|本当にありがたいです。いつか一緒に練習できますか？|誠実に|really,appreciate,together|appreciate は「アプリーシエイト」。
+R|Fine. Tomorrow at six. Don't be late.|いいよ。明日6時。遅れるなよ。
+me|I won't. Thank you, Ryan.|遅れません。ありがとう、ライアン。||won't,Ryan|I won't は「アイウォウント」。`,
+  quiz:`ライアンが不満なのは？|*自分がその役をやりたかったこと|稽古時間が長いこと|台本がつまらないこと
+最後にどうなった？|*一緒に練習することになった|ライアンが劇団をやめた|けんかになった`,
+  g:{t:'丁寧に反論する',b:'いきなり No と言わず、まず相手を認めてから反論するのが英語の大人の話し方です。I understand how you feel. / I see your point, but ～. / That\'s true. That\'s why ～.',
+   ph:`I've heard a lot about you.|お噂はかねがね
+I'd really appreciate it.|本当にありがたいです
+Don't be late.|遅れるな`,pat:'I see your point, but ___.',
+   subs:`I see your point, but I disagree.|おっしゃることはわかりますが、賛成できません。
+I see your point, but it's too expensive.|おっしゃることはわかりますが、高すぎます。
+I see your point, but we don't have time.|おっしゃることはわかりますが、時間がありません。`},
+  outro:`翌朝6時。稽古場の鍵を開けると、ライアンがもう発声練習をしていた。
+「……遅れなかったな」ほんの少しだけ、口元が笑っていた。`}),
+ SC('4-3','役を読み解く','Reading the Character',75,{
+  intro:`稽古が進むにつれ、マーガレットの要求は「セリフを言う」から「役を生きる」へ。
+ソラの役が第2幕でなぜ黙っているのか、説明を求められた。`,
+  lines:`M|Tell me, Sora. What kind of person is your character?|教えて、ソラ。あなたの役はどんな人物？
+me|He's someone who always puts his friends first.|いつも友達を優先する人だと思います。|考えながら|someone,always,friends,first|someone who →「サムワンフー」。
+M|Good. And why does he stay quiet in Act Two?|いいわね。じゃあ、なぜ第2幕で黙っているの？
+me|I think it's because he knows something that Daniel doesn't.|ダニエルが知らないことを、彼が知っているからだと思います。||knows,something,Daniel,doesn't|because he →「ビコーズィ」。h が落ちる。
+M|Interesting. What does he know?|おもしろいわね。何を知っているの？
+me|He knows that Daniel's father is sick, but he promised not to tell.|ダニエルの父親が病気だと知っていますが、言わないと約束したんです。||father,sick,promised,tell|promised not to →「プロミスト ナットゥ」。
+M|So how should he sing the second song?|じゃあ、2曲目はどう歌うべき？
+me|Quietly at first, and then with more and more emotion.|最初は静かに、そしてだんだん感情を込めて。||Quietly,first,more,emotion|more and more →「モアランモア」。
+M|Exactly. That's the kind of thinking I was looking for.|その通り。そういう考え方を待っていたのよ。
+me|Thank you. Can I try the scene again in that way?|ありがとうございます。そのやり方でもう一度やってもいいですか？|意欲的に|try,scene,way|in that way は「そのやり方で」。`,
+  quiz:`ソラの役が第2幕で黙っている理由は？|*ダニエルの父の病気を知っていて、言わないと約束したから|セリフを忘れたから|ダニエルが嫌いだから
+2曲目の歌い方は？|*最初は静かに、だんだん感情を込めて|ずっと大きな声で|ずっと静かに`,
+  g:{t:'関係代名詞 who / that',b:'「～する人」は someone who ～、「～するもの・こと」は something that ～。名詞のあとに説明を続けられるので、人物や物事をくわしく描写できます。',
+   ph:`put ～ first|～を優先する
+more and more|だんだん
+From the top!|頭から！`,pat:"He's someone who ___.",
+   subs:`She's someone who never gives up.|彼女は決してあきらめない人です。
+He's someone who loves animals.|彼は動物が大好きな人です。
+She's someone who works very hard.|彼女はとても熱心に働く人です。`},
+  outro:`もう一度歌った2曲目。最後の音を伸ばし終えると、稽古場がしんと静まった。
+ライアンが小さくつぶやく。「……悪くない」`}),
+ SC('4-4','稽古場の事故','Accident at Rehearsal',75,{
+  intro:`公演2週間前。夜の自主稽古中、ダンスナンバーでレオが舞台から落ちた。
+マーガレットは不在。ソラが電話で状況を伝える。`,
+  lines:`me|Margaret, it's Sora. Something has happened at the rehearsal room.|マーガレット、ソラです。稽古場で問題が起きました。|慌てて、でもはっきり|Something,happened|has happened →「ハズハプンド」。
+M|What is it? Is everyone all right?|何？みんな大丈夫？
+me|Leo fell off the stage during the dance number. He was taken to the hospital.|ダンスナンバーの最中にレオが舞台から落ちて、病院に運ばれました。||Leo,fell,stage,hospital|was taken to →「ワズテイクントゥ」。
+M|Oh no! Is it serious?|なんてこと！ひどいの？
+me|The doctor said that his ankle was broken.|医者は足首が折れていると言っていました。||doctor,ankle,broken|said that his →「セッザッティズ」。
+M|That's terrible. The show opens in two weeks.|大変。公演は2週間後よ。
+me|I know. Ryan said he could learn Leo's part quickly.|わかっています。ライアンがレオの役をすぐに覚えられると言っていました。||Ryan,Leo's,part,quickly|could learn →「クッドラーン」。
+M|Really? That's very kind of him. And who will play Ryan's role?|本当？彼、優しいのね。じゃあライアンの役は誰が？
+me|Nina has been asked to do it. She already knows most of the songs.|ニーナが頼まれています。彼女はもうほとんどの曲を知っているので。||Nina,asked,already,songs|has been asked →「ハズビンアスクト」。
+M|You've handled this very well, Sora. Thank you.|よく対応してくれたわ、ソラ。ありがとう。
+me|I'll visit Leo tomorrow and tell him not to worry.|明日レオのお見舞いに行って、心配しないよう伝えます。|落ち着いて|visit,Leo,worry|tell him →「テリム」。h が落ちる。`,
+  quiz:`レオに何が起きた？|*舞台から落ちて足首を骨折した|風邪をひいた|劇団をやめた
+レオの代役は？|*ライアン|ニーナ|ソラ`,
+  g:{t:'受け身と伝聞',b:'「～された」は be ＋ 過去分詞（He was taken to the hospital）。誰がやったかより「何が起きたか」を伝えたいときに使います。人の発言は said that ～ で伝え、時制を過去にそろえます（said that his ankle was broken）。',
+   ph:`fall off ～|～から落ちる
+That's very kind of him.|彼は本当に優しいね
+handle ～|～に対処する`,pat:'This ___ was ___.',
+   subs:`This car was made in Japan.|この車は日本で作られました。
+This song was written by my friend.|この曲は友人が書きました。
+This temple was built a long time ago.|このお寺はずっと昔に建てられました。`},
+  outro:`翌日、病室のレオはギプスの足を上げて笑った。「初日は客席から見てるよ。親友役、頼んだぞ」
+ソラは、物語の中でも外でも「誰かを支える役」になっていた。`}),
+ SC('4-5','新人ワークショップ','Advice for Newcomers',78,{final:true,
+  intro:`公演は大成功。そして春、劇団に新しいメンバーが入ってきた。
+ニーナに頼まれ、ソラは新人向けワークショップで話をすることになった。2年前の自分に話すつもりで。`,
+  lines:`N|Everyone, please welcome Sora, who joined us just two years ago!|みなさん、2年前に入団したソラを拍手で迎えてください！
+me|Thank you, Nina. Hi, everyone. Welcome to the Lantern Players.|ありがとう、ニーナ。みなさん、こんにちは。ランタン・プレイヤーズへようこそ。|温かく|Nina,everyone,Welcome|Welcome to the →「ウェルカムトゥザ」。
+me|Two years ago, I was standing exactly where you are now.|2年前、私はちょうど今みなさんがいる場所に立っていました。||exactly,where,now|exactly は「イグザクトリ」、ザを強く。
+me|My English wasn't very good, and I had never been on a stage.|英語はあまり上手ではなかったし、舞台に立ったこともありませんでした。||wasn't,good,never,stage|had never been →「ハドネヴァビン」。
+N|So what helped you the most?|何が一番役に立った？
+me|Repeating my lines out loud, again and again, until they felt natural.|自然に感じられるまで、セリフを何度も声に出して繰り返したことです。||Repeating,loud,again,natural|out loud →「アウラウド」。
+me|If you only read the script silently, you won't be able to say the lines on stage.|台本を黙って読むだけでは、舞台でセリフを言えるようにはなりません。||only,silently,won't,stage|If you only →「イフユオウンリ」。
+N|Any other advice?|ほかにアドバイスは？
+me|Don't be afraid of making mistakes. Everyone has forgotten a line at least once.|間違いを恐れないで。誰でも一度はセリフを忘れたことがあります。|笑顔で|afraid,mistakes,forgotten,once|afraid of →「アフレイダヴ」。
+me|And find a rival. Ryan and I used to argue, but now he's my best teacher.|それから、ライバルを見つけて。ライアンと私はよく言い争っていたけど、今では一番の先生です。||rival,Ryan,argue,best,teacher|used to →「ユーストゥ」。
+N|Thank you, Sora. That was really inspiring.|ありがとう、ソラ。とても刺激になったよ。
+me|Good luck, everyone. I can't wait to see you on stage.|みなさん、がんばって。舞台で会えるのを楽しみにしています。||luck,wait,stage|can't wait to →「キャーンウェイトゥ」。`,
+  quiz:`ソラが一番役立ったと言ったことは？|*セリフを何度も声に出して繰り返したこと|台本を黙読したこと|映画をたくさん見たこと
+ライアンは今、ソラにとってどんな存在？|*一番の先生|ライバルのまま|知らない人`,
+  g:{t:'if（条件）・used to・過去完了',b:'If you ～, you\'ll ～ は「～すれば～になる」。used to ～ は「以前はよく～した（今は違う）」。had never been は「（その時点まで）一度も～したことがなかった」という過去完了です。',
+   ph:`out loud|声に出して
+at least once|少なくとも一度は
+inspiring|刺激になる、励みになる`,pat:"If you ___, you'll ___.",
+   subs:`If you practice every day, you'll get better.|毎日練習すれば、上達しますよ。
+If you leave now, you'll catch the train.|今出れば、電車に間に合いますよ。
+If you ask her, she'll help you.|彼女に頼めば、助けてくれますよ。`},
+  outro:`ワークショップのあと、新人の一人が駆け寄ってきた。「ソラさんみたいになりたいです！」
+その週末、ソラのもとに一本の電話が入る。全国ツアーのプロデューサー、グラントからだった。`}),
+ ],
+ drills:`ヨーロッパに行ったことがありません。|I've never been to Europe.
+4月からずっと歌のレッスンを受けています。|I've been taking singing lessons since April.
+もう台本を読みましたか？|Have you read the script yet?
+たった今受け取ったところです。|I've just received it.
+正直に言うと、少し不安です。|To be honest, I'm a bit worried.
+お気持ちはわかります。|I understand how you feel.
+おっしゃることはわかりますが、賛成できません。|I see your point, but I don't agree.
+彼が正しいとは思いません。|I don't think he's right.
+だからこそ、あなたから学びたいのです。|That's why I'd like to learn from you.
+本当にありがたいです。|I'd really appreciate it.
+彼女は決してあきらめない人です。|She's someone who never gives up.
+これは私が昨日買った本です。|This is the book that I bought yesterday.
+彼は病院に運ばれました。|He was taken to the hospital.
+このお寺はずっと昔に建てられました。|This temple was built a long time ago.
+医者は骨が折れていると言いました。|The doctor said that the bone was broken.
+彼女はその役を頼まれています。|She has been asked to do the role.
+心配しないよう彼に伝えます。|I'll tell him not to worry.
+毎日練習すれば、上達しますよ。|If you practice every day, you'll get better.
+間違いを恐れないで。|Don't be afraid of making mistakes.
+私たちは以前よく言い争っていました。|We used to argue a lot.
+舞台に立ったことは一度もありませんでした。|I had never been on a stage.
+何が一番役に立ちましたか？|What helped you the most?
+最初は静かに、それからだんだん感情を込めて。|Quietly at first, and then with more and more emotion.
+そのやり方でもう一度やってもいいですか？|Can I try it again that way?`
+});
+
+/* =====================================================================
+   第5章 主演（B2）
+   ===================================================================== */
+const C5=TR({id:'c5',kind:'main',no:5,title:'第5章 主演',short:'第5章',cefr:'B2',req:'c4',
+ story:'全国ツアーの主演に。出演条件の交渉、会社との両立、演出家との衝突、台風の危機',
+ grammar:'交渉表現, I was wondering if ～, 意見を和らげる表現, 仮定法過去・過去完了, would rather, The more ～, the more ～',
+ guide:{hours:'B2 到達まで合計 約500〜600時間',vocab:'Oxford 5000 の B2 語（約4,000〜5,000語）',
+   nhk:'ラジオ英会話 ／ ビジネス英会話',extra:'英語のニュースやポッドキャストを毎日15分聞く。意見を言う練習（英語日記・ひとり言）'},
+ cando:`条件を交渉し、相手の事情を踏まえた妥協案を出せる
+目上の人に、理由と対策を添えて丁寧にお願いできる
+相手の主張を認めつつ、自分の考えを根拠つきで主張できる
+「もし～だったら」を使って、過去の反省や仮定の話ができる
+抽象的な話題について、自分の考えを筋道立てて述べられる`,
+ clearMsg:'ツアーを成功させたソラに、海の向こうからオーディションの招待状が届いた。',
+ scenes:[
+ SC('5-1','主演のオファー','The Offer',78,{
+  intro:`全国ツアーのプロデューサー、グラントとの面談。用件は「主演」のオファーだった。
+でもソラには会社の仕事がある。喜ぶだけでなく、条件を交渉しなければ。`,
+  lines:`P|Sora, I'll get straight to the point. We'd like you to play the lead in our national tour.|ソラ、単刀直入に言おう。全国ツアーの主演をお願いしたい。
+me|That's an incredible offer. Thank you for thinking of me.|信じられないようなお話です。私のことを考えてくださってありがとうございます。|落ち着いて、でも嬉しさをにじませて|incredible,thinking|thinking of me →「スィンキンガヴミ」。
+P|The tour runs for three months, starting in September.|ツアーは9月から3か月間だ。
+me|I see. The thing is, I still have a full-time job, so I'd need to discuss it with my company.|なるほど。実はまだフルタイムの仕事があるので、会社と相談する必要があります。|慎重に|thing,full-time,discuss,company|The thing is は「実は～なんです」と事情を切り出す表現。
+P|Understood. Would it help if we limited the shows to weekends in the first month?|わかった。最初の1か月は週末公演だけにしたら助かるかな？
+me|That would make a huge difference. Would you be open to doing the same in the second month?|それはとても助かります。2か月目も同じようにしていただくことは可能でしょうか？||huge,difference,open,second|Would you be open to ～? は柔らかい提案・お願い。
+P|Hmm, that might be difficult. Ticket sales depend on weekday shows too.|うーん、それは難しいかもしれない。平日公演もチケット売上に響くからね。
+me|I completely understand. What if I joined the weekday shows from the middle of October?|よくわかります。では、10月中旬から平日公演に参加するのはいかがでしょう？||completely,What,middle,October|What if I →「ワッティファイ」。
+P|That could work. I'll need to check with the director, though.|それならいけそうだ。ただ、演出家に確認する必要はあるけど。
+me|Of course. Could you send me the details in writing so I can show my boss?|もちろんです。上司に見せられるよう、詳細を書面で送っていただけますか？||details,writing,boss|in writing は「書面で」。
+P|I'll email them tonight. I hope we can make this happen.|今夜メールするよ。実現できるといいね。
+me|So do I. I'll get back to you by Friday.|私もです。金曜日までにお返事します。|前向きに|So,Friday|get back to you は「折り返し連絡する」。`,
+  quiz:`ツアーの期間は？|*9月から3か月|1年間|1か月
+ソラが最後に約束したのは？|*金曜日までに返事する|すぐに契約する|オファーを断る`,
+  g:{t:'交渉の表現',b:'The thing is, ～（実は～）で事情を伝え、Would you be open to ～?（～していただくことは可能でしょうか）で頼み、What if ～?（～したらどうでしょう）で妥協案を出します。What if のあとの動詞は過去形にすると控えめになります。',
+   ph:`get straight to the point|単刀直入に言う
+make a huge difference|大きな違いを生む、とても助かる
+get back to ～|～に折り返し連絡する`,pat:'What if we ___?',
+   subs:`What if we started an hour earlier?|1時間早く始めたらどうでしょう？
+What if we split the cost?|費用を折半したらどうでしょう？
+What if we postponed the meeting?|会議を延期したらどうでしょう？`},
+  outro:`その夜、グラントから詳しい条件がメールで届いた。
+あとは──会社の上司、ケンにどう切り出すかだ。`}),
+ SC('5-2','上司への相談','Talking to the Boss',78,{
+  intro:`ソラの会社は外資系の商社。上司のケンはアメリカ人だ。
+3か月のツアーと仕事を両立させるために、理由と対策をそろえて相談する。`,
+  lines:`me|Do you have a minute, Ken? There's something I'd like to talk to you about.|ケン、少しよろしいですか？ご相談したいことがあります。|少し緊張して|minute,something,talk|There's something I'd like to →「ゼアズサムスィンアイドライクトゥ」。
+K|Sure, Sora. What's on your mind?|もちろん、ソラ。どうしたの？
+me|As you may know, I've been acting in a theater company for a few years.|ご存じかもしれませんが、私は数年前から劇団で演技をしています。||know,acting,theater,years|As you may know は前置きの丁寧な表現。
+K|Yes, I saw your show last spring. You were great.|ああ、去年の春の舞台を見たよ。よかった。
+me|Thank you. I've been offered the lead role in a three-month tour.|ありがとうございます。3か月のツアーで主役のオファーをいただきました。||offered,lead,three-month,tour|I've been offered →「アイヴビンオファード」。
+K|Wow, congratulations! But what does that mean for your work here?|すごい、おめでとう！でも、ここでの仕事はどうなるの？
+me|I was wondering if I could work remotely on weekdays during that period.|その期間、平日はリモートで働けないかと思いまして。|丁寧に|wondering,remotely,weekdays,period|I was wondering if ～ は最も丁寧な依頼の一つ。
+K|Hmm. Our team has a big product launch in November.|うーん。うちのチームは11月に大きな製品リリースがあるんだよね。
+me|I'm aware of that. I'd make sure all my tasks were finished before the launch.|承知しています。リリース前に担当業務はすべて終わらせるようにします。||aware,make,sure,finished,launch|make sure →「メイクシュア」。
+K|And if there's an urgent issue?|緊急の問題があったら？
+me|I'd be available online every morning, and Yuki has agreed to cover for me if necessary.|毎朝オンラインで対応できますし、必要ならユキが代わりを引き受けてくれることになっています。||available,morning,Yuki,cover|cover for me は「代わりを務める」。
+K|You've clearly thought this through. Let me talk to HR, but I think we can make it work.|よく考えてあるね。人事と話してみるけど、何とかなると思うよ。
+me|Thank you so much, Ken. I really appreciate your support.|ありがとうございます、ケン。ご支援に本当に感謝します。|心から|much,really,appreciate,support|appreciate を一番強く。`,
+  quiz:`ソラが上司に頼んだことは？|*期間中、平日にリモートで働くこと|会社を辞めること|給料を上げること
+11月に会社であるのは？|*大きな製品リリース|社員旅行|オフィスの引っ越し`,
+  g:{t:'I was wondering if ～ と仮定の would',b:'I was wondering if I could ～ は「～できないかと思いまして」。過去形にすることで遠回しになり、とても丁寧になります。まだ決まっていない話なので、対策も I\'d（I would）～ で述べます。',
+   ph:`What's on your mind?|どうしたの？（何か考えごと？）
+As you may know, ～|ご存じかもしれませんが
+think ～ through|～をよく考え抜く`,pat:'I was wondering if I could ___.',
+   subs:`I was wondering if I could leave early today.|今日、早めに帰れないかと思いまして。
+I was wondering if I could borrow your notes.|ノートをお借りできないかと思いまして。
+I was wondering if I could take Friday off.|金曜日にお休みをいただけないかと思いまして。`},
+  outro:`1週間後、人事から正式な許可が出た。
+会社員と主演俳優。ソラの二重生活が始まる。`}),
+ SC('5-3','演出家との衝突','Creative Differences',78,{
+  intro:`ツアーの演出家ヴィクターは、妥協を許さないことで有名だ。
+ラストシーンの演出で、ソラとヴィクターの意見が真っ向からぶつかった。`,
+  lines:`V|Sora, in the final scene, I want you to shout the last line.|ソラ、最後の場面では、最後のセリフを叫んでほしい。
+me|Could I offer a different perspective? I feel a whisper might be more powerful.|別の見方をお伝えしてもいいですか？ささやくほうが力強いかもしれないと感じるんです。|丁寧に、しかし自信を持って|different,perspective,whisper,powerful|might be more →「マイビモア」。
+V|A whisper? The audience in the back won't hear it.|ささやき？後ろの客席には聞こえないよ。
+me|That's a fair point. But if the theater goes completely silent, even a whisper carries.|それはもっともです。でも劇場が完全に静まり返れば、ささやきでも届きます。||fair,point,silent,whisper,carries|That's a fair point は相手の主張を認める表現。
+V|Hmm. Why do you think that fits the character?|ふむ。なぜそれが役に合うと思う？
+me|Throughout the play, she has hidden her feelings. Shouting would feel out of character.|劇を通して、彼女は感情を隠してきました。叫ぶのは役柄に合わない気がします。||Throughout,hidden,feelings,out,character|out of character は「その人らしくない」。
+V|I'm not entirely convinced. Shouting gives the audience a release.|完全には納得できないな。叫ぶことで観客は解放されるんだ。
+me|What if we tried both versions in tomorrow's run-through and decided then?|明日の通し稽古で両方を試してから決めてはどうでしょう？|提案するように|tried,both,versions,run-through|run-through は「通し稽古」。
+V|All right. That seems reasonable.|わかった。それは理にかなっているね。
+me|Thank you for being open to it. Whatever you decide, I'll commit to it fully.|聞き入れてくださってありがとうございます。どちらに決まっても、全力で取り組みます。|誠実に|open,Whatever,commit,fully|commit to ～ は「～に全力で取り組む」。`,
+  quiz:`演出家とソラの意見の違いは？|*最後のセリフを叫ぶか、ささやくか|衣装の色|歌のキー
+どう決着した？|*明日の通し稽古で両方試す|ソラが折れた|演出家が折れた`,
+  g:{t:'意見を和らげて主張する',b:'B2 では「強く言い切らない主張」が大切。I feel ～ / might / would で角を取り、That\'s a fair point. で相手を認めてから But ～ で根拠を述べます。最後は What if ～? で決め方そのものを提案すると、対立が協力に変わります。',
+   ph:`Could I offer a different perspective?|別の見方をお伝えしてもいいですか？
+I'm not entirely convinced.|完全には納得していない
+That seems reasonable.|理にかなっている`,pat:'I feel it might be better to ___.',
+   subs:`I feel it might be better to wait.|待ったほうがいいかもしれないと感じます。
+I feel it might be better to ask the client first.|先にクライアントに聞いたほうがいいかもしれないと感じます。
+I feel it might be better to start small.|小さく始めたほうがいいかもしれないと感じます。`},
+  outro:`翌日の通し稽古。ささやいた最後のセリフのあと、客席の照明スタッフが涙をぬぐっていた。
+ヴィクターは腕を組んだまま言った。「……ささやきでいこう」`}),
+ SC('5-4','台風の夜','The Typhoon',78,{
+  intro:`ツアー後半の福岡。明日の公演を前に、大型台風が接近している。
+1,000人以上の観客が待っている。主演として、ソラにできることは？`,
+  lines:`P|Bad news. The typhoon is heading straight for Fukuoka. We may have to cancel tomorrow's show.|悪い知らせだ。台風が福岡に直撃しそうだ。明日の公演は中止になるかもしれない。
+me|That's awful. Over a thousand tickets have been sold.|ひどい。1000枚以上チケットが売れているのに。||awful,thousand,sold|have been sold →「ハヴビンソウルド」。
+P|I know. If we'd checked the forecast earlier, we could have moved the date.|わかってる。もっと早く予報を確認していれば、日程を変えられたんだが。
+me|There's no point dwelling on that now. Let's focus on what we can do.|今それを悔やんでも仕方ありません。できることに集中しましょう。|前向きに|point,dwelling,focus,can|There's no point ～ing は「～しても無駄だ」。
+P|Such as?|たとえば？
+me|Could we offer an extra show on Monday? Most people would rather come later than get a refund.|月曜に追加公演はできませんか？ほとんどの人は払い戻しより後日来るほうがいいはずです。||extra,Monday,rather,refund|would rather A than B は「BよりむしろA」。
+P|The theater might be free on Monday. I'll call them right away.|月曜なら劇場が空いてるかもしれない。すぐ電話するよ。
+N|Sora, the cast is really worried. Could you say something to them?|ソラ、キャストがすごく不安がってる。何か言ってあげられる？
+me|Of course. Everyone, I know this is disappointing, but our audience isn't going anywhere.|もちろん。みんな、がっかりだよね。でも、お客さんはいなくなったりしない。|力強く、温かく|disappointing,audience,anywhere|isn't going anywhere は「どこにも行かない＝待っていてくれる」。
+me|Let's use tomorrow to rest and run the songs. We'll be even stronger on Monday.|明日は休んで、歌の確認をしよう。月曜にはもっと強くなっているはず。||rest,songs,stronger,Monday|even stronger は even を強く。
+P|Great news. Monday is confirmed!|いい知らせだ。月曜日、決まったぞ！
+me|See? Every storm passes.|ほらね。嵐は必ず過ぎ去るんです。|笑顔で|See,storm,passes|See? は上げ調子で。`,
+  quiz:`公演が危うくなった理由は？|*台風|主演のけが|劇場の火事
+ソラの提案は？|*月曜日の追加公演|全額払い戻し|ネット配信`,
+  g:{t:'仮定法過去完了と would rather',b:'過去の事実と逆のことは If ＋ had ＋ 過去分詞, could / would have ＋ 過去分詞（If we had checked earlier, we could have moved the date）。would rather A than B は「BよりむしろA」。',
+   ph:`head straight for ～|～へまっすぐ向かう
+There's no point ～ing.|～しても仕方ない
+right away|すぐに`,pat:'If I had known, I would have ___.',
+   subs:`If I had known, I would have called you.|知っていたら、電話したのに。
+If I had known, I would have come earlier.|知っていたら、もっと早く来たのに。
+If I had known, I would have bought a ticket.|知っていたら、チケットを買ったのに。`},
+  outro:`月曜日の追加公演。客席はほぼ満席だった。
+カーテンコールで、観客の一人が叫んだ。「待っててよかった！」`}),
+ SC('5-5','ツアー千秋楽の会見','Press Conference',80,{final:true,
+  intro:`3か月のツアーが幕を閉じた。千秋楽のあと、記者会見が開かれる。
+会社員と主演の両立、演劇の未来、そしてこれから。自分の考えを堂々と語ろう。`,
+  lines:`W|Congratulations on a successful tour. How did you manage to balance an office job with a lead role?|ツアーの成功おめでとうございます。会社の仕事と主役をどうやって両立したのですか？
+me|Honestly, it wasn't easy. It came down to planning and a very understanding boss.|正直、簡単ではありませんでした。結局は計画と、とても理解のある上司のおかげです。|ユーモアを込めて|Honestly,easy,planning,understanding|came down to は「結局～に尽きる」。
+W|Many people say theater is losing its audience to streaming. Do you agree?|演劇は配信に観客を奪われていると言う人も多いですが、同意しますか？
+me|I understand why people say that, but I'd argue the opposite.|そう言われる理由は理解できますが、私は逆だと思います。|考えながら|understand,argue,opposite|I'd argue ～ は自分の主張を控えめかつはっきり述べる表現。
+me|The more time we spend looking at screens, the more we crave shared, live experiences.|画面を見る時間が長くなるほど、人はその場で共有する体験を求めるようになります。||more,screens,crave,live|The more ～, the more ～ は「～すればするほど」。
+W|Interesting. What has this tour taught you?|興味深いですね。このツアーで何を学びましたか？
+me|That confidence doesn't come before action. It comes from it.|自信は行動の前に来るものではなく、行動から生まれるということです。||confidence,before,action,from|before と from の対比をはっきり。
+W|What's next for you?|次の目標は？
+me|I've been invited to audition for a production in New York. It's a long shot, but I'm going to give it everything.|ニューヨークの作品のオーディションに招かれました。望みは薄いですが、全力を尽くします。|静かな決意で|invited,New,York,long,shot,everything|a long shot は「見込みの薄い挑戦」。
+W|Any final words for your fans?|最後にファンへひと言。
+me|Thank you for believing in me before I believed in myself.|私が自分を信じる前から、私を信じてくれてありがとう。|心を込めて|believing,before,myself|believing in me →「ビリーヴィンギンミ」。`,
+  quiz:`両立の秘訣としてソラが挙げたのは？|*計画と理解のある上司|睡眠を削ること|仕事を休むこと
+ソラの次の挑戦は？|*ニューヨークの作品のオーディション|映画出演|新しい劇団を作ること`,
+  g:{t:"The more ～, the more ～ と I'd argue ～",b:"「～すればするほど～」は The more ～, the more ～。反対意見は I understand why people say that, but I'd argue ～ で、相手を否定せずに自分の立場を示せます。短い対比文（not before action, but from it）は印象に残ります。",
+   ph:`come down to ～|結局～に尽きる
+a long shot|見込みの薄い挑戦
+believe in ～|～の力を信じる`,pat:'The more you ___, the more ___.',
+   subs:`The more you practice, the more confident you become.|練習すればするほど、自信がつきます。
+The more you read, the more you learn.|読めば読むほど、多くを学びます。
+The more you travel, the more you understand.|旅をすればするほど、理解が深まります。`},
+  outro:`会見のあと、ソラはスーツケースにパスポートを入れた。
+行き先はニューヨーク。オーディションまで、あと30日。`}),
+ ],
+ drills:`単刀直入に言います。|I'll get straight to the point.
+実は、まだフルタイムの仕事があるんです。|The thing is, I still have a full-time job.
+それならとても助かります。|That would make a huge difference.
+同じようにしていただくことは可能でしょうか？|Would you be open to doing the same?
+1時間早く始めたらどうでしょう？|What if we started an hour earlier?
+金曜日までにお返事します。|I'll get back to you by Friday.
+詳細を書面で送っていただけますか？|Could you send me the details in writing?
+早めに帰れないかと思いまして。|I was wondering if I could leave early.
+必ずリリース前に終わらせます。|I'll make sure it's finished before the launch.
+よく考え抜かれていますね。|You've clearly thought this through.
+別の見方をお伝えしてもいいですか？|Could I offer a different perspective?
+それはもっともな指摘です。|That's a fair point.
+完全には納得していません。|I'm not entirely convinced.
+待ったほうがいいかもしれないと感じます。|I feel it might be better to wait.
+今それを悔やんでも仕方ありません。|There's no point dwelling on that now.
+払い戻しより後日来るほうがいいです。|I'd rather come later than get a refund.
+知っていたら、あなたに電話したのに。|If I had known, I would have called you.
+もっと早く確認していれば、日程を変えられたのに。|If we had checked earlier, we could have changed the date.
+結局は計画に尽きます。|It came down to planning.
+私は逆だと思います。|I'd argue the opposite.
+練習すればするほど、自信がつきます。|The more you practice, the more confident you become.
+自信は行動から生まれます。|Confidence comes from action.
+望みは薄いですが、全力を尽くします。|It's a long shot, but I'll give it everything.
+私を信じてくれてありがとう。|Thank you for believing in me.`
+});
+
+/* =====================================================================
+   最終章 ブロードウェイへ（C1）
+   ===================================================================== */
+const C6=TR({id:'c6',kind:'main',no:6,title:'最終章 ブロードウェイへ',short:'最終章',cefr:'C1',req:'c5',
+ story:'ニューヨークのオーディション、契約とビザ、仲間との再会、そして初日の幕が上がる',
+ grammar:'言い換えて切り返す, 皮肉・反語・控えめな否定, かたい言い方と倒置, くだけた会話とイディオム, 倒置の仮定法・強調',
+ guide:{hours:'C1 到達まで合計 約700〜800時間',vocab:'Oxford 5000 の C1 語（約5,000語）＋ イディオム',
+   nhk:'ビジネス英会話（NHK）',extra:'英語字幕で映画・舞台・TED Talks を見て、気に入ったせりふをシャドーイング'},
+ cando:`皮肉・ユーモア・含みのある言い方を理解し、自分でも使える
+場面に応じてフォーマルとカジュアルな話し方を切り替えられる
+倒置や強調構文を使って、印象に残る話し方ができる
+相手の言葉を言い換えて、自分に有利な形で切り返せる
+聴衆に向けて、構成と間を意識した説得力のあるスピーチができる`,
+ clearMsg:'ソラはミュージカルスターになった。──でも、本当の稽古はここからも続いていく。',
+ scenes:[
+ SC('6-1','ニューヨークのオーディション','The Audition in New York',80,{
+  intro:`マンハッタンの稽古スタジオ。キャスティング・ディレクターのダイアンが、鋭い目で経歴書を見ている。
+最初の質問から、ソラの「なぜ」が試される。`,
+  lines:`D|So, Sora, you've come a long way, literally. Why New York, and why now?|では、ソラ。はるばる遠くから来たのね、文字通り。なぜニューヨークで、なぜ今なの？
+me|For years, I told myself I'd try once I was ready. Eventually, I realized that moment was never going to arrive on its own.|何年も、準備ができたら挑戦しようと自分に言い聞かせてきました。でも、その瞬間はひとりでには来ないと気づいたんです。|落ち着いて、率直に|years,ready,realized,never,own|長い文は意味のかたまりで区切る。on its own は「ひとりでに」。
+D|Fair enough. Your résumé is mostly community theater. Some would call that a weakness.|なるほど。経歴はほとんどがアマチュア劇団ね。それを弱点と言う人もいるわ。
+me|I'd call it a different kind of training. I've rehearsed after full workdays for years, so I know how to work under pressure.|私は違う種類の訓練だと考えています。何年も一日働いた後に稽古してきたので、プレッシャーの中での働き方を知っています。|自信を持って|different,training,workdays,pressure|I'd call it ～ で相手の言葉を言い換えて切り返す。
+D|Nicely put. What do you bring to this role that others don't?|うまい言い方ね。この役に、ほかの人にはない何をもたらせる？
+me|She's an outsider trying to belong. I don't have to imagine that feeling. I've lived it in a second language.|彼女はなじもうとするよそ者です。私はその気持ちを想像する必要がありません。第二言語の中でそれを生きてきましたから。|静かな説得力で|outsider,belong,imagine,lived,second|imagine と lived の対比を強く。
+D|That's compelling. Let's hear the monologue. Take your time.|説得力があるわ。モノローグを聞かせて。ゆっくりでいいわ。
+me|Thank you. Before I start, would you prefer it as written, or with a little more restraint?|ありがとうございます。始める前に、台本通りがよろしいですか、それとも少し抑えめにしましょうか？||prefer,written,restraint|選択疑問文は前半を上げ、後半を下げる。restraint は「抑制」。
+D|Give me your instinct first. Then we'll play.|まずはあなたの直感で。それから色々試しましょう。
+me|Understood. I'll take it from the top.|承知しました。頭からいきます。|深呼吸して|Understood,top|take it from the top は「最初からやる」。`,
+  quiz:`ダイアンが「弱点」と言ったのは？|*経歴のほとんどがアマチュア劇団であること|英語のなまり|年齢
+ソラがこの役に活かせると言ったのは？|*第二言語の中でよそ者として生きた経験|ダンスの経験|会社員としての人脈`,
+  g:{t:"言い換えて切り返す：I'd call it ～",b:"相手が否定的な言葉を使ったら、I'd call it ～（私なら～と呼びます）で前向きな言葉に言い換えます。C1 では、内容だけでなく「言葉の選び方」で印象を変える力が求められます。",
+   ph:`Fair enough.|なるほど、もっともね
+Nicely put.|うまい言い方ね
+That's compelling.|説得力がある`,pat:"I wouldn't call it ___; I'd call it ___.",
+   subs:`I wouldn't call it a failure; I'd call it a lesson.|失敗とは呼びません。教訓と呼びます。
+I wouldn't call it a problem; I'd call it a challenge.|問題とは呼びません。挑戦と呼びます。
+I wouldn't call it luck; I'd call it preparation.|運とは呼びません。準備と呼びます。`},
+  outro:`モノローグを終えると、ダイアンはペンを置いた。「コールバック（二次審査）に来て。木曜日よ」
+スタジオを出ると、ニューヨークの空がやけに高く見えた。`}),
+ SC('6-2','コールバック','The Callback',80,{
+  intro:`二次審査は、共演候補のアレックスと実際の場面を演じる。
+久しぶりに再会した幼なじみ。皮肉の奥に、言えない愛情が隠れている──その「含み」をどう伝えるか。`,
+  lines:`A|Well, look who it is. I heard you'd left town for good.|おや、誰かと思えば。この町を永久に去ったって聞いたけど。
+me|News travels fast. I'm only back for the weekend, so don't get your hopes up.|うわさは早いのね。週末だけ戻ってきたの、だから期待しないで。|皮肉っぽく、でも少し寂しげに|News,fast,weekend,hopes|don't get your hopes up は「期待しすぎないで」。
+A|Who said I had any hopes? I'm just surprised you remembered where we used to live.|誰が期待してるって？ただ、昔住んでた場所を覚えてたのに驚いただけさ。
+me|How could I forget? You never let me win a single argument on that porch.|忘れられるわけないでしょ。あのポーチで一度も口げんかに勝たせてくれなかったじゃない。|懐かしそうに笑って|forget,never,single,porch|How could I forget? は反語「忘れるはずがない」。
+A|That's because you were wrong. Every single time.|それは君が間違ってたからさ。毎回ね。
+me|Funny, that's not quite how I remember it.|おかしいわね、私の記憶とはちょっと違うけど。|眉を上げて|Funny,quite,remember|not quite は「完全には～ない」。やんわり否定。
+A|So why are you really here?|で、本当はなぜここに？
+me|I suppose I wanted to see if anything had changed. Or if I had.|何か変わったか確かめたかったんだと思う。それとも私が変わったのか。|本音を少しだけ見せて|suppose,anything,changed,I|最後の I を強く。had は弱く。
+A|And?|それで？
+me|The paint's peeling, the porch still creaks, and you're still impossible. Some things never change.|ペンキははがれて、ポーチはまだきしむし、あなたは相変わらず手に負えない。変わらないものもあるのね。|呆れたように、でも愛おしそうに|peeling,creaks,impossible,never|列挙は最後の項目だけ下げる。
+D|Cut! That was lovely. The sarcasm never hid the affection. One note: slow down the last line.|カット！すてきだったわ。皮肉の奥に愛情がずっと見えていた。ひとつだけ、最後のセリフはもっとゆっくり。
+me|Got it. Let me try it once more, a little slower.|わかりました。もう一度、少しゆっくりやらせてください。||Got,once,slower|Got it は「了解」のくだけた形。`,
+  quiz:`二人の関係は？|*昔からの知り合い|初対面|上司と部下
+ダイアンの指示は？|*最後のセリフをもっとゆっくり|もっと大きな声で|もっと速く`,
+  g:{t:'皮肉・反語・控えめな否定',b:'C1 の会話では、言葉どおりの意味と本当の気持ちがずれることがよくあります。How could I forget?（反語＝忘れるわけがない）、not quite（ちょっと違う＝やんわり否定）、Who said ～?（誰が～と言った？＝そんなことはない）。声のトーンで「含み」を伝えましょう。',
+   ph:`for good|永久に
+News travels fast.|うわさは早い
+Some things never change.|変わらないものもある`,pat:"That's not quite what I ___.",
+   subs:`That's not quite what I meant.|それは私が言いたかったこととは少し違います。
+That's not quite what I expected.|それは私が予想していたのとは少し違います。
+That's not quite what I ordered.|それは私が注文したものとは少し違います。`},
+  outro:`もう一度演じた最後のセリフ。ゆっくりと、言葉の間に思い出を詰めて。
+アレックスが演技を忘れたように、小さく笑った。数日後、エージェントから電話が鳴る。`}),
+ SC('6-3','契約とビザ','The Contract',80,{
+  intro:`「合格だ」エージェントのグレッグの声は弾んでいた。でも、喜ぶのはまだ早い。
+外国人が舞台に立つにはビザが必要だ。ビジネスの場にふさわしい、かための英語で話を詰めよう。`,
+  lines:`G|They loved you. The producers want to offer you the role, but there's the matter of your visa.|彼らは君を気に入った。プロデューサーは役をオファーしたいが、ビザの問題がある。
+me|I was afraid that might come up. What would the process involve?|その話が出るんじゃないかと思っていました。手続きにはどんなことが必要になりますか？|冷静に|afraid,come,process,involve|come up は「(話題・問題が)持ち上がる」。
+G|An artist visa. We'd need letters showing you have a record of achievement.|芸術家ビザだ。実績を示す推薦状が必要になる。
+me|I have reviews from the tour and a letter from my director in Yokohama. Would that suffice?|ツアーの劇評と、横浜の演出家からの手紙があります。それで足りるでしょうか？||reviews,tour,letter,Yokohama,suffice|suffice は enough のかしこまった言い方。
+G|It's a start. Realistically, it could take three to four months.|まずはそれで。現実的には3〜4か月かかるかもしれない。
+me|Rehearsals begin in February. Under no circumstances do I want to delay the production.|稽古は2月に始まります。どんなことがあっても作品を遅らせたくはありません。|きっぱりと|February,no,circumstances,delay|Under no circumstances do I ～ は倒置で強い否定。
+G|Then we should apply for premium processing. It costs more, but it's faster.|なら、優先審査を申請すべきだ。費用はかかるが早い。
+me|Would the production be willing to share that cost? It would be a gesture of good faith.|その費用を制作側で一部負担してもらうことはできるでしょうか？誠意を示すことにもなると思うんです。|交渉するように|production,willing,share,cost,faith|good faith は「誠意」。
+G|I'll raise it. Worst case, they say no.|話してみるよ。最悪でも、断られるだけだ。
+me|Exactly. And while you do that, I'll give notice at my company in Japan.|その通り。その間に、私は日本の会社に退職を伝えます。|決心したように|Exactly,notice,company,Japan|give notice は「退職を申し出る」。
+G|You're sure? That's a big step.|本当にいいのか？大きな一歩だぞ。
+me|I've never been more sure of anything.|これほど確信したことはありません。|静かに|never,more,sure|比較級＋否定で「これ以上ないほど」の意味。`,
+  quiz:`問題になっているのは？|*ビザ|ギャラ|住む場所
+ソラが日本の会社に伝えるのは？|*退職|休職|転勤`,
+  g:{t:'かたい言い方と倒置',b:'契約や交渉の場では、suffice（=be enough）、be willing to（～する意思がある）などのかための語を使います。否定語を文頭に出す倒置（Under no circumstances do I ～ / Never have I ～）は、強い意志を印象的に伝えます。',
+   ph:`come up|（問題が）持ち上がる
+a gesture of good faith|誠意の証
+give notice|退職を申し出る`,pat:'Never have I ___.',
+   subs:`Never have I felt so nervous.|これほど緊張したことはありません。
+Never have I seen such a beautiful view.|これほど美しい景色は見たことがありません。
+Never have I worked with such a talented team.|これほど才能あるチームと働いたことはありません。`},
+  outro:`制作側は費用の半分を負担すると返事をくれた。
+ソラは、ケンに長いメールを書いた。件名は「感謝を込めて」。`}),
+ SC('6-4','横浜とのビデオ通話','Call from Yokohama',80,{
+  intro:`ビザが下り、稽古が始まって1か月。夜中のアパートで、横浜の仲間とビデオ通話をつなぐ。
+さっきまでのかたい英語とは打って変わって、くだけた英語とイディオムの出番だ。`,
+  lines:`N|Sora! Is it true? Are you actually going to be on Broadway?|ソラ！本当なの？本当にブロードウェイに出るの？
+me|It's true! I still have to pinch myself every morning.|本当だよ！毎朝、夢じゃないかって頬をつねってる。|はしゃいで|true,pinch,morning|pinch myself は「夢じゃないか確かめる」。
+R|Well, I always said you had it in you.|まあ、君には素質があるって僕はずっと言ってたけどね。
+me|Ryan, you literally told me practice wasn't everything!|ライアン、練習がすべてじゃないって、はっきり言ったよね！|からかうように|Ryan,literally,practice,everything|literally を強調。冗談めかした抗議。
+R|And I stand by that. Talent helps. Anyway, break a leg.|その意見は変えないよ。才能も大事さ。とにかく、成功を祈る。
+me|Thanks. Coming from you, that means a lot.|ありがとう。あなたに言われると、すごくうれしい。|照れて|Coming,you,means,lot|Coming from you は「あなたからの言葉だから」。
+M|How are you holding up, darling? New York can be overwhelming.|調子はどう？ニューヨークは圧倒されることもあるでしょう。
+me|Honestly, some days I feel completely out of my depth. Everyone here is phenomenal.|正直、まったく手に負えないと感じる日もあります。ここの人たちはみんな驚くほどすごいので。|本音で|Honestly,completely,depth,phenomenal|out of my depth は「自分の力が及ばない」。
+M|Remember, they chose you for a reason.|忘れないで。選ばれたのには理由があるのよ。
+me|I know. And whenever I doubt myself, I think back to that first day at your door.|わかっています。自信をなくすたびに、あなたのドアを叩いた最初の日を思い出すんです。|しみじみと|whenever,doubt,first,door|think back to は「～を振り返る」。
+N|Send us tickets for opening night!|初日のチケット送ってね！
+me|You bet. Front row, all of you. That's a promise.|もちろん。全員、最前列。約束する。|満面の笑みで|bet,Front,row,promise|You bet は「もちろん」のくだけた言い方。`,
+  quiz:`ソラは毎朝何をしている？|*夢じゃないか頬をつねる|ランニング|発声練習
+ソラが約束したのは？|*初日の最前列のチケット|日本に帰ること|毎日電話すること`,
+  g:{t:'くだけた会話とイディオム',b:'親しい人との会話では、イディオムが気持ちを生き生きと伝えます。pinch myself（夢かと思う）、have it in you（素質がある）、break a leg（舞台の成功を祈る決まり文句）、out of my depth（手に負えない）、You bet.（もちろん）。',
+   ph:`stand by ～|（意見を）変えない
+How are you holding up?|（大変な中）調子はどう？
+for a reason|理由があって`,pat:'I feel out of my depth when ___.',
+   subs:`I feel out of my depth when people talk about finance.|お金の話になると、手に負えないと感じます。
+I feel out of my depth when people talk too fast.|みんなが早口だと、ついていけないと感じます。
+I feel out of my depth when I give a speech.|スピーチをすると、手に負えないと感じます。`},
+  outro:`通話を切ったあと、ソラは台本を開いた。余白には、横浜時代からの書き込みがびっしり残っている。
+初日まで、あと2週間。`}),
+ SC('6-5','ブロードウェイ初日','Opening Night',85,{final:true,
+  intro:`ブロードウェイ初日。鳴りやまないスタンディングオベーション。
+最前列には、横浜から来たマーガレット、レオ、ニーナ、ライアンの姿。
+ダイアンがマイクを渡す。最後のスピーチだ。`,
+  lines:`D|Ladies and gentlemen, before we close, our lead has asked to say a few words.|皆さま、閉幕の前に、主演からひと言ご挨拶がございます。
+me|Thank you. I'll keep this short. I know the bar across the street closes at midnight.|ありがとうございます。手短にしますね。向かいのバーは真夜中に閉まりますから。|ユーモアたっぷりに|short,bar,midnight|冗談は少し間を置いてから言うと笑いが起きる。
+me|Six years ago, I knocked on the door of a tiny theater in Yokohama, barely able to introduce myself in English.|6年前、私は英語で自己紹介すらろくにできないまま、横浜の小さな劇場のドアを叩きました。|しみじみと|Six,knocked,tiny,Yokohama,barely|Six years ago, / I knocked on the door / of a tiny theater in Yokohama, と区切る。
+me|Had someone told me then that I'd be standing here tonight, I would have laughed.|あのとき誰かに、今夜ここに立つことになると言われていたら、私は笑っていたでしょう。||Had,told,standing,tonight,laughed|Had someone told me は If someone had told me の倒置。
+me|What got me here wasn't talent. It was repetition, saying the same lines a hundred times until they became my own.|私をここまで連れてきたのは才能ではありません。繰り返しです。同じセリフを自分のものになるまで百回言うことでした。||wasn't,talent,repetition,hundred,own|talent と repetition の対比をはっきり。
+me|So if there's anyone out there who thinks it's too late, or that their English isn't good enough, I hope tonight proves you wrong.|ですから、もう遅すぎるとか、英語が十分じゃないと思っている方がいたら、今夜がその思い込みを覆すことを願っています。|客席に語りかけるように|anyone,late,English,enough,proves,wrong|prove you wrong は「(悲観的な考えが)間違いだと示す」。
+me|To Margaret, Leo, Nina, and Ryan in Yokohama: this is as much your night as it is mine.|横浜のマーガレット、レオ、ニーナ、ライアンへ。今夜は私の夜であると同時に、あなたたちの夜でもあります。|最前列を見つめて|Margaret,Leo,Nina,Ryan,your,mine|as much A as B は「Bと同じくらいA」。your と mine を対比させて。
+me|Thank you, New York. Good night!|ありがとう、ニューヨーク。おやすみなさい！|両手を広げて|Thank,New,York,night|最後は大きく、明るく。
+D|Bravo! Bravo!|ブラボー！ブラボー！`,
+  quiz:`ソラが横浜の劇場を訪ねたのは何年前？|*6年前|3年前|10年前
+ソラがここまで来られた理由として挙げたのは？|*繰り返し|才能|運`,
+  g:{t:'倒置の仮定法と強調',b:'Had someone told me ～, I would have ～ は If someone had told me の if を省いた倒置で、スピーチや文章で使われる格調高い形。What got me here was ～（私をここに導いたのは～だ）は、言いたいことを文末に置いて強調する構文です。',
+   ph:`keep this short|手短にする
+barely able to ～|かろうじて～できる程度で
+prove ～ wrong|～の考えが間違いだと示す`,pat:'What got me here was ___.',
+   subs:`What got me here was hard work.|私をここまで連れてきたのは努力です。
+What got me here was my family's support.|私をここまで連れてきたのは家族の支えです。
+What got me here was never giving up.|私をここまで連れてきたのは、あきらめなかったことです。`},
+  outro:`カーテンが下りても、拍手は鳴りやまなかった。
+楽屋の鏡の前に、6年前のあの台本が置いてある。表紙には、マーガレットの字で「Welcome」。
+ソラは、ミュージカルスターになった。`}),
+ ],
+ drills:`文字通り、遠くから来ました。|I've come a long way, literally.
+その瞬間はひとりでには来ません。|That moment won't arrive on its own.
+失敗とは呼びません。教訓と呼びます。|I wouldn't call it a failure; I'd call it a lesson.
+うまい言い方ですね。|Nicely put.
+まずは直感でやってみて。|Give me your instinct first.
+期待しすぎないでね。|Don't get your hopes up.
+忘れるはずがないでしょう？|How could I forget?
+私の記憶とはちょっと違います。|That's not quite how I remember it.
+それは私が言いたかったこととは少し違います。|That's not quite what I meant.
+変わらないものもあります。|Some things never change.
+その話が出ると思っていました。|I was afraid that might come up.
+それで足りるでしょうか？|Would that suffice?
+どんなことがあっても遅らせたくありません。|Under no circumstances do I want to delay it.
+これほど緊張したことはありません。|Never have I felt so nervous.
+誠意の証として。|As a gesture of good faith.
+これほど確信したことはありません。|I've never been more sure of anything.
+まだ夢じゃないかと思ってしまいます。|I still have to pinch myself.
+あなたに言われると、すごくうれしいです。|Coming from you, that means a lot.
+まったく手に負えないと感じます。|I feel completely out of my depth.
+選ばれたのには理由があります。|They chose you for a reason.
+もちろん！|You bet!
+もし誰かにそう言われていたら、笑っていたでしょう。|Had someone told me that, I would have laughed.
+私をここまで導いたのは繰り返しでした。|What got me here was repetition.
+今夜は私の夜であると同時に、あなたの夜でもあります。|This is as much your night as it is mine.`
+});
+
+/* =====================================================================
+   サイドモード：昼の顔（ビジネス英語の基礎 A2 → B1）
+   ===================================================================== */
+const BZ=TR({id:'biz',kind:'side',no:0,title:'昼の顔：ビジネス英語の基礎',short:'ビジネス',cefr:'A2 → B1',req:'c3',
+ story:'外資系商社で働く会社員ソラの一日。電話・会議・報告・依頼と断り・取引先との商談',
+ grammar:"電話の定型表現, 意見・賛成・提案, 現在完了での報告, I'd love to, but ～, I'd like to ～",
+ guide:{hours:'B1 の仕事場面（第3〜4章と並行がおすすめ）',vocab:'ビジネスの基本語（schedule, deadline, invoice, client など）',
+   nhk:'ラジオ英会話 ／ ビジネス英会話',extra:'実際の仕事のメールや会議で、今日覚えた表現を1つだけ使ってみる'},
+ cando:`電話を取り次ぎ、伝言を受けて確認できる
+会議で意見・賛成・提案を短く言える
+仕事の進み具合と問題点、対策を報告できる
+頼みごとをし、角を立てずに断れる
+取引先と雑談してから本題に移り、商品を説明できる`,
+ clearMsg:'ビジネス英語の基礎、修了！ ソラの昼の顔も、すっかり頼れる存在に。',
+ scenes:[
+ SC('B-1','電話の取り次ぎ','Taking a Call',72,{
+  intro:`月曜の朝、オフィスの電話が鳴った。相手はイギリスの取引先。
+担当の田中さんは会議中。ソラが英語で対応する。`,
+  lines:`C|Hello, this is Laura Carter from Bright Foods. May I speak to Mr. Tanaka?|もしもし、ブライト・フーズのローラ・カーターです。田中さんはいらっしゃいますか？
+me|Thank you for calling, Ms. Carter. I'm afraid he's in a meeting right now.|お電話ありがとうございます、カーター様。あいにく田中はただいま会議中です。|丁寧に|calling,Carter,afraid,meeting|I'm afraid で「あいにく」。
+C|I see. When will he be available?|そうですか。いつ空きますか？
+me|He should be back by three o'clock. Would you like to leave a message?|3時までには戻る予定です。伝言を承りましょうか？||back,three,message|leave a message →「リーヴァメッセージ」。
+C|Yes, please. Could you ask him to call me back?|ええ、お願いします。折り返し電話するよう伝えていただけますか？
+me|Certainly. Could I have your name and number, please?|かしこまりました。お名前とお電話番号をいただけますか？||Certainly,name,number|Certainly は「サートゥンリ」。
+C|Laura Carter. C-A-R-T-E-R. He has my number on my business card.|ローラ・カーター、C-A-R-T-E-R です。番号は名刺に書いてあります。
+me|Thank you. I'll make sure he gets your message.|ありがとうございます。必ず伝言をお伝えします。||make,sure,message|make sure he →「メイクシュアヒ」。
+C|Thank you. Goodbye.|ありがとう。失礼します。
+me|Thank you for calling. Goodbye.|お電話ありがとうございました。失礼いたします。||calling,Goodbye|最後まで明るく丁寧に。`,
+  quiz:`田中さんは今？|*会議中|出張中|休み
+ソラが約束したのは？|*必ず伝言を伝える|自分が折り返す|メールを送る`,
+  g:{t:'電話の定型表現',b:'電話は決まり文句の組み合わせです。受ける：Thank you for calling. ／ 不在：I\'m afraid he\'s ～. ／ 伝言：Would you like to leave a message? ／ 確認：Could I have your name? ／ 約束：I\'ll make sure he gets your message.',
+   ph:`May I speak to ～?|～さんはいらっしゃいますか？
+call ～ back|～に折り返し電話する
+Certainly.|かしこまりました`,pat:'Could you ask him to ___?',
+   subs:`Could you ask him to call me back?|折り返し電話するよう伝えていただけますか？
+Could you ask him to send the file?|ファイルを送るよう伝えていただけますか？
+Could you ask him to check his email?|メールを確認するよう伝えていただけますか？`},
+  outro:`メモを田中さんの机に置くと、隣の席のユキが親指を立てた。「完璧な電話対応！」`}),
+ SC('B-2','会議でひと言','Speaking Up in a Meeting',72,{
+  intro:`週1回のチーム会議。議題は新商品のパッケージデザイン。
+いつもは黙っているソラだが、今日は意見を言うと決めていた。`,
+  lines:`K|Okay, let's move on to the next item: the new packaging design.|では、次の議題に移ろう。新しいパッケージデザインだ。
+K|Sora, what do you think?|ソラ、どう思う？
+me|I like the colors, but I think the logo is a little too small.|色はいいと思いますが、ロゴが少し小さすぎると思います。||colors,logo,small|I think は弱く速く。いいところを先に言う。
+Y|I agree with Sora. Customers might not notice the brand.|ソラに賛成です。お客さんがブランドに気づかないかもしれません。
+K|Good point. Any other ideas?|いい指摘だ。ほかに意見は？
+me|Could we also add a QR code? It would link to recipes.|QRコードも付けられませんか？レシピにつながるようにして。||QR,code,recipes|QR は「キューアー」。
+K|Interesting. How much would that cost?|おもしろい。費用はどのくらい？
+me|I'm not sure, but I can find out by Friday.|わかりませんが、金曜までに調べられます。||sure,find,Friday|find out by →「ファインダウバイ」。
+K|Great. Please do that.|いいね。お願いするよ。
+me|Sure. Should I also ask the design team about the logo?|わかりました。ロゴについてもデザインチームに聞いておきましょうか？||also,design,logo|Should I ～? は「～しましょうか？」。
+K|Yes, thanks. Let's wrap up for today.|ああ、ありがとう。今日はここまでにしよう。`,
+  quiz:`ソラが指摘したのは？|*ロゴが小さすぎる|色が暗い|値段が高い
+ソラが金曜までにやることは？|*QRコードの費用を調べる|新しいデザインを描く|お客さんに電話する`,
+  g:{t:'意見・賛成・提案',b:'意見は I think ～、賛成は I agree with ～、提案は Could we ～?。わからないことは I\'m not sure, but I can find out. と言えば、前向きな印象になります。',
+   ph:`move on to ～|～に移る
+Good point.|いい指摘だ
+wrap up|（会議などを）終える`,pat:'I think we should ___.',
+   subs:`I think we should change the color.|色を変えるべきだと思います。
+I think we should ask the customers.|お客さんに聞くべきだと思います。
+I think we should wait until next month.|来月まで待つべきだと思います。`},
+  outro:`会議のあと、ケンが言った。「QRコードのアイデア、いいね。ソラはもっと発言していいよ」`}),
+ SC('B-3','進捗報告','Status Update',72,{
+  intro:`ブライト・フーズ向けの案件。工場で問題が起きた。
+上司のケンに、状況と対策をまとめて報告しよう。`,
+  lines:`K|Sora, how is the Bright Foods project going?|ソラ、ブライト・フーズの案件はどう？
+me|It's going well overall. We've finished the design and sent it to the client.|全体的には順調です。デザインを仕上げて、クライアントに送りました。||well,overall,finished,client|We've finished →「ウィヴフィニッシュト」。
+K|Great. Any problems?|いいね。問題は？
+me|Unfortunately, the factory is running a week behind schedule.|残念ながら、工場が予定より1週間遅れています。|申し訳なさそうに|Unfortunately,week,behind,schedule|behind schedule は「予定より遅れて」。
+K|Hmm. Why is that?|うーん。理由は？
+me|They're waiting for some materials from overseas.|海外からの材料を待っているそうです。||waiting,materials,overseas|materials は「マティアリアルズ」、ティを強く。
+K|Will it affect the launch date?|発売日に影響する？
+me|Not if we use air shipping. It costs more, but we'll meet the deadline.|航空便を使えば大丈夫です。費用は上がりますが、締め切りには間に合います。||Not,air,costs,deadline|meet the deadline は「締め切りに間に合わせる」。
+K|How much more?|どのくらい高くなる？
+me|It's a bit more expensive, but still within the budget. I'll send you the details this afternoon.|少し高くなりますが、まだ予算内です。今日の午後に詳細をお送りします。||bit,within,budget,details|within the budget は「予算内で」。
+K|Perfect. Thanks for keeping me updated.|完璧だ。こまめな報告ありがとう。
+me|You're welcome. I'll let you know if anything changes.|どういたしまして。何か変わったらお知らせします。||welcome,know,changes|let you know →「レッチュノウ」。`,
+  quiz:`問題は？|*工場が1週間遅れている|デザインが未完成|クライアントが怒っている
+解決策は？|*航空便を使う|発売を延期する|工場を変える`,
+  g:{t:'報告の型：結論→問題→原因→対策',b:'報告は「全体は順調（overall）→ 問題（Unfortunately）→ 原因 → 対策 → 次の行動」の順にすると伝わります。済んだことは現在完了（We\'ve finished ～）で。',
+   ph:`behind schedule|予定より遅れて
+meet the deadline|締め切りに間に合わせる
+keep ～ updated|～にこまめに報告する`,pat:"We've already ___.",
+   subs:`We've already sent the invoice.|請求書はもう送りました。
+We've already booked the room.|部屋はもう予約しました。
+We've already contacted the client.|クライアントにはもう連絡しました。`},
+  outro:`報告の30分後、ケンから一行のメール。「航空便でいこう。助かったよ」`}),
+ SC('B-4','頼む・断る','Favors and No',72,{
+  intro:`締め切りの日に限って、頼まれごとが重なる。
+今夜は稽古の日。同僚にも上司にも、角を立てずに「ノー」と言いたい。`,
+  lines:`Y|Sora, do you have a second? Could you help me with this report?|ソラ、ちょっといい？このレポートを手伝ってもらえる？
+me|I'd love to help, but I'm on a tight deadline today.|手伝いたいんだけど、今日は締め切りが迫ってて。|申し訳なさそうに|love,tight,deadline,today|tight deadline は「厳しい締め切り」。
+Y|Oh, I see. It's due tomorrow morning.|そっか。明日の朝が締め切りなの。
+me|How about tomorrow at eight? I could come in early.|明日の8時はどう？早めに来られるよ。|提案するように|How,tomorrow,eight,early|How about ～? で代案を出す。
+Y|That would be great. Thank you!|それは助かる。ありがとう！
+me|No problem. Could you send me the file tonight so I can look at it first?|いいよ。先に見ておけるように、今夜ファイルを送ってくれる？||problem,send,file,first|so I can は「～できるように」。
+K|Sora, can you join the client dinner on Thursday?|ソラ、木曜のクライアントとの会食に来られる？
+me|Thank you for asking. Unfortunately, I have rehearsal on Thursday evenings.|声をかけていただきありがとうございます。あいにく木曜の夜は稽古がありまして。|丁寧に|asking,Unfortunately,rehearsal,Thursday|Thank you for asking を先に言うと断りがやわらかくなる。
+K|Ah, the theater. Could you come for the first hour?|ああ、劇団か。最初の1時間だけでも来られない？
+me|I'm sorry, but I'd rather not miss it. Could I join the next one instead?|すみません、できれば休みたくないんです。代わりに次回参加させていただけますか？||sorry,rather,miss,next,instead|I'd rather not は「できれば～したくない」。
+K|Of course. I'll let you know the date.|もちろん。日程を知らせるよ。
+me|Thank you for understanding.|ご理解ありがとうございます。||understanding|understanding の stan を強く。`,
+  quiz:`ユキの手伝いはいつする？|*明日の朝8時|今日の夜|来週
+会食を断った理由は？|*木曜の夜は稽古がある|体調が悪い|別の会議がある`,
+  g:{t:"やわらかく断る：I'd love to, but ～",b:"断るときは「気持ち（I'd love to）＋理由（but ～）＋代案（How about ～? / Could I ～ instead?）」の3点セット。最後に Thank you for understanding. で締めると関係が崩れません。",
+   ph:`Do you have a second?|ちょっといい？
+due ～|～が締め切り
+instead|代わりに`,pat:"I'd love to, but ___.",
+   subs:`I'd love to, but I have plans.|ぜひそうしたいけど、予定があるんです。
+I'd love to, but I'm busy this week.|ぜひそうしたいけど、今週は忙しいんです。
+I'd love to, but I have to work late.|ぜひそうしたいけど、残業しないといけないんです。`},
+  outro:`その夜、ソラは定時に会社を出て、稽古場へ走った。仕事も稽古も、大事にしていい。`}),
+ SC('B-5','取引先との商談','Meeting the Client',75,{final:true,
+  intro:`ブライト・フーズのローラが来日した。電話でしか話したことのない相手と、初めての対面だ。
+雑談で場を温めてから、本題の商品説明へ。`,
+  lines:`C|Sora, it's so nice to finally meet you in person!|ソラさん、ようやく直接お会いできてうれしいです！
+me|Likewise, Laura. How was your flight?|こちらこそ、ローラさん。フライトはいかがでしたか？|にこやかに|Likewise,Laura,flight|Likewise は「こちらこそ」。
+C|Long, but I slept most of the way.|長かったけど、ほとんど寝てました。
+me|That's good. Is this your first time in Japan?|それはよかったです。日本は初めてですか？||good,first,Japan|first time in →「ファーストタイミン」。
+C|It's my second. I came to Osaka five years ago.|2回目です。5年前に大阪に来ました。
+me|Oh, I'm from Osaka! I hope you'll have time to try some food here in Tokyo, too.|あ、私大阪出身なんです！東京でもぜひ食事を楽しむ時間があるといいですね。|うれしそうに|Osaka,hope,time,food,Tokyo|共通点を見つけると雑談が弾む。
+C|I'd love that. So, shall we get started?|ぜひ。では、始めましょうか？
+me|Sure. Today, I'd like to show you our new product line and discuss the schedule.|はい。本日は新しい製品ラインをご紹介し、スケジュールについてご相談したいと思います。||show,new,product,schedule|I'd like to で目的を先に述べる。
+C|Sounds good. What's the main selling point?|いいですね。一番の売りは何ですか？
+me|It's healthier than our competitors' products, and the price is about the same.|競合製品より健康的で、価格はほぼ同じです。||healthier,competitors,price,same|competitors' は「コンペティターズ」、ペを強く。
+C|Impressive. Could you send me some samples?|すごいですね。サンプルを送っていただけますか？
+me|Of course. I'll send them next week, along with a price list.|もちろんです。来週、価格表と一緒にお送りします。||course,next,week,price|along with は「～と一緒に」。
+C|Wonderful. I'm looking forward to working with you.|すばらしい。一緒にお仕事できるのを楽しみにしています。
+me|So am I. Thank you for coming all this way.|私もです。遠いところお越しいただきありがとうございました。|丁寧に|So,am,coming,way|So am I は肯定文への「私も」。`,
+  quiz:`ローラの来日は何回目？|初めて|*2回目|3回目
+新製品の売りは？|*競合より健康的で価格はほぼ同じ|一番安い|海外で人気`,
+  g:{t:'雑談から本題へ',b:'商談は「あいさつ → 雑談（フライト・共通点）→ 切り替え（So, shall we get started?）→ 目的（Today, I\'d like to ～）→ 説明 → 次の行動」の流れ。目的を最初に言うと、相手が話を追いやすくなります。',
+   ph:`in person|直接、対面で
+selling point|売り、セールスポイント
+all this way|はるばる`,pat:"Today, I'd like to ___.",
+   subs:`Today, I'd like to explain our new service.|本日は新しいサービスをご説明したいと思います。
+Today, I'd like to discuss the budget.|本日は予算についてご相談したいと思います。
+Today, I'd like to share some good news.|本日は良いお知らせを共有したいと思います。`},
+  outro:`商談のあと、ローラは言った。「次は大阪でたこ焼きを案内してね」
+会社でも舞台でも、ソラの英語は「伝わる英語」になっていた。`}),
+ ],
+ drills:`お電話ありがとうございます。|Thank you for calling.
+あいにく彼は会議中です。|I'm afraid he's in a meeting.
+伝言を承りましょうか？|Would you like to leave a message?
+折り返し電話するよう伝えます。|I'll ask him to call you back.
+お名前のつづりを教えていただけますか？|Could you spell your name, please?
+必ず伝言をお伝えします。|I'll make sure he gets your message.
+次の議題に移りましょう。|Let's move on to the next item.
+あなたの意見に賛成です。|I agree with you.
+費用はどのくらいかかりますか？|How much would it cost?
+金曜日までに調べておきます。|I'll find out by Friday.
+全体的には順調です。|It's going well overall.
+予定より1週間遅れています。|We're a week behind schedule.
+締め切りには間に合います。|We'll meet the deadline.
+何か変わったらお知らせします。|I'll let you know if anything changes.
+請求書はもう送りました。|We've already sent the invoice.
+手伝いたいのですが、今日は締め切りがあるんです。|I'd love to help, but I have a deadline today.
+明日の朝はいかがですか？|How about tomorrow morning?
+ご理解ありがとうございます。|Thank you for understanding.
+本日は予算についてご相談したいと思います。|Today, I'd like to discuss the budget.
+一緒にお仕事できるのを楽しみにしています。|I'm looking forward to working with you.`
+});
+
+/* =====================================================================
+   サイドモード：アドバンスト AI / IT エンジニア（B2 → C1）
+   ===================================================================== */
+const EN=TR({id:'eng',kind:'side',no:0,title:'アドバンスト：AI / IT エンジニア',short:'エンジニア',cefr:'B2 → C1',req:'c5',
+ story:'アナザーストーリー：もしソラがグローバルなテック企業のエンジニアだったら。英語で働く定番の5場面',
+ grammar:'スタンドアップの型, やわらかいフィードバック, 原因と結果の説明（過去完了・受け身・which）, 結論→注意点, 思考の言語化',
+ guide:{hours:'B2〜C1 の専門場面（第5章以降と並行がおすすめ）',vocab:'IT の基本語（deploy, rollback, latency, cache, migration など）',
+   nhk:'ビジネス英会話（NHK）',extra:'英語の技術カンファレンス動画や技術ポッドキャストを、気になった一文だけシャドーイング'},
+ cando:`スタンドアップで、昨日・今日・障害を簡潔に話せる
+コードレビューで、相手を尊重しつつ具体的に指摘できる
+障害の経緯と原因を、人を責めずに時系列で説明できる
+技術的な評価結果を、非エンジニアに結論から説明できる
+設計面接で、要件確認から設計判断まで考えを言語化できる`,
+ clearMsg:'アドバンストモード修了！ 英語で働くエンジニアとして、どの現場でも話せる力が身についた。',
+ scenes:[
+ SC('E-1','デイリースタンドアップ','Daily Stand-up',80,{
+  intro:`アナザーストーリー。ソラはグローバルなテック企業の東京オフィスで働くエンジニア。
+毎朝15分のスタンドアップ。昨日やったこと、今日やること、困っていること（ブロッカー）を簡潔に。`,
+  lines:`T|Morning, everyone. Let's do a quick round. Sora, you're up.|みんなおはよう。手短に一周しよう。ソラ、どうぞ。
+me|Morning. Yesterday, I finished refactoring the payment service and opened a pull request.|おはようございます。昨日は決済サービスのリファクタリングを終えて、プルリクエストを出しました。|簡潔に|Yesterday,finished,payment,pull,request|opened a pull request →「オウプンダプルリクエスト」。
+me|Today, I'm going to add integration tests and address any review comments.|今日は結合テストを追加して、レビューコメントに対応する予定です。||integration,tests,address,review|address は「(課題に)対処する」。
+T|Any blockers?|何かブロッカーは？
+me|Yes, one. The staging environment has been down since last night, so I can't run the end-to-end tests.|はい、一つあります。昨晩からステージング環境が落ちていて、E2Eテストが実行できません。||staging,down,since,end-to-end|has been down since ～ は「～からずっと止まっている」。
+J|That's on me, sorry. A config change broke the database connection. I'm rolling it back now.|僕のせいだ、ごめん。設定変更でDB接続が壊れた。今ロールバックしてる。
+me|No worries. Could you ping me once it's back up?|大丈夫。復旧したら連絡してもらえる？||worries,ping,back,up|ping me は「チャットで知らせて」。once は「～したらすぐ」。
+J|Will do. Should be about thirty minutes.|了解。30分くらいだと思う。
+T|Great. Sora, after the tests, could you pair with Jordan on the caching issue?|いいね。ソラ、テストのあとでジョーダンとキャッシュの件をペアでやってくれる？
+me|Sure, I'm happy to. Let's sync after lunch, Jordan.|もちろん、喜んで。ジョーダン、昼のあとに打ち合わせしよう。||Sure,happy,sync,lunch|sync は「(短く)打ち合わせる」。「スィンク」。`,
+  quiz:`ソラが困っている理由は？|*ステージング環境が落ちている|PCが壊れた|レビュー待ち
+昼のあとにすることは？|*ジョーダンとキャッシュの件をペア作業|休憩|採用面接`,
+  g:{t:'スタンドアップの型',b:'Yesterday, I ～（過去形）→ Today, I\'m going to ～（予定）→ Blockers（has been ～ since で状態の継続）。1人1分以内が目安。細かい話は Let\'s sync after ～ と別の場に移します。',
+   ph:`You're up.|次はあなたの番
+That's on me.|それは私の責任です
+ping me|（チャットで）知らせて`,pat:"I'm blocked on ___.",
+   subs:`I'm blocked on the API key.|API キーの件で止まっています。
+I'm blocked on a design decision.|設計の決定待ちで止まっています。
+I'm blocked on access to the database.|データベースの権限待ちで止まっています。`},
+  outro:`30分後、ジョーダンからチャット。「Staging is back up!」
+スタンドアップの英語は、短いほど強い。`}),
+ SC('E-2','プルリクエストのレビュー','Code Review',80,{
+  intro:`同僚ジョーダンのプルリクエストをレビューした。大きな問題が一つ、細かい指摘がいくつか。
+相手を尊重しつつ、はっきり伝えよう。`,
+  lines:`J|Hey, did you get a chance to look at my pull request?|ねえ、僕のプルリク見てもらえた？
+me|I did. Overall, it looks solid. I just left a few comments.|見たよ。全体的にしっかりしてる。いくつかコメントを残しておいた。|フレンドリーに|did,Overall,solid,comments|left a few →「レフタフュー」。
+J|Thanks. What's the main concern?|ありがとう。主な懸念点は？
+me|The retry logic doesn't have a limit. If the upstream service goes down, we could end up in an infinite loop.|リトライ処理に上限がない。上流のサービスが落ちたら、無限ループになりかねない。||retry,limit,upstream,infinite,loop|end up in ～ は「最終的に～になる」。
+J|Good catch. I'll add a maximum of three retries.|よく気づいたね。最大3回のリトライを入れるよ。
+me|Sounds good. It might also be worth adding exponential backoff.|いいね。指数バックオフも入れる価値があるかも。||also,worth,exponential,backoff|It might be worth ～ing はやわらかい提案。
+J|Fair. What about the naming? You mentioned something there.|そうだね。命名については？何か書いてたよね。
+me|That one's just a nitpick. The name data is a bit vague. Something like pending orders would be clearer.|それはただの細かい指摘。data という名前は少し曖昧だから、pending orders みたいな名前のほうが分かりやすいかも。|軽く|nitpick,vague,pending,clearer|nitpick は「重要度の低い細かい指摘」。
+J|Makes sense. Anything else blocking the merge?|なるほど。ほかにマージを止めるものは？
+me|Just the missing unit test for the error case. Once that's in, I'll approve it.|エラーケースのユニットテストが足りないだけ。それが入ったら承認するよ。||missing,unit,test,error,approve|Once that's in は「それが入ったら」。
+J|On it. Thanks for the thorough review.|すぐやる。丁寧なレビューありがとう。
+me|Anytime. Nice work on the refactor, by the way.|いつでも。ところで、リファクタリングいい仕事だったね。||Anytime,Nice,refactor|by the way を最後に軽く添える。`,
+  quiz:`主な懸念は？|*リトライに上限がない|変数名が長い|テストが遅い
+マージの前に必要なのは？|*エラーケースのユニットテスト|デザインレビュー|上司の承認`,
+  g:{t:'やわらかく、でも具体的に指摘する',b:'「いいところ（Overall, it looks solid）→ 重要な指摘（理由つき）→ 提案（It might be worth ～）→ 細かい指摘（just a nitpick）→ ほめ言葉」の順。重要度を言葉で示すと、相手は優先順位を判断できます。',
+   ph:`Good catch.|よく気づいたね
+That's just a nitpick.|ただの細かい指摘です
+On it.|すぐやります`,pat:'It might be worth ___.',
+   subs:`It might be worth adding a cache.|キャッシュを追加する価値があるかもしれません。
+It might be worth writing a design doc first.|先に設計書を書く価値があるかもしれません。
+It might be worth checking the logs.|ログを確認してみる価値があるかもしれません。`},
+  outro:`1時間後、テストが追加されたプルリクエストに、ソラは Approve を押した。`}),
+ SC('E-3','障害のポストモーテム','Incident Postmortem',80,{
+  intro:`深夜2時、決済でエラーが急増した。指揮を執ったのはソラ。
+翌日の振り返り会議（ポストモーテム）で、時系列と原因、対策を説明する。人を責めない（blameless）のがルールだ。`,
+  lines:`T|Thanks for joining. Sora, you were the incident commander. Can you walk us through the timeline?|参加ありがとう。ソラ、インシデント指揮官だったよね。時系列を説明してもらえる？
+me|Sure. At around two in the morning, our alerts fired because the checkout error rate had spiked to twenty percent.|はい。午前2時ごろ、決済のエラー率が20%まで急上昇していたため、アラートが鳴りました。|落ち着いて、事実を順に|two,morning,alerts,checkout,twenty,percent|had spiked は過去完了。アラートより前に起きたこと。
+Q|How quickly were we able to mitigate it?|どのくらい早く緩和できた？
+me|We rolled back the latest deployment within fifteen minutes, which brought the error rate back to normal.|15分以内に最新のデプロイをロールバックし、それでエラー率は正常に戻りました。||rolled,back,fifteen,normal|, which ～ は前の文全体を受ける関係代名詞。
+T|And the root cause?|根本原因は？
+me|A database migration locked a table that the checkout service depends on. It wasn't caught in staging because the test data was too small.|データベースのマイグレーションが、決済サービスが依存するテーブルをロックしました。テストデータが小さすぎたため、ステージングでは検出されませんでした。||migration,locked,table,caught,small|wasn't caught は受け身。人ではなく出来事を主語にする。
+Q|So whose mistake was it?|で、誰のミスだったの？
+me|I'd rather not frame it that way. The process allowed it to happen, so the fix should be in the process.|そういう捉え方はしたくありません。プロセスがそれを許したので、直すべきはプロセスです。|穏やかに、しかしはっきり|rather,frame,process,fix|blameless postmortem の考え方。
+T|Agreed. What are the action items?|賛成。対応項目は？
+me|First, run migrations against a production-sized dataset. Second, add an alert for long-running locks.|第一に、本番規模のデータでマイグレーションを試すこと。第二に、長時間のロックに対するアラートを追加することです。||First,production-sized,Second,long-running,locks|First / Second で区切ると聞き手が追いやすい。
+Q|Who will own those?|担当は誰に？
+me|I'll own the first one, and I'll write up the postmortem document by Wednesday.|一つ目は私が担当し、水曜までにポストモーテムの文書をまとめます。||own,first,postmortem,Wednesday|own は「責任を持って担当する」。`,
+  quiz:`根本原因は？|*マイグレーションがテーブルをロックした|サーバーの故障|担当者の操作ミス
+ソラの考え方は？|*人ではなくプロセスを直す|担当者を特定して注意する|様子を見る`,
+  g:{t:'原因と結果を説明する',b:'時系列は過去形、それより前の出来事は過去完了（had spiked）。原因は受け身や無生物主語で「人」ではなく「出来事」を主語にすると、責めない説明になります。, which ～ で「それによって～」と結果をつなげます。',
+   ph:`walk ～ through …|～に…を順を追って説明する
+root cause|根本原因
+action items|対応項目`,pat:"It wasn't caught because ___.",
+   subs:`It wasn't caught because there were no tests.|テストがなかったため、検出されませんでした。
+It wasn't caught because the logs were disabled.|ログが無効になっていたため、検出されませんでした。
+It wasn't caught because the alert was too noisy.|アラートが多すぎたため、気づかれませんでした。`},
+  outro:`会議のあと、サムが言った。「責めない振り返りって、こういうことなんだね」`}),
+ SC('E-4','LLM の評価結果を説明','Explaining Model Results',80,{
+  intro:`新しい言語モデル（LLM）の評価が終わった。PM のサムは経営陣への報告を控えている。
+専門用語を最小限に、結論から、そして不確実さも正直に。`,
+  lines:`Q|So, is the new model better or not? I need a simple answer for leadership.|で、新しいモデルは良くなったの？経営陣向けにシンプルな答えがほしいんだ。
+me|The short answer is yes, with one important caveat.|手短に言えばイエスです。ただし重要な注意点が一つあります。|簡潔に|short,yes,important,caveat|caveat は「但し書き」。「キャヴィアット」。
+Q|Okay, start with the good news.|わかった、良い知らせから。
+me|On our internal benchmark, accuracy went up by about eight points, mostly on longer customer questions.|社内ベンチマークで、正答率が約8ポイント上がりました。主に長めの顧客の質問で改善しています。||internal,benchmark,accuracy,eight,longer|went up by は「～だけ上がった」。
+Q|That sounds great. What's the caveat?|すごいね。注意点は？
+me|The model hallucinates slightly more often when it doesn't know the answer, instead of saying it's unsure.|答えを知らないとき、「わからない」と言う代わりに事実でない内容を作ってしまう（ハルシネーション）頻度がやや増えています。||hallucinates,slightly,more,unsure|hallucinate は「(AIが)事実でない内容を生成する」。
+Q|Is that a dealbreaker?|それは致命的？
+me|Not necessarily. For low-risk use cases like drafting emails, the benefits outweigh the risks.|必ずしもそうではありません。メールの下書きのような低リスクの用途なら、利点がリスクを上回ります。||necessarily,low-risk,drafting,outweigh|outweigh は「～を上回る」。
+Q|And for high-risk ones?|高リスクのものは？
+me|For billing or legal questions, I'd recommend keeping a human in the loop until we've fixed the issue.|請求や法務の質問については、問題が解決するまで人が確認する仕組みを残すことをおすすめします。||billing,legal,human,loop,fixed|human in the loop は「人が判断に関わる仕組み」。
+Q|How long would the fix take?|修正にどのくらいかかる？
+me|It's hard to say for sure, but my best estimate is two to three weeks, including another round of evaluation.|確実なことは言えませんが、もう一度評価を回す期間を含めて、2〜3週間というのが最善の見積もりです。|慎重に|hard,sure,best,estimate,weeks|It's hard to say for sure は不確実さを正直に伝えるヘッジ。
+Q|Perfect. That's exactly what I needed.|完璧。まさにそれが欲しかったんだ。`,
+  quiz:`新モデルの弱点は？|*分からないときにハルシネーションが増える|応答が遅い|コストが高い
+高リスクの用途へのおすすめは？|*人が確認する仕組みを残す|使わない|すぐに全面導入する`,
+  g:{t:'結論 → 根拠 → 注意点 → 推奨',b:'非エンジニアへの説明は The short answer is ～ で結論を先に。数字で根拠を示し、caveat（注意点）を隠さず、用途ごとに推奨を分けます。不確実なことは It\'s hard to say for sure, but my best estimate is ～ で正直に。',
+   ph:`with one caveat|一つ注意点つきで
+Not necessarily.|必ずしもそうではない
+a human in the loop|人が確認に入る仕組み`,pat:'The short answer is ___, but ___.',
+   subs:`The short answer is yes, but it will take time.|手短に言えばイエスですが、時間がかかります。
+The short answer is no, but there's a workaround.|手短に言えばノーですが、回避策があります。
+The short answer is maybe, but we need more data.|手短に言えば「たぶん」ですが、もっとデータが必要です。`},
+  outro:`サムの報告は、経営陣から「一番わかりやすかった」と評判になった。`}),
+ SC('E-5','技術面接','System Design Interview',85,{final:true,
+  intro:`アナザーストーリーの最終場面。ソラはシニアエンジニアの職を目指して、技術面接に臨む。
+お題はシステム設計。いきなり答えず、確認し、考えを声に出しながら進めよう。`,
+  lines:`X|Let's do a system design question. How would you design a URL shortener, like the ones used on social media?|システム設計の問題をやりましょう。SNSで使われているようなURL短縮サービスをどう設計しますか？
+me|Before I dive in, could I ask a few clarifying questions about the requirements?|詳細に入る前に、要件についていくつか確認の質問をしてもいいですか？|落ち着いて|dive,clarifying,requirements|clarifying questions は面接で最初にすべき確認質問。
+X|Of course.|もちろん。
+me|Roughly how many new links do we expect per day, and how long should the links remain valid?|1日あたり新しいリンクはおよそいくつ想定していて、リンクの有効期間はどのくらいですか？||Roughly,many,per,day,valid|Roughly は「ざっくり」。数量の前提を先に確認する。
+X|Assume a hundred million new links a day, and they never expire.|1日1億件の新規リンク、期限なしと仮定してください。
+me|Got it. So the system is extremely read-heavy. Most traffic will be redirects rather than new links.|わかりました。つまり読み込みが非常に多いシステムですね。トラフィックのほとんどは新規作成よりリダイレクトになります。||extremely,read-heavy,redirects,rather|read-heavy は「読み込み中心の」。
+X|Right. How would you generate the short codes?|その通り。短いコードはどう生成しますか？
+me|I'd use a distributed ID generator and encode the ID in base sixty-two. That avoids collisions without checking the database every time.|分散ID生成器を使い、IDを62進数でエンコードします。毎回データベースを確認せずに衝突を避けられます。||distributed,encode,sixty-two,collisions|base sixty-two は「62進数」。
+X|And how would you keep redirects fast at that scale?|その規模でリダイレクトをどう速く保ちますか？
+me|I'd put a cache in front of the database. Since popular links get most of the traffic, the hit rate should be very high.|データベースの前にキャッシュを置きます。人気のリンクにトラフィックが集中するので、ヒット率はかなり高くなるはずです。||cache,front,popular,hit,rate|Since ～ は「～なので」。理由を先に置く。
+X|What would you do differently if you had more time?|もっと時間があったら、何を変えますか？
+me|I'd think more carefully about abuse, like people shortening malicious links, and add rate limiting and scanning.|悪用、たとえば悪意あるリンクを短縮されることについてもっと慎重に考え、レート制限とスキャンを追加します。||abuse,malicious,rate,limiting,scanning|malicious は「マリシャス」。
+X|Great answer. Do you have any questions for me?|素晴らしい回答です。私に質問はありますか？
+me|Yes. What does success look like for this role in the first six months?|はい。このポジションでは、最初の半年でどんな状態になっていれば成功と言えますか？|前向きに|success,look,role,first,six|面接の最後の逆質問の定番。`,
+  quiz:`ソラが最初にしたことは？|*要件の確認質問|いきなり図を描いた|給料の質問
+リダイレクトを速くするために置くと言ったのは？|*キャッシュ|新しいデータベース|人員`,
+  g:{t:"考えを声に出す：I'd ～ / Since ～ / So ～",b:"設計面接では答えそのものより「考えの道筋」が評価されます。確認（Before I dive in, could I ask ～?）→ まとめ（So the system is ～）→ 判断（I'd ～）→ 理由（Since ～）→ 改善（If I had more time, I'd ～）。",
+   ph:`dive in|本題に入る
+clarifying questions|確認の質問
+at that scale|その規模で`,pat:"I'd start by ___.",
+   subs:`I'd start by clarifying the requirements.|まずは要件を確認することから始めます。
+I'd start by looking at the logs.|まずはログを見ることから始めます。
+I'd start by talking to the users.|まずはユーザーと話すことから始めます。`},
+  outro:`面接官は最後に手を差し出した。「来週、いい知らせを送れると思います」
+舞台でも、オフィスでも、ソラは自分の言葉で話せるようになった。`}),
+ ],
+ drills:`昨日はプルリクエストを出しました。|Yesterday, I opened a pull request.
+今日はレビューコメントに対応します。|Today, I'll address the review comments.
+API キーの件で止まっています。|I'm blocked on the API key.
+復旧したら知らせてください。|Please ping me once it's back up.
+昼のあとに打ち合わせしましょう。|Let's sync after lunch.
+全体的にしっかりしています。|Overall, it looks solid.
+よく気づいたね。|Good catch.
+キャッシュを追加する価値があるかもしれません。|It might be worth adding a cache.
+これはただの細かい指摘です。|This is just a nitpick.
+テストが入ったら承認します。|Once the test is in, I'll approve it.
+時系列を説明してもらえますか？|Can you walk us through the timeline?
+最新のデプロイをロールバックしました。|We rolled back the latest deployment.
+根本原因は何でしたか？|What was the root cause?
+テストがなかったため、検出されませんでした。|It wasn't caught because there were no tests.
+一つ目は私が担当します。|I'll own the first one.
+手短に言えばイエスです。|The short answer is yes.
+利点がリスクを上回ります。|The benefits outweigh the risks.
+確実なことは言えません。|It's hard to say for sure.
+まずは要件を確認することから始めます。|I'd start by clarifying the requirements.
+このシステムは読み込みが中心です。|This system is read-heavy.`
+});
+
+const TRACKS=[C1,C2,C3,C4,C5,C6,BZ,EN];
+const TRK=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
+const SCN={};TRACKS.forEach(t=>t.scenes.forEach(s=>SCN[s.id]=s));
+
+const RANKS=[[0,'見学者'],[30,'体験入団'],[120,'練習生'],[300,'新人団員'],[520,'正式団員'],[800,'アンサンブル'],
+  [1200,'端役俳優'],[1700,'脇役俳優'],[2300,'主演候補'],[3000,'主演俳優'],[3800,'看板俳優'],[4700,'ブロードウェイ俳優'],[5800,'ミュージカルスター']];
+const REVIEW_DAYS=[1,2,4,7,14,30];   // 再演（シーンの復習）の間隔
+const DRILL_DAYS=[1,2,4,7,15,30];    // 瞬発ドリルの間隔（箱が上がるごと）
 const LIFE_GOAL=30;                  // 1セリフあたりの音読目標回数（記事：30回以上）
+const DRILL_SET=10;                  // ドリル1回の問題数
 
 /* ---------------- 保存 ---------------- */
 const KEY='spotlight-english-v1';
 let S=load();
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  return Object.assign({fame:0,days:[],scenes:{},settings:{rate:0.85,selfMode:false,tts:true},seenHelp:false,chapterClear:{}},d||{});
+  const s=Object.assign({fame:0,days:[],scenes:{},seenHelp:false,chapterClear:{},drills:{},cando:{},unlock:{},ui:{}},d||{});
+  s.settings=Object.assign({rate:0.85,selfMode:false,allOpen:false},s.settings||{});
+  for(const k of ['chapterClear','drills','cando','unlock','ui'])if(!s[k]||typeof s[k]!=='object')s[k]={};
+  if(s.chapterClear[1]&&!s.chapterClear.c1){s.chapterClear.c1=s.chapterClear[1]}delete s.chapterClear[1]; // 旧形式の移行
+  return s;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function SP(id){
   if(!S.scenes[id])S.scenes[id]={step:0,reached:0,cleared:false,best:0,reps:{},weak:{},lineBest:{},review:null,quizDone:false};
   return S.scenes[id];
 }
-function touchDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);if(S.days.length>400)S.days.shift()}save()}
+function touchDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);if(S.days.length>800)S.days.shift()}save()}
 function rankOf(f){let r=RANKS[0],next=null;for(let i=0;i<RANKS.length;i++){if(f>=RANKS[i][0]){r=RANKS[i];next=RANKS[i+1]||null}}return{name:r[1],min:r[0],next}}
 function totalReps(){let n=0;for(const k in S.scenes){const r=S.scenes[k].reps;for(const i in r)n+=r[i]}return n}
-function sceneById(id){return CH1.scenes.find(s=>s.id===id)}
+const sceneById=id=>SCN[id];
+const trackOf=sc=>TRK[sc.track];
 function myLines(sc){return sc.lines.map((l,i)=>Object.assign({i},l)).filter(l=>l.who==='me')}
-function unlocked(idx){return idx===0||SP(CH1.scenes[idx-1].id).cleared}
-function dueReviews(){
-  const t=today();
-  return CH1.scenes.filter(sc=>{const p=SP(sc.id);return p.cleared&&p.review&&p.review.due<=t});
+function finalScene(t){return t.scenes[t.scenes.length-1]}
+function trackCleared(t){return SP(finalScene(t).id).cleared}
+function trackUnlocked(t){return !t.req||S.settings.allOpen||!!S.unlock[t.id]||trackCleared(TRK[t.req])}
+function sceneUnlocked(t,i){return trackUnlocked(t)&&(i===0||S.settings.allOpen||SP(t.scenes[i-1].id).cleared)}
+function dueReviews(){const t=today();return TRACKS.flatMap(tr=>tr.scenes).filter(sc=>{const p=S.scenes[sc.id];return p&&p.cleared&&p.review&&p.review.due<=t})}
+function drillState(id){return S.drills[id]}
+function drillDue(t){const d=today();return t.drills.filter(it=>{const s=S.drills[it.id];return s&&s.due<=d})}
+function drillOpen(t){return trackUnlocked(t)&&(S.settings.allOpen||SP(t.scenes[0].id).cleared)}
+function metrics(t){
+  const cl=t.scenes.filter(s=>SP(s.id).cleared).length;
+  const mastered=t.drills.filter(it=>{const s=S.drills[it.id];return s&&s.box>=3}).length;
+  const lines=t.scenes.flatMap(sc=>myLines(sc).map(l=>(SP(sc.id).reps[l.i]||0)));
+  const reading=lines.reduce((a,n)=>a+Math.min(LIFE_GOAL,n),0)/(lines.length*LIFE_GOAL);
+  const cd=S.cando[t.id]||{};const cdn=t.cando.filter((_,i)=>cd[i]).length;
+  const m={story:cl/t.scenes.length,cl,drill:mastered/t.drills.length,mastered,reading,cando:cdn/t.cando.length,cdn};
+  m.reached=m.story>=1&&m.drill>=0.8&&m.cando>=1;
+  return m;
+}
+function currentTrack(){
+  const o=TRK[S.ui.open];
+  if(o&&trackUnlocked(o)&&!trackCleared(o))return o;
+  return TRACKS.find(t=>t.kind==='main'&&trackUnlocked(t)&&!trackCleared(t))||TRACKS.find(t=>trackUnlocked(t)&&!trackCleared(t))||null;
 }
 
 /* ---------------- 音声合成（お手本） ---------------- */
@@ -384,11 +1628,13 @@ function loadVoices(){
   if(!('speechSynthesis' in window))return;
   VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
   VMAP={};const used=new Set();
-  for(const k of ['M','L','me']){
-    const c=CAST[k];let v=null;
-    for(const p of c.pref){v=VOICES.find(x=>x.name.includes(p)&&!used.has(x.name));if(v)break}
+  const order=['me','M','L','N','R','P','K','D','C','T','J','V','A','G','W','Y','Q','X','S','I'];
+  for(const k of order){
+    const c=CAST[k],prefs=VP[c.v]||[];let v=null;
+    for(const p of prefs){v=VOICES.find(x=>x.name.includes(p)&&!used.has(x.name));if(v)break}
     if(!v)v=VOICES.find(x=>x.lang.replace('_','-').startsWith(c.lang)&&!used.has(x.name));
-    if(!v)v=VOICES.find(x=>!used.has(x.name))||VOICES[0]||null;
+    if(!v)for(const p of prefs){v=VOICES.find(x=>x.name.includes(p));if(v)break}
+    if(!v)v=VOICES.find(x=>x.lang.replace('_','-').startsWith(c.lang))||VOICES[0]||null;
     if(v){VMAP[k]=v;used.add(v.name)}
   }
 }
@@ -422,31 +1668,39 @@ let curRec=null;
 function stopRec(){if(curRec){try{curRec.abort()}catch(e){}curRec=null}}
 
 const CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is",
- "that's":"that is","what's":"what is","there's":"there is","where's":"where is","let's":"let us","don't":"do not","doesn't":"does not",
- "didn't":"did not","can't":"can not","cannot":"can not","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not",
- "i'll":"i will","you'll":"you will","i've":"i have","i'd":"i would","okay":"ok","o.k.":"ok"};
-const ALIAS={sarah:'sora',sara:'sora',zora:'sora',sorra:'sora',soda:'sora',sorah:'sora',laura:'sora',
- lio:'leo',leah:'leo',yokahama:'yokohama',osak:'osaka',hi:'hi',hey:'hi',hello:'hello'};
+ "that's":"that is","what's":"what is","there's":"there is","where's":"where is","who's":"who is","how's":"how is","here's":"here is",
+ "let's":"let us","don't":"do not","doesn't":"does not","didn't":"did not","can't":"can not","cannot":"can not","won't":"will not",
+ "isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","haven't":"have not","hasn't":"has not","hadn't":"had not",
+ "shouldn't":"should not","wouldn't":"would not","couldn't":"could not",
+ "i'll":"i will","you'll":"you will","we'll":"we will","they'll":"they will","he'll":"he will","she'll":"she will","it'll":"it will","that'll":"that will",
+ "i've":"i have","you've":"you have","we've":"we have","they've":"they have",
+ "i'd":"i would","you'd":"you would","we'd":"we would","they'd":"they would","he'd":"he would","she'd":"she would","it'd":"it would",
+ "okay":"ok","one's":"one is","paint's":"paint is"};
+const ALIAS={sarah:'sora',sara:'sora',zora:'sora',sorra:'sora',soda:'sora',sorah:'sora',laura:'laura',
+ lio:'leo',yokahama:'yokohama',hey:'hi',ryans:'ryan',ninas:'nina',email:'email','e-mail':'email'};
 const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
-function numWords(n){n=+n;if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'');
-  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+numWords(n%100):'');return String(n)}
+function numWords(n){
+  n=+n;if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?' '+ONES[n%10]:'');
+  if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' '+numWords(n%100):'');
+  if(n<1e6)return numWords(Math.floor(n/1000))+' thousand'+(n%1000?' '+numWords(n%1000):'');
+  if(n<1e9)return numWords(Math.floor(n/1e6))+' million'+(n%1e6?' '+numWords(n%1e6):'');
+  return String(n);
+}
 function norm(s){
-  s=String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/\$(\d+)/g,'$1 dollars');
+  s=String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[—–]/g,' ').replace(/(\d),(\d{3})/g,'$1$2')
+    .replace(/\$(\d+)/g,'$1 dollars').replace(/(\d+)\s*%/g,'$1 percent');
   s=s.replace(/\d+/g,m=>numWords(m)).replace(/-/g,' ');
   const out=[];
   for(let w of s.split(/\s+/)){
-    w=w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'');if(!w)continue;
+    w=w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'').replace(/\./g,'');if(!w)continue;
     if(CONTR[w]){out.push(...CONTR[w].split(' '));continue}
-    w=w.replace(/'s$/,'').replace(/'/g,'');
+    w=w.replace(/'s$/,'').replace(/s'$/,'s').replace(/'/g,'');
     out.push(ALIAS[w]||w);
   }
   return out;
 }
-/* 表示用の単語（句読点付き）と、採点用の単語の対応を作る */
-function displayTokens(text){
-  return text.split(/\s+/).filter(Boolean).map(tok=>({tok,n:norm(tok)}));
-}
+const displayTokens=text=>text.split(/\s+/).filter(Boolean).map(tok=>({tok,n:norm(tok)}));
 function align(target,heard){
   const n=target.length,m=heard.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=target[i]===heard[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
@@ -459,7 +1713,7 @@ function scoreText(target,heardStr){
   const {ok,matched}=align(tw,hw);
   const extra=Math.max(0,hw.length-matched);
   let acc=tw.length?matched/tw.length:0;acc=Math.max(0,acc-Math.min(.15,extra*.03));
-  let k=0;const words=toks.map(t=>{const len=t.n.length;let good=len===0?true:ok.slice(k,k+len).every(Boolean);k+=len;return{w:t.tok,ok:good}});
+  let k=0;const words=toks.map(t=>{const len=t.n.length;const good=len===0?true:ok.slice(k,k+len).every(Boolean);k+=len;return{w:t.tok,ok:good}});
   return{acc,words,heard:heardStr};
 }
 function bestScore(target,cands){
@@ -467,7 +1721,7 @@ function bestScore(target,cands){
   for(const c of cands){if(!c)continue;const r=scoreText(target,c);if(r.acc>best.acc||(!best.heard&&r.acc===best.acc))best=r}
   return best;
 }
-/* 1回分の聞き取り。continuous で受けて、1.6秒の無音で終了 */
+/* 1回分の聞き取り。continuous で受けて、無音が続いたら終了 */
 function recognize(opt){
   return new Promise(resolve=>{
     let rec;try{rec=new SR()}catch(e){resolve({cands:[],error:'init'});return}
@@ -479,9 +1733,8 @@ function recognize(opt){
       finals=[];interim='';
       for(let i=0;i<e.results.length;i++){const r=e.results[i];
         if(r.isFinal)finals.push(Array.from(r).map(a=>a.transcript));else interim+=r[0].transcript+' '}
-      const live=(finals.map(f=>f[0]).join(' ')+' '+interim).trim();
-      opt.onLive&&opt.onLive(live);
-      clearTimeout(silence);silence=setTimeout(stop,opt.silence||1600);
+      opt.onLive&&opt.onLive((finals.map(f=>f[0]).join(' ')+' '+interim).trim());
+      clearTimeout(silence);silence=setTimeout(stop,opt.silence||1700);
     };
     rec.onerror=e=>{error=e.error};
     rec.onend=()=>{
@@ -496,16 +1749,16 @@ function recognize(opt){
     const st=setTimeout(()=>{if(first===null)stop()},opt.startLimit||8000);
     const tt=setTimeout(stop,opt.maxTotal||20000);
     curRec=rec;
-    try{rec.start();opt.onStart&&opt.onStart()}catch(e){resolve({cands:[],error:'start'})}
+    try{rec.start()}catch(e){resolve({cands:[],error:'start'})}
   });
 }
-const ERRMSG={'not-allowed':'マイクが許可されていません。ブラウザのアドレスバー横のアイコンからマイクを許可してください。',
+const ERRMSG={'not-allowed':'マイクが許可されていません。アドレスバー横のアイコンからマイクを許可してください。',
   'service-not-allowed':'このブラウザでは音声認識が使えません。設定で「自己採点モード」に切り替えてください。',
   'network':'音声認識にはネット接続が必要です（Chromeは音声をGoogleのサーバーで処理します）。',
   'audio-capture':'マイクが見つかりません。','no-speech':'声が聞こえませんでした。マイクに近づいてもう一度。'};
 
 /* 自己採点（音声認識が使えないとき）：録音→聞き比べ→自分で判定 */
-function selfEval(box,line,opt){
+function selfEval(box,line){
   return new Promise(resolve=>{
     let mr=null,chunks=[],url=null;
     box.innerHTML=`<div class="small muted">自己採点モード：録音して、お手本と聞き比べて判定してください。</div>
@@ -541,19 +1794,20 @@ function selfEval(box,line,opt){
 }
 
 /* セリフ1つを聞き取って採点する共通部品
-   mode:'read'（台本を見て音読）| 'perform'（本番：反応の速さも採点）| 'free'（置き換え練習） */
+   mode:'read'（台本を見て音読）| 'perform'（本番・ドリル：反応の速さも採点）| 'free'（置き換え練習） */
 async function takeLine(box,line,mode,opt){
   opt=opt||{};
-  if(!useASR())return selfEval(box,line,opt);
+  if(!useASR())return selfEval(box,line);
+  const words=line.en.split(/\s+/).length;
   const startLimit=opt.startLimit||(mode==='perform'?8000:10000);
-  box.innerHTML=`<div class="row"><span class="btn rec sm on" style="pointer-events:none">🎙 聞いています…</span>
-    ${mode==='perform'?'<div class="spacer"></div><div class="small dim" data-r="cd"></div>':''}</div>
+  box.innerHTML=`<div class="row"><span class="btn rec sm on" style="pointer-events:none">🎙 聞いています…</span></div>
     ${mode==='perform'?'<div class="timer" style="margin-top:6px"><i data-r="tm"></i></div>':''}
     <div class="live" data-r="live"></div>`;
   const live=box.querySelector('[data-r=live]'),tm=box.querySelector('[data-r=tm]');
   let heardAny=false;
   if(tm){tm.style.transition=`width ${startLimit}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>{tm.style.width='0%'}))}
-  const r=await recognize({startLimit,onLive:t=>{live.textContent=t;if(!heardAny&&tm){heardAny=true;tm.style.transition='none';tm.style.width='100%';tm.style.background='var(--ok)'}}});
+  const r=await recognize({startLimit,maxTotal:Math.max(20000,words*1100),
+    onLive:t=>{live.textContent=t;if(!heardAny&&tm){heardAny=true;tm.style.transition='none';tm.style.width='100%';tm.style.background='var(--ok)'}}});
   if(r.error&&r.error!=='no-speech'&&r.error!=='aborted'&&!r.cands.length){
     return{score:0,acc:0,flu:0,words:displayTokens(line.en).map(t=>({w:t.tok,ok:false})),heard:'',error:r.error};
   }
@@ -563,8 +1817,7 @@ async function takeLine(box,line,mode,opt){
     if(r.first===null)flu=0;
     else{const lat=(r.first-r.t0)/1000;flu=clamp(1-(lat-2.5)/5,0,1)}
   }
-  let score=mode==='perform'?Math.round(b.acc*80+flu*20):Math.round(b.acc*100);
-  if(opt.hint)score=Math.max(0,score-20);
+  const score=mode==='perform'?Math.round(b.acc*80+flu*20):Math.round(b.acc*100);
   return{score,acc:b.acc,flu,words:b.words,heard:b.heard,error:r.first===null?'no-speech':null};
 }
 function resultHTML(r,passLine){
@@ -581,18 +1834,18 @@ let navTok=0;
 const app=$('#app');
 function go(fn,...a){stopAudio();navTok++;closeModal();window.scrollTo(0,0);fn(...a)}
 const alive=t=>t===navTok;
-function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function modal(html){const m=$('#modal');m.innerHTML=`<div class="card">${html}</div>`;m.classList.add('show');return m}
 function closeModal(){const m=$('#modal');m.classList.remove('show');m.innerHTML=''}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-function ava(who,big){const c=CAST[who];return `<div class="ava" style="background:${c.color}">${c.icon}</div>`}
+function ava(who){const c=CAST[who]||CAST.me;return `<div class="ava" style="background:${c.color}">${c.icon}</div>`}
 function stressHTML(line){
   const st=(line.stress||[]).map(s=>s.toLowerCase());
-  return line.en.split(/(\s+)/).map(tok=>{const core=tok.toLowerCase().replace(/[^a-z'-]/g,'');
+  return line.en.split(/(\s+)/).map(tok=>{const core=tok.toLowerCase().replace(/[^a-z'-]/g,'').replace(/^'+|'+$/g,'');
     return st.includes(core)?`<span class="stress">${esc(tok)}</span>`:esc(tok)}).join('');
 }
 function bubble(line,o){
-  o=o||{};const c=CAST[line.who];
+  o=o||{};const c=CAST[line.who]||CAST.me;
   return `<div class="line ${line.who==='me'?'me':''}" data-li="${line.i!=null?line.i:''}">${ava(line.who)}
     <div class="bubble"><div class="who">${c.name}${line.emo&&o.emo?` <span class="emo">（${esc(line.emo)}）</span>`:''}</div>
     ${o.en===false?'':`<div class="en">${o.stress&&line.who==='me'?stressHTML(line):esc(line.en)}</div>`}
@@ -600,60 +1853,109 @@ function bubble(line,o){
     ${o.tip&&line.tip?`<div class="tip">🔊 ${esc(line.tip)}</div>`:''}
     ${o.extra?o.extra(line):''}</div></div>`;
 }
+function stars(score,pass){const n=score>=95?3:score>=Math.max(85,pass+10)?2:score>=pass?1:0;return `<span class="stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`}
+function meter(label,v,extra){return `<div><div class="lab"><span>${label}</span><span>${extra||pct(v)}</span></div><div class="bar"><i style="width:${clamp(v,0,1)*100}%"></i></div></div>`}
 
-/* ---------------- ホーム ---------------- */
+/* ---------------- ホーム（劇場ロビー） ---------------- */
+function todayPlan(){
+  const due=dueReviews();
+  if(due.length)return{label:`再演（復習）：${due[0].title}`,act:()=>go(sceneScreen,due[0].id,{mode:'review'})};
+  for(const t of TRACKS){if(!drillOpen(t))continue;const d=drillDue(t).length;
+    if(d>=5)return{label:`瞬発ドリル：${t.short}（復習 ${d}問）`,act:()=>go(drillScreen,t.id)}}
+  const cur=currentTrack();
+  if(cur){const sc=cur.scenes.find(s=>!SP(s.id).cleared),p=SP(sc.id);
+    return{label:`${cur.short}「${sc.title}」${p.reached>0?'のつづき':''}`,act:()=>{S.ui.open=cur.id;save();go(sceneScreen,sc.id)}}}
+  const t=TRACKS.find(x=>drillOpen(x)&&metrics(x).drill<1)||C6;
+  return{label:`全シーンクリア！ 瞬発ドリル：${t.short}`,act:()=>go(drillScreen,t.id)};
+}
 function home(){
   const rk=rankOf(S.fame);const prog=rk.next?clamp((S.fame-rk.min)/(rk.next[0]-rk.min),0,1):1;
-  const due=dueReviews();
-  const nextIdx=CH1.scenes.findIndex(sc=>!SP(sc.id).cleared);
-  const cleared=CH1.scenes.filter(sc=>SP(sc.id).cleared).length;
-  let todayLabel,todayAct;
-  if(due.length){todayLabel=`再演（復習）：${due[0].title}`;todayAct=()=>go(sceneScreen,due[0].id,'review')}
-  else if(nextIdx>=0){const sc=CH1.scenes[nextIdx],p=SP(sc.id);todayLabel=`${p.reached>0?'つづき':'次のシーン'}：${sc.title}`;todayAct=()=>go(sceneScreen,sc.id)}
-  else{todayLabel='第1章クリア！好きなシーンを再演しよう';todayAct=()=>go(sceneScreen,CH1.scenes[4].id,'review')}
+  const due=dueReviews();const plan=todayPlan();
+  const cur=currentTrack();if(!S.ui.open&&cur)S.ui.open=cur.id;
   app.innerHTML=`
-  <div class="top"><div class="title">Spotlight English<small>劇団員ソラのミュージカル物語</small></div><div class="spacer"></div>
-    <a class="btn sm ghost" href="../../adults/" style="text-decoration:none">← 一覧</a><button class="btn sm ghost" id="hHelp">遊び方</button><button class="btn sm ghost" id="hSet">設定</button></div>
+  <div class="top"><a class="btn sm ghost" href="../../adults/">← 一覧</a><div class="title">Spotlight English<small>劇団員ソラのミュージカル物語</small></div><div class="spacer"></div>
+    <button class="btn sm ghost" id="hHelp">遊び方</button><button class="btn sm ghost" id="hSet">設定</button></div>
   <div class="hero">
     <div class="rank">ソラの肩書き<b>${rk.name}</b></div>
     <div style="max-width:320px;margin:8px auto 4px" class="bar"><i style="width:${prog*100}%"></i></div>
-    <div class="small dim">${rk.next?`次の肩書き「${rk.next[1]}」まで あと ${rk.next[0]-S.fame} 拍手`:'第1章の最高ランク！'}</div>
+    <div class="small dim">${rk.next?`次の肩書き「${rk.next[1]}」まで あと ${rk.next[0]-S.fame} 拍手`:'最高の肩書きに到達！'}</div>
     <div class="stat" style="justify-content:center;margin-top:10px">
       <span>拍手 <b>${S.fame}</b></span><span>稽古した日 <b>${S.days.length}</b>日</span><span>音読 <b>${totalReps()}</b>回</span></div>
     <div style="margin-top:14px"><button class="btn primary big" id="hToday">▶ 今日の稽古</button></div>
-    <div class="small muted" style="margin-top:6px">${esc(todayLabel)}</div>
+    <div class="small muted" style="margin-top:6px">${esc(plan.label)}</div>
   </div>
   ${!useASR()?`<div class="warn">${SR?'自己採点モードで遊んでいます（設定で変更できます）。':'このブラウザは音声認識に対応していません。<b>パソコンのChrome</b>で開くと自動採点できます。いまは録音して自分で判定する「自己採点モード」で遊べます。'}</div>`:''}
   ${due.length?`<div class="card"><h3>🔁 今日の再演（復習）</h3>
     <div class="small muted">忘れかけたころに「思い出す」と記憶に残ります。本番だけをもう一度。</div>
-    ${due.map(sc=>`<div class="scene"><div class="num">↻</div><div class="info"><b>${esc(sc.title)}</b><span class="small dim">${SP(sc.id).review.stage+1}回目の再演</span></div><button class="btn sm primary" data-rv="${sc.id}">再演する</button></div>`).join('')}</div>`:''}
-  <div class="card"><div class="row"><h3 style="margin:0">${CH1.title}</h3><span class="pill">${CH1.cefr}</span><div class="spacer"></div><span class="small dim">${cleared}/${CH1.scenes.length} クリア</span></div>
-    ${CH1.scenes.map((sc,i)=>{const p=SP(sc.id),ul=unlocked(i);const mine=myLines(sc);
-      const life=mine.reduce((a,l)=>a+Math.min(LIFE_GOAL,p.reps[l.i]||0),0)/(mine.length*LIFE_GOAL);
-      return `<div class="scene ${p.cleared?'done':''} ${ul?'':'lock'}">
-        <div class="num">${p.cleared?'★':i+1}</div>
-        <div class="info"><b>${esc(sc.title)} <span class="en dim small">${esc(sc.en)}</span></b>
-          <span class="small dim">${p.cleared?`ベスト ${p.best}点 ${stars(p.best,sc.pass)}`:ul?(p.reached>0?`進行中：${STEPS[p.reached].label}`:`合格ライン ${sc.pass}点`):'前のシーンをクリアすると解放'}</span>
-          ${p.cleared?`<div class="bar" style="height:6px;margin-top:4px" title="音読の熟練度"><i style="width:${life*100}%"></i></div><span class="small dim">熟練度 ${Math.round(life*100)}%（各セリフ${LIFE_GOAL}回で100%）</span>`:''}</div>
-        ${ul?`<button class="btn sm ${p.cleared?'':'primary'}" data-sc="${sc.id}">${p.cleared?'稽古する':p.reached>0?'つづき':'はじめる'}</button>`:''}
-      </div>`}).join('')}
-  </div>
-  <div class="card"><h3>🗺 ミュージカルスターへの道（全体ロードマップ）</h3>
-    <div class="small muted">レベルはヨーロッパ言語共通参照枠 <b>CEFR</b>（英国 Cambridge 英検・IELTS も準拠）に合わせています。各章の「できること（Can-do）」が言えるようになるのがゴールです。</div>
-    ${ROADMAP.map(r=>`<div class="road ${r.play?'play':''}"><div class="row"><b>${r.title}</b><span class="pill ${r.play?'ok':'lock'}">${r.cefr}</span>${r.play?'<span class="pill ok">プレイ可</span>':'<span class="pill lock">制作中</span>'}</div>
-      <div class="small"><span class="muted">物語：</span>${esc(r.story)}<br><span class="muted">Can-do：</span>${esc(r.cando)}<br>
-      <span class="muted">文法：</span>${esc(r.grammar)}<br><span class="muted">目安：</span>${esc(r.nhk)} ／ 合格ライン ${r.pass}</div></div>`).join('')}
-    <div style="margin-top:12px">${SIDE.map(s=>`<div class="road"><div class="row"><b>${s.title}</b><span class="pill lock">${s.cefr}</span><span class="pill lock">${s.unlock}</span></div>
-      <div class="small">${esc(s.desc)}<br><span class="muted">場面：</span>${s.scenes.map(esc).join(' / ')}</div></div>`).join('')}</div>
-  </div>
+    ${due.map(sc=>`<div class="scene"><div class="num">↻</div><div class="info"><b>${esc(sc.title)}</b><span class="small dim">${esc(trackOf(sc).short)} ／ ${SP(sc.id).review.stage+1}回目の再演</span></div><button class="btn sm primary" data-rv="${sc.id}">再演する</button></div>`).join('')}</div>`:''}
+  <div class="card"><h3>🗺 ミュージカルスターへの道</h3>
+    <div class="small muted">1章＝CEFR の1レベル。<b>ストーリー5シーン</b>で会話の型を体に入れ、<b>瞬発ドリル</b>で言える文の幅を広げ、<b>Can-do</b>で「できること」を確かめます。3つそろうと <span class="badge">🏅 レベル到達</span>。単語・文法・リスニングは各章の「並行学習」を目安に。</div></div>
+  ${TRACKS.filter(t=>t.kind==='main').map(t=>trackCard(t)).join('')}
+  <div class="phase" style="margin-top:22px">サイドモード</div>
+  ${TRACKS.filter(t=>t.kind==='side').map(t=>trackCard(t)).join('')}
   <div class="center small dim">進み具合はこのブラウザに自動保存されます</div>`;
-  $('#hToday').onclick=todayAct;
+  $('#hToday').onclick=plan.act;
   $('#hHelp').onclick=showHelp;$('#hSet').onclick=showSettings;
-  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.sc));
-  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.rv,'review'));
+  app.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S.ui.open=S.ui.open===b.dataset.tg?'':b.dataset.tg;save();const y=window.scrollY;home();window.scrollTo(0,y)});
+  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.ui.open=sceneById(b.dataset.sc).track;save();go(sceneScreen,b.dataset.sc)});
+  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.rv,{mode:'review'}));
+  app.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>go(drillScreen,b.dataset.dr));
+  app.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>skipIntro(TRK[b.dataset.skip]));
+  app.querySelectorAll('[data-cd]').forEach(c=>c.onchange=()=>{const [tid,i]=c.dataset.cd.split(':');S.cando[tid]=S.cando[tid]||{};S.cando[tid][i]=c.checked;save();
+    const y=window.scrollY;home();window.scrollTo(0,y);if(metrics(TRK[tid]).reached&&c.checked)toast('🏅 '+TRK[tid].cefr+' レベル到達！')});
   if(!S.seenHelp){S.seenHelp=true;save();showHelp()}
 }
-function stars(score,pass){const n=score>=95?3:score>=Math.max(85,pass+10)?2:score>=pass?1:0;return `<span class="stars">${'★'.repeat(n)}${'☆'.repeat(3-n)}</span>`}
+function trackCard(t){
+  const ul=trackUnlocked(t),open=S.ui.open===t.id,m=metrics(t),cleared=trackCleared(t);
+  const status=m.reached?'<span class="badge">🏅 レベル到達</span>':cleared?'<span class="pill ok">クリア</span>':ul?'<span class="pill ok">プレイ可</span>':'<span class="pill lock">🔒 未解放</span>';
+  let body='';
+  if(open){
+    if(ul){
+      body=`<div class="small muted" style="margin-top:6px">${esc(t.story)}</div>
+      ${t.scenes.map((sc,i)=>{const p=SP(sc.id),su=sceneUnlocked(t,i);
+        return `<div class="scene ${p.cleared?'done':''} ${su?'':'lock'}">
+          <div class="num">${p.cleared?'★':i+1}</div>
+          <div class="info"><b>${esc(sc.title)} <span class="en dim small">${esc(sc.en)}</span></b>
+            <span class="small dim">${p.cleared?`ベスト ${p.best}点 ${stars(p.best,sc.pass)}${p.review?` ／ 次の再演 ${p.review.due}`:''}`:su?(p.reached>0?`進行中：${STEPS[p.reached].label}`:`合格ライン ${sc.pass}点${sc.final?' ／ 章の最終試験':''}`):'前のシーンをクリアすると解放'}</span></div>
+          ${su?`<button class="btn sm ${p.cleared?'':'primary'}" data-sc="${sc.id}">${p.cleared?'稽古する':p.reached>0?'つづき':'はじめる'}</button>`:''}
+        </div>`}).join('')}
+      <div class="scene"><div class="num">⚡</div><div class="info"><b>瞬発ドリル <span class="small dim">日本語 → 英語の反射練習</span></b>
+        <span class="small dim">${drillOpen(t)?`定着 ${m.mastered}/${t.drills.length}問 ／ 今日の復習 ${drillDue(t).length}問`:'最初のシーンをクリアすると解放'}</span></div>
+        <button class="btn sm" data-dr="${t.id}" ${drillOpen(t)?'':'disabled'}>練習する</button></div>
+      <div class="sec"><h4>レベル到達度</h4><div class="meters">
+        ${meter('ストーリー',m.story,`${m.cl}/${t.scenes.length}`)}${meter('瞬発ドリル定着（80%で到達）',m.drill)}${meter('Can-do',m.cando,`${m.cdn}/${t.cando.length}`)}${meter('音読の熟練度（各セリフ30回）',m.reading)}</div></div>
+      <div class="sec cando"><h4>Can-do チェック <span class="small dim">（英語で実際にできたらチェック）</span></h4>
+        ${t.cando.map((c,i)=>`<label><input type="checkbox" data-cd="${t.id}:${i}" ${(S.cando[t.id]||{})[i]?'checked':''}> ${esc(c)}</label>`).join('')}</div>
+      ${guideHTML(t)}`;
+    }else{
+      const req=TRK[t.req];
+      body=`<div class="small muted" style="margin-top:6px">${esc(t.story)}</div>
+      <div class="small" style="margin-top:8px"><span class="muted">文法：</span>${esc(t.grammar)}</div>
+      <div class="sec cando"><h4>この章でできるようになること</h4><ul class="tight small">${t.cando.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
+      ${guideHTML(t)}
+      <div class="sec"><div class="small">🔒 「${esc(req.title)}」をクリアすると解放されます。</div>
+        <div class="small muted" style="margin-top:4px">すでに力がある人は、${esc(req.short)}の最終試験「${esc(finalScene(req).title)}」の本番だけに挑戦する<b>飛び級オーディション</b>で解放できます。</div>
+        <button class="btn sm" style="margin-top:8px" data-skip="${t.id}">🎟 飛び級オーディションに挑戦</button></div>`;
+    }
+  }
+  return `<div class="card track ${ul?'':'locked'}">
+    <div class="row th" data-tg="${t.id}"><h3>${esc(t.title)}</h3><span class="pill">${esc(t.cefr)}</span>${status}<div class="spacer"></div>
+      <span class="small dim">${ul?`${m.cl}/${t.scenes.length}`:''} ${open?'▲':'▼'}</span></div>
+    ${open?'':`<div class="small dim" style="margin-top:4px">${esc(t.story)}</div>`}
+    ${body}</div>`;
+}
+function guideHTML(t){const g=t.guide;return `<div class="sec"><h4>並行学習（ゲームの外でやること）</h4><div class="small" style="line-height:1.8">
+  <span class="muted">学習時間：</span>${esc(g.hours)}<br><span class="muted">語彙：</span>${esc(g.vocab)}<br>
+  <span class="muted">NHKラジオ：</span>${esc(g.nhk)}<br><span class="muted">あわせて：</span>${esc(g.extra)}</div></div>`}
+function skipIntro(t){
+  const req=TRK[t.req],sc=finalScene(req);
+  const m=modal(`<h3>🎟 飛び級オーディション</h3>
+    <p class="small">「${esc(t.title)}」（${esc(t.cefr)}）を解放するには、${esc(req.title)}の最終試験「${esc(sc.title)}」の本番に、<b>台本を見ずに</b>いきなり挑戦して <b>${sc.pass}点以上</b>を取る必要があります。撮り直しはできません。</p>
+    <p class="small muted">自分のレベルより上の章から始めると挫折しやすくなります。「台本を見ればほぼ分かるけど、音だけだと難しい」くらいの章が一番伸びます。合格しても、前の章のシーンはいつでも遊べます。</p>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="mNo">やめておく</button><button class="btn primary" id="mGo">挑戦する</button></div>`);
+  m.querySelector('#mNo').onclick=closeModal;
+  m.querySelector('#mGo').onclick=()=>go(sceneScreen,sc.id,{mode:'skip',target:t.id});
+}
 
 function showHelp(){
   const m=modal(`<h3>遊び方 ── 1シーン ＝ 1回の稽古（15〜25分）</h3>
@@ -667,14 +1969,19 @@ function showHelp(){
   <li><b>意味と文法</b>：訳と文法を理解し、自分の文に置き換えて言ってみる。</li>
   <li><b>なりきり音読</b>：感情を込めて音読・オーバーラッピング。各セリフ3回以上（印をつけたものは5回）。</li></ul>
   <b class="phase">テスト</b>
-  <ul class="tight"><li><b>本番</b>：台本を覚える時間（60秒）のあと、日本語のきっかけだけを見てセリフを言う。正確さ80%＋反応の速さ20%で採点。合格ラインを超えると次のシーンへ。</li></ul>
-  <b class="phase">再演（復習）</b>
-  <ul class="tight"><li>クリアしたシーンは、1日後・2日後・4日後・1週間後…に「再演」が回ってきます。忘れる前に思い出すことで記憶に残ります。</li></ul>
+  <ul class="tight"><li><b>本番</b>：台本を覚える時間のあと、日本語のきっかけだけを見てセリフを言う。正確さ80%＋反応の速さ20%で採点。合格ラインを超えると次のシーンへ。</li></ul>
+  <b class="phase">再演と瞬発ドリル（思い出す練習）</b>
+  <ul class="tight"><li>クリアしたシーンは、1日後・2日後・4日後・1週間後…に「再演」が回ってきます。</li>
+  <li><b>瞬発ドリル</b>：章ごとに約20〜24の日本語を、すぐ英語で言う練習（「英会話タイムトライアル」方式）。正解した文は間隔を広げて出題され、3回連続で言えたら「定着」。</li></ul>
+  <b>1章（＝1レベル）の組み立て</b>
+  <ul class="tight"><li>ストーリー5シーン ＋ 瞬発ドリル定着80% ＋ Can-do チェック全部 ＝ <b>🏅 レベル到達</b>。</li>
+  <li>ゲームが受け持つのは「話す力」の中心部分です。レベル全体に届くには、各章の「並行学習」（単語・文法・リスニング）もあわせて進めてください。</li>
+  <li>おすすめの1日：今日の稽古ボタンを1回（15〜25分）。再演 → ドリル → 新しいシーンの順に自動で案内します。</li></ul>
   <b>挫折しないためのルール</b>
   <ul class="tight"><li>途中でやめても大丈夫。続きから再開できます。</li>
   <li>本番で合格ラインに届かなくても、低かったセリフだけ「撮り直し」できます。</li>
   <li>ヒントは何度でも使えます（そのセリフは −20点）。</li>
-  <li>難しすぎるときは設定で読み上げ速度を下げましょう。</li></ul>
+  <li>実力がある人は「飛び級オーディション」で先の章から始められます。</li></ul>
   <b>動作環境</b>
   <ul class="tight"><li>自動採点は <b>パソコン版 Chrome / Edge</b> の音声認識を使います（ネット接続が必要。音声はGoogle/Microsoftのサーバーで処理されます）。</li>
   <li>ほかのブラウザでは「録音して自分で判定する」自己採点モードになります。</li></ul></div>
@@ -695,11 +2002,15 @@ function showSettings(){
   <p class="small"><b>マイクのテスト</b></p>
   <div class="row"><button class="btn sm" id="mMic">「Hello, my name is Sora.」と言ってみる</button></div>
   <div id="mMicBox" style="margin-top:6px"></div>
+  <p class="small"><b>すべての章を解放（確認用）</b></p>
+  <div class="row"><button class="btn sm ${st.allOpen?'primary':''}" data-open="1">解放する</button><button class="btn sm ${!st.allOpen?'primary':''}" data-open="0">順番どおり（おすすめ）</button></div>
+  <div class="small dim">中身を見て回りたいとき用です。学習には順番どおり、または飛び級オーディションがおすすめです。</div>
   <p class="small"><b>データ</b></p>
   <button class="btn sm" id="mReset">進み具合をリセット</button>
   <div class="center" style="margin-top:12px"><button class="btn primary" id="mClose">閉じる</button></div>`);
   m.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{st.rate=+b.dataset.rate;save();showSettings()});
   m.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st.selfMode=b.dataset.self==='1';save();showSettings()});
+  m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.allOpen=b.dataset.open==='1';save();showSettings()});
   m.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.voice==='M'?"Hello, I'm Margaret, the director.":b.dataset.voice==='L'?"Hey, I'm Leo. Nice to meet you!":"Hi, I'm Sora.",b.dataset.voice)});
   m.querySelector('#mMic').onclick=async()=>{const box=m.querySelector('#mMicBox');beep(880);
     const r=await takeLine(box,{en:'Hello, my name is Sora.',ja:''},'read');box.innerHTML=resultHTML(r,65)};
@@ -718,23 +2029,22 @@ const STEPS=[
   {key:'perform',label:'本番',phase:'テスト'},
 ];
 const STEPFN={};
-function sceneScreen(id,mode){
+function sceneScreen(id,opt){
   const sc=sceneById(id),p=SP(id);
-  if(mode==='review'){renderShell(sc,6,true);STEPFN.perform(sc,true);return}
-  const step=p.cleared?0:p.step;
-  openStep(sc,step);
+  if(opt&&(opt.mode==='review'||opt.mode==='skip')){renderShell(sc,6,opt.mode);STEPFN.perform(sc,opt);return}
+  openStep(sc,p.cleared?0:p.step);
 }
 function openStep(sc,k){
   stopAudio();navTok++;window.scrollTo(0,0);
   const p=SP(sc.id);p.step=k;p.reached=Math.max(p.reached,k);save();
-  renderShell(sc,k,false);STEPFN[STEPS[k].key](sc);
+  renderShell(sc,k,null);STEPFN[STEPS[k].key](sc);
 }
 function nextStep(sc,k){touchDay();openStep(sc,k+1)}
-function renderShell(sc,k,review){
-  const p=SP(sc.id);
+function renderShell(sc,k,mode){
+  const p=SP(sc.id),t=trackOf(sc);
   app.innerHTML=`<div class="top"><button class="btn sm ghost" id="back">← 劇場ロビー</button><div class="spacer"></div>
-    <span class="small dim">${esc(sc.id)} ${esc(sc.title)}</span></div>
-    ${review?`<div class="phase">再演（思い出しの復習）</div>`:`<div class="stepper">${STEPS.map((s,i)=>`<button data-st="${i}" class="${i===k?'cur':''} ${i<=p.reached||p.cleared?'reach':''}" ${i<=p.reached||p.cleared?'':'disabled'}>${i}. ${s.label}</button>`).join('')}</div>
+    <span class="small dim">${esc(t.short)} ${esc(sc.id)} ${esc(sc.title)}</span></div>
+    ${mode?`<div class="phase">${mode==='skip'?'飛び級オーディション':'再演（思い出しの復習）'}</div>`:`<div class="stepper">${STEPS.map((s,i)=>`<button data-st="${i}" class="${i===k?'cur':''} ${i<=p.reached||p.cleared?'reach':''}" ${i<=p.reached||p.cleared?'':'disabled'}>${i}. ${s.label}</button>`).join('')}</div>
     <div class="phase">${STEPS[k].phase}</div>`}
     <div id="stage"></div>`;
   $('#back').onclick=()=>go(home);
@@ -798,7 +2108,8 @@ STEPFN.listen=sc=>{
         <div id="lvmsg" class="small" style="margin-top:8px"></div></div>
         <div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">シャドーイングへ →</button></div>`;
       q.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
-        const msg={easy:'いいですね！このレベルはテンポよく進めましょう。設定で読み上げを「ナチュラル」にすると、より本番に近くなります。',
+        const t=trackOf(sc);const nextMain=TRACKS.find(x=>x.kind==='main'&&x.no===t.no+1);
+        const msg={easy:'いいですね！設定で読み上げを「ナチュラル」にすると、より本番に近くなります。'+(nextMain&&!trackUnlocked(nextMain)?`もし章全体がやさしすぎるなら、ロビーの「${nextMain.title}」から飛び級オーディションに挑戦してもOK。`:''),
           ok:'ちょうどいいレベルです。この「少し難しい」が一番伸びるところ。',
           hard:'大丈夫、最初はみんなそうです。設定で読み上げを「ゆっくり」にして、次のシャドーイングでは「字幕をちら見」を使いましょう。'}[b.dataset.lv];
         $('#lvmsg').textContent=msg;
@@ -869,21 +2180,21 @@ async function playAll(sc){
 
 /* 4. 意味と文法 ＋ 置き換え練習 */
 STEPFN.meaning=sc=>{
-  const g=sc.grammar,tok=navTok;let done=0;
+  const g=sc.grammar,tok=navTok;
   stage().innerHTML=`<div class="card"><h3>訳を確かめよう</h3>
     ${sc.lines.map((l,i)=>bubble(Object.assign({i},l),{ja:true})).join('')}</div>
     <div class="card grammar"><h3>📘 今日の文法：${esc(g.title)}</h3><p class="small">${esc(g.body)}</p>
       <table class="res">${g.phrases.map(([e,j])=>`<tr><td class="en">${esc(e)}</td><td class="small muted">${esc(j)}</td></tr>`).join('')}</table></div>
     <div class="card"><h3>自分の文を作って言ってみよう</h3>
       <div class="small muted">型 <span class="en" style="color:var(--gold)">${esc(g.pattern)}</span> を使って、下の文を声に出します。自分のことに置き換えて言ってみるのが一番効きます（1つ以上で次へ）。</div>
-      <div class="subs" style="margin-top:8px">${g.subs.map(([e,j],i)=>`<div style="margin:8px 0"><div class="row"><button class="btn sm" data-sp="${i}">▶</button><span class="en" style="font-size:17px">${esc(e)}</span><span class="small dim">${esc(j)}</span><div class="spacer"></div><button class="btn sm rec" data-say="${i}">🎙 言う</button></div><div data-box="${i}" style="margin-top:4px"></div></div>`).join('')}</div></div>
+      <div style="margin-top:8px">${g.subs.map(([e,j],i)=>`<div style="margin:8px 0"><div class="row"><button class="btn sm" data-sp="${i}">▶</button><span class="en" style="font-size:17px">${esc(e)}</span><span class="small dim">${esc(j)}</span><div class="spacer"></div><button class="btn sm rec" data-say="${i}">🎙 言う</button></div><div data-box="${i}" style="margin-top:4px"></div></div>`).join('')}</div></div>
     <div class="row"><div class="spacer"></div><button class="btn primary" id="nx" ${SP(sc.id).reached>4?'':'disabled'}>なりきり音読へ →</button></div>`;
   app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{stopAudio();speak(g.subs[+b.dataset.sp][0],'me')});
   app.querySelectorAll('[data-say]').forEach(b=>b.onclick=async()=>{
     stopAudio();const i=+b.dataset.say,box=app.querySelector(`[data-box="${i}"]`);b.disabled=true;beep(880);
     const r=await takeLine(box,{en:g.subs[i][0],ja:g.subs[i][1]},'free');if(!alive(tok))return;
     box.innerHTML=resultHTML(r,60);b.disabled=false;
-    if(r.score>=50){done++;$('#nx').disabled=false}
+    if(r.score>=50)$('#nx').disabled=false;
   });
   $('#nx').onclick=()=>nextStep(sc,4);
 };
@@ -912,7 +2223,7 @@ STEPFN.reading=sc=>{
     mine.forEach(l=>{const s=p.sess[l.i]||0,need=needReps(p,l.i);if(s<need)ok=false;
       const el=app.querySelector(`[data-rp="${l.i}"]`);
       el.innerHTML=`今回 <b>${Math.min(s,need)}/${need}</b>　<span class="dots">${'●'.repeat(Math.min(s,need))}${'○'.repeat(Math.max(0,need-s))}</span><br><span class="dim">通算 ${p.reps[l.i]||0}/${LIFE_GOAL}回</span>`});
-    const nx=$('#nx');nx.disabled=!ok&&!(p.reached>5);
+    $('#nx').disabled=!ok&&!(p.reached>5);
     $('#need').textContent=ok?'準備OK！台本を覚える時間のあと、本番が始まります。':'すべてのセリフの回数を満たすと本番に進めます。';
   };
   const addRep=i=>{p.sess[i]=(p.sess[i]||0)+1;p.reps[i]=(p.reps[i]||0)+1;save();refresh()};
@@ -940,26 +2251,30 @@ STEPFN.reading=sc=>{
   $('#nx').onclick=()=>{p.sess={};save();nextStep(sc,5)};
 };
 
-/* 6. 本番（テスト）。review=true は再演 */
-STEPFN.perform=(sc,review)=>{
+/* 6. 本番（テスト）。opt.mode: 'review'＝再演, 'skip'＝飛び級オーディション */
+STEPFN.perform=(sc,opt)=>{
+  opt=opt||{};const mode=opt.mode||'normal',quick=mode!=='normal';
   const tok=navTok,p=SP(sc.id),mine=myLines(sc);
-  const memSec=review?0:60;
-  // 台本を覚える時間
-  stage().innerHTML=`<div class="card"><h3>${review?'再演：思い出せるかな？':'本番前：台本を覚える時間'}</h3>
-    ${review?`<div class="small muted">前回の稽古から時間が経ちました。台本は見ずに、日本語のきっかけだけで言ってみましょう。忘れていたら、いったんロビーに戻って稽古し直してもOK。</div>`:
+  const words=mine.reduce((a,l)=>a+l.en.split(/\s+/).length,0);
+  const memSec=quick?0:clamp(Math.round(words*2.4),60,180);
+  const head={review:['再演：思い出せるかな？','前回の稽古から時間が経ちました。台本は見ずに、日本語のきっかけだけで言ってみましょう。忘れていたら、いったんロビーに戻って稽古し直してもOK。'],
+    skip:['飛び級オーディション',`台本は見ずに、日本語のきっかけだけで言います。合格ライン ${sc.pass}点。撮り直しはできません。`]}[mode];
+  stage().innerHTML=`<div class="card"><h3>${quick?head[0]:'本番前：台本を覚える時間'}</h3>
+    ${quick?`<div class="small muted">${head[1]}</div>`:
     `<div class="small muted">台本を見られるのはあと <b id="memT">${memSec}</b> 秒。本番では日本語のきっかけしか出ません。</div>
      <div class="timer" style="margin-top:6px"><i id="memBar" style="background:var(--gold)"></i></div>
      ${mine.map(l=>bubble(l,{ja:true,stress:true})).join('')}`}
-    <div class="center" style="margin-top:12px"><button class="btn primary big" id="start">${review?'再演スタート':'覚えた！本番スタート'}</button></div></div>`;
+    <div class="center" style="margin-top:12px"><button class="btn primary big" id="start">${quick?'スタート':'覚えた！本番スタート'}</button></div></div>`;
   let timer=null;
-  if(!review){
+  if(!quick){
     const bar=$('#memBar');bar.style.transition=`width ${memSec}s linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.width='0%'));
     let left=memSec;timer=setInterval(()=>{if(!alive(tok)){clearInterval(timer);return}left--;const t=$('#memT');if(t)t.textContent=left;if(left<=0){clearInterval(timer);run()}},1000);
   }
+  let started=false;
   $('#start').onclick=()=>{clearInterval(timer);run()};
   const res={};
   async function run(){
-    if(!alive(tok))return;
+    if(!alive(tok)||started)return;started=true;
     stage().innerHTML=`<div class="card" style="text-align:center;padding:30px"><div class="applause">🎭</div><div class="big-num" id="cd">3</div><div class="muted">幕が上がります…</div></div>`;
     for(let n=3;n>=1;n--){if(!alive(tok))return;$('#cd').textContent=n;beep(520,.1);await sleep(800)}
     stage().innerHTML=`<div class="card" id="perf"></div>`;
@@ -986,7 +2301,7 @@ STEPFN.perform=(sc,review)=>{
     node.querySelector('[data-hint]').onclick=e=>{hint=true;e.target.disabled=true;const w=l.en.split(' ');
       node.querySelector('[data-ht]').textContent=w.slice(0,Math.max(1,Math.ceil(w.length*0.4))).join(' ')+' …'};
     await sleep(300);beep(880);
-    const r=await takeLine(box,l,'perform',{hint:false,startLimit:8000});
+    const r=await takeLine(box,l,'perform',{startLimit:8000});
     if(hint)r.score=Math.max(0,r.score-20);
     if(!alive(tok))return;
     node.querySelector('[data-hint]').disabled=true;
@@ -1002,29 +2317,34 @@ STEPFN.perform=(sc,review)=>{
     const scores=mine.map(l=>res[l.i]?res[l.i].score:0);
     const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
     const pass=avg>=sc.pass;const low=mine.filter(l=>(res[l.i]?res[l.i].score:0)<sc.pass);
+    const canRetake=mode!=='skip'&&low.length>0;
+    const msg=mode==='skip'?(pass?'合格！飛び級で次のステージへ進めます。':'今回は見送り。前の章から稽古すると、確実に力がつきます。')
+      :pass?(avg>=90?'ブラボー！客席が総立ちです！':'合格！あたたかい拍手が起きました。'):'あと少し！低かったセリフだけ撮り直せます。';
     stage().innerHTML=`<div class="card center">
       ${pass?'<div class="applause">👏👏👏</div>':'<div class="applause">🎭</div>'}
-      <div class="muted">${review?'再演':'本番'}の結果</div><div class="big-num">${avg}<span style="font-size:20px">点</span></div>
+      <div class="muted">${mode==='skip'?'飛び級オーディション':mode==='review'?'再演':'本番'}の結果</div><div class="big-num">${avg}<span style="font-size:20px">点</span></div>
       <div>${stars(avg,sc.pass)}</div><div class="small muted">合格ライン ${sc.pass}点</div>
-      <div style="margin-top:8px;font-size:17px">${pass?(avg>=90?'ブラボー！客席が総立ちです！':'合格！あたたかい拍手が起きました。'):'あと少し！低かったセリフだけ撮り直せます。'}</div></div>
+      <div style="margin-top:8px;font-size:17px">${msg}</div></div>
     <div class="card"><h3>セリフごとの点数</h3><table class="res">${mine.map(l=>{const r=res[l.i];const s=r?r.score:0;
       return `<tr><td><div class="small muted">${esc(l.ja)}</div><div class="wd en">${(r?r.words:[]).map(w=>`<span class="${w.ok?'ok':'ng'}">${esc(w.w)}</span>`).join('')}</div></td>
       <td class="s" style="color:${s>=sc.pass?'var(--ok)':s>=sc.pass-20?'var(--mid)':'var(--ng)'}">${s}</td></tr>`}).join('')}</table></div>
     <div class="row" style="justify-content:center">
-      ${!pass||low.length?`<button class="btn ${pass?'':'primary'}" id="retake" ${low.length?'':'disabled'}>NGのセリフだけ撮り直す（${low.length}）</button>`:''}
-      ${!review?`<button class="btn" id="back5">なりきり音読に戻る</button>`:''}
-      <button class="btn" id="again">${review?'もう一度再演':'最初から本番'}</button>
-      ${pass?`<button class="btn primary" id="ok">${review?'ロビーへ':'カーテンコールへ →'}</button>`:''}</div>`;
+      ${canRetake?`<button class="btn ${pass?'':'primary'}" id="retake">NGのセリフだけ撮り直す（${low.length}）</button>`:''}
+      ${mode==='normal'?`<button class="btn" id="back5">なりきり音読に戻る</button>`:''}
+      ${mode!=='skip'?`<button class="btn" id="again">${mode==='review'?'もう一度再演':'最初から本番'}</button>`:''}
+      ${mode==='skip'&&!pass?`<button class="btn primary" id="lobby">劇場ロビーへ</button>`:''}
+      ${pass?`<button class="btn primary" id="ok">${mode==='review'?'ロビーへ':mode==='skip'?'解放する →':'カーテンコールへ →'}</button>`:''}</div>`;
     const rt=$('#retake');if(rt)rt.onclick=async()=>{
-      stage().innerHTML=`<div class="card" id="perf"><div class="small muted">撮り直し：前後の相手のセリフも流れます。</div></div>`;const perf=$('#perf');
+      stage().innerHTML=`<div class="card" id="perf"><div class="small muted">撮り直し：直前の相手のセリフも流れます。</div></div>`;const perf=$('#perf');
       for(const l of low){if(!alive(tok))return;const prev=sc.lines[l.i-1];
         if(prev&&prev.who!=='me'){perf.insertAdjacentHTML('beforeend',bubble(Object.assign({i:l.i-1},prev),{}));await speak(prev.en,prev.who);await sleep(200)}
         await performLine(perf,l,true)}
       if(alive(tok))showResult();
     };
     const b5=$('#back5');if(b5)b5.onclick=()=>openStep(sc,5);
-    $('#again').onclick=()=>{if(review)go(sceneScreen,sc.id,'review');else openStep(sc,6)};
-    const ok=$('#ok');if(ok)ok.onclick=()=>review?finishReview(sc,avg):curtainCall(sc,avg);
+    const ag=$('#again');if(ag)ag.onclick=()=>{if(mode==='review')go(sceneScreen,sc.id,{mode:'review'});else openStep(sc,6)};
+    const lb=$('#lobby');if(lb)lb.onclick=()=>go(home);
+    const ok=$('#ok');if(ok)ok.onclick=()=>mode==='review'?finishReview(sc,avg):mode==='skip'?finishSkip(opt.target,avg):curtainCall(sc,avg);
   }
 };
 
@@ -1036,29 +2356,110 @@ function finishReview(sc,avg){
   toast(`再演成功！ 拍手 +${gain}（次の再演：${REVIEW_DAYS[st]}日後）`);
   go(home);
 }
+function finishSkip(tid,avg){
+  const t=TRK[tid];S.unlock[tid]=true;S.ui.open=tid;S.fame+=20;touchDay();save();
+  toast(`🎟 「${t.title}」を解放しました！ 拍手 +20`);
+  go(home);
+}
 function curtainCall(sc,avg){
-  const p=SP(sc.id);const first=!p.cleared;touchDay();
+  const p=SP(sc.id),t=trackOf(sc);const first=!p.cleared;touchDay();
   const gain=(first?40:10)+Math.max(0,avg-sc.pass)+(avg>=90?20:0);
   p.cleared=true;p.best=Math.max(p.best,avg);p.step=0;
   if(first||!p.review)p.review={stage:0,due:addDays(today(),REVIEW_DAYS[0])};
   S.fame+=gain;save();
-  const idx=CH1.scenes.indexOf(sc),next=CH1.scenes[idx+1];
-  const chapterDone=sc.final&&!S.chapterClear[1];if(chapterDone){S.chapterClear[1]=today();S.fame+=100;save()}
-  app.innerHTML=`<div class="top"><div class="spacer"></div><span class="small dim">${esc(sc.id)} ${esc(sc.title)}</span></div>
+  const idx=t.scenes.indexOf(sc),next=t.scenes[idx+1];
+  const chapterDone=sc.final&&!S.chapterClear[t.id];
+  const bonus=t.id==='c6'?300:100;
+  if(chapterDone){S.chapterClear[t.id]=today();S.fame+=bonus;save()}
+  const opened=TRACKS.filter(x=>x.req===t.id);
+  const nextTrack=chapterDone?opened.find(x=>x.kind==='main')||opened[0]:null;
+  const m=metrics(t);
+  app.innerHTML=`<div class="top"><div class="spacer"></div><span class="small dim">${esc(t.short)} ${esc(sc.id)} ${esc(sc.title)}</span></div>
   <div class="hero" style="padding:28px 50px">
     <div class="applause">👏🌹👏</div><h2 style="color:var(--gold)">カーテンコール</h2>
     <div class="big-num" style="margin-top:6px">${avg}<span style="font-size:20px">点</span></div><div>${stars(avg,sc.pass)}</div>
-    <div class="muted" style="margin-top:6px">拍手 +${gain}${chapterDone?' ／ 章クリアボーナス +100':''}</div></div>
-  <div class="card">${sc.outro.map(t=>`<p class="narr">${esc(t)}</p>`).join('')}</div>
-  ${chapterDone?`<div class="card" style="border-color:var(--gold)"><h3>🎉 第1章クリア！ ソラは正式な劇団員になった</h3>
-    <p class="small">あなたは CEFR <b>A1</b> の「できること」──あいさつ・自己紹介・簡単な注文・好き嫌いやできることを言う──を英語で通しました。</p>
-    <p class="small">ここからが本当の稽古です。クリアしたシーンは「再演」として1日後・2日後・4日後…に回ってきます。<b>各セリフ通算30回</b>を目指して、毎日15分だけ続けましょう。第2章「アンサンブル」は制作中です。</p></div>`:''}
+    <div class="muted" style="margin-top:6px">拍手 +${gain}${chapterDone?` ／ 章クリアボーナス +${bonus}`:''}</div></div>
+  <div class="card">${sc.outro.map(x=>`<p class="narr">${esc(x)}</p>`).join('')}</div>
+  ${chapterDone?`<div class="card" style="border-color:var(--gold)"><h3>🎉 ${esc(t.title)} クリア！</h3>
+    <p class="small">${esc(t.clearMsg)}</p>
+    ${opened.length?`<p class="small">解放：${opened.map(x=>`<b>${esc(x.title)}</b>`).join('、')}</p>`:''}
+    <p class="small"><b>${esc(t.cefr)} のレベル到達まで</b>：ストーリー ✅ ／ 瞬発ドリル定着 ${pct(m.drill)}（80%で到達） ／ Can-do ${m.cdn}/${t.cando.length}<br>
+    ストーリーは「会話の型」の土台です。ドリルと再演を続けて、型を「いつでも言える」状態にしましょう。</p></div>`:''}
   <div class="card"><h3>📅 次の再演（復習）</h3><div class="small">このシーンは <b>${REVIEW_DAYS[p.review.stage]}日後</b>（${p.review.due}）に再演が回ってきます。記憶は「忘れかけたころに思い出す」と定着します。できれば2日以内にもう一度、口に出してみましょう。</div></div>
   <div class="row" style="justify-content:center">
     <button class="btn" id="lobby">劇場ロビーへ</button>
-    ${next?`<button class="btn primary big" id="next">次のシーン「${esc(next.title)}」へ →</button>`:''}</div>`;
+    ${next?`<button class="btn primary big" id="next">次のシーン「${esc(next.title)}」へ →</button>`:''}
+    ${!next&&drillOpen(t)?`<button class="btn ${nextTrack?'':'primary'}" id="drill">⚡ 瞬発ドリルへ</button>`:''}
+    ${nextTrack?`<button class="btn primary big" id="nextT">「${esc(nextTrack.title)}」へ →</button>`:''}</div>`;
   $('#lobby').onclick=()=>go(home);
   const n=$('#next');if(n)n.onclick=()=>go(sceneScreen,next.id);
+  const d=$('#drill');if(d)d.onclick=()=>go(drillScreen,t.id);
+  const nt=$('#nextT');if(nt)nt.onclick=()=>{S.ui.open=nextTrack.id;save();go(sceneScreen,nextTrack.scenes[0].id)};
+}
+
+/* ---------------- 瞬発ドリル（日本語 → 英語・間隔反復） ---------------- */
+function pickDrills(t,n){
+  const d=today();
+  const due=t.drills.filter(it=>{const s=S.drills[it.id];return s&&s.due<=d}).sort((a,b)=>S.drills[a.id].due.localeCompare(S.drills[b.id].due));
+  const fresh=t.drills.filter(it=>!S.drills[it.id]);
+  const rest=shuffle(t.drills.filter(it=>{const s=S.drills[it.id];return s&&s.due>d}));
+  return [...due,...fresh,...rest].slice(0,n);
+}
+function updateDrill(it,ok){
+  const s=S.drills[it.id]||{box:0,due:today()};
+  if(ok){s.box=Math.min(s.box+1,DRILL_DAYS.length);s.due=addDays(today(),DRILL_DAYS[s.box-1])}
+  else{s.box=0;s.due=today()}
+  S.drills[it.id]=s;save();
+}
+function drillScreen(tid){
+  const t=TRK[tid],tok=navTok,PASS=70;
+  const list=pickDrills(t,DRILL_SET);let idx=0,passN=0;
+  app.innerHTML=`<div class="top"><button class="btn sm ghost" id="back">← 劇場ロビー</button><div class="spacer"></div><span class="small dim">${esc(t.short)} 瞬発ドリル</span></div>
+    <div class="phase">瞬発ドリル ── 日本語を見て、すぐ英語で</div><div id="stage"></div>`;
+  $('#back').onclick=()=>go(home);
+  const m=metrics(t);
+  stage().innerHTML=`<div class="card"><h3>⚡ 瞬発ドリル：${esc(t.title)}</h3>
+    <div class="small muted">日本語が出たら、合図の音のあとすぐに英語で言います（NHK「英会話タイムトライアル」方式）。考える時間が短いほど点が上がります。<br>
+    正解した文は1日後・2日後・4日後…と間隔を広げて出題され、3回連続で言えたら「定着」。間違えた文は明日また出ます。</div>
+    <div class="meters">${meter('この章の定着',m.drill,`${m.mastered}/${t.drills.length}`)}</div>
+    <div class="small">今回の問題：${list.length}問（復習 ${drillDue(t).length}問を優先）</div>
+    <div class="center" style="margin-top:12px"><button class="btn primary big" id="go">スタート</button></div></div>`;
+  $('#go').onclick=show;
+  function show(){
+    if(!alive(tok))return;
+    if(idx>=list.length)return finish();
+    const it=list[idx];let hint=false;
+    stage().innerHTML=`<div class="card center"><div class="small dim">${idx+1} / ${list.length}</div>
+      <div class="drill-ja">${esc(it.ja)}</div>
+      <div class="row" style="justify-content:center"><button class="btn sm ghost" id="hint">💡 ヒント（−20点）</button><span class="en" id="ht" style="color:var(--gold)"></span></div>
+      <div id="box" style="margin-top:10px;text-align:left"></div>
+      <div class="row" id="after" style="justify-content:center;margin-top:10px;display:none">
+        <button class="btn sm" id="model">▶ お手本</button><button class="btn sm" id="again">もう一度言う</button><button class="btn primary" id="next">次へ →</button></div></div>`;
+    $('#hint').onclick=e=>{hint=true;e.target.disabled=true;const w=it.en.split(' ');$('#ht').textContent=w.slice(0,Math.max(1,Math.ceil(w.length*0.4))).join(' ')+' …'};
+    $('#model').onclick=()=>{stopAudio();speak(it.en,'me')};
+    $('#again').onclick=()=>run(false);
+    $('#next').onclick=()=>{stopAudio();idx++;show()};
+    run(true);
+    async function run(firstTry){
+      $('#after').style.display='none';await sleep(500);if(!alive(tok))return;beep(880);
+      const r=await takeLine($('#box'),{en:it.en,ja:it.ja},'perform',{});
+      if(!alive(tok))return;
+      if(hint)r.score=Math.max(0,r.score-20);
+      $('#box').innerHTML=resultHTML(r,PASS)+`<div class="small muted" style="margin-top:4px">正解：<span class="en" style="color:var(--text)">${esc(it.en)}</span></div>`;
+      if(firstTry){updateDrill(it,r.score>=PASS);if(r.score>=PASS)passN++;}
+      $('#after').style.display='flex';
+    }
+  }
+  function finish(){
+    touchDay();const gain=passN*2;S.fame+=gain;save();
+    const m2=metrics(t);
+    stage().innerHTML=`<div class="card center"><div class="applause">⚡</div><h3>ドリル完了</h3>
+      <div class="big-num">${passN}<span style="font-size:20px"> / ${list.length}</span></div><div class="muted">1回目で言えた数 ／ 拍手 +${gain}</div>
+      <div class="meters" style="text-align:left">${meter('この章の定着',m2.drill,`${m2.mastered}/${t.drills.length}`)}</div>
+      ${m2.reached?'<div><span class="badge">🏅 レベル到達</span></div>':''}
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="lobby">劇場ロビーへ</button><button class="btn primary" id="more">もう1セット</button></div></div>`;
+    $('#lobby').onclick=()=>go(home);$('#more').onclick=()=>go(drillScreen,tid);
+  }
 }
 
 /* ---------------- 起動 ---------------- */

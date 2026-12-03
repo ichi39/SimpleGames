@@ -13,7 +13,7 @@
 - [クッキー・ステージ](games/cookie-stage/) — タップと店員さんでクッキーを焼くクリッカー。チュートリアル＋7つの街で、フィーバー・注文・レシピ・姉妹店などが順に解放（[ドキュメント](games/cookie-stage/README.md)）
 
 ### 大人向けコーナー（[adults/](adults/)）
-- [Spotlight English](games/spotlight-english/) — 劇団員ソラがミュージカルスターを目指す英語スピーキング練習。CEFR準拠、マイクで採点（[設計メモ](games/spotlight-english/DESIGN.md)）
+- [Spotlight English](games/spotlight-english/) — 劇団員ソラがミュージカルスターを目指す英語スピーキング練習。全6章（CEFR A1〜C1）＋ビジネス／ITエンジニアのサイドモード、マイクで採点（[設計メモ](games/spotlight-english/DESIGN.md)）
 
 ## 設計中
 - ケンタのキッチンラン（B案：厨房ランナー版）— [設計書](docs/kenta-runner-design.md)
