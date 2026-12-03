@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#3a1f0e;--cream:#fff4dc;--cream2:#f6e2b8;--brown:#8a4f24;--dark:#2a160a;--gold:#ffcc4d;--red:#d8434f;--green:#4f9a3a;}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
 html,body{margin:0;height:100%;background:#2a160a;color:var(--ink);font-family:"DotGothic16","MS Gothic","Osaka-Mono",monospace;overflow:hidden;touch-action:manipulation;}
 #app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#3b2010;position:relative;}
 header{display:flex;align-items:center;gap:6px;padding:6px 8px 4px;background:#5a2f14;color:var(--cream);border-bottom:3px solid var(--dark);}
@@ -147,24 +147,25 @@ const recipeCost = (rs,k) => GOALS[Math.max(rs,3)] * (k ? 0.2 : 0.05);
 const truckCost = (s,l) => GOALS[Math.max(s,4)] * 0.025 * Math.pow(2.2,l);
 
 const STAGES = [
- {name:'家の台所', label:'チュートリアル', mech:'tap', items:[['木べら','まぜるとサクサクに'],['泡立て器','ふんわり空気を含ませる'],['ハンドミキサー','ウィーンと一気に'],['トースター','小さいけど働きもの']],
-  intro:['チュートリアル','左にいる店員さんが 自動でクッキーを焼いてくれます。<br>「店員さん育成」を進めると、どんどん自動で焼けるようになります。<br>最初のうちは画面をタップして手伝ってあげてください。<br>「設備」を買うと焼ける枚数が増えます。<br>お皿のクッキーの山が目標までの道のりです。']},
- {name:'小さなパン屋', mech:'fever', items:[['石窯','遠赤外線でこんがり'],['天板セット','一度にたくさん並べる'],['パン職人','手際のいい助っ人'],['大型ミキサー','生地をどっさり']],
-  intro:['フィーバー解放！','ここから本番です。<br>フィーバーゲージは時間でたまります（タップすると少し早くなります）。<br>満タンになったら、好きなときに「フィーバー」ボタン。20秒間 5倍で焼けます。<br>ゲージは消えないので、あわてなくて大丈夫。<br><br>チュートリアルの台所は「姉妹店」になって、毎秒クッキーを仕送りしてくれます。<br><br>目標の25%・50%・75%で「評判アップ」のごほうびも選べます。']},
- {name:'商店街の人気店', mech:'orders', items:[['ショーケース','見せて売る'],['看板娘','笑顔で売上アップ'],['二号窯','窯をもうひとつ'],['ベルトオーブン','流れるように焼く']],
-  intro:['注文ボード解放！','「注文」タブにお客さんの注文が届きます。<br>どれか1つを受けて達成すると報酬がもらえます。<br>期限はないので、好きな注文を選んでください。<br>「常連さん」が増えると、ずっと3%ずつ焼ける量が増えます。']},
- {name:'デパ地下', mech:'recipes', items:[['高級バター','香りがぜんぜん違う'],['職人チーム','分業でスピードアップ'],['試食コーナー','食べたら買っちゃう'],['ギフト工房','箱詰めも大忙し']],
-  intro:['レシピ帳解放！','「レシピ」タブで新しいクッキーを覚えられます。<br>覚えたレシピは ずっと全体を1.3倍にしてくれて、いろんなクッキーが焼けるようになります。<br>これまでの店のレシピも覚えられます。']},
- {name:'洋菓子工場', mech:'sister', items:[['生地ロボ','24時間こねつづける'],['自動オーブン','温度管理はおまかせ'],['包装ライン','きれいにラッピング'],['巨大サイロ','小麦粉が山ほど']],
-  intro:['配送トラック解放！','「姉妹店」タブで配送トラックを強化できます。<br>1台ごとに すべての姉妹店の仕送りが +50%。<br>姉妹店が増えるほど頼もしくなります。']},
- {name:'パリ支店', mech:'guest', items:[['石畳の窯','パリの空気で焼く'],['パティシエ軍団','技術の結晶'],['空輸便','焼きたてを世界へ'],['星付きシェフ','一流の手さばき']],
-  intro:['特別なお客さん！','ときどき特別なお客さんが来店します。<br>話しかけると、3つのごほうびから1つを選べます。<br>お客さんは帰らないので、きりのいいところで話しかけてOK。']},
- {name:'お菓子の城', mech:'theme', items:[['お菓子の塔','屋根までビスケット'],['魔法の泡立て器','勝手にまわる'],['砂糖の噴水','甘い霧がただよう'],['王立ベーカリー','王様公認の味']],
-  intro:['今日のテーマ！','毎日のはじめに「今日のテーマ」を選べます。<br>その日ずっと効果が続くので、作戦を立てて選びましょう。']},
- {name:'クッキー惑星', mech:'final', items:[['重力オーブン','重さで生地を圧縮'],['衛星ミキサー','軌道上でまぜる'],['流星配送','流れ星で届ける'],['銀河窯','星の熱で焼く']],
-  intro:['最後のステージ','ついにクッキーの惑星へ。<br>これまでの仕組みをぜんぶ使って、<br>1恒河沙（ごうがしゃ）枚 = 1のあとに0が52個 のクッキーを焼きましょう！']},
+ {name:'家の台所', label:'はじめての一枚', mech:'tap', items:[['木べら','さっくり混ぜると、ほろっと軽い食感に'],['泡立て器','バターに空気をたっぷり含ませる'],['ハンドミキサー','ウィーン！ 生地があっという間になめらかに'],['トースター','小さいけど、こんがり焼き色の名人']],
+  intro:['はじめての一枚','オーブンの扉をあけると、バターと砂糖の甘い香りがふわっ。<br>焼きたてのチョコチップクッキー。ごろっと入ったチョコが、まだとろっとしている。<br><br><b>クッキーをタップ</b>すると、焼き上がります。<br><b>「オーブン」</b>を強化すると、ほうっておいても自動で焼き上がるように。<br><b>道具</b>をそろえるほど、1回で焼ける枚数がどんどん増えます。<br><br>お皿にクッキーの山を作って、町じゅうに届けよう！']},
+ {name:'小さなパン屋', mech:'fever', items:[['石窯','遠赤外線で、中までじっくり香ばしく'],['天板セット','一度にずらりと並べて焼ける'],['パン職人','こね方ひとつで、生地がしっとり'],['大型ミキサー','生地をどっさり、ふんわり']],
+  intro:['石窯フィーバー！','台所のクッキーがうわさになって、町のパン屋さんが石窯を貸してくれた。<br>石窯で焼く厚焼きバタークッキーは、外はサクッ、中はほろっ。<br><br>◆ <b>フィーバー</b>：ゲージは時間でたまり、タップすると早くたまります。満タンで「フィーバー」を押すと、20秒間 5倍の勢いで焼き上がる！ ゲージは消えないので、ここぞというときに。<br>◆ 台所は<b>姉妹店</b>になって、毎秒クッキーを届けてくれます。「姉妹店」タブから、いつでも遊びに行けます。<br>◆ 目標の25%・50%・75%で<b>評判アップ</b>のごほうび。']},
+ {name:'商店街の人気店', mech:'orders', items:[['ショーケース','ずらりと並んだクッキーに、思わず足が止まる'],['看板娘','「焼きたてですよ！」の声が商店街に響く'],['二号窯','窯がふたつで、焼き上がりも2倍'],['ベルトオーブン','流れるように、こんがり焼けて出てくる']],
+  intro:['行列のできるお店','うわさを聞きつけたお客さんで、商店街に行列が！<br>看板はダブルチョコクッキー。生地にもチョコ、中にもチョコ。濃厚でしっとり。<br><br>◆ <b>注文ボード</b>：「注文」タブにお客さんの注文が届きます。1つ受けて焼き上げると報酬。期限はないので、あせらなくて大丈夫。<br>◆ <b>常連さん</b>が1人増えるごとに、ずっと焼ける量 +3%。']},
+ {name:'デパ地下', mech:'recipes', items:[['高級バター','ふたをあけた瞬間から、香りがぜんぜん違う'],['職人チーム','計量、成形、焼き上げ。息ぴったりの分業'],['試食コーナー','ひと口食べたら、もう箱で買っちゃう'],['ギフト工房','リボンをかけて、贈りものにも']],
+  intro:['新しい味を覚えよう','ついにデパ地下に出店！ ショーケースの主役は、ほろ苦い抹茶にミルキーなホワイトチョコを合わせた一枚。<br><br>◆ <b>レシピ帳</b>：「レシピ」タブで新しいクッキーを覚えられます。覚えた味はお皿の山にも並び、1つにつき ずっと全体 ×1.3。前のお店の味も覚えられます。']},
+ {name:'洋菓子工場', mech:'sister', items:[['生地ロボ','24時間、ていねいにこねつづける'],['自動オーブン','温度も時間も、いつでも完ぺき'],['包装ライン','焼きたての香りごと、きれいに包む'],['巨大サイロ','小麦粉も砂糖も、山ほどある']],
+  intro:['工場フル稼働！','自分のクッキー工場ができた！ ベルトコンベアの上に、つやつやの苺ジャムをのせたジャムサンドがずらり。<br><br>◆ <b>配送トラック</b>：「姉妹店」タブで強化。1台ごとに、すべての姉妹店から届くクッキーが +50%。']},
+ {name:'パリ支店', mech:'guest', items:[['石畳の窯','パリの空気ごと、香ばしく焼き上げる'],['パティシエ軍団','繊細な技が光る、焼き菓子の職人たち'],['空輸便','焼きたてを、その日のうちに世界へ'],['星付きシェフ','ひと口で、思わず目を閉じる味']],
+  intro:['ボンジュール、パリ！','石畳の街に、甘い香りがただよう。パリの人たちに大人気なのは、さくっ、ねっちりのマカロン。<br><br>◆ <b>特別なお客さん</b>：ときどきお店に来て、3つのごほうびから1つ選ばせてくれます。お客さんは帰らないので、きりのいいときに話しかけてOK。']},
+ {name:'お菓子の城', mech:'theme', items:[['お菓子の塔','屋根の先まで、ぜんぶビスケット'],['魔法の泡立て器','ひとりでに、くるくる回りつづける'],['砂糖の噴水','きらきらの粉砂糖が、ふわりと舞う'],['王立ベーカリー','王様もおかわりする、とっておきの味']],
+  intro:['お菓子の国へご招待','お菓子の国の王様から招待状が届いた！ 城の壁までビスケットでできている。名物は、砂糖でお化粧したアイシングの星。<br><br>◆ <b>今日のテーマ</b>：毎日のはじめに、その日ずっと続く効果を1つ選べます。作戦を立てて焼き上げよう。']},
+ {name:'クッキー惑星', mech:'final', items:[['重力オーブン','重さで生地をぎゅっと詰めて、ずっしり'],['衛星ミキサー','軌道をまわりながら、ひたすら混ぜる'],['流星配送','流れ星に乗せて、宇宙じゅうへ届ける'],['銀河窯','星の熱で、一瞬でこんがり']],
+  intro:['宇宙いちのクッキーへ','ロケットに乗って、クッキーの惑星へ。星くずをまぶしたギャラクシークッキーは、ひと口ごとにきらめく。<br><br>これまでのぜんぶの力をあわせて、<b>1恒河沙（ごうがしゃ）枚</b>＝1のあとに0が52個 のクッキーを焼き上げよう！']},
 ];
-const stLabel = st => st===0 ? 'チュートリアル' : 'ST'+st;
+const COOKIE_DESC=['ごろっと大きなチョコが、焼きたての熱でとろり。','香ばしく炒ったナッツが、カリッといい音を立てる。','石窯でじっくり。外はサクッ、中はほろっ。バターの香りがふわり。','ひとつまみの塩が、バターの甘さをぐっと引き立てる。','生地にもチョコ、中にもチョコ。濃厚でしっとり。','ずっしり四角いチョコのかたまり。くるみがアクセント。','ほろ苦い抹茶に、ミルキーなホワイトチョコが溶けあう。','香ばしいほうじ茶の香り。あとを引くやさしい味。','まんなかに真っ赤な苺ジャム。つやつやで宝石みたい。','ほろ苦いオレンジの皮が、大人のごほうび。','さくっ、ねっちり。パリ生まれの、ころんと丸いお菓子。','キャラメルでからめたアーモンドが、パリパリ香ばしい。','砂糖のお化粧をした星形。食べるのがもったいない。','溶かした飴が、ステンドグラスみたいに光る。','宇宙色の生地に、星くずのきらめき。ひと口で銀河を感じる。','願いごとをしながら食べると、ちょっとだけ叶うらしい。'];
+const stLabel = st => st===0 ? 'はじまり' : 'ST'+st;
 const UNITS = ['','万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];
 function fmt(n){
   if (!isFinite(n)) return '∞';
@@ -391,13 +392,13 @@ function sMile(){ if(S.muted||!audio())return; const n=AC.currentTime; [1047,131
 const SAVE_KEY='cookieStage_v2';
 function newState(){ return { v:2, rep:0, repPending:0, msGot:0, tut:0, tutTaps:0, stage:0, wallet:0, total:0, stageBaked:0, items:Array.from({length:8},()=>[0,0,0,0]), recipes:[], sister:[0,0,0,0,0,0,0,0], truck:0, regular:0,
   fever:0, feverT:0, day:1, dayT:0, todayBaked:0, playT:0, taps:0, bestCombo:0, order:null, offers:null, guestT:0, guest:false, theme:null, buffT:0, buffMult:1,
-  maxUnit:0, staff:0, clearPaid:-1, lastAdd:0, muted:false, finished:false, started:false, cleared:false }; }
+  maxUnit:0, staff:0, view:0, clearPaid:-1, lastAdd:0, muted:false, finished:false, started:false, cleared:false }; }
 let S=newState();
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const o=JSON.parse(t); if(!o||o.v!==2) return false; S=Object.assign(newState(),o); return true; }catch(e){ return false; } }
+function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const o=JSON.parse(t); if(!o||o.v!==2) return false; S=Object.assign(newState(),o); if(!('view' in o)||S.view==null||S.view>S.stage) S.view=S.stage; return true; }catch(e){ return false; } }
 
 const THEMES = {
-  tap:{name:'店員さんの日', desc:'焼ける枚数 ぜんぶ ×1.6'},
+  tap:{name:'焼き上げ日和', desc:'焼ける枚数 ぜんぶ ×1.6'},
   sister:{name:'仕送りの日', desc:'姉妹店の仕送り ×4'},
   fever:{name:'フィーバー日和', desc:'フィーバーの時間が2倍、ゲージもたまりやすい'},
   order:{name:'注文ラッシュ', desc:'注文の報酬 ×3、常連さんは2人ずつ'},
@@ -431,9 +432,10 @@ function makeMini(id){
 }
 function miniFor(id){ if(!miniCookies[id]) miniCookies[id]=makeMini(id); return miniCookies[id]; }
 function recipePic(id){ if(!recipeImg[id]) recipeImg[id]=makeCookie(COOKIES[id],28,id*31+3).cv.toDataURL(); return recipeImg[id]; }
-function stageCookieId(){ return S.stage*2; }
-function cookiePool(){ const p=[stageCookieId()]; for(const r of S.recipes) p.push(r); for(let s=0;s<S.stage;s++) p.push(s*2); return p; }
-function setupStage(){ bg=drawBG(S.stage); mainCookie=makeCookie(COOKIES[stageCookieId()],CD,stageCookieId()*101+9); resetPile(); }
+function viewSt(){ return (S.view==null||S.view>S.stage)?S.stage:S.view; }
+function stageCookieId(){ return viewSt()*2; }
+function cookiePool(){ const p=[stageCookieId(),S.stage*2]; for(const r of S.recipes) p.push(r); for(let s=0;s<S.stage;s++) p.push(s*2); return p; }
+function setupStage(){ bg=drawBG(viewSt()); mainCookie=makeCookie(COOKIES[stageCookieId()],CD,stageCookieId()*101+9); resetPile(); }
 function resetPile(){ pileG.clearRect(0,0,W,H); heights.fill(0); const prog=Math.min(1,S.stageBaked/GOALS[S.stage]); const n=Math.floor(prog*110); const pool=cookiePool(); for(let i=0;i<n;i++){ const x=pileX(); stamp(pool[(Math.random()*pool.length)|0], x, prog); } }
 function pileX(){ return 26+Math.random()*108; }
 function pileTopY(x){ x=Math.max(0,Math.min(W-1,Math.round(x))); return PILE_BASE-heights[x]; }
@@ -521,16 +523,16 @@ function stageClear(){
 function showClearModal(){
   const s=S.stage, add=S.lastAdd||0;
   {
-    showModal(`<h2>${s===0?'チュートリアルクリア！':'ステージクリア！'}</h2><img class="bigimg" src="${bigCookieImg(s*2)}"><p>「${STAGES[s].name}」で ${fmt(GOALS[s])}枚 焼きあげました！</p>
-      <p>「${STAGES[s].name}」は姉妹店になり、<br>毎秒 <b>${fmt(add*gMult())}枚</b> を仕送りしてくれます。</p><p class="note">ここでセーブしました。やめても大丈夫です。</p>`,
+    showModal(`<h2>${s===0?'はじめてのお店、大成功！':'大成功！'}</h2><img class="bigimg" src="${bigCookieImg(s*2)}"><p>「${STAGES[s].name}」で、${COOKIES[s*2].name}クッキーを <b>${fmt(GOALS[s])}枚</b> 焼き上げた！<br>${COOKIE_DESC[s*2]}<br>お店の前には、まだ行列が続いている。</p>
+      <p>「${STAGES[s].name}」は姉妹店になって、<br>毎秒 <b>${fmt(add*gMult())}枚</b> を届けてくれます。<br>「姉妹店」タブから、いつでも遊びに行けます。</p><p class="note">ここでセーブしました。やめても大丈夫です。</p>`,
       [{label:'次の街へ ▶',fn:()=>{ closeModal(); nextStage(); }}]);
   }
 }
 function nextStage(){
-  S.stage++; S.stageBaked=0; S.cleared=false; S.msGot=0; S.order=null; S.offers=null; S.guestT=0; S.guest=false;
+  S.stage++; S.view=S.stage; S.stageBaked=0; S.cleared=false; S.msGot=0; S.order=null; S.offers=null; S.guestT=0; S.guest=false;
   setupStage(); buildPanel(); save(); updateHeader();
   const st=STAGES[S.stage];
-  showModal(`<h2>${stLabel(S.stage)} ${st.name}</h2><img class="bigimg" src="${bigCookieImg(stageCookieId())}"><p style="color:#c4581e">${st.intro[0]}</p><p>${st.intro[1]}</p><p class="note">目標：${fmt(GOALS[S.stage])}枚</p>`,
+  showModal(`<h2>${stLabel(S.stage)} ${st.name}</h2><img class="bigimg" src="${bigCookieImg(stageCookieId())}"><p style="color:#c4581e">${st.intro[0]}</p><p style="text-align:left">${st.intro[1]}</p><p class="note">新しい看板クッキー：${COOKIES[S.stage*2].name}　／　目標：${fmt(GOALS[S.stage])}枚</p>`,
     [{label:'開店！',fn:()=>{ closeModal(); if(S.stage>=6) pickTheme(); const tabFor={orders:'orders',recipes:'recipes',sister:'sister'}[st.mech]; if(tabFor) setTab(tabFor); }}]);
 }
 function showEnding(){
@@ -546,12 +548,12 @@ function showEnding(){
 }
 function endDay(){
   S.dayT=0; const today=S.todayBaked; const d=S.day; S.day++; S.todayBaked=0; if(S.stage>=6) S.theme=null; save();
-  showModal(`<h2>${d}日目 おしまい</h2><img class="bigimg" src="${bigCookieImg(stageCookieId())}" style="width:96px;height:96px">
+  showModal(`<h2>${d}日目、閉店！</h2><img class="bigimg" src="${bigCookieImg(stageCookieId())}" style="width:96px;height:96px">
    <div class="stat"><span>今日焼いた枚数</span><span>${fmt(today)}枚</span></div>
    <div class="stat"><span>目標まで</span><span>${Math.min(100,S.stageBaked/GOALS[S.stage]*100).toFixed(1)}%</span></div>
    <div class="stat"><span>ぜんぶで</span><span>${fmt(S.total)}枚</span></div>
-   <p class="note">セーブしました。ここでやめても大丈夫です。</p>`,
-   [{label:`${S.day}日目をはじめる`,fn:()=>{ closeModal(); if(S.stage>=6) pickTheme(); }}]);
+   <p class="note">おつかれさま。セーブしました。ここでやめても大丈夫です。</p>`,
+   [{label:`${S.day}日目、開店！`,fn:()=>{ closeModal(); if(S.stage>=6) pickTheme(); }}]);
 }
 function pickTheme(){
   const keys=Object.keys(THEMES);
@@ -569,7 +571,7 @@ function confirmReset(){
     [{label:'消してはじめから',cls:'btn alt',fn:()=>{ try{localStorage.removeItem(SAVE_KEY);}catch(e){} const m=S.muted; S=newState(); S.muted=m; S.started=true; paused=false; closeModal(); setupStage(); buildPanel(); updateHeader(); introStage0(); }},
      {label:'やめる',fn:()=>{ if(S.finished) closeModal(); else showPause(); }}]);
 }
-function introStage0(){ const st=STAGES[0]; showModal(`<h2>${st.intro[0]}</h2><img class="bigimg" src="${bigCookieImg(0)}"><p>${st.intro[1]}</p><p class="note">画面下のガイドにそって進めてください。1日目（3分）のうちにクリアできます。<br>1日が終わるたびにセーブされるので、そこが区切りです。<br>目標：${fmt(GOALS[0])}枚</p>`,[{label:'焼きはじめる',fn:closeModal}]); }
+function introStage0(){ const st=STAGES[0]; showModal(`<h2>${st.intro[0]}</h2><img class="bigimg" src="${bigCookieImg(0)}"><p>${st.intro[1]}</p><p class="note">画面下の「レシピメモ」にそって焼いていけば、1日目（3分）のうちに目標に届きます。<br>1日が終わるたびにセーブされるので、そこが区切りです。<br>目標：${fmt(GOALS[0])}枚</p>`,[{label:'オーブンに火を入れる',fn:closeModal}]); }
 
 // guest
 const repBtn=document.getElementById('repBtn');
@@ -585,7 +587,7 @@ guestBtn.addEventListener('click',()=>{ audio(); if(!S.guest||modalOpen) return;
   const ch=[{t:'お手伝い ×3（30秒）',d:'30秒間、焼ける枚数 ぜんぶ3倍',f:()=>{ S.buffT=30; S.buffMult=3; }},
             {t:`クッキーのおみやげ`,d:`いますぐ ${fmt(e*90)}枚`,f:()=>{ addCookies(e*90); sparkle(80,60,30); }},
             {t:'常連さん +2人',d:'ずっと 焼ける量 +6%',f:()=>{ S.regular+=2; }}];
-  mbox.innerHTML=`<h2>特別なお客さん</h2><p>「すてきなお店ね！お礼に何かさしあげましょう」</p><div class="btns">${ch.map((c,i)=>`<button class="choice" data-i="${i}"><b>${c.t}</b><br>${c.d}</button>`).join('')}</div>`;
+  mbox.innerHTML=`<h2>特別なお客さん</h2><p>「なんていい香り！ こんなにおいしいクッキーははじめて。お礼にこれをどうぞ」</p><div class="btns">${ch.map((c,i)=>`<button class="choice" data-i="${i}"><b>${c.t}</b><br>${c.d}</button>`).join('')}</div>`;
   mbox.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ ch[+b.dataset.i].f(); S.guest=false; S.guestT=0; sCoin(); closeModal(); });
   modal.classList.add('on'); modalOpen=true; });
 
@@ -599,8 +601,8 @@ function buildPanel(){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('lock',S.stage<TAB_UNLOCK[b.dataset.tab]));
   if (S.stage<TAB_UNLOCK[tab]){ panel.innerHTML=`<div class="lockmsg">🔒<br>ステージ${TAB_UNLOCK[tab]}「${STAGES[TAB_UNLOCK[tab]].name}」で解放</div>`; return; }
   if (tab==='items'){
-    const s=S.stage; let h=`<div class="mode">まとめ買い ${[1,10,0].map(m=>`<button data-mode="${m}" class="${buyMode===m?'on':''}">${m?'×'+m:'最大'}</button>`).join('')}</div>`;
-    h+=`<div class="row" data-staff="1" id="staffRow"><img class="ic" src="${staffIcon()}"><div class="t"><div class="n">店員さん育成 <span id="stLv"></span></div><div class="d" id="stD"></div></div><div class="c" id="stC"></div></div>`;
+    const s=viewSt(); let h=(s<S.stage?`<p class="note" style="background:#fff1c4;border:2px solid #c9a46e">「${STAGES[s].name}」に遊びに来ています。ここの設備も買えます。焼いたクッキーは、いまのお店「${STAGES[S.stage].name}」の目標に加算されます。</p>`:'')+`<div class="mode">まとめ買い ${[1,10,0].map(m=>`<button data-mode="${m}" class="${buyMode===m?'on':''}">${m?'×'+m:'最大'}</button>`).join('')}</div>`;
+    h+=`<div class="row" data-staff="1" id="staffRow"><img class="ic" src="${makeIcon(3,'#f0c890')}"><div class="t"><div class="n">オーブン <span id="stLv"></span></div><div class="d" id="stD"></div></div><div class="c" id="stC"></div></div>`;
     STAGES[s].items.forEach((it,i)=>{ if(!itemUnlocked(s,i)){ h+=`<div class="row locked"><img class="ic" src="${makeIcon(i,'#9a8a7a')}" style="filter:brightness(.4)"><div class="t"><div class="n">？？？</div><div class="d">「${STAGES[s].items[i-1][0]}」を5台そろえると登場</div></div></div>`; return; }
       const n=S.items[s][i], nx=msNext(n);
       h+=`<div class="row" data-buy="${i}"><img class="ic" src="${makeIcon(i,STAGE_ACC[s])}"><div class="t"><div class="n">${it[0]}${msLv(n)?` <span class="ms">${'★'.repeat(Math.min(5,msLv(n)))}</span>`:''}</div><div class="d">${it[1]}<br>1台で 毎秒 +${fmt(itemPow(s,i)*Math.pow(2,msLv(n))*gMult()*STAFF_RATE[S.staff])}${nx?`<br><span class="ms">あと${nx-n}台で パワー2倍！</span>`:''}</div></div><div><div class="own" id="own${i}">0</div><div class="c" id="cost${i}"></div></div></div>`; });
@@ -608,7 +610,7 @@ function buildPanel(){
     panel.innerHTML=h;
   } else if (tab==='orders'){ buildOrders(); }
   else if (tab==='recipes'){
-    let h='<p class="note">覚えたレシピ1つにつき、ずっと全体が ×1.3。</p>';
+    let h='<p class="note">新しい味を覚えるたびに、ずっと全体が ×1.3。覚えたクッキーはお皿の山にも並びます。</p>';
     for(let rs=0;rs<=S.stage;rs++) for(let k=0;k<2;k++){ const id=rs*2+k; h+=`<div class="row" data-rec="${id}"><img class="ic" src="${recipePic(id)}"><div class="t"><div class="n">${COOKIES[id].name}</div><div class="d" id="rd${id}"></div></div><div class="c" id="rc${id}"></div></div>`; }
     if (S.stage<7) h+=`<p class="note">次のステージで新しいレシピが増えます。</p>`;
     panel.innerHTML=h;
@@ -617,7 +619,8 @@ function buildPanel(){
     if (S.stage>=4) h+=`<div class="row" data-truck="1"><img class="ic" src="${makeIcon(2,'#7fb0e0')}"><div class="t"><div class="n">配送トラック <span id="trkLv"></span></div><div class="d">1台ごとに 姉妹店の仕送り +50%</div></div><div class="c" id="trkC"></div></div>`;
     else h+=`<p class="note">ステージ4で「配送トラック」が使えるようになります。</p>`;
     h+='<h3>姉妹店</h3>';
-    let any=false; for(let s=0;s<S.stage;s++){ if(!S.sister[s]) continue; any=true; h+=`<div class="row" style="cursor:default"><img class="ic" src="${recipePic(s*2)}"><div class="t"><div class="n">${STAGES[s].name}</div><div class="d" id="sis${s}"></div></div></div>`; }
+    const vs=viewSt(); if(vs<S.stage) h+=`<div class="row can" data-visit="${S.stage}"><img class="ic" src="${recipePic(S.stage*2)}"><div class="t"><div class="n">いまのお店「${STAGES[S.stage].name}」に戻る</div><div class="d">目標まで ${Math.min(100,S.stageBaked/GOALS[S.stage]*100).toFixed(1)}%</div></div><button class="btn">戻る</button></div>`;
+    let any=false; for(let s=0;s<S.stage;s++){ if(!S.sister[s]) continue; any=true; h+=`<div class="row" data-visit="${s}"><img class="ic" src="${recipePic(s*2)}"><div class="t"><div class="n">${STAGES[s].name}</div><div class="d"><span id="sis${s}"></span><br>看板：${COOKIES[s*2].name}</div></div>${s===vs?'<span class="ms">いまここ</span>':'<button class="btn">遊びに行く</button>'}</div>`; }
     if(!any) h+=`<p class="note">ステージをクリアすると、その店が姉妹店になって仕送りしてくれます。</p>`;
     panel.innerHTML=h;
   }
@@ -642,13 +645,14 @@ function buildOrders(){
 panel.addEventListener('click',e=>{
   audio();
   const m=e.target.closest('[data-mode]'); if(m){ buyMode=+m.dataset.mode; buildPanel(); return; }
-  const sf=e.target.closest('[data-staff]'); if(sf){ if(staffCanLv() && staffCost(S.staff)<=S.wallet){ S.wallet-=staffCost(S.staff); S.staff++; sCoin(); sparkle(20,110,16,'#ffe36a'); toast(S.staff<SMAX?`店員さん Lv${S.staff}！ 毎秒${STAFF_RATE[S.staff]}回 焼けるように`:'育成完了！ もうタップしなくても大丈夫'); buildPanel(); } return; }
-  const b=e.target.closest('[data-buy]'); if(b){ const i=+b.dataset.buy, s=S.stage, n=S.items[s][i]; if(!itemUnlocked(s,i)) return; let k=buyMode||maxBuy(s,i,n,S.wallet); if(!buyMode && k<1) return; const c=bulkCost(s,i,n,k); if(c<=S.wallet){ const before=msLv(n); S.wallet-=c; S.items[s][i]+=k; sBuy(); sparkle(CX,CY+20,6,'#ffe36a');
+  const sf=e.target.closest('[data-staff]'); if(sf){ if(staffCanLv() && staffCost(S.staff)<=S.wallet){ S.wallet-=staffCost(S.staff); S.staff++; sCoin(); sparkle(20,110,16,'#ffe36a'); toast(S.staff<SMAX?`オーブン Lv${S.staff}！ 毎秒${STAFF_RATE[S.staff]}回 焼き上がる`:'オーブン最強！ ほうっておいても、どんどん焼き上がる'); buildPanel(); } return; }
+  const b=e.target.closest('[data-buy]'); if(b){ const i=+b.dataset.buy, s=viewSt(), n=S.items[s][i]; if(!itemUnlocked(s,i)) return; let k=buyMode||maxBuy(s,i,n,S.wallet); if(!buyMode && k<1) return; const c=bulkCost(s,i,n,k); if(c<=S.wallet){ const before=msLv(n); S.wallet-=c; S.items[s][i]+=k; sBuy(); sparkle(CX,CY+20,6,'#ffe36a');
       const after=msLv(S.items[s][i]); if(after>before){ sMile(); flash=0.4; sparkle(CX,CY,24,'#ffe36a'); toast(`「${STAGES[s].items[i][0]}」が${MS[after-1]}台！ パワー2倍`,makeIcon(i,STAGE_ACC[s])); }
       if(i<3 && n<5 && S.items[s][i]>=5){ sFever(); toast(`新しい設備「${STAGES[s].items[i+1][0]}」が登場！`,makeIcon(i+1,STAGE_ACC[s])); }
       buildPanel(); } return; }
-  const r=e.target.closest('[data-rec]'); if(r){ const id=+r.dataset.rec; if(S.recipes.includes(id)) return; const c=recipeCost(id>>1,id&1); if(c<=S.wallet){ S.wallet-=c; S.recipes.push(id); sCoin(); toast(`新レシピ「${COOKIES[id].name}」！`,recipePic(id)); for(let i=0;i<10;i++) setTimeout(()=>launchMini(CX,CY,id),i*60); buildPanel(); } return; }
+  const r=e.target.closest('[data-rec]'); if(r){ const id=+r.dataset.rec; if(S.recipes.includes(id)) return; const c=recipeCost(id>>1,id&1); if(c<=S.wallet){ S.wallet-=c; S.recipes.push(id); sCoin(); toast(`新しい味「${COOKIES[id].name}」！<br><small>${COOKIE_DESC[id]}</small>`,recipePic(id)); for(let i=0;i<10;i++) setTimeout(()=>launchMini(CX,CY,id),i*60); buildPanel(); } return; }
   const t=e.target.closest('[data-truck]'); if(t){ const c=truckCost(S.stage,S.truck); if(c<=S.wallet){ S.wallet-=c; S.truck++; sBuy(); updatePanel(true); } return; }
+  const vi=e.target.closest('[data-visit]'); if(vi){ const v=+vi.dataset.visit; if(v===viewSt()||v>S.stage) return; S.view=v; setupStage(); updateHeader(); buildPanel(); sBuy(); toast(v===S.stage?`「${STAGES[v].name}」に戻ってきた！`:`「${STAGES[v].name}」に遊びに来た！<br><small>${COOKIES[v*2].name}のいい香り。</small>`,recipePic(v*2)); save(); return; }
   const cl=e.target.closest('[data-claim]'); if(cl&&S.order){ claimOrder(); return; }
   const of=e.target.closest('[data-offer]'); if(of&&!S.order){ const i=+of.dataset.offer; const o=S.offers[i]; const ee=est();
     S.order={type:o.type,prog:0, need: o.type==='bake'?ee*60 : o.type==='regular'?ee*40 : 1, reward: o.type==='bake'?ee*40 : o.type==='tap'?ee*30 : 0, slot:i}; sBuy(); buildOrders(); return; }
@@ -663,7 +667,7 @@ function claimOrder(){ const o=S.order; const om=themeIs('order')?3:1;
 function updatePanel(force){
   const s=S.stage;
   // badges
-  let canItem=staffCanLv() && staffCost(S.staff)<=S.wallet; for(let i=0;i<4;i++) if(itemUnlocked(s,i)&&itemCost(s,i,S.items[s][i])<=S.wallet) canItem=true;
+  const sv=viewSt(); let canItem=staffCanLv() && staffCost(S.staff)<=S.wallet; for(let i=0;i<4;i++) if(itemUnlocked(sv,i)&&itemCost(sv,i,S.items[sv][i])<=S.wallet) canItem=true;
   document.getElementById('bItems').hidden=!canItem||tab==='items';
   document.getElementById('bOrders').hidden=!(s>=2 && (!S.order || S.order.prog>=S.order.need)) || tab==='orders';
   let canRec=false; if(s>=3) for(let rs=0;rs<=s;rs++) for(let k=0;k<2;k++){ const id=rs*2+k; if(!S.recipes.includes(id)&&recipeCost(rs,k)<=S.wallet) canRec=true; }
@@ -671,10 +675,10 @@ function updatePanel(force){
   document.getElementById('bSister').hidden=!(s>=4 && truckCost(s,S.truck)<=S.wallet)||tab==='sister';
   if (S.stage<TAB_UNLOCK[tab]) return;
   if (tab==='items'){
-    { const row=document.getElementById('staffRow'); if(row){ const mx=S.staff>=SMAX, wait=!mx&&!staffCanLv(), c=staffCost(S.staff); document.getElementById('stLv').textContent=mx?'育成完了':`Lv${S.staff} / ${SMAX}`;
-      document.getElementById('stD').textContent= mx?`毎秒${STAFF_RATE[SMAX]}回ぶん 自動で焼いてくれます`: wait?`つづきはステージ1から育てられます`:`自動で焼く速さ 毎秒${STAFF_RATE[S.staff]}回 → ${STAFF_RATE[S.staff+1]}回`;
+    { const row=document.getElementById('staffRow'); if(row){ const mx=S.staff>=SMAX, wait=!mx&&!staffCanLv(), c=staffCost(S.staff); document.getElementById('stLv').textContent=mx?'最強':`Lv${S.staff} / ${SMAX}`;
+      document.getElementById('stD').textContent= mx?`毎秒${STAFF_RATE[SMAX]}回、自動で焼き上がる`: wait?`この先の強化は、次のお店でできるようになります`:`自動で焼き上がる回数 毎秒${STAFF_RATE[S.staff]}回 → ${STAFF_RATE[S.staff+1]}回`;
       document.getElementById('stC').textContent= mx?'★':wait?'—':fmt(c)+'枚'; const ok=!mx&&!wait&&c<=S.wallet; row.classList.toggle('can',ok); row.classList.toggle('no',!mx&&!ok); } }
-    for(let i=0;i<4;i++){ const n=S.items[s][i]; let k=buyMode||Math.max(1,maxBuy(s,i,n,S.wallet)); const c=bulkCost(s,i,n,k); const row=panel.querySelector(`[data-buy="${i}"]`); if(!row) continue;
+    for(let i=0;i<4;i++){ const n=S.items[sv][i]; let k=buyMode||Math.max(1,maxBuy(sv,i,n,S.wallet)); const c=bulkCost(sv,i,n,k); const row=panel.querySelector(`[data-buy="${i}"]`); if(!row) continue;
       document.getElementById('own'+i).textContent=n; document.getElementById('cost'+i).textContent=(k>1?`×${k} `:'')+fmt(c)+'枚';
       row.classList.toggle('can',c<=S.wallet); row.classList.toggle('no',c>S.wallet); }
   } else if (tab==='orders'){
@@ -682,7 +686,7 @@ function updatePanel(force){
     const p=document.getElementById('oprog'); if(p&&S.order) p.style.width=Math.min(100,S.order.prog/S.order.need*100)+'%';
   } else if (tab==='recipes'){
     for(let rs=0;rs<=s;rs++) for(let k=0;k<2;k++){ const id=rs*2+k, row=panel.querySelector(`[data-rec="${id}"]`); if(!row) continue; const own=S.recipes.includes(id), c=recipeCost(rs,k);
-      document.getElementById('rd'+id).textContent= own?'習得済み：ずっと ×1.3':'全体 ×1.3'; document.getElementById('rc'+id).textContent= own?'★':fmt(c)+'枚';
+      document.getElementById('rd'+id).textContent= COOKIE_DESC[id]+(own?'（覚えた！ ずっと ×1.3）':'　全体 ×1.3'); document.getElementById('rc'+id).textContent= own?'★':fmt(c)+'枚';
       row.classList.toggle('can',!own&&c<=S.wallet); row.classList.toggle('no',!own&&c>S.wallet); }
   } else if (tab==='sister'){
     const tc=document.getElementById('trkC'); if(tc){ const c=truckCost(s,S.truck); tc.textContent=fmt(c)+'枚'; document.getElementById('trkLv').textContent=S.truck+'台'; const row=panel.querySelector('[data-truck]'); row.classList.toggle('can',c<=S.wallet); row.classList.toggle('no',c>S.wallet); }
@@ -690,8 +694,9 @@ function updatePanel(force){
     for(let k=0;k<S.stage;k++){ const el=document.getElementById('sis'+k); if(el) el.textContent=`毎秒 +${fmt(S.sister[k]*m)}枚`; }
   }
 }
+function headerName(){ const v=viewSt(); return v<S.stage ? `${STAGES[v].name}に おでかけ中（${stLabel(S.stage)}）` : `${stLabel(S.stage)} ${STAGES[S.stage].name}`+(S.stage>=6&&S.theme?` ・${THEMES[S.theme].name}`:''); }
 function updateHeader(){
-  document.getElementById('stageName').textContent=`${stLabel(S.stage)} ${STAGES[S.stage].name}`+(S.stage>=6&&S.theme?` ・${THEMES[S.theme].name}`:'');
+  document.getElementById('stageName').textContent=headerName();
   document.getElementById('dayLbl').textContent=S.day+'日目';
   document.getElementById('feverRow').style.visibility = S.stage>=1?'visible':'hidden';
   document.getElementById('sndBtn').textContent = S.muted?'×':'♪';
@@ -700,6 +705,20 @@ document.getElementById('sndBtn').addEventListener('click',()=>{ S.muted=!S.mute
 document.getElementById('pauseBtn').addEventListener('click',()=>{ if(!modalOpen&&S.started) showPause(); });
 document.addEventListener('visibilitychange',()=>{ visible=!document.hidden; if(document.hidden){ save(); if(S.started&&!modalOpen) showPause(); } });
 window.addEventListener('pagehide',save);
+
+/* ダブルタップ・ピンチでの拡大縮小を止める（iOS Safari は viewport 指定を無視することがあるため） */
+wrap.addEventListener('touchend',e=>{ if(!e.target.closest('button')) e.preventDefault(); },{passive:false});
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<350){
+    e.preventDefault();
+    const el=e.target.closest('button,a,.row,.choice,.tab'); if(el) el.click(); // 素早い2回目のタップも押したことにする
+  }
+  lastTouchEnd=now;
+},{passive:false});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 
 // ================= LOOP =================
 let shown=0, lastFrame=performance.now(), uiT=0, saveT=0;
@@ -779,26 +798,26 @@ function render(){
   if (S.buffT>0){ fctx.textAlign='right'; fctx.font=`${Math.round(8*k)}px "DotGothic16",monospace`; fctx.lineWidth=k*2; fctx.strokeStyle='#2a1206'; const str=`ぜんぶ×${S.buffMult} ${Math.ceil(S.buffT)}`; fctx.strokeText(str,156*k,8*k); fctx.fillStyle='#9ff0ff'; fctx.fillText(str,156*k,8*k); }
 }
 const TUT=[
- [()=>`クッキーを <b>タップ</b> してみよう（${Math.min(10,S.tutTaps)}/10）`, ()=>S.tutTaps>=10],
- [()=>`下の <b>「店員さん育成」</b> をタップして Lv1 にしよう`, ()=>S.staff>=1],
- [()=>`<b>「木べら」</b> を買ってみよう`, ()=>S.items[0][0]>=1],
- [()=>`木べらを <b>5台</b> そろえて、新しい設備を出そう（${Math.min(5,S.items[0][0])}/5）`, ()=>S.items[0][0]>=5],
- [()=>`店員さん育成を <b>Lv4</b> まで上げよう（いまLv${S.staff}）`, ()=>S.staff>=4],
- [()=>`設備を買いながら、お皿の山を <b>目標</b> までふやそう！`, ()=>false],
+ [()=>`クッキーを <b>タップ</b> して焼き上げよう（${Math.min(10,S.tutTaps)}/10）`, ()=>S.tutTaps>=10],
+ [()=>`下の <b>「オーブン」</b> を強化しよう。ほうっておいても焼き上がるように！`, ()=>S.staff>=1],
+ [()=>`<b>「木べら」</b> を買ってみよう。1回で焼ける枚数が増えるよ`, ()=>S.items[0][0]>=1],
+ [()=>`木べらを <b>5本</b> そろえると、新しい道具が出てくるよ（${Math.min(5,S.items[0][0])}/5）`, ()=>S.items[0][0]>=5],
+ [()=>`オーブンを <b>Lv4</b> まで強化しよう（いまLv${S.staff}）`, ()=>S.staff>=4],
+ [()=>`道具をそろえて、お皿の山を <b>目標</b> まで焼き上げよう！`, ()=>false],
 ];
 let lastTut=-1;
 function updateTutorial(){
   const h=document.getElementById('hint');
   if (S.stage!==0 || !S.started){ h.style.display='none'; return; }
   while (S.tut<TUT.length-1 && TUT[S.tut][1]()){ S.tut++; if(lastTut>=0){ sCoin(); toast('できた！'); } }
-  lastTut=S.tut; h.style.display='block'; h.innerHTML=`<span style="color:#7a5a3a">ガイド ${S.tut+1}/${TUT.length}</span>　${TUT[S.tut][0]()}`;
+  lastTut=S.tut; h.style.display='block'; h.innerHTML=`<span style="color:#7a5a3a">レシピメモ ${S.tut+1}/${TUT.length}</span>　${TUT[S.tut][0]()}`;
 }
 function updateHud(){
   // rolling counter (log-space easing)
   const target=S.wallet; if(shown<=0||target<=0) shown=target; else { const ls=Math.log(shown+1), lt=Math.log(target+1); shown=Math.exp(ls+(lt-ls)*0.45)-1; if(Math.abs(shown-target)/Math.max(1,target)<0.002) shown=target; }
   countEl.innerHTML=fmt(shown)+'<small>枚</small>';
   const p=passive(); const fev=S.feverT>0; const buff=S.buffT>0?S.buffMult:1;
-  document.getElementById('rates').textContent=`店員さん 毎秒+${fmt(autoPS()*(fev?FEVER_MULT:1)*buff)} ／ 1タップ +${fmt(tapValue()*comboMult()*(fev?FEVER_MULT:1)*buff)}`+(p>0?` ／ 仕送り +${fmt(p)}/秒`:'')+(S.regular?` ／ 常連${S.regular}人`:'');
+  document.getElementById('rates').textContent=`オーブン 毎秒+${fmt(autoPS()*(fev?FEVER_MULT:1)*buff)} ／ 1タップ +${fmt(tapValue()*comboMult()*(fev?FEVER_MULT:1)*buff)}`+(p>0?` ／ 仕送り +${fmt(p)}/秒`:'')+(S.regular?` ／ 常連${S.regular}人`:'');
   const g=GOALS[S.stage], pr=Math.min(1,S.stageBaked/g);
   document.getElementById('goalFill').style.width=(pr*100)+'%';
   document.getElementById('goalTxt').textContent= S.finished ? `ぜんぶクリア！ 焼いた総数 ${fmt(S.total)}枚` : `目標 ${fmt(g)}枚 まで ${(pr*100).toFixed(1)}%`;
@@ -809,7 +828,7 @@ function updateHud(){
   guestBtn.style.display = S.guest&&!modalOpen?'block':'none';
   repBtn.style.display = S.repPending>0&&!modalOpen?'block':'none'; repBtn.textContent = '★評判アップ！ごほうび'+(S.repPending>1?' ×'+S.repPending:'');
   updateTutorial();
-  if (S.stage>=6 && S.theme) document.getElementById('stageName').textContent=`${stLabel(S.stage)} ${STAGES[S.stage].name} ・${THEMES[S.theme].name}`;
+  document.getElementById('stageName').textContent=headerName();
   document.getElementById('dayLbl').textContent=S.day+'日目';
 }
 
@@ -819,8 +838,8 @@ function title(){
   const imgs=[0,4,8,12,14].map(id=>`<img src="${makeCookie(COOKIES[id],24,id*31+3).cv.toDataURL()}" style="width:44px;height:44px;image-rendering:pixelated">`).join('');
   const btns=[];
   if (has && S.started) btns.push({label:'つづきから',fn:()=>{ closeModal(); if(S.cleared&&!S.finished){ if(S.clearPaid!==S.stage) stageClear(); else showClearModal(); } else if(S.stage>=6&&!S.theme) pickTheme(); }});
-  btns.push({label: has&&S.started?'はじめから':'はじめる', cls: has&&S.started?'btn alt':'btn big', fn:()=>{ if(has&&S.started) return confirmReset(); S.started=true; closeModal(); introStage0(); }});
-  showModal(`<h2 style="font-size:26px">クッキー・ステージ</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>チュートリアルと7つの街で、<br>クッキーを焼いて焼いて焼きまくろう。</p>${has&&S.started?`<p class="note">${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
+  btns.push({label: has&&S.started?'はじめから':'焼きはじめる', cls: has&&S.started?'btn alt':'btn big', fn:()=>{ if(has&&S.started) return confirmReset(); S.started=true; closeModal(); introStage0(); }});
+  showModal(`<h2 style="font-size:26px">クッキー・ステージ</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>オーブンをあけると、甘い香りがふわっ。<br>家の台所からはじまって、パン屋、デパ地下、パリ、<br>そして宇宙まで。<br>世界でいちばんおいしいクッキーを焼きに行こう！</p>${has&&S.started?`<p class="note">${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
   requestAnimationFrame(t=>{ lastFrame=t; frame(t); });
 }
 title();
