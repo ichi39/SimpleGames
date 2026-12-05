@@ -10,10 +10,9 @@
 - [ナマステ食堂](games/namaste-shokudo/) — インド料理店のタイムマネジメントゲーム（[ドキュメント](games/namaste-shokudo/README.md)）
 - [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
+- [ケンタのキッチンラン](games/kenta-runner/) — ver2 を作り直したB案。厨房を走り回り、タップした順に作業する段取りゲーム、スマホ縦向き対応（[ドキュメント](games/kenta-runner/README.md)）
 - [クッキー・ステージ](games/cookie-stage/) — タップと店員さんでクッキーを焼くクリッカー。チュートリアル＋7つの街で、フィーバー・注文・レシピ・姉妹店などが順に解放（[ドキュメント](games/cookie-stage/README.md)）
 
 ### 大人向けコーナー（[adults/](adults/)）
 - [Spotlight English](games/spotlight-english/) — 劇団員ソラがミュージカルスターを目指す英語スピーキング練習。全6章（CEFR A1〜C1）＋ビジネス／ITエンジニアのサイドモード、マイクで採点（[設計メモ](games/spotlight-english/DESIGN.md)）
 
-## 設計中
-- ケンタのキッチンラン（B案：厨房ランナー版）— [設計書](docs/kenta-runner-design.md)
