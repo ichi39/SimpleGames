@@ -134,6 +134,8 @@ const STAFF_RATE=[1,2,3,5,7,10,13,17,21,25], SMAX=9, TAP_SHARE=0.025;
 const STAFF_FRAC=[0.00002,0.0001,0.0004,0.0012,0.003];
 const staffCost = l => l<4 ? [60,250,900,2500][l] : GOALS[1]*STAFF_FRAC[l-4];
 const staffCanLv = () => S.staff<SMAX && (S.staff<4 || S.stage>=1);
+const BAKE_BOOST = 11, LOOP_MULT = 1.4; // 1周30分のための倍率と、周回ごとの「秘伝の味」
+const fmtTime = sec => { sec=Math.round(sec); const m=Math.floor(sec/60), ss=sec%60; return m+'分'+String(ss).padStart(2,'0')+'秒'; };
 const SISTER_FACTOR = 1.2, RECIPE_MULT = 1.3, DAY_LEN = 180, GUEST_EVERY = 50;
 const itemCost = (s,i,n) => Math.ceil(SCALES[s].c * Math.pow(COST_TIER,i) * Math.pow(COST_R,n));
 const itemPow = (s,i) => SCALES[s].p * Math.pow(POW_TIER,i);
@@ -392,10 +394,10 @@ function sMile(){ if(S.muted||!audio())return; const n=AC.currentTime; [1047,131
 const SAVE_KEY='cookieStage_v2';
 function newState(){ return { v:2, rep:0, repPending:0, msGot:0, tut:0, tutTaps:0, stage:0, wallet:0, total:0, stageBaked:0, items:Array.from({length:8},()=>[0,0,0,0]), recipes:[], sister:[0,0,0,0,0,0,0,0], truck:0, regular:0,
   fever:0, feverT:0, day:1, dayT:0, todayBaked:0, playT:0, taps:0, bestCombo:0, order:null, offers:null, guestT:0, guest:false, theme:null, buffT:0, buffMult:1,
-  maxUnit:0, staff:0, view:0, clearPaid:-1, lastAdd:0, muted:false, finished:false, started:false, cleared:false }; }
+  maxUnit:0, staff:0, view:0, loop:0, clears:0, runT:0, bestT:0, runs:[], clearPaid:-1, lastAdd:0, muted:false, finished:false, started:false, cleared:false }; }
 let S=newState();
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const o=JSON.parse(t); if(!o||o.v!==2) return false; S=Object.assign(newState(),o); if(!('view' in o)||S.view==null||S.view>S.stage) S.view=S.stage; return true; }catch(e){ return false; } }
+function load(){ try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const o=JSON.parse(t); if(!o||o.v!==2) return false; S=Object.assign(newState(),o); if(S.finished&&!S.clears){ S.clears=1; S.runs=[Math.round(S.playT)]; S.bestT=Math.round(S.playT); } if(!('view' in o)||S.view==null||S.view>S.stage) S.view=S.stage; return true; }catch(e){ return false; } }
 
 const THEMES = {
   tap:{name:'焼き上げ日和', desc:'焼ける枚数 ぜんぶ ×1.6'},
@@ -404,7 +406,7 @@ const THEMES = {
   order:{name:'注文ラッシュ', desc:'注文の報酬 ×3、常連さんは2人ずつ'},
 };
 function tapBase(){ let b=1; for(let s=0;s<8;s++) for(let i=0;i<4;i++){ const n=S.items[s][i]; b+=n*itemPow(s,i)*Math.pow(2,msLv(n)); } return b; }
-function gMult(){ return Math.pow(RECIPE_MULT,S.recipes.length)*(1+0.03*S.regular)*Math.pow(1.25,S.rep); }
+function gMult(){ return Math.pow(RECIPE_MULT,S.recipes.length)*(1+0.03*S.regular)*Math.pow(1.25,S.rep)*(S.stage>=1?BAKE_BOOST:1)*Math.pow(LOOP_MULT,S.loop||0); }
 function themeIs(t){ return S.stage>=6 && S.theme===t; }
 function unitV(){ return tapBase()*gMult()*(themeIs('tap')?1.6:1); }
 function autoPS(){ return unitV()*STAFF_RATE[S.staff]; }
@@ -516,7 +518,7 @@ function bigCookieImg(id){ return makeCookie(COOKIES[id],32,id*31+3).cv.toDataUR
 
 function stageClear(){
   const s=S.stage; sFanfare(); for(let i=0;i<40;i++) setTimeout(()=>rainMini(cookiePool()[(Math.random()*cookiePool().length)|0]),i*25);
-  if (s===7){ S.finished=true; save(); return setTimeout(showEnding,1200); }
+  if (s===7){ if(!S.finished){ S.finished=true; S.clears=(S.clears||0)+1; S.runs.push(Math.round(S.runT)); S.lastBest=S.bestT; if(!S.bestT||S.runT<S.bestT) S.bestT=Math.round(S.runT); } save(); return setTimeout(showEnding,1200); }
   if (S.clearPaid!==s){ S.clearPaid=s; S.lastAdd=autoPS()*0.3; S.sister[s]+=S.lastAdd; }
   save(); setTimeout(()=>showClearModal(),1100);
 }
@@ -529,22 +531,32 @@ function showClearModal(){
   }
 }
 function nextStage(){
-  S.stage++; S.view=S.stage; S.stageBaked=0; S.cleared=false; S.msGot=0; S.order=null; S.offers=null; S.guestT=0; S.guest=false;
+  S.stage++; S.view=S.stage; S.stageBaked=0; if((S.loop||0)>=1) S.fever=FEVER_NEED; S.cleared=false; S.msGot=0; S.order=null; S.offers=null; S.guestT=0; S.guest=false;
   setupStage(); buildPanel(); save(); updateHeader();
   const st=STAGES[S.stage];
   showModal(`<h2>${stLabel(S.stage)} ${st.name}</h2><img class="bigimg" src="${bigCookieImg(stageCookieId())}"><p style="color:#c4581e">${st.intro[0]}</p><p style="text-align:left">${st.intro[1]}</p><p class="note">新しい看板クッキー：${COOKIES[S.stage*2].name}　／　目標：${fmt(GOALS[S.stage])}枚</p>`,
     [{label:'開店！',fn:()=>{ closeModal(); if(S.stage>=6) pickTheme(); const tabFor={orders:'orders',recipes:'recipes',sister:'sister'}[st.mech]; if(tabFor) setTab(tabFor); }}]);
 }
+function loopPerks(n){ return `<div class="stat"><span>秘伝の味</span><span>焼ける量 ×${Math.pow(LOOP_MULT,n).toFixed(2)}</span></div><div class="stat"><span>覚えている腕前</span><span>オーブン Lv${Math.min(4,n)} からスタート</span></div><div class="stat"><span>石窯の余熱</span><span>新しいお店でフィーバー満タン</span></div>`; }
 function showEnding(){
-  const m=Math.floor(S.playT/60);
-  showModal(`<h2>おめでとう！</h2><img class="bigimg" src="${bigCookieImg(14)}"><p>クッキーの惑星で、ついに<br><b style="font-size:18px;color:#c4581e">1恒河沙枚</b> のクッキーが焼きあがりました！</p>
-   <div class="stat"><span>焼いたクッキー</span><span>${fmt(S.total)}枚</span></div>
-   <div class="stat"><span>プレイ時間</span><span>${Math.floor(m/60)}時間${m%60}分</span></div>
-   <div class="stat"><span>営業日数</span><span>${S.day}日</span></div>
+  const n=S.clears||1, t=S.runs.length?S.runs[S.runs.length-1]:S.runT, prev=S.runs.length>1?S.runs[S.runs.length-2]:0;
+  const diff = prev ? (t<prev ? `前の周より <b>${fmtTime(prev-t)}</b> 早くなった！` : `前の周は ${fmtTime(prev)}`) : 'はじめての完全制覇！';
+  showModal(`<h2>${n}周目、クリア！</h2><img class="bigimg" src="${bigCookieImg(14)}"><p>クッキーの惑星で、ついに<br><b style="font-size:18px;color:#c4581e">1恒河沙枚</b> のクッキーが焼き上がった！<br>星くずのきらめきが、口いっぱいに広がる。</p>
+   <div class="stat"><span>クリアタイム</span><span><b>${fmtTime(t)}</b></span></div>
+   <div class="stat"><span>ベストタイム</span><span>${fmtTime(S.bestT||t)}${S.bestT&&S.bestT===Math.round(t)&&n>1?' ★新記録':''}</span></div>
+   <p style="margin:6px 0">${diff}</p>
    <div class="stat"><span>タップ回数</span><span>${S.taps.toLocaleString()}回</span></div>
    <div class="stat"><span>最高れんだ</span><span>${S.bestCombo}</span></div>
-   <div class="stat"><span>覚えたレシピ</span><span>${S.recipes.length} / 16</span></div>`,
-   [{label:'このまま焼きつづける',fn:()=>closeModal()},{label:'はじめから遊ぶ',cls:'btn alt',fn:()=>confirmReset()}]);
+   <div class="stat"><span>覚えたレシピ</span><span>${S.recipes.length} / 16</span></div>
+   <p style="margin-top:12px;color:#c4581e">${n+1}周目は、もっと速く焼ける！</p>${loopPerks(n)}
+   <p class="note">また家の台所から焼き直します。周回の強化とベストタイムは引きつがれます。</p>`,
+   [{label:`${n+1}周目をはじめる ▶`,fn:()=>startNextLoop()},{label:'このまま焼きつづける',cls:'btn alt',fn:()=>closeModal()},{label:'記録もぜんぶ消してはじめから',cls:'btn alt',fn:()=>confirmReset()}]);
+}
+function startNextLoop(){
+  const keep={clears:S.clears||1, bestT:S.bestT, runs:S.runs, muted:S.muted};
+  S=Object.assign(newState(),keep); S.loop=S.clears; S.staff=Math.min(4,S.loop); S.started=true; paused=false;
+  closeModal(); setupStage(); setTab('items'); updateHeader(); save();
+  showModal(`<h2>${S.loop+1}周目</h2><img class="bigimg" src="${bigCookieImg(0)}"><p>もう一度、家の台所から。<br>でも、今のあなたは前とはちがう。<br>手が覚えている。舌が覚えている。</p>${loopPerks(S.loop)}<p class="note">ベストタイム：${fmtTime(S.bestT)}　目標：${fmt(GOALS[0])}枚</p>`,[{label:'オーブンに火を入れる',fn:closeModal}]);
 }
 function endDay(){
   S.dayT=0; const today=S.todayBaked; const d=S.day; S.day++; S.todayBaked=0; if(S.stage>=6) S.theme=null; save();
@@ -697,7 +709,7 @@ function updatePanel(force){
 function headerName(){ const v=viewSt(); return v<S.stage ? `${STAGES[v].name}に おでかけ中（${stLabel(S.stage)}）` : `${stLabel(S.stage)} ${STAGES[S.stage].name}`+(S.stage>=6&&S.theme?` ・${THEMES[S.theme].name}`:''); }
 function updateHeader(){
   document.getElementById('stageName').textContent=headerName();
-  document.getElementById('dayLbl').textContent=S.day+'日目';
+  document.getElementById('dayLbl').textContent=(S.loop?(S.loop+1)+'周目・':'')+S.day+'日目';
   document.getElementById('feverRow').style.visibility = S.stage>=1?'visible':'hidden';
   document.getElementById('sndBtn').textContent = S.muted?'×':'♪';
 }
@@ -725,7 +737,7 @@ let shown=0, lastFrame=performance.now(), uiT=0, saveT=0;
 function frame(now){
   let dt=Math.min(0.1,(now-lastFrame)/1000); lastFrame=now;
   if (running()){
-    S.dayT+=dt; S.playT+=dt;
+    S.dayT+=dt; S.playT+=dt; if(!S.finished) S.runT+=dt;
     const p=passive(); if(p>0) addCookies(p*dt);
     { const fev=S.feverT>0, buff=S.buffT>0?S.buffMult:1; addCookies(autoPS()*(fev?FEVER_MULT:1)*buff*dt);
       if (S.stage>=1 && !fev) S.fever=Math.min(FEVER_NEED,S.fever+3*(themeIs('fever')?1.6:1)*dt); }
@@ -829,7 +841,7 @@ function updateHud(){
   repBtn.style.display = S.repPending>0&&!modalOpen?'block':'none'; repBtn.textContent = '★評判アップ！ごほうび'+(S.repPending>1?' ×'+S.repPending:'');
   updateTutorial();
   document.getElementById('stageName').textContent=headerName();
-  document.getElementById('dayLbl').textContent=S.day+'日目';
+  document.getElementById('dayLbl').textContent=(S.loop?(S.loop+1)+'周目・':'')+S.day+'日目';
 }
 
 // ================= BOOT =================
@@ -837,9 +849,10 @@ function title(){
   const has=load(); resize(); setupStage(); buildPanel(); updateHeader();
   const imgs=[0,4,8,12,14].map(id=>`<img src="${makeCookie(COOKIES[id],24,id*31+3).cv.toDataURL()}" style="width:44px;height:44px;image-rendering:pixelated">`).join('');
   const btns=[];
+  if (has && S.started && S.finished) btns.push({label:`${(S.clears||1)+1}周目をはじめる`,fn:()=>startNextLoop()});
   if (has && S.started) btns.push({label:'つづきから',fn:()=>{ closeModal(); if(S.cleared&&!S.finished){ if(S.clearPaid!==S.stage) stageClear(); else showClearModal(); } else if(S.stage>=6&&!S.theme) pickTheme(); }});
   btns.push({label: has&&S.started?'はじめから':'焼きはじめる', cls: has&&S.started?'btn alt':'btn big', fn:()=>{ if(has&&S.started) return confirmReset(); S.started=true; closeModal(); introStage0(); }});
-  showModal(`<h2 style="font-size:26px">クッキー・ステージ</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>オーブンをあけると、甘い香りがふわっ。<br>家の台所からはじまって、パン屋、デパ地下、パリ、<br>そして宇宙まで。<br>世界でいちばんおいしいクッキーを焼きに行こう！</p>${has&&S.started?`<p class="note">${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
+  showModal(`<h2 style="font-size:26px">クッキー・ステージ</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>オーブンをあけると、甘い香りがふわっ。<br>家の台所からはじまって、パン屋、デパ地下、パリ、<br>そして宇宙まで。<br>世界でいちばんおいしいクッキーを焼きに行こう！</p>${has&&S.started?`<p class="note">${S.loop?(S.loop+1)+'周目 ・ ':''}${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
   requestAnimationFrame(t=>{ lastFrame=t; frame(t); });
 }
 title();
