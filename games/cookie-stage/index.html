@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>クッキー・ステージ</title>
+<title>クッキー！</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -852,7 +852,7 @@ function title(){
   if (has && S.started && S.finished) btns.push({label:`${(S.clears||1)+1}周目をはじめる`,fn:()=>startNextLoop()});
   if (has && S.started) btns.push({label:'つづきから',fn:()=>{ closeModal(); if(S.cleared&&!S.finished){ if(S.clearPaid!==S.stage) stageClear(); else showClearModal(); } else if(S.stage>=6&&!S.theme) pickTheme(); }});
   btns.push({label: has&&S.started?'はじめから':'焼きはじめる', cls: has&&S.started?'btn alt':'btn big', fn:()=>{ if(has&&S.started) return confirmReset(); S.started=true; closeModal(); introStage0(); }});
-  showModal(`<h2 style="font-size:26px">クッキー・ステージ</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>オーブンをあけると、甘い香りがふわっ。<br>家の台所からはじまって、パン屋、デパ地下、パリ、<br>そして宇宙まで。<br>世界でいちばんおいしいクッキーを焼きに行こう！</p>${has&&S.started?`<p class="note">${S.loop?(S.loop+1)+'周目 ・ ':''}${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
+  showModal(`<h2 style="font-size:26px">クッキー！</h2><img class="bigimg" src="${bigCookieImg(0)}"><div>${imgs}</div><p>オーブンをあけると、甘い香りがふわっ。<br>家の台所からはじまって、パン屋、デパ地下、パリ、<br>そして宇宙まで。<br>世界でいちばんおいしいクッキーを焼きに行こう！</p>${has&&S.started?`<p class="note">${S.loop?(S.loop+1)+'周目 ・ ':''}${stLabel(S.stage)} ${STAGES[S.stage].name} ・ ${S.day}日目 ・ ${fmt(S.total)}枚</p>`:''}`, btns);
   requestAnimationFrame(t=>{ lastFrame=t; frame(t); });
 }
 title();
