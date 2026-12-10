@@ -140,6 +140,8 @@ const SISTER_FACTOR = 1.2, RECIPE_MULT = 1.3, DAY_LEN = 180, GUEST_EVERY = 50;
 const itemCost = (s,i,n) => Math.ceil(SCALES[s].c * Math.pow(COST_TIER,i) * Math.pow(COST_R,n));
 const itemPow = (s,i) => SCALES[s].p * Math.pow(POW_TIER,i);
 const MS=[10,25,50,100,150,200,300];
+// できごと（ときどきだけタップが必要になる）
+const EV_GAP=[35,60], GOLD_T=7, BURN_T=6, BURN_NEED=12, BURN_STOP=10, RUSH_T=8, RUSH_PER_TAP=0.6;
 const msLv = n => MS.filter(t=>n>=t).length;
 const msNext = n => MS.find(t=>n<t);
 const itemUnlocked = (s,i) => i===0 || S.items[s][i-1]>=5;
@@ -150,9 +152,9 @@ const truckCost = (s,l) => GOALS[Math.max(s,4)] * 0.025 * Math.pow(2.2,l);
 
 const STAGES = [
  {name:'家の台所', label:'はじめての一枚', mech:'tap', items:[['木べら','さっくり混ぜると、ほろっと軽い食感に'],['泡立て器','バターに空気をたっぷり含ませる'],['ハンドミキサー','ウィーン！ 生地があっという間になめらかに'],['トースター','小さいけど、こんがり焼き色の名人']],
-  intro:['はじめての一枚','オーブンの扉をあけると、バターと砂糖の甘い香りがふわっ。<br>焼きたてのチョコチップクッキー。ごろっと入ったチョコが、まだとろっとしている。<br><br><b>クッキーをタップ</b>すると、焼き上がります。<br><b>「オーブン」</b>を強化すると、ほうっておいても自動で焼き上がるように。<br><b>道具</b>をそろえるほど、1回で焼ける枚数がどんどん増えます。<br><br>お皿にクッキーの山を作って、町じゅうに届けよう！']},
+  intro:['はじめての一枚','オーブンの扉をあけると、バターと砂糖の甘い香りがふわっ。<br>焼きたてのチョコチップクッキー。ごろっと入ったチョコが、まだとろっとしている。<br><br><b>クッキーをタップ</b>すると、焼き上がります。<br><b>「オーブン」</b>を強化すると、ほうっておいても自動で焼き上がるように。<br><b>道具</b>をそろえるほど、1回で焼ける枚数がどんどん増えます。<br><br>ふだんは見ているだけでOK。でも、ときどき<b>できごと</b>が起きます。<br>✦ <b>黄金クッキー</b>：画面のはしを転がる。消える前にタップ！<br>✦ <b>焦げそう！</b>：急いでタップして冷まして。まにあわないとオーブンがおやすみ<br>✦ <b>行列ラッシュ</b>：8秒間、連打した分だけ売れる！<br><br>お皿にクッキーの山を作って、町じゅうに届けよう！']},
  {name:'小さなパン屋', mech:'fever', items:[['石窯','遠赤外線で、中までじっくり香ばしく'],['天板セット','一度にずらりと並べて焼ける'],['パン職人','こね方ひとつで、生地がしっとり'],['大型ミキサー','生地をどっさり、ふんわり']],
-  intro:['石窯フィーバー！','台所のクッキーがうわさになって、町のパン屋さんが石窯を貸してくれた。<br>石窯で焼く厚焼きバタークッキーは、外はサクッ、中はほろっ。<br><br>◆ <b>フィーバー</b>：ゲージは時間でたまり、タップすると早くたまります。満タンで「フィーバー」を押すと、20秒間 5倍の勢いで焼き上がる！ ゲージは消えないので、ここぞというときに。<br>◆ 台所は<b>姉妹店</b>になって、毎秒クッキーを届けてくれます。「姉妹店」タブから、いつでも遊びに行けます。<br>◆ 目標の25%・50%・75%で<b>評判アップ</b>のごほうび。']},
+  intro:['石窯フィーバー！','台所のクッキーがうわさになって、町のパン屋さんが石窯を貸してくれた。<br>石窯で焼く厚焼きバタークッキーは、外はサクッ、中はほろっ。<br><br>◆ <b>フィーバー</b>：ゲージは時間でたまります。満タンで「フィーバー」を押すと、20秒間 5倍の勢いで焼き上がる！ ゲージは消えないので、ここぞというときに。<br>◆ 台所は<b>姉妹店</b>になって、毎秒クッキーを届けてくれます。「姉妹店」タブから、いつでも遊びに行けます。<br>◆ 目標の25%・50%・75%で<b>評判アップ</b>のごほうび。']},
  {name:'商店街の人気店', mech:'orders', items:[['ショーケース','ずらりと並んだクッキーに、思わず足が止まる'],['看板娘','「焼きたてですよ！」の声が商店街に響く'],['二号窯','窯がふたつで、焼き上がりも2倍'],['ベルトオーブン','流れるように、こんがり焼けて出てくる']],
   intro:['行列のできるお店','うわさを聞きつけたお客さんで、商店街に行列が！<br>看板はダブルチョコクッキー。生地にもチョコ、中にもチョコ。濃厚でしっとり。<br><br>◆ <b>注文ボード</b>：「注文」タブにお客さんの注文が届きます。1つ受けて焼き上げると報酬。期限はないので、あせらなくて大丈夫。<br>◆ <b>常連さん</b>が1人増えるごとに、ずっと焼ける量 +3%。']},
  {name:'デパ地下', mech:'recipes', items:[['高級バター','ふたをあけた瞬間から、香りがぜんぜん違う'],['職人チーム','計量、成形、焼き上げ。息ぴったりの分業'],['試食コーナー','ひと口食べたら、もう箱で買っちゃう'],['ギフト工房','リボンをかけて、贈りものにも']],
@@ -388,6 +390,8 @@ function sBuy(){ if(S.muted||!audio())return; const n=AC.currentTime; tone(784,n
 function sCoin(){ if(S.muted||!audio())return; const n=AC.currentTime; [988,1319,1568].forEach((f,i)=>tone(f,n+i*0.06,0.12,'square',0.05)); }
 function sFever(){ if(S.muted||!audio())return; const n=AC.currentTime; [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,n+i*0.05,0.16,'square',0.05)); }
 function sFanfare(){ if(S.muted||!audio())return; const n=AC.currentTime; [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,t])=>{ tone(f,n+t,0.22,'square',0.06); tone(f/2,n+t,0.22,'triangle',0.06); }); }
+function sChime(){ if(S.muted||!audio())return; const n=AC.currentTime; [1568,2093,2637].forEach((f,i)=>tone(f,n+i*0.08,0.25,'triangle',0.07)); }
+function sAlarm(){ if(S.muted||!audio())return; const n=AC.currentTime; [0,0.18,0.36].forEach(t=>{ tone(880,n+t,0.1,'square',0.05); tone(660,n+t+0.09,0.08,'square',0.05); }); }
 function sMile(){ if(S.muted||!audio())return; const n=AC.currentTime; [1047,1319,1568,2093].forEach((f,i)=>tone(f,n+i*0.07,0.2,'triangle',0.08)); }
 
 // ================= STATE =================
@@ -472,13 +476,13 @@ function addCookies(n){
 function milestone(u){ sMile(); addText(80,30,`はじめての「${UNITS[u]}」枚！`,13,'#ffe36a'); sparkle(80,40,24,'#ffe36a'); flash=0.5; }
 function tap(lx,ly){
   if(!running()) return;
+  if (evTap(lx,ly)) return;
   const now=performance.now()/1000;
   combo = (now-lastTap<0.65) ? combo+1 : 1; lastTap=now; if(combo>S.bestCombo) S.bestCombo=combo;
   const fev = S.feverT>0;
   const buff = S.buffT>0 ? S.buffMult : 1;
   const v = tapValue()*comboMult()*(fev?FEVER_MULT:1)*buff;
   addCookies(v); S.taps++; S.tutTaps++;
-  if (S.stage>=1 && !fev){ S.fever=Math.min(FEVER_NEED,S.fever+(themeIs('fever')?1.6:1)); }
   // feel
   squash=-0.14; squashV=0;
   const onCookie = Math.hypot(lx-CX,ly-CY)<CD/2+6;
@@ -506,6 +510,57 @@ function autoTap(){
 let bumpTO=0; const countEl=document.getElementById('count');
 function bumpCount(){ countEl.classList.add('bump'); clearTimeout(bumpTO); bumpTO=setTimeout(()=>countEl.classList.remove('bump'),60); }
 wrap.addEventListener('pointerdown',e=>{ if(e.target.id==='guestBtn'||e.target.id==='repBtn') return; e.preventDefault(); audio(); const r=cvs.getBoundingClientRect(); tap((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H); });
+
+// ---------- できごと ----------
+let ev=null, evWait=25, stopT=0;
+function evReady(){ return S.staff>=1 && (S.stage>0 || S.tut>=4) && !S.cleared; }
+function evRate(){ return autoPS()+passive(); }
+function startEvent(){
+  const types=['gold','gold','burn','rush']; if(S.staff<2) types.pop();
+  const k=types[(Math.random()*types.length)|0];
+  if (k==='gold'){ const left=Math.random()<0.5; ev={k,t:GOLD_T,T:GOLD_T,x:left?20:140,y:30+Math.random()*55,vx:(left?1:-1)*(3+Math.random()*3)}; sChime(); }
+  else if (k==='burn'){ ev={k,t:BURN_T,T:BURN_T,n:0}; sAlarm(); shake(); }
+  else { ev={k,t:RUSH_T,T:RUSH_T,n:0,got:0}; sFever(); shake(); flash=0.4; }
+}
+function updEvent(dt){
+  if (!ev){ if(evReady() && S.feverT<=0 && !(stopT>0)){ evWait-=dt; if(evWait<=0){ evWait=EV_GAP[0]+Math.random()*(EV_GAP[1]-EV_GAP[0]); startEvent(); } } return; }
+  ev.t-=dt;
+  if (ev.k==='gold'){ ev.x+=ev.vx*dt; ev.y+=Math.sin(shineT*3)*6*dt; if(Math.random()<dt*8) sparkle(ev.x,ev.y,1,'#ffe36a'); }
+  if (ev.k==='burn' && Math.random()<dt*20) parts.push({k:'s',x:CX+(Math.random()-0.5)*40,y:CY-10+Math.random()*20,vx:(Math.random()-0.5)*10,vy:-25-Math.random()*20,life:0.8,col:'#6a6060'});
+  if (ev.t<=0){ const e=ev; ev=null;
+    if (e.k==='gold') toast('黄金クッキーは、ころころ行っちゃった…');
+    else if (e.k==='burn'){ stopT=BURN_STOP; toast(`こげちゃった… オーブンが${BURN_STOP}秒おやすみ`); }
+    else { sCoin(); toast(`ラッシュ終了！ ${e.n}人さばいて +${fmt(e.got)}枚`); } }
+}
+function evTap(lx,ly){
+  if (!ev) return false;
+  const buff=S.buffT>0?S.buffMult:1;
+  if (ev.k==='gold'){ if(Math.hypot(lx-ev.x,ly-ev.y)>16) return false;
+    const v=evRate()*30*buff; addCookies(v); sCoin(); sMile(); sparkle(ev.x,ev.y,30,'#ffe36a'); flash=0.5; addText(ev.x<80?ev.x+18:ev.x-18,ev.y-8,'+'+fmt(v),11,'#ffe36a');
+    for(let i=0;i<12;i++) setTimeout(()=>rainMini(15),i*50); toast(`黄金クッキー！ +${fmt(v)}枚`,recipePic(15)); ev=null; return true; }
+  squash=-0.14; squashV=0; bumpCount(); if (navigator.vibrate) try{ navigator.vibrate(8); }catch(e){}
+  if (ev.k==='burn'){ ev.n++; sparkle(lx,ly,6,'#9fe0ff'); sCrunch(1.3);
+    if (ev.n>=BURN_NEED){ const v=evRate()*10*buff; addCookies(v); sCoin(); toast(`セーフ！ こんがり焼けた +${fmt(v)}枚`); sparkle(CX,CY,24,'#ffe36a'); ev=null; } return true; }
+  // rush
+  const v=evRate()*RUSH_PER_TAP*buff; addCookies(v); ev.n++; ev.got+=v; addCrumbs(lx,ly,4); sCrunch(1.1+Math.min(ev.n,40)*0.01);
+  const pool=cookiePool(); const side=lx<CX?-1:1; launchMini(CX+side*(CD/2-2),CY+8,pool[(Math.random()*pool.length)|0],side);
+  addText(lx+(Math.random()-0.5)*20,ly-8,'+'+fmt(v),10,'#ffd0e8'); return true;
+}
+function shake(){ wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
+function renderEvent(g){
+  if (stopT>0){ g.fillStyle='rgba(40,30,30,0.35)'; g.beginPath(); g.arc(CX,CY,CD/2,0,7); g.fill(); }
+  if (!ev) return;
+  if (ev.k==='gold'){ const s=miniFor(15), a=Math.min(1,ev.t); g.save(); g.globalAlpha=ev.t<1.5&&((shineT*8)|0)%2?0.4:1; g.fillStyle='rgba(255,230,120,0.35)'; g.beginPath(); g.arc(ev.x,ev.y,13+Math.sin(shineT*8)*2,0,7); g.fill(); g.drawImage(s,Math.round(ev.x-11),Math.round(ev.y-11),22,22); g.restore(); }
+  else if (ev.k==='burn'){ g.fillStyle=`rgba(50,20,5,${0.45*(1-ev.t/ev.T)+0.1})`; g.beginPath(); g.arc(CX,CY,CD/2,0,7); g.fill(); }
+  else { for(let i=0;i<5;i++){ const hop=Math.abs(Math.sin(shineT*6+i))*2; drawGuest(g,108+i*9-(i%2)*2,104-hop-(i%2)*6); } }
+}
+function renderEventText(k){
+  if (!ev || ev.k==='gold') { if(ev){ fctx.textAlign='center'; fctx.font=`${Math.round(8*k)}px "DotGothic16",monospace`; fctx.lineWidth=k*2; fctx.strokeStyle='#5a3a00'; const y=(ev.y-17)*k; fctx.strokeText('タップ！',ev.x*k,y); fctx.fillStyle='#ffe36a'; fctx.fillText('タップ！',ev.x*k,y); } return; }
+  const burn=ev.k==='burn', str= burn ? `焦げそう！ 冷まして ${ev.n}/${BURN_NEED}` : `行列ラッシュ！ 連打！ ${Math.ceil(ev.t)}`;
+  fctx.textAlign='center'; fctx.font=`${Math.round(12*k)}px "DotGothic16",monospace`; fctx.lineWidth=k*2.5; fctx.strokeStyle=burn?'#2a0a00':'#5a0a2a';
+  fctx.strokeText(str,80*k,110*k); fctx.fillStyle=(Math.floor(shineT*6)%2)?(burn?'#ff9a6a':'#ffd0e8'):'#ffe36a'; fctx.fillText(str,80*k,110*k);
+  const w=110*k*Math.max(0,ev.t/ev.T); fctx.fillStyle='#2a1206'; fctx.fillRect(25*k,117*k,110*k,3*k); fctx.fillStyle=burn?'#ff7a3a':'#ff8fb8'; fctx.fillRect(25*k,117*k,w,3*k);
+}
 
 function startFever(){ if(S.stage<1||S.feverT>0||S.fever<FEVER_NEED||!running()) return; S.fever=0; S.feverT=FEVER_TIME*(themeIs('fever')?2:1); if (S.order && S.order.type==='tap' && S.order.prog<S.order.need){ S.order.prog=1; toast('注文の準備ができました！'); orderDirty=true; } sFever(); flash=0.6; wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); addText(80,26,'フィーバー！',16,'#ffd0e8'); }
 document.getElementById('feverBtn').addEventListener('click',()=>{ audio(); startFever(); });
@@ -739,9 +794,10 @@ function frame(now){
   if (running()){
     S.dayT+=dt; S.playT+=dt; if(!S.finished) S.runT+=dt;
     const p=passive(); if(p>0) addCookies(p*dt);
-    { const fev=S.feverT>0, buff=S.buffT>0?S.buffMult:1; addCookies(autoPS()*(fev?FEVER_MULT:1)*buff*dt);
-      if (S.stage>=1 && !fev) S.fever=Math.min(FEVER_NEED,S.fever+3*(themeIs('fever')?1.6:1)*dt); }
-    autoAcc+=visRate()*dt; while(autoAcc>=1){ autoAcc-=1; autoTap(); }
+    { const fev=S.feverT>0, buff=S.buffT>0?S.buffMult:1; if(!(stopT>0)) addCookies(autoPS()*(fev?FEVER_MULT:1)*buff*dt);
+      if (S.stage>=1 && !fev) S.fever=Math.min(FEVER_NEED,S.fever+4*(themeIs('fever')?1.6:1)*dt); }
+    if(stopT>0){ stopT=Math.max(0,stopT-dt); autoAcc=0; } else { autoAcc+=visRate()*dt; while(autoAcc>=1){ autoAcc-=1; autoTap(); } }
+    updEvent(dt);
     chefT=Math.max(0,chefT-dt);
     if (S.feverT>0){ S.feverT=Math.max(0,S.feverT-dt); if(Math.random()<dt*14) rainMini(cookiePool()[(Math.random()*cookiePool().length)|0]); }
     if (S.buffT>0) S.buffT=Math.max(0,S.buffT-dt);
@@ -798,6 +854,7 @@ function render(){
     else if (p.k==='c'){ g.fillStyle=p.col; g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s); }
     else { g.fillStyle=p.col; const x=Math.round(p.x), y=Math.round(p.y); g.fillRect(x,y,1,1); if(p.life>0.4){ g.fillRect(x-1,y,3,1); g.fillRect(x,y-1,1,3); } }
   }
+  renderEvent(g);
   if (fev){ g.fillStyle='rgba(255,120,170,0.08)'; g.fillRect(0,0,W,H); }
   if (flash>0){ g.fillStyle=`rgba(255,255,230,${flash*0.35})`; g.fillRect(0,0,W,H); }
   // hi-res text layer
@@ -807,6 +864,7 @@ function render(){
   fctx.globalAlpha=1;
   if (combo>=5){ const cm=comboMult(); fctx.font=`${Math.round(9*k)}px "DotGothic16",monospace`; fctx.textAlign='left'; fctx.lineWidth=k*2; fctx.strokeStyle='#2a1206'; const str=`${combo} れんだ ×${cm.toFixed(2)}`; fctx.strokeText(str,4*k,8*k); fctx.fillStyle=combo>=60?'#ffe36a':'#fff4c8'; fctx.fillText(str,4*k,8*k); }
   if (fev){ fctx.textAlign='center'; fctx.font=`${Math.round(12*k)}px "DotGothic16",monospace`; fctx.lineWidth=k*2.5; fctx.strokeStyle='#5a0a2a'; const str=`FEVER ×${FEVER_MULT}  ${Math.ceil(S.feverT)}`; fctx.strokeText(str,80*k,116*k); fctx.fillStyle=(Math.floor(shineT*6)%2)?'#ffd0e8':'#ffe36a'; fctx.fillText(str,80*k,116*k); }
+  renderEventText(k);
   if (S.buffT>0){ fctx.textAlign='right'; fctx.font=`${Math.round(8*k)}px "DotGothic16",monospace`; fctx.lineWidth=k*2; fctx.strokeStyle='#2a1206'; const str=`ぜんぶ×${S.buffMult} ${Math.ceil(S.buffT)}`; fctx.strokeText(str,156*k,8*k); fctx.fillStyle='#9ff0ff'; fctx.fillText(str,156*k,8*k); }
 }
 const TUT=[
