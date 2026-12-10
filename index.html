@@ -22,6 +22,13 @@ main{max-width:960px;margin:0 auto;padding:20px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;color:var(--accent)}
 footer{text-align:center;padding:24px;color:#9a86a6;font-size:12px}
+.links{margin:36px 0 0}
+.links h3{margin:0 0 10px;font-size:15px;color:var(--accent)}
+.links ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.links a{display:block;padding:10px 14px;background:var(--card);border:2px solid var(--line);border-radius:6px;color:inherit;text-decoration:none;transition:border-color .1s}
+.links a:hover,.links a:focus-visible{border-color:var(--accent);outline:none}
+.links b{display:block;font-size:14px}
+.links span{font-size:12px;color:#cdb8d8}
 .sub{display:flex;align-items:center;gap:14px;margin:36px 0 0;padding:14px 18px;border:2px dashed var(--line);border-radius:6px;color:inherit;text-decoration:none;transition:border-color .1s}
 .sub:hover,.sub:focus-visible{border-color:var(--accent);outline:none}
 .sub b{display:block;font-size:15px;color:var(--accent)}
@@ -82,6 +89,15 @@ footer{text-align:center;padding:24px;color:#9a86a6;font-size:12px}
   <a class="sub" href="adults/">
     <div><b>大人向けコーナー</b><span>英語のスピーキング練習など、大人向けの学習ゲームはこちら</span></div><i>→</i>
   </a>
+  <!-- ほかのゲーム置き場へのリンク（魔法のお掃除屋さんへのリンクはこのページだけに置く） -->
+  <nav class="links" aria-label="ほかのゲーム置き場">
+    <h3>ほかのゲーム置き場</h3>
+    <ul>
+      <li><a href="https://ichi39.github.io/KazuGame/"><b>KazuGame</b><span>風船パンパン、ポケモンタイプ相性クイズなど</span></a></li>
+      <li><a href="https://ichi39.github.io/RinGame/"><b>RinGame</b><span>ふたりで遊べる「ふたりの おうち」など</span></a></li>
+      <li><a href="https://ichi39.github.io/maho-cleaner/"><b>魔法のお掃除屋さん</b><span>遊びながらひらがな・カタカナを覚えるゲーム</span></a></li>
+    </ul>
+  </nav>
 </main>
 <footer>© ichi39</footer>
 </body>
