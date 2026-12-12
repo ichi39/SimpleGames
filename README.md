@@ -12,6 +12,7 @@
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
 - [ケンタのキッチンラン](games/kenta-runner/) — ver2 を作り直したB案。厨房を走り回り、タップした順に作業する段取りゲーム、スマホ縦向き対応（[ドキュメント](games/kenta-runner/README.md)）
 - [クッキー！](games/cookie-stage/) — 手焼きではじめて窯を育てる、放置寄りのクリッカー。チュートリアル＋7つの街で、お店ごとにくせのちがう窯。周回のチョコチップと実績つき（[ドキュメント](games/cookie-stage/README.md)）
+- [銀河一のクッキー屋さん](games/ginga-cookie/) — 焼くと売るが分かれたクリッカー。商店街から日本・世界・太陽系・銀河へ全5章、スキルツリーの分かれ道と転向、転生の伝説ツリーつき（[ドキュメント](games/ginga-cookie/README.md)）
 
 ### 大人向けコーナー（[adults/](adults/)）
 - [Spotlight English](games/spotlight-english/) — 劇団員ソラがミュージカルスターを目指す英語スピーキング練習。全6章（CEFR A1〜C1）＋ビジネス／ITエンジニアのサイドモード、マイクで採点（[設計メモ](games/spotlight-english/DESIGN.md)）

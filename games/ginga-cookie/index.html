@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>銀河一のクッキー屋さん</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a1f0e;--cream:#fff4dc;--cream2:#f6e2b8;--brown:#8a4f24;--dark:#2a160a;--gold:#ffcc4d;--red:#d8434f;--green:#4f9a3a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+html,body{margin:0;height:100%;background:#2a160a;color:var(--ink);font-family:"DotGothic16","MS Gothic","Osaka-Mono",monospace;overflow:hidden;touch-action:manipulation;}
+button{font-family:inherit}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:#3b2010;position:relative;overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:5px 8px 4px;background:#5a2f14;color:var(--cream);border-bottom:3px solid var(--dark);}
+#chTitle{font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ib{background:#8a4f24;color:var(--cream);border:2px solid var(--dark);box-shadow:inset -2px -2px 0 #5a2f14,inset 2px 2px 0 #b8743e;font-size:14px;width:34px;height:28px;padding:0;cursor:pointer}
+#hud{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:4px 10px 0;color:var(--cream)}
+#coins{font-size:26px;line-height:1.05;color:#ffe9b0;text-shadow:2px 2px 0 #1a0c04;white-space:nowrap}
+#coins small{font-size:13px;color:#e8c99a;margin-left:2px}
+#starsBox{font-size:18px;color:#ffe36a;text-shadow:2px 2px 0 #1a0c04;white-space:nowrap}
+#rates{font-size:11px;color:#e8c99a;padding:1px 10px 2px;display:flex;gap:10px;flex-wrap:wrap}
+#rates b{font-weight:normal;color:#fff4dc}
+#rates .warn{color:#ff9a7a}
+#rival{margin:2px 8px 0;position:relative;height:18px;background:#1a0c04;border:2px solid #1a0c04}
+#rivalFill{height:100%;background:repeating-linear-gradient(90deg,#d99a4a 0 6px,#c4843a 6px 12px);width:0;transition:width .2s}
+#rivalTxt{position:absolute;inset:0;font-size:11px;line-height:14px;color:#fff;text-align:center;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}
+#stageWrap{position:relative;margin:4px auto 0;touch-action:none;flex:none}
+#scene{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+#floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fl{position:absolute;font-size:14px;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;white-space:nowrap;animation:flup 1s ease-out forwards;transform:translateX(-50%)}
+.fl.coin{color:#ffe36a}
+@keyframes flup{to{transform:translate(-50%,-34px);opacity:0}}
+#sellBtn{position:absolute;right:6px;bottom:6px;font-size:15px;padding:6px 10px;background:#ffb13d;color:var(--ink);border:2px solid var(--dark);box-shadow:inset -3px -3px 0 #c4741e,2px 2px 0 #1a0c04;cursor:pointer}
+#sellBtn:active{transform:translate(1px,1px);box-shadow:inset -2px -2px 0 #c4741e,1px 1px 0 #1a0c04}
+#shelfTxt{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(26,12,4,.7);padding:1px 5px;border:1px solid #1a0c04}
+#shelfTxt.full{color:#ff9a7a}
+#toast{position:absolute;left:0;right:0;top:4px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:4}
+.toast{background:#fff4dc;border:2px solid var(--dark);box-shadow:2px 2px 0 #1a0c04;padding:4px 8px;font-size:12px;display:flex;align-items:center;gap:6px;animation:tin .25s ease-out;max-width:92%}
+.toast.big{background:#ffe9a8;font-size:13px}
+@keyframes tin{from{transform:translateY(-14px);opacity:0}}
+#hint{display:none;margin:4px 8px 0;background:#fff4dc;border:2px solid var(--dark);padding:4px 8px;font-size:12px;color:var(--ink);box-shadow:2px 2px 0 #1a0c04}
+#hint b{color:#c4581e;font-weight:normal}
+#tabs{display:flex;border-top:3px solid var(--dark);background:#5a2f14;margin-top:5px}
+.tab{flex:1;font-size:13px;color:#e8c99a;background:#5a2f14;border:none;border-right:2px solid var(--dark);padding:7px 0;position:relative;cursor:pointer;white-space:nowrap}
+.tab:last-child{border-right:none}
+.tab.on{background:var(--cream);color:var(--ink)}
+.badge{position:absolute;top:1px;right:3px;background:var(--red);color:#fff;font-size:10px;padding:0 4px;line-height:14px;border:1px solid var(--dark)}
+#panel{flex:1;overflow-y:auto;background:var(--cream);padding:6px 6px 14px;-webkit-overflow-scrolling:touch;touch-action:pan-y;position:relative}
+.row{display:flex;align-items:center;gap:7px;background:#fffaf0;border:2px solid #c9a46e;padding:5px 6px;margin-bottom:5px;position:relative}
+.row.can{border-color:#d9822b;background:#fff3d6}
+.row.dim{opacity:.55}
+.row.online{border-color:#4f9a3a;background:#f0f8e4}
+.row img.ic{width:44px;height:44px;image-rendering:pixelated;flex:none;cursor:pointer}
+.row .em{width:36px;height:36px;font-size:24px;line-height:36px;text-align:center;flex:none;background:#f3e3c3;border:2px solid #c9a46e}
+.row .t{flex:1;min-width:0}
+.row .n{font-size:14px}
+.row .n small{font-size:11px;color:#9a7a5a;margin-left:3px}
+.row .d{font-size:11px;color:#7a5a3a;line-height:1.35}
+.row .own{font-size:18px;color:#c4843a;min-width:30px;text-align:right}
+.btns{display:flex;flex-direction:column;gap:3px;align-items:stretch;flex:none}
+.btn{font-size:12px;background:#e8c99a;border:2px solid var(--dark);padding:4px 8px;cursor:pointer;color:var(--ink);box-shadow:inset -2px -2px 0 #c4a070;white-space:nowrap}
+.btn.go{background:#ffb13d;box-shadow:inset -2px -2px 0 #c4741e}
+.btn.on{background:#7bbf4a;color:#fff;box-shadow:inset -2px -2px 0 #4f8a2a}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.big{font-size:16px;padding:8px 18px;background:#ffb13d;box-shadow:inset -3px -3px 0 #c4741e,3px 3px 0 #1a0c04}
+.btn.alt{background:#fff4dc}
+.chip{display:inline-block;font-size:10px;color:#fff;padding:0 4px;line-height:14px;margin:1px 2px 0 0;border:1px solid rgba(0,0,0,.3)}
+.chip.boom{background:#e0402a}
+.chip.pref{background:#d26c8c}
+.chip.k{background:#d4a017}
+.meter{display:inline-block;width:46px;height:7px;background:#e6d0a8;border:1px solid #b08a5a;vertical-align:middle;margin-left:3px}
+.meter i{display:block;height:100%;background:#7bbf4a}
+.meter.low i{background:#e0802a}
+.slots{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#3b2010;border:2px solid var(--dark);padding:4px;margin-bottom:6px}
+.slots img{width:34px;height:34px;image-rendering:pixelated;background:#5a2f14;border:1px solid #8a5a34}
+.slots .empty{width:34px;height:34px;border:1px dashed #8a6a4a}
+.slots span{color:#e8c99a;font-size:11px;margin-right:4px}
+.mode{display:flex;gap:4px;margin-bottom:6px;align-items:center;font-size:12px}
+.mode button{font-size:12px;background:#e8c99a;border:2px solid var(--dark);padding:3px 9px;cursor:pointer;color:var(--ink)}
+.mode button.on{background:#d9822b;color:#fff}
+.note{font-size:12px;color:#7a5a3a;padding:2px 2px 6px;line-height:1.5}
+h3{font-size:14px;margin:8px 2px 4px;font-weight:normal;color:#8a4f24}
+.lockmsg{text-align:center;padding:24px 10px;color:#9a7a5a;font-size:14px;line-height:1.7}
+/* skill tree */
+.etabs{display:flex;gap:4px;margin-bottom:6px}
+.etabs button{flex:1;font-size:12px;background:#e8c99a;border:2px solid var(--dark);padding:5px 2px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.etabs button.on{background:#5a2f14;color:#ffe9b0}
+.etabs button.lk{opacity:.5}
+.tree{position:relative;display:flex;gap:4px;background:#2b1a2e;border:2px solid var(--dark);padding:6px 3px 8px;}
+.tree.t0{background:#3b2414}.tree.t1{background:#16304a}.tree.t2{background:#140b2a}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;z-index:1}
+.bname{font-size:12px;color:#ffe9b0;background:rgba(0,0,0,.35);padding:1px 8px;border:1px solid rgba(255,255,255,.2)}
+.fork{display:flex;gap:3px;width:100%;justify-content:space-around}
+.fork>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.sname{font-size:9px;color:#e8c99a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.node{width:100%;max-width:74px;min-height:58px;padding:3px 1px 2px;border:2px solid #000;background:#4a3a3a;color:#bba;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1;position:relative}
+.node i{font-style:normal;font-size:18px;line-height:20px}
+.node b{font-weight:normal;font-size:9.5px;word-break:keep-all;overflow-wrap:anywhere}
+.node s{text-decoration:none;font-size:10px;color:#ffe36a}
+.node.taken{background:#ffcc4d;color:#3a1f0e;border-color:#fff4c0;box-shadow:0 0 0 2px #8a5a10}
+.node.taken s{color:#8a5a10}
+.node.open{background:#fff4dc;color:#3a1f0e;border-color:#ffb13d;animation:glow 1.2s ease-in-out infinite alternate}
+.node.open s{color:#c4581e}
+.node.open.poor{animation:none;border-color:#8a6a4a;background:#e8dcc4}
+@keyframes glow{to{box-shadow:0 0 8px 2px #ffcc4d}}
+.node.closed{opacity:.35;background:#333}
+.node.locked{opacity:.65}
+.node.T{min-height:40px;max-width:60px}
+.node.sel{outline:2px solid #4fc3f7;outline-offset:1px}
+#skDetail{margin-top:6px;background:#fffaf0;border:2px solid #c9a46e;padding:7px 8px;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;min-height:62px}
+#skDetail .em{font-size:28px;flex:none}
+#skDetail .t{flex:1}
+#skDetail .n{font-size:15px}
+/* modal */
+#modal{position:absolute;inset:0;background:rgba(20,8,2,.72);display:none;align-items:center;justify-content:center;z-index:10;padding:14px}
+#modal.on{display:flex}
+#mbox{background:var(--cream);border:3px solid var(--dark);box-shadow:4px 4px 0 #000;max-width:400px;width:100%;padding:14px 14px 12px;text-align:center;max-height:92%;overflow-y:auto;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#mbox h2{font-size:20px;margin:2px 0 8px;font-weight:normal;color:#8a3f14}
+#mbox p{font-size:13px;line-height:1.65;margin:6px 0;text-align:left}
+#mbox .bigimg{width:128px;height:128px;image-rendering:pixelated;display:block;margin:4px auto}
+#mbox .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:center}
+.stat{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px dashed #c9a46e;padding:3px 2px;text-align:left}
+.ladder{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:4px 0 8px;font-size:11px}
+.ladder div{flex:1;text-align:center;padding:4px 0;background:#e8dcc4;border:2px solid #c9a46e;color:#9a7a5a}
+.ladder div.done{background:#ffcc4d;color:#3a1f0e;border-color:#8a5a10}
+.ladder div.now{background:#fff;color:#c4581e;border-color:#d9822b}
+.rk{display:flex;align-items:center;gap:6px;padding:5px 6px;border:2px solid #c9a46e;background:#fffaf0;margin-bottom:4px;font-size:13px}
+.rk .no{width:30px;text-align:center;font-size:15px;color:#8a4f24}
+.rk .nm{flex:1;min-width:0}
+.rk .sc{font-size:12px;color:#7a5a3a;white-space:nowrap}
+.rk.me{background:#ffe9a8;border-color:#d9822b}
+.rk.past{opacity:.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="chTitle">第1章 町一番をめざせ</div>
+    <button class="ib" id="sndBtn" aria-label="音">♪</button>
+    <button class="ib" id="menuBtn" aria-label="メニュー">≡</button>
+  </header>
+  <div id="hud"><div id="coins">0<small>🪙</small></div><div id="starsBox">⭐0</div></div>
+  <div id="rates"></div>
+  <div id="rival"><div id="rivalFill"></div><div id="rivalTxt"></div></div>
+  <div id="stageWrap">
+    <canvas id="scene" width="160" height="100"></canvas>
+    <div id="floats"></div>
+    <div id="shelfTxt"></div>
+    <button id="sellBtn">📣 売る！</button>
+    <div id="toast"></div>
+  </div>
+  <div id="hint"></div>
+  <div id="tabs">
+    <button class="tab on" data-tab="line">ライン<span class="badge" id="b_line" hidden>!</span></button>
+    <button class="tab" data-tab="fac">設備<span class="badge" id="b_fac" hidden>!</span></button>
+    <button class="tab" data-tab="skill">スキル<span class="badge" id="b_skill" hidden>!</span></button>
+    <button class="tab" data-tab="region">売り場<span class="badge" id="b_region" hidden>!</span></button>
+    <button class="tab" data-tab="rank">ランク</button>
+    <button class="tab" data-tab="legend" id="tabLegend" hidden>伝説<span class="badge" id="b_legend" hidden>!</span></button>
+  </div>
+  <div id="panel"></div>
+  <div id="modal"><div id="mbox"></div></div>
+</div>
+<script>
+"use strict";
+// ================= PIXEL ART: COOKIES =================
+function mk(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function rng(seed){ let s = seed>>>0 || 1; return () => { s ^= s<<13; s>>>=0; s ^= s>>>17; s ^= s<<5; s>>>=0; return s/4294967296; }; }
+function hash2(x,y,s){ let h = (x*374761393 + y*668265263 + s*1442695041)|0; h = (h^(h>>>13))*1274126177|0; return ((h^(h>>>16))>>>0)/4294967296; }
+function vnoise(x,y,sc,seed){
+  x/=sc; y/=sc; const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
+  const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=hash2(xi,yi,seed), b=hash2(xi+1,yi,seed), c=hash2(xi,yi+1,seed), d=hash2(xi+1,yi+1,seed);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const GOLD = ['#4a2511','#9a5a24','#c98a3e','#e2b062','#f8dc95'];
+const PALE = ['#5a3315','#c08a45','#e2b56a','#f2d394','#fff2c8'];
+const CHOCO = ['#1a0a04','#3e1e0e','#9a6040'];
+
+function saturnRing(dx,dy){ const rx=dx*0.96+dy*0.28, ry=-dx*0.28+dy*0.96; return Math.hypot(rx/1.0,ry/0.36); }
+// 形：中心からの距離(0〜1、1でふち)を返す。外なら >1
+function shapeDist(shape, dx, dy, ph1, ph2){
+  const d=Math.hypot(dx,dy), th=Math.atan2(dy,dx);
+  switch(shape){
+    case 'scallop': return d/(0.86 + 0.12*Math.pow(Math.abs(Math.cos(4*th)),0.5));
+    case 'flower': return d/(0.84 + 0.14*Math.pow(Math.abs(Math.cos(3*th)),0.7));
+    case 'star': { const P=Math.PI*2/5; let t=((th+Math.PI/2)%P+P)%P/P; const u=Math.min(t,1-t)*2; return d/(1-0.42*Math.pow(u,0.85)); }
+    case 'square': { const n=5, c=Math.abs(Math.cos(th)), s=Math.abs(Math.sin(th)); return d/(0.9/Math.pow(Math.pow(c,n)+Math.pow(s,n),1/n)); }
+    case 'rect': { const n=6; return Math.pow(Math.pow(Math.abs(dx)/0.96,n)+Math.pow(Math.abs(dy)/0.62,n),1/n); }
+    case 'oval': { const n=2.6; return Math.pow(Math.pow(Math.abs(dx)/0.97,n)+Math.pow(Math.abs(dy+0.04*Math.cos(dx*3))/0.56,n),1/n); }
+    case 'sun': return d/(0.8 + 0.18*Math.pow(Math.abs(Math.cos(6*th)),4));
+    case 'fortune': { // 折りたたんだ形：左右のふくらみ＋まんなかのくびれ
+      const a=Math.hypot((dx+0.36)/0.62,(dy-0.05)/0.7), b=Math.hypot((dx-0.36)/0.62,(dy-0.05)/0.7);
+      return Math.min(a,b); }
+    case 'comet': { // 右下の頭＋左上へのびる尾
+      const hx=dx-0.32, hy=dy-0.32, hd=Math.hypot(hx,hy)/0.62;
+      const t=-(hx+hy)/Math.SQRT2, p=(hx-hy)/Math.SQRT2; // t: 尾の向き
+      let td=9; if (t>0 && t<1.55){ const w=0.62*(1-t/1.7); td=Math.abs(p)/w; }
+      return Math.min(hd, td); }
+    case 'saturn': {
+      const pd=d/0.64; if (pd<=1) return pd;
+      const re=saturnRing(dx,dy); if (re<=1 && re>=0.6) return 0.5;
+      return 2; }
+    default: return d/(0.965 + 0.02*Math.sin(5*th+ph1) + 0.015*Math.sin(9*th+ph2));
+  }
+}
+
+function makeCookie(def, D, seed){
+  const cv=mk(D,D), g=cv.getContext('2d'), img=g.createImageData(D,D), px=img.data;
+  const R=rng(seed*7919+D), ph1=R()*6.28, ph2=R()*6.28;
+  const c=(D-1)/2, r=D/2-0.5;
+  const mask=new Uint8Array(D*D), dnA=new Float32Array(D*D);
+  for (let y=0;y<D;y++) for (let x=0;x<D;x++){
+    const dn=shapeDist(def.shape||'round',(x-c)/r,(y-c)/r,ph1,ph2);
+    if (dn<=1){ mask[y*D+x]=1; dnA[y*D+x]=dn; }
+  }
+  const pal=def.pal.map(hex);
+  const set=(x,y,col)=>{ if(x<0||y<0||x>=D||y>=D||!mask[y*D+x])return; const i=(y*D+x)*4; px[i]=col[0];px[i+1]=col[1];px[i+2]=col[2];px[i+3]=255; };
+  const lvl=new Int8Array(D*D);
+  const big = D>=24;
+  const pal2 = def.pal2 ? def.pal2.map(hex) : null;
+  for (let y=0;y<D;y++) for (let x=0;x<D;x++){
+    const k=y*D+x; if(!mask[k]) continue;
+    let dx=(x-c)/r, dy=(y-c)/r; const dn=dnA[k];
+    if (def.lobes){ dx = dx<0 ? (dx+0.36)/0.62 : (dx-0.36)/0.62; dy=(dy-0.05)/0.7; }
+    let v=0.52 + (-dx*0.55-dy*0.72)*0.45*Math.pow(Math.min(1,dn),1.2) + 0.08*(1-dn);
+    v += (vnoise(x,y,Math.max(2,D/7),seed)-0.5)*(def.smooth?0.12:0.26);
+    if (dn>0.84) v -= (dn-0.84)*1.1;
+    if (def.cracks && big){ const rn=vnoise(x,y,D/4.5,seed+7); if (Math.abs(rn-0.5)<0.03) v-=0.3; }
+    if (def.crust && big){ const rn=vnoise(x,y,D/6,seed+3); if (rn>0.62) v+=0.25; }
+    if (def.grid){ const a=(x+y)%5, b=((x-y)%5+5)%5; if ((a===0||b===0) && dn<0.88) v-=0.28; else if ((a===1||b===1)&&dn<0.88) v+=0.08; }
+    if (def.radial && dn>0.25 && dn<0.92){ const th=Math.atan2(dy,dx); const f=((th/(Math.PI*2))*def.radial%1+1)%1; if (f<0.16) v-=0.3; else if (f<0.32) v+=0.12; }
+    if (def.emboss){ if (Math.abs(dn-0.72)<0.05) v-=0.3; if (Math.abs(dn-0.66)<0.04) v+=0.15;
+      if (dn<0.5){ const th=Math.atan2(dy,dx); const f=((th/(Math.PI*2))*8%1+1)%1; if (f<0.12 && dn>0.12) v-=0.25; if (Math.abs(dn-0.22)<0.05) v-=0.22; } }
+    if (def.relief){ // スペキュロスの浮き彫り
+      if (Math.abs(Math.max(Math.abs(dx)/0.96,Math.abs(dy)/0.62)-0.8)<0.04) v-=0.3;
+      if (Math.abs(dy)<0.36 && Math.abs(dx)<0.6 && (Math.abs(Math.sin(dx*9+dy*3))<0.18)) v-=0.22; }
+    if (def.crease){ const ox=(x-c)/r; if (Math.abs(ox)<0.08 && (y-c)/r>-0.45) v-=0.45; }
+    let L=Math.floor(v*4 + (BAYER[y&3][x&3]/16-0.5)*0.85); L=Math.max(0,Math.min(3,L));
+    if (def.ring && big && (Math.abs(dn-0.62)<0.04 || Math.abs(dn-0.3)<0.035)) L=Math.max(0,L-1);
+    lvl[k]=L;
+    let P=pal;
+    if (pal2){
+      if (def.bands){ const bnd=Math.sin(dy*9.5+Math.sin(dx*4)*0.6); if (bnd>0.35) P=pal2; }
+      else if (def.swirl){ const th=Math.atan2(dy,dx), rr=Math.hypot(dx,dy); const s=Math.sin(th*def.swirl - rr*7 + ph1); if (s>0.3) P=pal2; }
+      else if (def.marble){ const m=vnoise(x+dy*6,y+dx*6,D/5,seed+5); if (m>0.55) P=pal2; }
+      else if (def.edge2 && dn>def.edge2) P=pal2;
+      else if (def.dip && dx+dy*0.3>0.15) P=pal2;
+      else if (def.burst){ const th=Math.atan2(dy,dx); if (dn<0.45 || Math.pow(Math.abs(Math.cos(th*7+ph1)),6)*(1-dn)>0.12) P=pal2; }
+    }
+    set(x,y,P[1+L]);
+  }
+  if (def.saturn){ const rp=def.saturn.map(hex); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const dx=(x-c)/r, dy=(y-c)/r; const re=saturnRing(dx,dy); const ry=-dx*0.28+dy*0.96; const inPlanet=Math.hypot(dx,dy)<=0.64;
+      if (re<=1 && re>=0.6 && (!inPlanet || ry>0)){ const band=re>0.88?1:(re>0.74?3:2); set(x,y, inPlanet&&Math.hypot(dx,dy)>0.6? rp[0] : rp[band + ((BAYER[y&3][x&3]>11 && band<3)?1:0)]); }
+      else if (inPlanet && re<=1.08 && re>=0.6 && ry>0) set(x,y,rp[0]); } }
+  if (def.spot){ const sp=def.spot.map(hex); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const dx=(x-c)/r, dy=(y-c)/r; const e=Math.hypot((dx-0.3)/0.28,(dy-0.28)/0.16); if (e<1) set(x,y, e>0.75?sp[0]:(e<0.4?sp[2]:sp[1])); } }
+  if (def.hole){ const h=def.hole.map(hex); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const dn=dnA[k]; const d=Math.hypot((x-c)/r,(y-c)/r);
+      if (d<0.34){ const i=k*4; px[i]=h[0][0];px[i+1]=h[0][1];px[i+2]=h[0][2]; }
+      else if (d<0.42) set(x,y,h[1]); else if (d<0.6 && ((x*3+y*5)&7)===0) set(x,y,h[2]); } }
+  if (def.craters){ const cr=def.craters; const ccol=pal; const n=big?cr:Math.ceil(cr/2);
+    for (let i=0;i<n;i++){ const a=R()*6.28, d=Math.sqrt(R())*0.62, cx=c+Math.cos(a)*d*r, cy=c+Math.sin(a)*d*r, rr=r*(0.1+R()*0.14);
+      for (let y=Math.floor(cy-rr-1);y<=cy+rr+1;y++) for (let x=Math.floor(cx-rr-1);x<=cx+rr+1;x++){ const dd=Math.hypot(x-cx,y-cy); if (dd<=rr){ const lit=(x-cx)+(y-cy)>rr*0.35; set(x,y, dd>rr-1.1 ? (lit?ccol[4]:ccol[1]) : ccol[2]); } } } }
+  if (def.foot) for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const dn=dnA[k]; if (dn>0.8 && y>c) set(x,y, ((x+(y>>1))&1)?pal[4]:pal[3]); }
+  if (def.sheen){ for (let a=-2.6;a<-1.3;a+=0.05){ const rr=r*0.62; set(Math.round(c+Math.cos(a)*rr),Math.round(c+Math.sin(a)*rr),[255,255,255]); if(big) set(Math.round(c+Math.cos(a)*(rr-1)),Math.round(c+Math.sin(a)*(rr-1)),[255,240,246]); } }
+  if (def.icing){ const ic=def.icing.map(hex); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const dn=dnA[k]; if (dn>0.74 && dn<0.97){ const sh=(x-c)+(y-c)>D*0.15; set(x,y, sh?ic[1]:ic[0]); } } }
+  if (def.center){ const cc=def.center.map(hex); const cr=def.centerR||(big?0.36:0.42); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const dx=(x-c)/r, dy=(y-c)/r, d=Math.hypot(dx,dy);
+      if (d<cr){ let col = d>cr-0.07 ? cc[0] : ((-dx-dy)*0.5+ (BAYER[y&3][x&3]/16-0.5)*0.3 > 0.05 ? cc[2] : cc[1]); if (def.glass && ((x+y)&3)===0 && d<cr-0.1) col=cc[2]; set(x,y,col); }
+      else if (d<cr+0.06) set(x,y,pal[1]); }
+    const hx=Math.round(c-r*cr*0.45), hy=Math.round(c-r*cr*0.45); set(hx,hy,cc[3]); if(big){ set(hx+1,hy,cc[3]); set(hx,hy+1,cc[3]); set(hx+3,hy-1,cc[3]); }
+  }
+  const placeBlobs=(n,cols,size,round)=>{ const col=cols.map(hex); const pts=[]; const cs=Math.max(0.6,D*size);
+    for (let t=0;t<n*40 && pts.length<n;t++){ const a=R()*6.28, d=Math.sqrt(R())*0.68; const x=c+Math.cos(a)*d*r, y=c+Math.sin(a)*d*r;
+      if (!mask[Math.round(y)*D+Math.round(x)]) continue;
+      if (def.center && Math.hypot(x-c,y-c)/r<0.5) continue;
+      if (pts.every(p=>Math.hypot(p[0]-x,p[1]-y)>cs*2.6)) pts.push([x,y]); }
+    for (const [cx,cy] of pts){ const rr=cs*(0.8+R()*0.45);
+      for (let y=Math.floor(cy-rr-1);y<=cy+rr+1;y++) for (let x=Math.floor(cx-rr-1);x<=cx+rr+1;x++){
+        const dd=Math.hypot(x-cx,(y-cy)*(round?1:1.15)); const wob=rr*(0.85+0.3*hash2(x,y,seed));
+        if (dd<=wob) set(x,y, (x-cx)+(y-cy)>rr*0.3 ? col[0] : col[1]); }
+      if (rr>=1.2){ set(Math.round(cx-rr*0.4),Math.round(cy-rr*0.45),col[2]); if (rr>2.4) set(Math.round(cx-rr*0.4)+1,Math.round(cy-rr*0.45),col[2]); }
+      else set(Math.round(cx),Math.round(cy),col[0]);
+    } };
+  if (def.chips) placeBlobs(big?def.chipN:Math.min(3,def.chipN), def.chips, def.chipSize||0.08, true);
+  if (def.nuts) placeBlobs(big?(def.chipN||3):2, def.nuts, def.nutSize||0.075, false);
+  if (def.almonds){ const al=(def.almondPal||['#7a5226','#e8cc96','#fff0cc']).map(hex); const n=big?(def.almondN||12):3; for(let i=0;i<n;i++){ const a=R()*6.28,d=Math.sqrt(R())*0.75, x=Math.round(c+Math.cos(a)*d*r), y=Math.round(c+Math.sin(a)*d*r); const len=big?(def.almondLen||4):2; const dir=R()<0.5; for(let j=0;j<len;j++){ set(x+(dir?j:0),y+(dir?0:j),al[1]); set(x+(dir?j:1),y+(dir?1:j),al[0]); } set(x,y,al[2]); } }
+  if (def.docks){ const dk=hex(def.docks); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k]||dnA[k]>0.8)continue; if ((x-2)%5===0 && (y-1)%4===0){ set(x,y,dk); } } }
+  if (def.sprinkle){ const sp=def.sprinkle.map(hex); const n=big?def.spN:Math.ceil(def.spN/4); for(let i=0;i<n;i++){ const a=R()*6.28,d=def.spEdge? (0.78+R()*0.2) : Math.sqrt(R())*0.7, x=Math.round(c+Math.cos(a)*d*r), y=Math.round(c+Math.sin(a)*d*r); if (def.center && !def.spEdge && Math.hypot(x-c,y-c)/r<0.44) continue; const col=sp[i%sp.length]; set(x,y,col); if(big){ R()<0.5?set(x+1,y,col):set(x,y+1,col);} } }
+  if (def.sugar && big){ const p=def.sugar===2?0.22:0.035; for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(mask[k] && dnA[k]<0.9 && hash2(x,y,seed+11)<p) set(x,y,[255,250,240]); } }
+  if (def.glow && big){ const gl=hex(def.glow); for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue; const rn=vnoise(x,y,D/4.5,seed+7); if (Math.abs(rn-0.5)<0.022) set(x,y,gl); } }
+  if (def.paper){ const pw=hex('#fffdf4'), pr=hex('#d8434f'), ps=hex('#9a9080'); const n=big?9:4; for (let i=0;i<n;i++){ const x=Math.round(c+i), y=Math.round(c+r*0.5-i*0.35); set(x,y,pw); set(x,y+1,ps); if(big&&i>2&&(i&1)) set(x,y,pr); } }
+  if (def.sparkle){ const n=big?(def.sparkN||7):2; for(let i=0;i<n;i++){ const a=R()*6.28,d=Math.sqrt(R())*0.7, x=Math.round(c+Math.cos(a)*d*r), y=Math.round(c+Math.sin(a)*d*r); set(x,y,[255,255,255]); if(big&&i<3){ set(x+1,y,[255,240,170]);set(x-1,y,[255,240,170]);set(x,y+1,[255,240,170]);set(x,y-1,[255,240,170]); } } }
+  const o=pal[0];
+  for (let y=0;y<D;y++) for (let x=0;x<D;x++){ const k=y*D+x; if(!mask[k])continue;
+    if (x===0||y===0||x===D-1||y===D-1||!mask[k-1]||!mask[k+1]||!mask[k-D]||!mask[k+D]){ const i=k*4; px[i]=o[0];px[i+1]=o[1];px[i+2]=o[2];px[i+3]=255; } }
+  const li=pal[4];
+  if (!def.noRim) for (let y=1;y<D-1;y++) for (let x=1;x<D-1;x++){ const k=y*D+x; if(!mask[k])continue; if (!mask[k-D-1] || (!mask[k-D] && !mask[k-1])) continue;
+    const isEdge = !mask[k-1]||!mask[k-D]; if(isEdge) continue;
+    if ((!mask[k-2]||!mask[k-2*D]) && (x-c)+(y-c)< -r*0.6 && def.shape!=='star'){ const i=k*4; if(px[i+3]&&lvl[k]>=1){ px[i]=li[0];px[i+1]=li[1];px[i+2]=li[2]; } } }
+  g.putImageData(img,0,0);
+  return cv;
+}
+
+// tags: 素朴 チョコ フルーツ 東洋 華やか ナッツ スパイス
+const COOKIES = [
+ // ---- 第1章 町
+ {name:'チョコチップ', ch:0, v:1, tags:['チョコ','素朴'], shape:'round', pal:GOLD, chips:CHOCO, chipN:7, cracks:1, sugar:1, desc:'ごろっと大きなチョコが、焼きたての熱でとろり。お店のはじまりの味。'},
+ {name:'塩バター', ch:0, v:1.5, tags:['素朴'], shape:'round', pal:['#5a3315','#b98243','#dcae66','#efcd8e','#fdeab8'], sprinkle:['#ffffff','#e4eeff','#ffffff'], spN:14, cracks:1, desc:'ひとつまみの塩が、バターの甘さをぐっと引き立てる。'},
+ {name:'厚焼きバター', ch:0, v:2.2, tags:['素朴'], shape:'scallop', pal:PALE, ring:1, sugar:1, desc:'外はサクッ、中はほろっ。バターの香りがふわり。'},
+ {name:'ジャムサンド', ch:0, v:3.2, tags:['フルーツ'], shape:'round', pal:PALE, center:['#5a0d14','#b5202e','#e8495c','#ffc0c8'], sprinkle:['#ffffff','#fff8f0'], spN:10, desc:'まんなかに真っ赤な苺ジャム。つやつやで宝石みたい。'},
+ {name:'ナッツチョコ', ch:0, v:4.6, tags:['チョコ','ナッツ'], shape:'round', pal:['#46220f','#93531f','#c08038','#dcaa5c','#f2d48c'], chips:CHOCO, chipN:5, nuts:['#6b4a22','#b08850','#ecd29a'], cracks:1, desc:'香ばしく炒ったナッツが、カリッといい音を立てる。'},
+ {name:'ほうじ茶', ch:0, v:6.6, tags:['東洋'], shape:'round', pal:['#3b2414','#7a5236','#9c6d4a','#bf9068','#e2bd94'], sugar:1, cracks:1, desc:'香ばしいほうじ茶の香り。あとを引くやさしい味。'},
+ // ---- 第2章 日本
+ {name:'ダブルチョコ', ch:1, v:12, tags:['チョコ'], shape:'round', pal:['#1e0d06','#4b2512','#6e3a1e','#8f5531','#b47a52'], chips:['#bfae90','#efe4cc','#ffffff'], chipN:7, cracks:1, desc:'生地にもチョコ、中にもチョコ。濃厚でしっとり。'},
+ {name:'抹茶ホワイト', ch:1, v:17, tags:['東洋','チョコ'], shape:'round', pal:['#1f3a12','#4f7a2a','#73a03c','#96c25a','#c8e48e'], chips:['#c9c0a0','#f2ecd8','#ffffff'], chipN:6, cracks:1, desc:'ほろ苦い抹茶に、ミルキーなホワイトチョコが溶けあう。'},
+ {name:'ブラウニー', ch:1, v:24, tags:['チョコ','ナッツ'], shape:'square', pal:['#1a0b05','#3e1e0e','#5e3018','#7e4626','#a6693e'], nuts:['#5a3a1a','#a8804a','#e4c890'], chipN:4, crust:1, desc:'ずっしり四角いチョコのかたまり。くるみがアクセント。'},
+ {name:'マーマレード', ch:1, v:34, tags:['フルーツ'], shape:'scallop', pal:PALE, center:['#6a2e05','#d06a10','#f7a030','#ffe8a8'], desc:'ほろ苦いオレンジの皮が、大人のごほうび。'},
+ {name:'アイシング星', ch:1, v:48, tags:['華やか'], shape:'star', pal:GOLD, icing:['#ffffff','#ffd6e6','#e8a8c0'], sprinkle:['#ff5d8f','#4fc3f7','#ffd54f','#81c784'], spN:9, desc:'砂糖のお化粧をした星形。食べるのがもったいない。'},
+ {name:'キャンディ窓', ch:1, v:68, tags:['華やか','フルーツ'], shape:'round', pal:GOLD, center:['#7a0a10','#e03040','#ff7a8a','#ffffff'], glass:1, desc:'溶かした飴が、ステンドグラスみたいに光る。'},
+ // ---- 第3章 世界
+ {name:'マカロン', ch:2, v:120, tags:['華やか'], from:'フランス', shape:'round', pal:['#7a2f4a','#d26c8c','#ec96b0','#f7bfd0','#fff0f5'], foot:1, sheen:1, smooth:1, desc:'さくっ、ねっちり。パリ生まれの、ころんと丸いお菓子。'},
+ {name:'ストロープワッフル', ch:2, v:144, tags:['素朴'], from:'オランダ', shape:'round', pal:['#4a2208','#a8601c','#cc8236','#e6aa58','#fbd890'], grid:1, desc:'うすい2枚のワッフルで、とろりキャラメルをサンド。紅茶のカップにのせて温めて。'},
+ {name:'スペキュロス', ch:2, v:173, tags:['スパイス'], from:'ベルギー', shape:'rect', pal:['#3e1a06','#8a4414','#b0601e','#cc8034','#e8a860'], relief:1, smooth:1, desc:'シナモンたっぷりの浮き彫りクッキー。コーヒーのおともに。'},
+ {name:'ショートブレッド', ch:2, v:207, tags:['素朴'], from:'スコットランド', shape:'rect', pal:['#6a4618','#d8aa60','#ecc87e','#f8e0a4','#fff6d8'], docks:'#a87a3a', smooth:1, desc:'バターがぜいたくにほろほろ。点々の穴が目じるし。'},
+ {name:'フロランタン', ch:2, v:249, tags:['ナッツ'], from:'フランス', shape:'square', pal:['#5a2a08','#b8681c','#e09a3a','#f4c060','#ffe8a0'], almonds:1, desc:'キャラメルでからめたアーモンドが、パリパリ香ばしい。'},
+ {name:'ビスコッティ', ch:2, v:299, tags:['ナッツ'], from:'イタリア', shape:'oval', pal:['#5a3410','#b07a38','#d09a52','#e8bc78','#fadca4'], almonds:1, almondN:6, almondLen:3, almondPal:['#6a4420','#f0dcb0','#fff6e0'], crust:1, desc:'二度焼きで、カチッとかため。エスプレッソにひたして。'},
+ {name:'ポルボロン', ch:2, v:358, tags:['素朴','ナッツ'], from:'スペイン', shape:'round', pal:['#7a5a3a','#c8b090','#dccab0','#ece0cc','#fffaf0'], sugar:2, smooth:1, desc:'口の中でほろりと崩れる。崩れる前に「ポルボロン」と3回言えたら幸せに。'},
+ {name:'アンザックビスケット', ch:2, v:430, tags:['素朴','ナッツ'], from:'オーストラリア', shape:'round', pal:['#4a2408','#a0581a','#c87a2c','#e2a04a','#f8cc7a'], nuts:['#c8a060','#ecd8a8','#fff4d8'], chipN:14, nutSize:0.05, cracks:1, desc:'オーツ麦とココナッツをゴールデンシロップでまとめた、ざくざく食感。'},
+ {name:'アルファフォーレス', ch:2, v:516, tags:['華やか'], from:'アルゼンチン', shape:'round', pal:['#6a3a14','#c48a4a','#dcaa6c','#f0cc94','#fff0d0'], pal2:['#4a2008','#9a5418','#c47a30','#e8a850','#f8d088'], edge2:0.8, sprinkle:['#ffffff','#f8f4ec'], spN:22, spEdge:1, smooth:1, desc:'ふたつの生地でドゥルセ・デ・レチェをサンド。ふちにココナッツ。'},
+ {name:'マアムール', ch:2, v:619, tags:['スパイス','フルーツ'], from:'中東', shape:'flower', pal:['#6a4214','#c8944a','#e0b06a','#f2cc90','#fff0d4'], radial:12, sugar:1, desc:'型で押した模様の中に、デーツのあん。お祝いの日のお菓子。'},
+ {name:'月餅', ch:2, v:743, tags:['東洋'], from:'中国', shape:'scallop', pal:['#3e1a04','#8a4610','#b0641e','#d08a34','#eeb658'], emboss:1, smooth:1, desc:'おめでたい模様を押した、ずっしり重たい焼き菓子。中秋の名月に。'},
+ {name:'フォーチュンクッキー', ch:2, v:892, tags:['華やか','東洋'], from:'アメリカ', shape:'fortune', pal:['#6a3e0c','#d09a3c','#e8b85a','#f6d488','#fff0c4'], crease:1, lobes:1, paper:1, smooth:1, desc:'割ると中からおみくじ。今日の運勢は「大吉・クッキー吉」。'},
+ // ---- 第4章 太陽系
+ {name:'月のクレーター', ch:3, v:1800, tags:['素朴'], shape:'round', pal:['#2a2a34','#7a7a88','#9a9aa8','#bcbcc8','#e8e8f0'], craters:6, smooth:1, desc:'月の石みたいなクレーター模様。ミルク味で、意外とやさしい。'},
+ {name:'火星ペッパー', ch:3, v:2500, tags:['スパイス'], shape:'round', pal:['#3a0e06','#8a2a10','#b24418','#d0662a','#f09a58'], craters:4, sprinkle:['#ffde59','#3a8a2a','#ff3a2a'], spN:12, desc:'赤い大地の、ぴりっと辛いチリクッキー。火星の人の大好物。'},
+ {name:'彗星のしっぽ', ch:3, v:3500, tags:['華やか'], shape:'comet', pal:['#0e2a4a','#3a7ac0','#62a4e0','#a0d0f8','#ffffff'], sparkle:1, sparkN:5, smooth:1, desc:'長いしっぽはサイダー味の砂糖がけ。シュワッと消える。'},
+ {name:'木星の渦', ch:3, v:4900, tags:['チョコ'], shape:'round', pal:['#4a2a12','#a8703a','#c89058','#e0b07a','#f6d8a8'], pal2:['#3a1808','#7a3a18','#9a5228','#c07a44','#e0a070'], bands:1, spot:['#6a1808','#c04a24','#f08a5a'], smooth:1, desc:'ミルクとチョコのしま模様。大赤斑はいちごチョコ。'},
+ {name:'土星リングサブレ', ch:3, v:6900, tags:['ナッツ'], shape:'saturn', pal:['#4a3008','#b08a3a','#d0aa56','#ead07c','#fff0b4'], saturn:['#5a2a3a','#e88aa8','#f8b8cc','#fff0f6'], smooth:1, noRim:1, desc:'ナッツのサブレに、砂糖細工のリング。リングから食べるのが通。'},
+ {name:'太陽フレア', ch:3, v:9600, tags:['スパイス','フルーツ'], shape:'sun', pal:['#6a1a00','#d85a08','#f08a18','#ffb830','#fff0a0'], pal2:['#6a1a00','#f08a18','#ffb830','#ffe070','#ffffff'], burst:1, smooth:1, desc:'オレンジとジンジャーで、ぽかぽか。食べると体が熱くなる。'},
+ // ---- 第5章 銀河
+ {name:'流れ星', ch:4, v:20000, tags:['華やか'], shape:'star', pal:['#5a3a00','#d09a10','#f5c518','#ffe36a','#fffbd8'], sparkle:1, desc:'願いごとをしながら食べると、ちょっとだけ叶うらしい。'},
+ {name:'星雲マーブル', ch:4, v:28000, tags:['フルーツ'], shape:'round', pal:['#2a0a3a','#7a2a8a','#a24ab0','#d080d0','#ffc8f0'], pal2:['#0a1a4a','#2a5ab0','#4a8ad8','#80c0f0','#d0f0ff'], marble:1, sparkle:1, sparkN:5, smooth:1, desc:'ベリーとブルーハワイのマーブル。星の生まれる雲の味。'},
+ {name:'ギャラクシー', ch:4, v:40000, tags:['チョコ','華やか'], shape:'round', pal:['#120724','#3b1a6e','#5c2fa0','#8a55d0','#c9a0ff'], sparkle:1, cracks:1, glow:'#6ef0ff', desc:'宇宙色の生地に、星くずのきらめき。ひと口で銀河を感じる。'},
+ {name:'超新星', ch:4, v:56000, tags:['スパイス'], shape:'sun', pal:['#4a0a20','#c02a4a','#f05a4a','#ffa060','#fff0d0'], pal2:['#4a0a20','#ffa060','#ffd890','#fff4d0','#ffffff'], burst:1, sparkle:1, sparkN:4, smooth:1, desc:'一生にいちどの大爆発。はじける辛さのあとに、甘さがひろがる。'},
+ {name:'ブラックホールショコラ', ch:4, v:80000, tags:['チョコ'], shape:'round', pal:['#000000','#1a0e2a','#2a1a40','#3a2a58','#5a4a80'], hole:['#000000','#ff9a2a','#ffd060'], smooth:1, desc:'光も逃げられない濃さのショコラ。ふちの輝きはオレンジピール。'},
+ {name:'銀河の中心', ch:4, v:120000, tags:['東洋','華やか'], shape:'round', pal:['#1a0a2a','#4a2a6a','#6a3a8a','#9a6ab0','#e0c0f0'], pal2:['#3a2000','#c08a20','#f0c040','#ffe88a','#fffbe0'], swirl:2, sparkle:1, sparkN:9, smooth:1, desc:'銀河のまんなかで、金色にうずまく伝説のクッキー。銀河一のお店にだけ焼ける。'},
+];
+// ================= DATA =================
+const NC = COOKIES.length;
+const TAGS = ['素朴','チョコ','フルーツ','東洋','華やか','ナッツ','スパイス'];
+const TAG_COL = {'素朴':'#c98a3e','チョコ':'#6e3a1e','フルーツ':'#d8434f','東洋':'#4f9a3a','華やか':'#d26c8c','ナッツ':'#9a6a2a','スパイス':'#c4581e'};
+
+// 章：ライバルの売上（この周の累計売上で追い抜く）
+const CHAPTERS = [
+ {goal:'町一番', area:'商店街', star:2, bg:0,
+  rivals:[['パン屋まるやま',4.5e2],['喫茶ぽぷら',5.2e3],['駅前ベーカリー',5.9e4],['洋菓子ミルフィーユ',6.7e5],['老舗 亀屋',7.6e6]],
+  intro:['小さなクッキー屋さん、開店！','商店街のすみっこに、小さなお店をひらいた。まずはクッキーを<b>焼いて</b>、<b>売る</b>ところから。<br><br>商店街のライバル店を追い抜いて、<b>町一番</b>のクッキー屋さんをめざそう！']},
+ {goal:'日本一', area:'日本', star:3, bg:1,
+  rivals:[['札幌ミルク工房',2.3e7],['横浜ベイ洋菓子店',6.9e7],['名古屋あんこ堂',2.1e8],['神戸ハイカラ堂',6.2e8],['銀座ショコラティエ',1.9e9]],
+  intro:['町一番になった！','商店街のお客さんの行列は、駅の向こうまでのびている。うわさは日本じゅうに広がって、東京からも注文が来た。<br><br>次の目標は<b>日本一</b>。新しいレシピで、全国のお客さんをとりこにしよう！']},
+ {goal:'世界一', area:'世界', star:5, bg:2,
+  rivals:[['パリ メゾン・ド・ビスキュイ',5.8e10],['NY ビッグアップル・クッキーズ',1.8e12],['ウィーン 王宮菓子店',5.5e13],['シドニー サザンクロス',1.7e15],['世界チャンピオン ゴールデン・オーブン',5.2e16]],
+  intro:['日本一になった！','「あなたのクッキーを、世界に届けませんか？」空港には、世界中からの注文書が山積み。<br><br>世界の国々のクッキーを覚えて、<b>世界一</b>のクッキー屋さんへ。新しい<b>🌍世界進出ツリー</b>がひらいた！']},
+ {goal:'太陽系一', area:'太陽系', star:7, bg:3,
+  rivals:[['月面ベーカリー かぐや',1.5e17],['火星の赤い窯',4.4e17],['木星ガスオーブン',1.3e18],['土星リング製菓',3.7e18],['太陽系連合 公式菓子店',1.1e19]],
+  intro:['世界一になった！','ロケットの打ち上げ台に、クッキーの箱が積みこまれていく。宇宙ステーションから「こっちにも売ってほしい」と通信が入った。<br><br>月へ、火星へ、そのもっと先へ。<b>太陽系一</b>をめざそう！<b>🌌宇宙ツリー</b>もひらいた！']},
+ {goal:'銀河一', area:'銀河', star:9, bg:4,
+  rivals:[['アンドロメダ星雲堂',2.1e20],['オリオン星屑ベーカリー',4.2e21],['プレアデス七つ星菓子店',8.1e22],['ベガ天の川クッキー',1.6e24],['銀河皇帝御用達 ギャラクシー・ロイヤル',3.1e25]],
+  intro:['太陽系一になった！','ワープゲートの向こうには、まだ見ぬ星々と、クッキーを知らない宇宙人たち。<br><br>銀河じゅうのライバルを追い抜いて、ついに<b>銀河一</b>のクッキー屋さんへ！']},
+];
+// 売り場（地域）。好みのタグに合うクッキーは高く売れる
+const REGIONS = [
+ {name:'商店街', ch:0, mult:1, prefs:['素朴','チョコ'], cost:0},
+ {name:'駅前', ch:0, mult:1.2, prefs:['チョコ','フルーツ'], cost:1.5e3},
+ {name:'住宅街', ch:0, mult:1.4, prefs:['素朴','東洋'], cost:1.5e4},
+ {name:'東京', ch:1, mult:2.5, prefs:['華やか','チョコ'], cost:0},
+ {name:'大阪', ch:1, mult:3, prefs:['フルーツ','ナッツ'], cost:2e7},
+ {name:'京都', ch:1, mult:3.5, prefs:['東洋','素朴'], cost:2.5e8},
+ {name:'パリ', ch:2, mult:6, prefs:['華やか','ナッツ'], cost:0},
+ {name:'ニューヨーク', ch:2, mult:7, prefs:['チョコ','素朴'], cost:6e11},
+ {name:'上海', ch:2, mult:8, prefs:['東洋','華やか'], cost:1e13},
+ {name:'イスタンブール', ch:2, mult:9, prefs:['スパイス','フルーツ'], cost:1.5e14},
+ {name:'月面都市', ch:3, mult:15, prefs:['素朴','ナッツ'], cost:0},
+ {name:'火星コロニー', ch:3, mult:18, prefs:['スパイス','チョコ'], cost:5e18},
+ {name:'土星ステーション', ch:3, mult:21, prefs:['華やか','フルーツ'], cost:1.5e20},
+ {name:'アンドロメダ', ch:4, mult:35, prefs:['華やか','チョコ'], cost:0},
+ {name:'オリオン星雲', ch:4, mult:42, prefs:['フルーツ','スパイス'], cost:2e25},
+ {name:'銀河の中心', ch:4, mult:50, prefs:['東洋','素朴'], cost:8e26},
+];
+// 設備：焼く（枚/秒）と売る（枚/秒）
+const BAKE_FAC = [
+ {name:'見習い職人', ch:0, rate:0.3, cost:12, ic:'🧑‍🍳', d:'こねて、型を抜いて、ていねいに'},
+ {name:'家庭用オーブン', ch:0, rate:2.4, cost:180, ic:'♨', d:'一度に天板1枚ぶん'},
+ {name:'パン工房', ch:1, rate:22, cost:9e3, ic:'🏠', d:'職人さんたちの朝は早い'},
+ {name:'クッキー工場', ch:1, rate:260, cost:5e5, ic:'🏭', d:'ベルトコンベアで、どんどん'},
+ {name:'世界の窯', ch:2, rate:4e3, cost:8e8, ic:'🏺', d:'石窯、タンドール、ダッチオーブン'},
+ {name:'製菓プラント', ch:2, rate:6e4, cost:1.2e11, ic:'🏗', d:'東京ドーム3つぶんの大工場'},
+ {name:'無重力オーブン', ch:3, rate:1.2e6, cost:4e15, ic:'🛸', d:'ふわっと浮いて、まんべんなく焼ける'},
+ {name:'恒星炉', ch:4, rate:3e7, cost:8e21, ic:'☀', d:'星の熱で、一瞬で焼き上がる'},
+];
+const SELL_FAC = [
+ {name:'売り子', ch:0, rate:0.4, cost:15, ic:'🙋', d:'「いらっしゃいませ！」'},
+ {name:'ワゴン販売', ch:0, rate:3, cost:220, ic:'🛒', d:'公園や駅前まで売りに行く'},
+ {name:'2号店', ch:1, rate:28, cost:1.1e4, ic:'🏪', d:'となり町にもお店を'},
+ {name:'通信販売', ch:1, rate:320, cost:6e5, ic:'📦', d:'全国どこでも、翌日とどく'},
+ {name:'輸出船', ch:2, rate:5e3, cost:1e9, ic:'🚢', d:'コンテナいっぱいのクッキー'},
+ {name:'空港直送', ch:2, rate:7.5e4, cost:1.5e11, ic:'✈', d:'焼きたてを、その日のうちに海の向こうへ'},
+ {name:'星間配送', ch:3, rate:1.5e6, cost:5e15, ic:'🚀', d:'ロケットで月にも火星にも'},
+ {name:'ワープゲート', ch:4, rate:3.8e7, cost:1e22, ic:'🌀', d:'銀河のはしまで、一瞬で'},
+];
+const FAC_GROW = 1.15;
+const FAC_MS = [10,25,50,100,150,200,300];
+
+// 値段の基準：章の目標（最後のライバル）を軸に、章の中のどのあたりで買うものかで決める
+const TUNE = {lvBase:3, lvGrow:7, recipe:1.2, region:2, fac:0.6, early:1, start:40};
+// 値段の基準：章 c の位置 p（0＝章のはじめ、1＝章のおわり）での「累計売上」のめやす
+const SPAN = [40, 8e6, 3e9, 7e16, 2e19, 1.5e26];   // 章の境目の累計売上のめやす（値段の基準。ライバルとは別）
+const chSpan = c => [SPAN[c], SPAN[c+1]];
+const atPos = (c,p) => { const [a,b]=chSpan(c); return a*Math.pow(b/a,p); };
+function applyTune(){
+  COOKIES.forEach((ck,i)=>{ if (i===0){ ck.cost=0; return; } const same=COOKIES.filter(x=>x.ch===ck.ch); const j=same.indexOf(ck), k=same.length; const off=ck.ch===0?1:0;
+    ck.cost = atPos(ck.ch, (j-off+0.3)/(k-off)*0.8) * TUNE.recipe; });
+  REGIONS.forEach(r=>{ if (r.free===undefined) r.free=(r.cost===0); if (r.free){ r.cost=0; return; } const same=REGIONS.filter(x=>x.ch===r.ch); const j=same.indexOf(r);
+    r.cost = atPos(r.ch, j/same.length*0.8) * TUNE.region; });
+  [BAKE_FAC,SELL_FAC].forEach(list=>list.forEach((f,i)=>{ if (f.ch===0){ f.cost=[12,150][i]*(list===SELL_FAC?1.25:1)*TUNE.early; return; }
+    const same=list.filter(x=>x.ch===f.ch); const j=same.indexOf(f);
+    f.cost = atPos(f.ch, j*0.4) * TUNE.fac * (list===SELL_FAC?1.1:1); }));
+}
+applyTune();
+
+// ================= SKILL TREES =================
+// 各ツリー：3本の枝（焼く・売る・研究）。枝＝1本道3つ → 分かれ道A/B（2つずつ）＋転向
+const TREES = [
+ {key:'town', name:'町のお店', ic:'🏠', ch:0, cost:[1,1,2,2,3,4], branches:[
+  {name:'焼く', chain:[
+    ['手ごね上手','👐','1タップで焼ける量 +1枚、さらに ×2',{tapAdd:1,tapMult:2}],
+    ['見習いの心得','📖','設備の焼く量 ×1.5',{bakeMult:1.5}],
+    ['焼き時間の短縮','⏱','焼く量ぜんぶ ×1.5（タップも）',{allBake:1.5}]],
+   A:{name:'職人魂', nodes:[
+    ['職人魂','🔥','タップ ×3。1タップに「設備の毎秒の焼く量」の25%を上乗せ。設備の焼く量 ×1.2',{tapMult:3,tapAuto:0.25,bakeMult:1.2}],
+    ['神の手','✋','タップ ×3。上乗せ +30%（合計55%）',{tapMult:3,tapAuto:0.3}]]},
+   B:{name:'機械化', nodes:[
+    ['機械化','⚙','設備の焼く量 ×1.8',{bakeMult:1.8}],
+    ['オートメーション','🤖','設備の焼く量 ×2.2',{bakeMult:2.2}]]}},
+  {name:'売る', chain:[
+    ['呼び込み','📣','売る速さ ×1.5。「売る」ボタンで売れる量 ×3',{sellMult:1.5,sellTap:3}],
+    ['看板','🪧','売る速さ ×1.5',{sellMult:1.5}],
+    ['常連さん','😊','値段 ×1.3',{priceMult:1.3}]],
+   A:{name:'高級路線', nodes:[
+    ['高級路線','💎','値段 ×1.8',{priceMult:1.8}],
+    ['予約制','🎩','値段 ×1.8',{priceMult:1.8}]]},
+   B:{name:'薄利多売', nodes:[
+    ['薄利多売','🛍','売る速さ ×4',{sellMult:4}],
+    ['行列のできる店','🏃','売る速さ ×3.5。「売る」ボタンで売れる量 ×5',{sellMult:3.5,sellTap:5}]]}},
+  {name:'研究', chain:[
+    ['レシピノート','📒','ラインの枠 +1（同時に焼けるクッキーの種類）',{lines:1}],
+    ['試食コーナー','🍪','お客さんが飽きにくくなる（飽きる速さ ×0.6）',{fatigue:0.6}],
+    ['大きな棚','🗄','棚の大きさ ×3、ラインの枠 +1',{shelfMult:3,lines:1}]],
+   A:{name:'こだわりの1品', nodes:[
+    ['こだわりの1品','⭐','「看板クッキー」を1つ選べる。看板クッキーは値段 ×3（ラインの画面で選ぶ）',{kanban:3}],
+    ['名物','🏅','看板クッキーの値段 さらに ×2。看板クッキーは飽きられない',{kanban:2,kanbanFresh:1}]]},
+   B:{name:'品ぞろえ', nodes:[
+    ['品ぞろえ','🧺','ラインのクッキー1種類につき、値段 +5%',{variety:0.05}],
+    ['よりどりみどり','🎪','ラインの枠 +1。1種類につき さらに +5%',{lines:1,variety:0.05}]]}},
+ ]},
+ {key:'world', name:'世界進出', ic:'🌍', ch:2, cost:[2,2,3,3,4,6], branches:[
+  {name:'焼く', chain:[
+    ['各国の窯','🏺','設備の焼く量 ×2',{bakeMult:2}],
+    ['工場ライン','🏭','設備の焼く量 ×2',{bakeMult:2}],
+    ['24時間操業','🌙','焼く量ぜんぶ ×2',{allBake:2}]],
+   A:{name:'大工場', nodes:[
+    ['大工場','🏗','設備の焼く量 ×3.5',{bakeMult:3.5}],
+    ['メガファクトリー','🌐','設備の焼く量 ×3.5',{bakeMult:3.5}]]},
+   B:{name:'各国に工房', nodes:[
+    ['各国に工房','🗺','いま売っている売り場1つにつき、焼く量 ×1.3（かけ算）',{perRegionBake:1.3}],
+    ['地元の職人','👩‍🍳','いま売っている売り場1つにつき、焼く量 さらに ×1.3（かけ算）',{perRegionBake:1.3}]]}},
+  {name:'売る', chain:[
+    ['輸出ルート','⚓','同時に売れる売り場 +1（売り場が1つ増えるごとに売る速さ +50%）',{regions:1}],
+    ['市場調査','🔍','次のブームが前もってわかる。ブームの値段 ×1.5',{forecast:1,boomMult:1.5}],
+    ['現地スタッフ','🧑‍💼','売る速さ ×2',{sellMult:2}]],
+   A:{name:'空輸', nodes:[
+    ['空輸','✈','売る速さ ×2.5',{sellMult:2.5}],
+    ['直行便','🛫','売る速さ ×2.5',{sellMult:2.5}]]},
+   B:{name:'船便', nodes:[
+    ['まとめ売り','📦','売る速さ ×2、棚 ×5',{sellMult:2,shelfMult:5}],
+    ['コンテナ船','🛳','同時に売れる売り場 +1、売る速さ ×2.5',{regions:1,sellMult:2.5}]]}},
+  {name:'研究', chain:[
+    ['世界のレシピ集め','📚','レシピの値段 1/2',{recipeCost:0.5}],
+    ['和洋折衷','🍱','売り場の好みに合うクッキーの倍率 ×1.5 → ×2.1',{prefAdd:0.6}],
+    ['研究所','🔬','ラインの枠 +1',{lines:1}]],
+   A:{name:'伝統派', nodes:[
+    ['伝統派','🏯','第1・2章のクッキーの値段 ×3',{oldMult:3}],
+    ['老舗の味','📜','値段 ×1.3',{priceMult:1.3}]]},
+   B:{name:'創作派', nodes:[
+    ['創作派','🎨','ブームの値段 ×2.5',{boomMult:2.5}],
+    ['新作ラッシュ','💡','どの売り場でも、ブームが2つになる',{boom2:1}]]}},
+ ]},
+ {key:'space', name:'宇宙', ic:'🌌', ch:3, cost:[3,3,4,4,6,8], branches:[
+  {name:'焼く', chain:[
+    ['無重力オーブン','🛸','設備の焼く量 ×2',{bakeMult:2}],
+    ['星屑生地','✨','焼く量ぜんぶ ×2',{allBake:2}],
+    ['時間結晶','⌛','ゲームを閉じている間も、50%の速さで進む（最大12時間）',{offline:0.5}]],
+   A:{name:'恒星炉', nodes:[
+    ['恒星の熱','☀','設備の焼く量 ×3',{bakeMult:3}],
+    ['ダイソン球','🌟','設備の焼く量 ×4',{bakeMult:4}]]},
+   B:{name:'量子オーブン', nodes:[
+    ['量子オーブン','⚛','タップ ×10。上乗せ +30%',{tapMult:10,tapAuto:0.3}],
+    ['量子もつれ','🌀','タップ ×10。上乗せ +50%',{tapMult:10,tapAuto:0.5}]]}},
+  {name:'売る', chain:[
+    ['星間配送','🚀','同時に売れる売り場 +1（売り場が1つ増えるごとに売る速さ +50%）',{regions:1}],
+    ['異星人の味覚研究','👽','売り場の好みに合うクッキーの倍率 さらに +1.0',{prefAdd:1}],
+    ['ワープ便','🌌','売る速さ ×3',{sellMult:3}]],
+   A:{name:'銀河チェーン', nodes:[
+    ['銀河チェーン','🏪','同時に売れる売り場 +2（売り場が1つ増えるごとに売る速さ +50%）。売る速さ ×1.5',{regions:2,sellMult:1.5}],
+    ['チェーン効果','🔗','いま売っている売り場1つにつき、値段 +70%',{perRegionPrice:0.7}]]},
+   B:{name:'幻の屋台', nodes:[
+    ['幻の屋台','🏮','値段 ×3。ただし売る速さ ×0.7',{priceMult:3,sellMult:0.7}],
+    ['伝説の屋台','🌠','値段 ×3',{priceMult:3}]]}},
+  {name:'研究', chain:[
+    ['ブラックホール圧縮','🕳','棚の大きさ ×100',{shelfMult:100}],
+    ['星の図鑑','🔭','ラインの枠 +2',{lines:2}],
+    ['宇宙の評判','📡','もらえる評判⭐ ×1.5',{starMult:1.5}]],
+   A:{name:'宇宙の真理', nodes:[
+    ['宇宙の真理','🧠','焼く量ぜんぶ ×2、売る速さ ×2',{allBake:2,sellMult:2}],
+    ['万物の理','♾','焼く量ぜんぶ ×3、売る速さ ×3',{allBake:3,sellMult:3}]]},
+   B:{name:'母の味', nodes:[
+    ['母の味','🏡','チョコチップの値段が、覚えたレシピ1つにつき ×1.3（かけ算）',{momChip:1}],
+    ['原点回帰','🍪','チョコチップは飽きられない。チョコチップの値段 さらに ×2',{momChip2:1}]]}},
+ ]},
+];
+// ノードを平らなリストに
+const NODES = {};
+TREES.forEach((t,ti)=>t.branches.forEach((b,bi)=>{
+  const mkN=(arr,i,kind,side,costIdx)=>{ const [n,ic,d,fx]=arr; const id=`${t.key}_${bi}_${kind}${i}`; NODES[id]={id,tree:ti,branch:bi,kind,side,idx:i,name:n,ic,d,fx,cost:t.cost[costIdx]}; return id; };
+  b.ids={chain:b.chain.map((x,i)=>mkN(x,i,'c',null,i)), A:b.A.nodes.map((x,i)=>mkN(x,i,'A','A',3+i)), B:b.B.nodes.map((x,i)=>mkN(x,i,'B','B',3+i))};
+  const tid=`${t.key}_${bi}_T`; NODES[tid]={id:tid,tree:ti,branch:bi,kind:'T',name:'転向',ic:'↔',d:'選ばなかったほうの道にも進めるようになる（取ったスキルはそのまま）',fx:{},cost:t.cost[5]};
+  b.ids.T=tid;
+}));
+
+// 伝説ツリー（転生しても消えない）
+const LEGEND = [
+ {id:'L_cash', name:'開店資金', ic:'💰', d:'見習い職人と売り子が5人ずついる状態で始まる', cost:[2]},
+ {id:'L_fame', name:'名声', ic:'📣', d:'評判⭐を3つ持った状態で始まる', cost:[3]},
+ {id:'L_hands', name:'手が覚えている', ic:'🙌', d:'町のお店ツリーの1段目（3つ）を最初から取っている', cost:[4]},
+ {id:'L_book', name:'レシピの記憶', ic:'📕', d:'レシピの値段 1/2', cost:[3]},
+ {id:'L_flex', name:'柔軟な発想', ic:'🔄', d:'転向に必要な評判が半分になる', cost:[4]},
+ {id:'L_rival', name:'ライバル研究', ic:'🕵', d:'ライバル店の売上 ×0.8', cost:[5]},
+ {id:'L_line', name:'看板の記憶', ic:'🪧', d:'ラインの枠 +1、同時に売れる売り場 +1', cost:[5]},
+ {id:'L_time', name:'星の記憶', ic:'⌛', d:'時間結晶（閉じている間も50%で進む）が最初から使える', cost:[4]},
+ {id:'L_secret', name:'秘伝の味', ic:'👑', d:'焼く量と売る速さ ×1.2（何度でも取れる）', cost:[3,4,5,6,7,8,9,10,12,14,16,18,20], rep:1},
+];
+
+// ================= NUMBER FORMAT =================
+const UNITS = ['','万','億','兆','京','垓','秭','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];
+function fmt(n){
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-'+fmt(-n);
+  if (n < 10) return (Math.floor(n*10)/10).toString();
+  if (n < 1e4) return Math.floor(n).toLocaleString('ja-JP');
+  let u = Math.min(UNITS.length-1, Math.floor(Math.log10(n)/4));
+  let v = n / Math.pow(10, u*4);
+  if (v >= 9999.5 && u < UNITS.length-1){ u++; v/=1e4; }
+  const s = v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v).toString();
+  return s + UNITS[u];
+}
+const fmtT = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+'時間':'')+(h||m?m+'分':'')+(h?'':x+'秒'); };
+
+// ================= STATE =================
+const SAVE_KEY = 'gingaCookie_v1';
+function newRun(meta){
+  return {
+    coins:0, earned:0, stars:0, starsEarned:0, ch:0, rival:0, nextMs:1e3,
+    stock:new Array(NC).fill(0), lv:new Array(NC).fill(0), owned:COOKIES.map((c,i)=>i===0), line:[0], kanban:-1,
+    bake:new Array(BAKE_FAC.length).fill(0), sell:new Array(SELL_FAC.length).fill(0),
+    open:REGIONS.map((r,i)=>i===0), active:[0],
+    demand:REGIONS.map(()=>new Array(NC).fill(1)),
+    boom:REGIONS.map(()=>({ids:[0],next:[0],t:0})),
+    skills:{}, time:0, chTime:[], cleared:false, taps:0,
+  };
+}
+function newState(){
+  const S = newRun();
+  S.v=1; S.legend={}; S.legendPts=0; S.runs=0; S.best=0; S.muted=false; S.started=false; S.lastSeen=Date.now(); S.hint=0;
+  return S;
+}
+let S = newState();
+function applyRunStart(){
+  // 伝説ツリーの初期ボーナス
+  if (S.legend.L_fame){ S.stars+=3; }
+  if (S.legend.L_cash){ S.bake[0]=Math.max(S.bake[0],5); S.sell[0]=Math.max(S.sell[0],5); }
+  if (S.legend.L_hands){ for (const b of TREES[0].branches) S.skills[b.ids.chain[0]]=1; }
+  recalc();
+}
+
+// ================= DERIVED =================
+let D = {};
+function fxSum(){
+  const F = {tapAdd:0,tapMult:1,tapAuto:0,bakeMult:1,allBake:1,sellMult:1,sellTap:1,priceMult:1,shelfMult:1,lines:0,regions:0,fatigue:1,
+    kanban:1,kanbanFresh:0,variety:0,perRegionBake:1,perRegionPrice:0,forecast:0,boomMult:1,boom2:0,recipeCost:1,prefAdd:0,oldMult:1,offline:0,starMult:1,momChip:0,momChip2:0};
+  const add=fx=>{ for(const k in fx){ const v=fx[k];
+    if (['tapAdd','tapAuto','lines','regions','variety','perRegionPrice','prefAdd','forecast','boom2','offline','kanbanFresh','momChip','momChip2'].includes(k)) F[k]+=v;
+    else F[k]*=v; } };
+  for (const id in S.skills) if (S.skills[id] && NODES[id]) add(NODES[id].fx);
+  const L=S.legend;
+  if (L.L_book) F.recipeCost*=0.5;
+  if (L.L_line){ F.lines+=1; F.regions+=1; }
+  if (L.L_time) F.offline=Math.max(F.offline,0.5);
+  if (L.L_secret){ const m=Math.pow(1.2,L.L_secret); F.allBake*=m; F.sellMult*=m; }
+  F.offline=Math.min(F.offline,0.5);
+  return F;
+}
+const msMult = n => { let m=1; for (const t of FAC_MS) if (n>=t) m*=2; return m; };
+function recalc(){
+  const F = fxSum();
+  // ラインと売り場の枠を超えていたら切りつめる
+  if (S.line.length>2+F.lines) S.line.length=2+F.lines;
+  if (S.active.length>1+F.regions) S.active.length=1+F.regions;
+  const nAct = S.active.length;
+  let auto=0; BAKE_FAC.forEach((f,i)=>{ auto += S.bake[i]*f.rate*msMult(S.bake[i]); });
+  auto *= F.bakeMult*F.allBake*Math.pow(F.perRegionBake,nAct);
+  let sell=1; SELL_FAC.forEach((f,i)=>{ sell += S.sell[i]*f.rate*msMult(S.sell[i]); });
+  sell *= F.sellMult*(1+0.5*(nAct-1));   // 売り場が1つ増えるごとに売る速さ +50%
+  const tap = (1+F.tapAdd)*F.tapMult*F.allBake + auto*F.tapAuto;
+  const lines = 2 + F.lines;
+  const regions = 1 + F.regions;
+  const shelf = Math.max(60, (auto+sell)*40) * F.shelfMult;
+  D = {F, auto, sell, tap, tapSell:(3+sell*0.4)*F.sellTap, lines, regions, shelf,
+       prefMult:1.5+F.prefAdd, boomMult:3*F.boomMult, priceAll:F.priceMult*(1+F.perRegionPrice*nAct)};
+}
+function ownedCount(){ return S.owned.filter(Boolean).length; }
+// クッキー t を売り場 r で売るときの1枚の値段
+function typeMult(t){
+  const F=D.F; let m=1;
+  if (t===S.kanban && F.kanban>1) m*=F.kanban;
+  if (COOKIES[t].ch<=1) m*=F.oldMult;
+  if (t===0 && F.momChip) m*=Math.pow(1.3,ownedCount());
+  if (t===0 && F.momChip2) m*=2;
+  return m;
+}
+function isBoom(r,t){ const b=S.boom[r]; return b.ids[0]===t || (D.F.boom2 && b.ids[1]===t); }
+function isPref(r,t){ return COOKIES[t].tags.some(g=>REGIONS[r].prefs.includes(g)); }
+function priceAt(t,r,ignoreDemand){
+  const c=COOKIES[t], R=REGIONS[r];
+  let p = c.v * Math.pow(LV_MULT,S.lv[t]) * R.mult * D.priceAll * typeMult(t);
+  if (isPref(r,t)) p*=D.prefMult;
+  if (isBoom(r,t)) p*=D.boomMult;
+  if (D.F.variety) p*=1+D.F.variety*S.line.length;
+  if (!ignoreDemand) p*=0.5+0.5*S.demand[r][t];
+  return p;
+}
+function fresh(t){ return (t===S.kanban && D.F.kanbanFresh) || (t===0 && D.F.momChip2); }
+const LV_MULT = 1.5, LV_MAX = 10;
+function levelCost(t){ const L=S.lv[t]; if (L>=LV_MAX) return Infinity; return Math.max(COOKIES[t].cost, 30)*TUNE.lvBase*Math.pow(TUNE.lvGrow,L)*D.F.recipeCost; }
+function levelUp(t){ if (!S.owned[t]) return false; const c=levelCost(t); if (S.coins<c) return false; S.coins-=c; S.lv[t]++; return true; }
+function recipeCost(t){ return COOKIES[t].cost*D.F.recipeCost; }
+function facCost(list,i,n){ return list[i].cost*Math.pow(FAC_GROW,n); }
+function facCostN(list,i,n,k){ let s=0; for(let j=0;j<k;j++) s+=facCost(list,i,n+j); return s; }
+function rivalScore(ch,i){ return CHAPTERS[ch].rivals[i][1]*(S.legend.L_rival?0.8:1); }
+function regionCost(r){ return REGIONS[r].cost; }
+
+// ================= SIMULATION STEP =================
+const FATIGUE = 0.03, RECOVER = 0.03, BOOM_T = 120;
+let lastSale = {coins:0, n:0}, fullShelf=false;
+function stockTotal(){ let s=0; for (let i=0;i<NC;i++) s+=S.stock[i]; return s; }
+function addBaked(n){
+  if (!S.line.length || n<=0) return 0;
+  const room = Math.max(0, D.shelf - stockTotal());
+  const add = Math.min(n, room); fullShelf = add < n*0.999;
+  const per = add / S.line.length; for (const t of S.line) S.stock[t]+=per;
+  return add;
+}
+// n枚を売る（在庫の割合で種類を分け、売り場に均等に配る）
+function sellN(n, dt){
+  const tot = stockTotal(); if (tot<=0 || !S.active.length) return 0;
+  n = Math.min(n, tot);
+  let coins=0, wsum=0; for (const r of S.active) wsum+=REGIONS[r].mult;
+  const shares = S.stock.map(s=>s/tot);
+  for (const r of S.active){
+    const dem=S.demand[r], w=REGIONS[r].mult/wsum;   // 大きな市場ほどたくさん売れる
+    for (let t=0;t<NC;t++){ const sh=shares[t]; if (sh<=0) continue;
+      const q = n*sh*w; coins += q*priceAt(t,r);
+      if (dt>0 && !fresh(t)) dem[t] = Math.max(0, dem[t] - FATIGUE*D.F.fatigue*sh*dt);
+    }
+  }
+  for (let t=0;t<NC;t++) S.stock[t] = Math.max(0, S.stock[t]-n*shares[t]);
+  earn(coins);
+  lastSale.coins += coins; lastSale.n += n;
+  return coins;
+}
+function earn(c){ S.coins+=c; S.earned+=c; }
+function pickBoom(r, exclude){
+  const pool=[]; for (let t=0;t<NC;t++) if (S.owned[t] && t!==exclude) pool.push(t);
+  if (!pool.length) return 0;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function rollBoom(r){
+  const b=S.boom[r];
+  b.ids = b.next && b.next.length ? b.next.slice() : [pickBoom(r)];
+  const n1=pickBoom(r); b.next=[n1, pickBoom(r,n1)];
+  if (b.ids.length<2) b.ids.push(pickBoom(r,b.ids[0]));
+  b.t = BOOM_T;
+}
+function step(dt){
+  S.time += dt;
+  // 焼く
+  addBaked(D.auto*dt);
+  // 売る
+  sellN(D.sell*dt, dt);
+  // 飽きの回復とブーム
+  for (let r=0;r<REGIONS.length;r++){ if (!S.open[r]) continue;
+    const dem=S.demand[r]; for (let t=0;t<NC;t++) if (dem[t]<1) dem[t]=Math.min(1, dem[t]+RECOVER*(1-dem[t]*0.7)*dt);
+    const b=S.boom[r]; b.t-=dt; if (b.t<=0) rollBoom(r);
+  }
+  checkProgress();
+}
+// 評判とライバル
+const events = [];
+function gainStars(n, why){ const g=n*D.F.starMult; S.stars+=g; S.starsEarned+=g; events.push({type:'star', n:g, why}); }
+function checkProgress(){
+  while (S.earned >= S.nextMs){ gainStars(1, '累計売上 '+fmt(S.nextMs)+'🪙'); S.nextMs*=10; }
+  if (S.cleared) return;
+  const C = CHAPTERS[S.ch];
+  while (S.rival < 5 && S.earned >= rivalScore(S.ch,S.rival)){
+    const name=C.rivals[S.rival][0]; S.rival++;
+    gainStars(C.star, name+'を追い抜いた');
+    events.push({type:'rival', name, rank:6-S.rival, star:C.star*D.F.starMult});
+  }
+  if (S.rival>=5){
+    S.chTime.push(S.time);
+    if (S.ch < CHAPTERS.length-1){ S.ch++; S.rival=0; enterChapter(); events.push({type:'chapter', ch:S.ch}); }
+    else { S.cleared=true; events.push({type:'clear'}); }
+  }
+}
+function enterChapter(){
+  // 新しい章の最初の売り場を無料で開き、売り場の枠があいていれば加える／なければ一番安い売り場と入れかえる
+  const r0 = REGIONS.findIndex(r=>r.ch===S.ch);
+  S.open[r0]=true; for (let t=0;t<NC;t++) S.demand[r0][t]=1; rollBoom(r0);
+  if (!S.active.includes(r0)){
+    if (S.active.length < D.regions) S.active.push(r0);
+    else { let lo=0; S.active.forEach((r,i)=>{ if (REGIONS[r].mult<REGIONS[S.active[lo]].mult) lo=i; }); S.active[lo]=r0; }
+  }
+  recalc();
+}
+// スキル
+function treeOpen(ti){ return S.ch >= TREES[ti].ch; }
+function nodeState(id){
+  const n=NODES[id]; if (S.skills[id]) return 'taken';
+  if (!treeOpen(n.tree)) return 'locked';
+  const b=TREES[n.tree].branches[n.branch], ids=b.ids, has=x=>!!S.skills[x];
+  if (n.kind==='c') return (n.idx===0 || has(ids.chain[n.idx-1])) ? 'open' : 'locked';
+  const chainDone = has(ids.chain[2]);
+  if (n.kind==='T'){ if (has(ids.A[0])&&has(ids.B[0])) return 'done'; return (has(ids.A[0])||has(ids.B[0])) ? 'open' : 'locked'; }
+  const mine=ids[n.side], other=ids[n.side==='A'?'B':'A'];
+  if (n.idx===0){ if (!chainDone) return 'locked'; if (has(other[0]) && !has(ids.T)) return 'closed'; return 'open'; }
+  return has(mine[0]) ? 'open' : (has(other[0]) && !has(ids.T) ? 'closed' : 'locked');
+}
+function nodeCost(id){ const n=NODES[id]; if (n.kind==='T' && S.legend.L_flex) return Math.ceil(n.cost/2); return n.cost; }
+function takeNode(id){
+  if (nodeState(id)!=='open') return false; const c=nodeCost(id); if (S.stars+1e-9<c) return false;
+  S.stars-=c; S.skills[id]=1; recalc(); return true;
+}
+// 購入
+function buyFac(kind,i,k){
+  const list = kind==='bake'?BAKE_FAC:SELL_FAC, arr = kind==='bake'?S.bake:S.sell;
+  if (list[i].ch > S.ch) return false;
+  const c = facCostN(list,i,arr[i],k); if (S.coins<c) return false;
+  S.coins-=c; arr[i]+=k; recalc(); return true;
+}
+function buyRecipe(t){
+  if (S.owned[t] || COOKIES[t].ch>S.ch) return false; const c=recipeCost(t); if (S.coins<c) return false;
+  S.coins-=c; S.owned[t]=true; if (S.line.length<D.lines) S.line.push(t); recalc(); return true;
+}
+function toggleLine(t){
+  if (!S.owned[t]) return;
+  const i=S.line.indexOf(t);
+  if (i>=0){ if (S.line.length>1) S.line.splice(i,1); }
+  else if (S.line.length<D.lines) S.line.push(t);
+  else { S.line.shift(); S.line.push(t); }
+  recalc();
+}
+function openRegion(r){
+  if (S.open[r] || REGIONS[r].ch>S.ch) return false; const c=regionCost(r); if (S.coins<c) return false;
+  S.coins-=c; S.open[r]=true; rollBoom(r); for (let t=0;t<NC;t++) S.demand[r][t]=1;
+  if (S.active.length<D.regions) S.active.push(r);
+  recalc(); return true;
+}
+function toggleRegion(r){
+  if (!S.open[r]) return;
+  const i=S.active.indexOf(r);
+  if (i>=0){ if (S.active.length>1) S.active.splice(i,1); }
+  else if (S.active.length<D.regions) S.active.push(r);
+  else { S.active.shift(); S.active.push(r); }
+  recalc();
+}
+function tapBake(){ S.taps++; return addBaked(D.tap); }
+function tapSell(){ return sellN(D.tapSell, 0); }
+// 転生
+function legendReward(){ return S.cleared ? 8 + Math.floor(S.starsEarned/20) : 0; }
+function legendCost(L){ const lv=S.legend[L.id]||0; if (!L.rep && lv) return Infinity; return L.cost[Math.min(lv,L.cost.length-1)]; }
+function buyLegend(id){ const L=LEGEND.find(x=>x.id===id); const c=legendCost(L); if (S.legendPts<c) return false; S.legendPts-=c; S.legend[id]=(S.legend[id]||0)+1; recalc(); return true; }
+function rebirth(){
+  if (!S.cleared) return;
+  S.legendPts += legendReward(); S.runs++; if (!S.best || S.time<S.best) S.best=S.time;
+  const keep = {v:1, legend:S.legend, legendPts:S.legendPts, runs:S.runs, best:S.best, muted:S.muted, started:true, lastSeen:Date.now(), hint:99};
+  S = Object.assign(newRun(), keep);
+  recalc(); applyRunStart();
+}
+// 保存
+function save(){ try{ S.lastSeen=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ const t=localStorage.getItem(SAVE_KEY); if(!t) return false; const o=JSON.parse(t); if(!o||o.v!==1) return false;
+    const base=newState(); S=Object.assign(base,o);
+    // 配列の長さをそろえる
+    const fix=(a,n,v)=>{ a=Array.isArray(a)?a:[]; while(a.length<n) a.push(typeof v==='function'?v():v); return a.slice(0,n); };
+    S.stock=fix(S.stock,NC,0); S.lv=fix(S.lv,NC,0); S.owned=fix(S.owned,NC,false); S.bake=fix(S.bake,BAKE_FAC.length,0); S.sell=fix(S.sell,SELL_FAC.length,0);
+    S.open=fix(S.open,REGIONS.length,false); S.demand=fix(S.demand,REGIONS.length,()=>new Array(NC).fill(1)).map(a=>fix(a,NC,1));
+    S.boom=fix(S.boom,REGIONS.length,()=>({ids:[0],next:[0],t:0}));
+    recalc(); return true;
+  }catch(e){ return false; }
+}
+// 閉じていた間の進行（時間結晶）
+function offlineProgress(sec){
+  if (!D.F.offline || sec<5) return null;
+  sec=Math.min(sec, 12*3600)*D.F.offline;
+  const c0=S.coins, e0=S.earned; let left=sec; const dt=Math.max(1, sec/4000);
+  while(left>0){ const d=Math.min(dt,left); step(d); left-=d; }
+  return {sec, coins:S.earned-e0};
+}
+
+// ================= IMAGES =================
+const IMG = {big:[], ic:[], shelf:[]};
+COOKIES.forEach((c,i)=>{ const seed=i*31+3;
+  IMG.big[i]=makeCookie(c,40,seed); IMG.shelf[i]=makeCookie(c,14,seed);
+  IMG.ic[i]=makeCookie(c,24,seed).toDataURL(); });
+const BIGURL = i => makeCookie(COOKIES[i],32,i*31+3).toDataURL();
+
+// ================= SCENE =================
+const W=160, H=100, FLOOR=66;
+const scene=document.getElementById('scene'), g=scene.getContext('2d');
+const BG=[];
+function drawBG(k){
+  const cv=mk(W,H), c=cv.getContext('2d'); const R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(x|0,y|0,w|0,h|0); };
+  const rr=rng(500+k);
+  const win=(x,y,w,h,frame)=>{ R(x-2,y-2,w+4,h+4,frame); };
+  if (k===0){ // 商店街
+    R(0,0,W,FLOOR,'#f0d8b0'); for(let x=0;x<W;x+=8) R(x,0,1,FLOOR,'#e4c898');
+    R(0,0,W,6,'#c94d4d'); for(let x=0;x<W;x+=12) R(x,0,6,6,'#fff4ec'); for(let x=0;x<W;x+=6) R(x,6,4,2,x%12<6?'#c94d4d':'#fff4ec');
+    win(6,14,56,32,'#8a5a34'); R(6,14,56,32,'#9ad8ff'); R(6,34,56,12,'#c8b090');
+    for(let i=0;i<4;i++){ const x=8+i*14; R(x,24,12,10,['#e08a5a','#7ac0a0','#e0c060','#c080c0'][i]); R(x,22,12,3,['#c04a2a','#3a8a6a','#c09020','#8a4a8a'][i]); R(x+3,28,6,6,'#5a3a2a'); }
+    R(14,17,8,2,'#fff'); R(12,18,12,2,'#fff'); R(33,14,1,32,'#8a5a34'); R(6,30,56,1,'#8a5a34');
+  } else if (k===1){ // 日本
+    R(0,0,W,FLOOR,'#efe4cc'); for(let x=0;x<W;x+=40) R(x,0,4,FLOOR,'#8a5a34'); R(0,10,W,3,'#8a5a34');
+    win(8,16,54,30,'#5a3a1a'); R(8,16,54,30,'#bfe6ff'); R(8,38,54,8,'#7ab060');
+    c.fillStyle='#6a7ab0'; c.beginPath(); c.moveTo(14,38); c.lineTo(35,20); c.lineTo(56,38); c.fill(); c.fillStyle='#ffffff'; c.beginPath(); c.moveTo(30,24.5); c.lineTo(35,20); c.lineTo(40,24.5); c.lineTo(37,26); c.lineTo(35,24); c.lineTo(33,26); c.fill();
+    R(44,20,6,6,'#ff7a5a'); R(35,16,1,30,'#5a3a1a');
+    for(let x=0;x<W;x+=10){ R(x,0,9,8,'#3a4a8a'); R(x+3,2,3,3,'#fff4ec'); }
+  } else if (k===2){ // 世界
+    R(0,0,W,FLOOR,'#2a4a6a'); for(let y=0;y<FLOOR;y+=6) R(0,y,W,1,'#244260');
+    win(6,12,60,36,'#c9a46e'); R(6,12,60,36,'#ffc890');
+    for(let y=12;y<48;y++){ const t=(y-12)/36; c.fillStyle=`rgb(${255},${Math.round(200-t*80)},${Math.round(144-t*60)})`; c.fillRect(6,y,60,1); }
+    R(14,30,4,18,'#5a3a4a'); c.fillStyle='#5a3a4a'; c.beginPath(); c.moveTo(10,48); c.lineTo(16,18); c.lineTo(22,48); c.fill(); R(13,38,6,1,'#ffc890');
+    R(30,34,10,14,'#5a3a4a'); R(34,26,2,8,'#5a3a4a'); R(44,30,6,18,'#5a3a4a'); c.fillStyle='#5a3a4a'; c.beginPath(); c.arc(56,42,7,Math.PI,0); c.fill(); R(49,42,14,6,'#5a3a4a'); R(55,32,2,4,'#5a3a4a');
+    R(6,46,60,2,'#3a2a3a'); R(36,12,1,36,'#c9a46e');
+    for (let i=0;i<5;i++){ R(76+i*16,4,10,7,['#e04848','#3a6ab8','#f0c020','#4f9a3a','#ffffff'][i]); R(76+i*16,11,1,4,'#c9a46e'); }
+  } else if (k===3){ // 太陽系
+    R(0,0,W,FLOOR,'#5f6874'); for(let x=0;x<W;x+=32) for(let y=0;y<FLOOR;y+=22){ R(x,y,32,1,'#4a525c'); R(x,y,1,22,'#4a525c'); R(x+3,y+3,1,1,'#a9b3bf'); R(x+28,y+3,1,1,'#a9b3bf'); }
+    c.fillStyle='#a9b3bf'; c.beginPath(); c.arc(36,30,22,0,7); c.fill(); c.fillStyle='#0b0b23'; c.beginPath(); c.arc(36,30,19,0,7); c.fill();
+    for(let i=0;i<30;i++){ const a=rr()*6.28, d=Math.sqrt(rr())*18; R(36+Math.cos(a)*d,30+Math.sin(a)*d,1,1,rr()<.3?'#ffe36a':'#ffffff'); }
+    c.fillStyle='#d07a3a'; c.beginPath(); c.arc(44,36,6,0,7); c.fill(); c.fillStyle='#e8a060'; c.beginPath(); c.arc(42,34,3,0,7); c.fill();
+    c.fillStyle='#c8c8d0'; c.beginPath(); c.arc(28,24,4,0,7); c.fill();
+    R(0,FLOOR-4,W,4,'#f0c020'); for(let x=0;x<W;x+=8) R(x,FLOOR-4,4,4,'#2a2a2a');
+  } else { // 銀河
+    R(0,0,W,FLOOR,'#1a0f30'); for(let y=0;y<FLOOR;y++) for(let x=0;x<W;x++){ const n=vnoise(x,y,16,91); if(n>0.62 && BAYER[y&3][x&3]/16<(n-0.62)*3){ c.fillStyle='#2e1a52'; c.fillRect(x,y,1,1);} }
+    c.fillStyle='#d4af37'; c.beginPath(); c.arc(36,30,22,0,7); c.fill(); c.fillStyle='#050514'; c.beginPath(); c.arc(36,30,19,0,7); c.fill();
+    for (let i=0;i<260;i++){ const t=i/260*4*Math.PI, r=2+t*1.25; for (const s of [0,Math.PI]){ const x=36+Math.cos(t+s)*r, y=30+Math.sin(t+s)*r*0.8; if (Math.hypot(x-36,y-30)<18) R(x,y,1,1, i<40?'#fff4c0':(i%3?'#b08ae0':'#ffffff')); } }
+    for(let i=0;i<40;i++) R(rr()*W,rr()*FLOOR,1,1,rr()<.2?'#ffe36a':'#ffffff');
+  }
+  // 床
+  const fl=[['#a8683a','#8e5530'],['#c8a070','#b08858'],['#6a5a7a','#5a4a6a'],['#3a3f46','#30353b'],['#2a2240','#221a36']][k];
+  R(0,FLOOR,W,H-FLOOR,fl[0]); R(0,FLOOR,W,1,'#00000055'); for(let y=FLOOR+6;y<H;y+=7) R(0,y,W,1,fl[1]); for(let x=(k*7)%20;x<W;x+=20) R(x,FLOOR,1,H-FLOOR,fl[1]);
+  // 棚
+  const sh=[['#8a5a34','#5a3315'],['#6a4a2a','#3a2414'],['#c9a46e','#8a6a3a'],['#a9b3bf','#5f6874'],['#9a7ad8','#4a2a7a']][k];
+  R(90,8,68,58,sh[1]); R(92,10,64,54,'#00000033');
+  for (let i=0;i<3;i++){ R(90,26+i*18,68,3,sh[0]); R(90,29+i*18,68,1,'#00000055'); }
+  // 台（大きなクッキーをのせる）
+  R(18,58,44,6,sh[0]); R(16,56,48,3,'#f6f2ea'); R(16,59,48,1,'#b8b0a0'); R(24,64,4,FLOOR+10-64,sh[1]); R(52,64,4,FLOOR+10-64,sh[1]);
+  return cv;
+}
+for (let k=0;k<5;k++) BG[k]=drawBG(k);
+// お客さん
+const GUEST=["...hhhh...","..hhhhhh..","..hssssh..","..sesses..","..ssssss..","...smms...","..cccccc..",".cccccccc.",".sccccccs.",".sccccccs.","..cccccc..","..pp..pp..","..pp..pp..","..bb..bb.."];
+const ALIEN=["....a.a...","...gggg...","..gggggg..","..geggeg..","..gggggg..","...gmmg...","..cccccc..",".cccccccc.",".gccccccg.",".gccccccg.","..cccccc..","..pp..pp..","..pp..pp..","..bb..bb.."];
+const GCOL=['#3a6ab8','#e05050','#4f9a3a','#d4a017','#8a4ab8','#e07aa8','#2a8a8a'];
+const HAIR=['#3a1f0e','#1a1a1a','#8a5a24','#e8c060','#5a3a2a'];
+let guests=[];
+function spawnGuest(){ if (guests.length>=6) return; const alien=S.ch>=3 && Math.random()<0.6;
+  guests.push({x:W+6, tx:96+Math.random()*50, y:FLOOR+3+Math.floor(Math.random()*12), c:GCOL[Math.floor(Math.random()*GCOL.length)], h:HAIR[Math.floor(Math.random()*HAIR.length)], st:0, t:0, alien, bag:false}); }
+function drawGuest(gs){ const pat=gs.alien?ALIEN:GUEST; const map={h:gs.h,s:'#ffd8b0',e:'#2a160a',m:'#d8434f',c:gs.c,p:'#2a2a3a',b:'#5a3a2a',g:'#7ad07a',a:'#ffe36a'};
+  const bob=(gs.st===0||gs.st===2)?(Math.floor(gs.t*8)%2):0;
+  pat.forEach((row,j)=>{ for (let i=0;i<row.length;i++){ const col=map[row[i]]; if(col){ g.fillStyle=col; g.fillRect(Math.round(gs.x)+i, gs.y-14+j-bob,1,1); } } });
+  if (gs.bag){ g.fillStyle='#fff4dc'; g.fillRect(Math.round(gs.x)-2,gs.y-6,4,4); g.fillStyle='#c94d4d'; g.fillRect(Math.round(gs.x)-2,gs.y-6,4,1); } }
+function updGuests(dt){
+  for (const gs of guests){ gs.t+=dt;
+    if (gs.st===0){ gs.x-=dt*30; if (gs.x<=gs.tx){ gs.x=gs.tx; gs.st=1; gs.t=0; } }
+    else if (gs.st===1){ if (gs.t>0.8){ gs.st=2; gs.bag=true; } }
+    else { gs.x+=dt*36; }
+  }
+  guests=guests.filter(gs=>gs.x<W+12);
+}
+let bounce=0, bigIdx=0, lineTurn=0;
+function drawScene(dt){
+  g.drawImage(BG[CHAPTERS[S.ch].bg],0,0);
+  // 棚のクッキー（在庫の量）
+  const tot=stockTotal(), fill=Math.min(1,tot/Math.max(1,D.shelf));
+  const show=Math.round(fill*12); const items=S.line.length?S.line:[0];
+  for (let k=0;k<show;k++){ const row=Math.floor(k/4), col=k%4; const t=items[k%items.length];
+    g.drawImage(IMG.shelf[t], 94+col*16, 12+row*18); }
+  // 大きなクッキー
+  bounce=Math.max(0,bounce-dt*6);
+  const s=1+0.12*Math.sin(bounce*Math.PI)*(bounce>0?1:0); const sz=40*s;
+  g.imageSmoothingEnabled=false;
+  g.drawImage(IMG.big[bigIdx], 40-sz/2, 36-sz/2, sz, sz);
+  for (const gs of guests.slice().sort((a,b)=>a.y-b.y)) drawGuest(gs);
+}
+
+// ================= UI HELPERS =================
+const $=id=>document.getElementById(id);
+const panel=$('panel');
+let tab='line', facMode=1, era=0, selNode=null;
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toast(html, big){ const t=document.createElement('div'); t.className='toast'+(big?' big':''); t.innerHTML=html; $('toast').appendChild(t); setTimeout(()=>t.remove(), big?3200:2200); while($('toast').children.length>3) $('toast').firstChild.remove(); }
+function floatTxt(txt,x,y,cls){ const f=document.createElement('div'); f.className='fl '+(cls||''); f.textContent=txt; f.style.left=x+'%'; f.style.top=y+'%'; $('floats').appendChild(f); setTimeout(()=>f.remove(),1000); while($('floats').children.length>14) $('floats').firstChild.remove(); }
+function openModal(html){ $('mbox').innerHTML=html; $('modal').classList.add('on'); }
+function closeModal(){ $('modal').classList.remove('on'); }
+const chipTag = t => `<span class="chip" style="background:${TAG_COL[t]}">${t}</span>`;
+const chName = c => `第${c+1}章 ${CHAPTERS[c].goal}`;
+
+// ================= AUDIO =================
+let AC=null, noiseBuf=null, lastSnd=0;
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); const len=AC.sampleRate*0.15; noiseBuf=AC.createBuffer(1,len,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol){ const o=AC.createOscillator(), gn=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); gn.gain.setValueAtTime(vol,t0); gn.gain.exponentialRampToValueAtTime(0.001,t0+dur); o.connect(gn).connect(AC.destination); o.start(t0); o.stop(t0+dur+0.02); }
+function sCrunch(){ if(S.muted||!audio())return; const now=AC.currentTime; if(now-lastSnd<0.03) return; lastSnd=now;
+  const src=AC.createBufferSource(); src.buffer=noiseBuf; src.playbackRate.value=0.85+Math.random()*0.35;
+  const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700+Math.random()*1400; bp.Q.value=0.9;
+  const gn=AC.createGain(); gn.gain.setValueAtTime(0.4,now); gn.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+  src.connect(bp).connect(gn).connect(AC.destination); src.start(now); }
+function sCoin(){ if(S.muted||!audio())return; const t=AC.currentTime; tone(988,t,0.08,'square',0.05); tone(1319,t+0.06,0.14,'square',0.05); }
+function sBuy(){ if(S.muted||!audio())return; const t=AC.currentTime; tone(523,t,0.07,'square',0.05); tone(784,t+0.05,0.1,'square',0.05); }
+function sFan(){ if(S.muted||!audio())return; const t=AC.currentTime; [523,659,784,1047].forEach((f,i)=>tone(f,t+i*0.1,0.22,'square',0.06)); }
+
+// ================= ACTIONS =================
+scene.addEventListener('pointerdown', e=>{
+  e.preventDefault(); if (!S.line.length) return;
+  const n=tapBake(); bounce=1; sCrunch();
+  lineTurn=(lineTurn+1)%S.line.length; bigIdx=S.line[lineTurn];
+  const r=scene.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*100, y=(e.clientY-r.top)/r.height*100;
+  floatTxt(n>0?'+'+fmt(n)+'枚':'棚がいっぱい', Math.min(90,Math.max(10,x)), Math.max(5,y-10));
+  S.started=true;
+});
+$('sellBtn').addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation();
+  const c=tapSell(); if (c>0){ sCoin(); floatTxt('+'+fmt(c)+'🪙', 78, 62, 'coin'); spawnGuest(); S.soldTap=(S.soldTap||0)+1; } else floatTxt('棚がからっぽ', 78, 62); });
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ tab=b.dataset.tab; if (tab==='region') S.hintRegion=1; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); renderPanel(true); panel.scrollTop=0; }));
+$('sndBtn').addEventListener('click',()=>{ S.muted=!S.muted; $('sndBtn').textContent=S.muted?'×':'♪'; if(!S.muted) sBuy(); });
+$('menuBtn').addEventListener('click', showMenu);
+$('modal').addEventListener('click', e=>{ if (e.target.id==='modal' && !modalLock) closeModal(); });
+let modalLock=false;
+
+// パネルのボタン（イベントの委任）
+panel.addEventListener('click', e=>{
+  const b=e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a=b.dataset.a, v=b.dataset.v!==undefined?+b.dataset.v:null;
+  let ok=false;
+  if (a==='recipe'){ ok=buyRecipe(v); if (ok){ toast(`<img src="${IMG.ic[v]}" width="32" height="32" style="image-rendering:pixelated">「${COOKIES[v].name}」を覚えた！`); } }
+  else if (a==='line'){ toggleLine(v); ok=true; }
+  else if (a==='lv'){ ok=levelUp(v); }
+  else if (a==='kanban'){ S.kanban = S.kanban===v ? -1 : v; ok=true; }
+  else if (a==='info'){ showCookie(v); return; }
+  else if (a==='bake'||a==='sell'){ ok=buyFac(a,v,facMode); if(ok) spawnGuest(); }
+  else if (a==='mode'){ facMode=v; ok=true; }
+  else if (a==='ropen'){ ok=openRegion(v); if (ok) toast(`🏪 ${REGIONS[v].name}にお店を出した！`); }
+  else if (a==='ract'){ toggleRegion(v); ok=true; }
+  else if (a==='era'){ era=v; selNode=null; ok=true; }
+  else if (a==='node'){ selNode=b.dataset.v; renderPanel(true); return; }
+  else if (a==='take'){ const id=b.dataset.v; ok=takeNode(id); if (ok){ toast(`${NODES[id].ic} スキル「${NODES[id].name}」を取った！`); } }
+  else if (a==='legend'){ ok=buyLegend(b.dataset.v); }
+  else if (a==='rebirth'){ confirmRebirth(); return; }
+  if (ok){ if (a!=='line'&&a!=='mode'&&a!=='era'&&a!=='ract'&&a!=='kanban') sBuy(); recalc(); renderPanel(true); updateHUD(); }
+});
+
+// ================= PANELS =================
+let lastSig='';
+function renderPanel(force){
+  const sig=panelSig(); if (!force && sig===lastSig) return; lastSig=sig;
+  const st=panel.scrollTop;
+  panel.innerHTML = tab==='line'?pLine() : tab==='fac'?pFac() : tab==='skill'?pSkill() : tab==='region'?pRegion() : tab==='rank'?pRank() : pLegend();
+  panel.scrollTop=st;
+  if (tab==='skill') drawTreeLines();
+}
+const can = c => S.coins>=c;
+function panelSig(){
+  const k=x=>x?1:0;
+  if (tab==='line') return 'l'+S.line.join(',')+S.kanban+S.owned.map((o,t)=>o?(S.lv[t]+''+k(can(levelCost(t)))+Math.round(avgDemand(t)*10)+(S.active.some(r=>isBoom(r,t))?'b':'')):(COOKIES[t].ch<=S.ch?k(can(recipeCost(t))):'x')).join('')+S.active.join(',')+D.lines;
+  if (tab==='fac') return 'f'+facMode+S.ch+S.bake.join(',')+S.sell.join(',')+BAKE_FAC.map((f,i)=>k(can(facCostN(BAKE_FAC,i,S.bake[i],facMode)))).join('')+SELL_FAC.map((f,i)=>k(can(facCostN(SELL_FAC,i,S.sell[i],facMode)))).join('');
+  if (tab==='skill') return 's'+era+selNode+Math.floor(S.stars)+Object.keys(S.skills).length+S.ch;
+  if (tab==='region') return 'r'+S.active.join(',')+S.open.map((o,r)=>o?'1'+S.boom[r].ids.join('.')+(D.F.forecast?S.boom[r].next.join('.'):''):(REGIONS[r].ch<=S.ch?k(can(regionCost(r))):'x')).join('')+D.regions;
+  if (tab==='rank') return 'k'+S.ch+S.rival+S.cleared+Math.floor(Math.log10(S.earned+1)*4);
+  return 'g'+S.legendPts+JSON.stringify(S.legend)+S.cleared;
+}
+function avgDemand(t){ if (!S.active.length) return 1; return S.active.reduce((a,r)=>a+S.demand[r][t],0)/S.active.length; }
+
+function pLine(){
+  let h=`<div class="slots"><span>ライン ${S.line.length}/${D.lines}</span>`;
+  for (let i=0;i<D.lines;i++){ const t=S.line[i]; h+= t!==undefined?`<img src="${IMG.ic[t]}" title="${COOKIES[t].name}">`:'<div class="empty"></div>'; }
+  h+='</div><div class="note">ラインにのせたクッキーを、同じ量ずつ焼きます。同じものばかり売るとお客さんが<b>飽きて</b>値段が下がるので、いろいろな種類をのせよう。売り場の<b>好み</b>と<b>ブーム</b>に合うクッキーは高く売れる！</div>';
+  if (D.F.kanban>1) h+=`<div class="note">⭐ 看板クッキー：${S.kanban>=0?COOKIES[S.kanban].name:'（まだ選んでいない）'}　値段 ×${fmt(D.F.kanban)}</div>`;
+  if (S.ch<4) h+=`<div class="lockmsg" style="padding:6px">？？？　次の章に進むと、新しいクッキーが登場</div>`;
+  let curCh=-1;
+  const order=[...Array(NC).keys()].sort((a,b)=>(COOKIES[b].ch-COOKIES[a].ch)||(a-b));
+  for (const t of order){
+    const c=COOKIES[t];
+    if (c.ch>S.ch) continue;
+    if (c.ch!==curCh){ curCh=c.ch; h+=`<h3>${chName(c.ch)}のクッキー</h3>`; }
+    const onLine=S.line.includes(t);
+    const chips=c.tags.map(chipTag).join('')+(S.active.some(r=>isBoom(r,t))&&S.owned[t]?'<span class="chip boom">🔥ブーム</span>':'')+(S.active.some(r=>isPref(r,t))?'<span class="chip pref">♥好み</span>':'')+(t===S.kanban?'<span class="chip k">看板</span>':'');
+    if (S.owned[t]){
+      const r0=S.active[0], p=priceAt(t,r0), dem=avgDemand(t);
+      const lvc=levelCost(t);
+      h+=`<div class="row ${onLine?'online':''}"><img class="ic" src="${IMG.ic[t]}" data-a="info" data-v="${t}"><div class="t"><div class="n">${esc(c.name)}${S.lv[t]?`<small>★${S.lv[t]}</small>`:''}</div><div class="d">${chips}</div>
+        <div class="d">1枚 ${fmt(p)}🪙 ・ 人気<span class="meter ${dem<0.5?'low':''}"><i style="width:${Math.round(dem*100)}%"></i></span></div></div>
+        <div class="btns"><button class="btn ${onLine?'on':''}" data-a="line" data-v="${t}">${onLine?'ライン中':'ラインへ'}</button>
+        ${S.lv[t]<LV_MAX?`<button class="btn" data-a="lv" data-v="${t}" ${can(lvc)?'':'disabled'}>★磨く ${fmt(lvc)}</button>`:'<button class="btn" disabled>★MAX</button>'}
+        ${D.F.kanban>1?`<button class="btn ${t===S.kanban?'on':''}" data-a="kanban" data-v="${t}">看板</button>`:''}</div></div>`;
+    } else {
+      const rc=recipeCost(t);
+      h+=`<div class="row ${can(rc)?'can':'dim'}"><img class="ic" src="${IMG.ic[t]}" data-a="info" data-v="${t}" style="filter:brightness(.55)"><div class="t"><div class="n">${esc(c.name)}${c.from?`<small>${c.from}</small>`:''}</div><div class="d">${chips}</div><div class="d">基本の値段 ${fmt(c.v)}🪙</div></div>
+        <div class="btns"><button class="btn go" data-a="recipe" data-v="${t}" ${can(rc)?'':'disabled'}>覚える<br>${fmt(rc)}🪙</button></div></div>`;
+    }
+  }
+  return h;
+}
+function pFac(){
+  let h=`<div class="mode">まとめ買い：<button data-a="mode" data-v="1" class="${facMode===1?'on':''}">×1</button><button data-a="mode" data-v="10" class="${facMode===10?'on':''}">×10</button></div>`;
+  h+=`<div class="note">焼く力 <b>${fmt(D.auto)}枚/秒</b>、売る力 <b>${fmt(D.sell)}枚/秒</b>。どちらかが少ないと、そこで止まってしまう。両方をバランスよく育てよう。</div>`;
+  const sect=(title,list,arr,kind)=>{
+    let s=`<h3>${title}</h3>`;
+    list.forEach((f,i)=>{
+      if (f.ch>S.ch){ if (list.findIndex(x=>x.ch>S.ch)===i) s+=`<div class="row dim"><div class="em">？</div><div class="t"><div class="n">？？？</div><div class="d">${chName(f.ch)}で登場</div></div></div>`; return; }
+      const n=arr[i], c=facCostN(list,i,n,facMode), next=FAC_MS.find(m=>m>n);
+      const each=f.rate*msMult(n)*(kind==='bake'?D.F.bakeMult*D.F.allBake:D.F.sellMult);
+      s+=`<div class="row ${can(c)?'can':''}"><div class="em">${f.ic}</div><div class="t"><div class="n">${f.name}</div><div class="d">${f.d}</div><div class="d">1つ ${fmt(each)}枚/秒${next?` ・ あと${next-n}つで×2`:''}</div></div><div class="own">${n}</div>
+        <div class="btns"><button class="btn go" data-a="${kind}" data-v="${i}" ${can(c)?'':'disabled'}>${facMode>1?'×'+facMode+'<br>':''}${fmt(c)}🪙</button></div></div>`;
+    });
+    return s;
+  };
+  h+=sect('🍪 焼く設備',BAKE_FAC,S.bake,'bake')+sect('📣 売る設備',SELL_FAC,S.sell,'sell');
+  return h;
+}
+function pRegion(){
+  let h=`<div class="note">同時に売れる売り場：<b>${S.active.length}/${D.regions}</b>。売り場が1つ増えるごとに売る速さ +50%。大きな市場ほどたくさん売れる。</div>`;
+  let curCh=-1;
+  const order=[...REGIONS.keys()].sort((a,b)=>(REGIONS[b].ch-REGIONS[a].ch)||(a-b));
+  order.forEach(r=>{ const R=REGIONS[r];
+    if (R.ch>S.ch) return;
+    if (R.ch!==curCh){ curCh=R.ch; h+=`<h3>${chName(R.ch)}</h3>`; }
+    const prefs=R.prefs.map(chipTag).join('');
+    const boom=S.open[r]?`<div class="d">🔥ブーム：${S.boom[r].ids.slice(0,D.F.boom2?2:1).map(t=>COOKIES[t].name).join('・')}${D.F.forecast?`　🔍次：${COOKIES[S.boom[r].next[0]].name}`:''}　(${Math.ceil(S.boom[r].t)}秒)</div>`:'';
+    if (S.open[r]){ const on=S.active.includes(r);
+      h+=`<div class="row ${on?'online':''}"><div class="em">${on?'🏪':'🏚'}</div><div class="t"><div class="n">${R.name}<small>市場 ×${R.mult}</small></div><div class="d">好み：${prefs}</div>${boom}</div>
+        <div class="btns"><button class="btn ${on?'on':''}" data-a="ract" data-v="${r}">${on?'売っている':'ここで売る'}</button></div></div>`;
+    } else { const c=regionCost(r);
+      h+=`<div class="row ${can(c)?'can':'dim'}"><div class="em">🚧</div><div class="t"><div class="n">${R.name}<small>市場 ×${R.mult}</small></div><div class="d">好み：${prefs}</div></div>
+        <div class="btns"><button class="btn go" data-a="ropen" data-v="${r}" ${can(c)?'':'disabled'}>出店<br>${fmt(c)}🪙</button></div></div>`; }
+  });
+  return h;
+}
+function pRank(){
+  let h='<div class="ladder">'+CHAPTERS.map((C,c)=>`<div class="${c<S.ch||S.cleared?'done':c===S.ch?'now':''}">${C.goal}</div>`).join('')+'</div>';
+  const C=CHAPTERS[S.ch];
+  h+=`<h3>${C.area}のランキング（この周の売上）</h3>`;
+  const list=C.rivals.map((r,i)=>({name:r[0], sc:rivalScore(S.ch,i), me:false}));
+  list.push({name:'あなたのお店', sc:S.earned, me:true});
+  list.sort((a,b)=>b.sc-a.sc);
+  list.forEach((x,i)=>{ h+=`<div class="rk ${x.me?'me':''} ${!x.me&&x.sc<=S.earned?'past':''}"><div class="no">${i+1}位</div><div class="nm">${x.me?'🍪 ':''}${esc(x.name)}</div><div class="sc">${fmt(x.sc)}🪙</div></div>`; });
+  h+=`<div class="note">ライバル店を1つ追い抜くごとに、評判⭐が${C.star}もらえる（スキルに使える）。累計売上のけたが1つ上がるごとにも⭐1。</div>`;
+  h+=`<h3>記録</h3><div class="stat"><span>プレイ時間（この周）</span><span>${fmtT(S.time)}</span></div><div class="stat"><span>累計売上（この周）</span><span>${fmt(S.earned)}🪙</span></div><div class="stat"><span>覚えたレシピ</span><span>${ownedCount()}/${NC}</span></div><div class="stat"><span>転生の回数</span><span>${S.runs}</span></div>${S.best?`<div class="stat"><span>銀河一までの最速</span><span>${fmtT(S.best)}</span></div>`:''}`;
+  return h;
+}
+function pLegend(){
+  let h=`<div class="note">銀河一になると<b>転生</b>できる。転生すると伝説のレシピ📜がもらえ、ここで永久に残る力に変えられる。転生すると、お店・設備・スキルは最初からやり直し。</div>`;
+  h+=`<div class="stat"><span>伝説のレシピ</span><span>📜${S.legendPts}</span></div>`;
+  if (S.cleared) h+=`<div style="text-align:center;margin:10px 0"><button class="btn big" data-a="rebirth">転生する（📜+${legendReward()}）</button></div>`;
+  LEGEND.forEach(L=>{ const lv=S.legend[L.id]||0, c=legendCost(L), ok=isFinite(c)&&S.legendPts>=c;
+    h+=`<div class="row ${ok?'can':''}"><div class="em">${L.ic}</div><div class="t"><div class="n">${L.name}${lv?`<small>${L.rep?'Lv'+lv:'取得ずみ'}</small>`:''}</div><div class="d">${L.d}</div></div>
+      <div class="btns">${isFinite(c)?`<button class="btn go" data-a="legend" data-v="${L.id}" ${ok?'':'disabled'}>📜${c}</button>`:'<button class="btn on" disabled>✓</button>'}</div></div>`; });
+  return h;
+}
+// スキルツリー
+function pSkill(){
+  let h='<div class="etabs">'+TREES.map((T,i)=>`<button data-a="era" data-v="${i}" class="${era===i?'on':''} ${treeOpen(i)?'':'lk'}">${T.ic} ${T.name}</button>`).join('')+'</div>';
+  const T=TREES[era];
+  h+=`<div class="note">評判 <b>⭐${Math.floor(S.stars+1e-9)}</b>　ノードをタップして説明を見て、「取る」で覚える。分かれ道はどちらか1つ。<b>転向</b>を取れば、もう一方の道にも進める。</div>`;
+  if (!treeOpen(era)) return h+`<div class="lockmsg">🔒 ${T.ic} ${T.name}ツリーは<br>${chName(T.ch)}でひらきます</div>`;
+  const node=id=>{ const n=NODES[id], st=nodeState(id), c=nodeCost(id); const poor=st==='open'&&S.stars+1e-9<c;
+    return `<button class="node ${st} ${poor?'poor':''} ${n.kind==='T'?'T':''} ${selNode===id?'sel':''}" data-a="node" data-v="${id}" data-n="${id}"><i>${n.ic}</i><b>${n.name}</b>${st==='taken'?'<s>✓</s>':`<s>⭐${c}</s>`}</button>`; };
+  h+=`<div class="tree t${era}" id="treeBox"><svg id="treeSvg"></svg>`;
+  T.branches.forEach(b=>{ const I=b.ids;
+    h+=`<div class="bcol"><div class="bname">${b.name}</div>${node(I.chain[0])}${node(I.chain[1])}${node(I.chain[2])}
+      <div class="fork"><div><div class="sname">A ${b.A.name}</div>${node(I.A[0])}</div><div><div class="sname">B ${b.B.name}</div>${node(I.B[0])}</div></div>
+      ${node(I.T)}
+      <div class="fork"><div>${node(I.A[1])}</div><div>${node(I.B[1])}</div></div></div>`; });
+  h+='</div>';
+  // 説明
+  if (selNode && NODES[selNode]){ const n=NODES[selNode], st=nodeState(selNode), c=nodeCost(selNode);
+    let act='';
+    if (st==='taken') act='<button class="btn on" disabled>取得ずみ</button>';
+    else if (st==='open') act=`<button class="btn go" data-a="take" data-v="${selNode}" ${S.stars+1e-9>=c?'':'disabled'}>取る ⭐${c}</button>`;
+    else if (st==='closed') act='<div class="d">もう一方の道を選んだので、閉じている。<br>「転向」を取ると進める。</div>';
+    else if (st==='done') act='<div class="d">両方の道がひらいている。</div>';
+    else act='<div class="d">🔒 前のスキルを取ると、取れるようになる。</div>';
+    const side = n.side ? `<div class="d">分かれ道 ${n.side}：${TREES[n.tree].branches[n.branch][n.side].name}</div>` : '';
+    h+=`<div id="skDetail"><div class="em">${n.ic}</div><div class="t"><div class="n">${n.name}</div>${side}<div>${n.d}</div></div><div class="btns">${act}</div></div>`;
+  } else h+=`<div id="skDetail"><div class="t" style="color:#9a7a5a">ノードをタップすると、ここに説明が出ます。</div></div>`;
+  return h;
+}
+function drawTreeLines(){
+  const box=$('treeBox'), svg=$('treeSvg'); if (!box||!svg) return;
+  const br=box.getBoundingClientRect(); let s='';
+  const pt=(id,top)=>{ const el=box.querySelector(`[data-n="${id}"]`); const r=el.getBoundingClientRect(); return [r.left+r.width/2-br.left, (top?r.top:r.bottom)-br.top]; };
+  const line=(a,b,dash)=>{ const p=pt(a,false), q=pt(b,true); const on=S.skills[a]&&S.skills[b], half=S.skills[a];
+    s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on?'#ffcc4d':half?'#c9a46e':'#6a5a6a'}" stroke-width="${on?3:2}" ${dash?'stroke-dasharray="3 3"':''}/>`; };
+  TREES[era].branches.forEach(b=>{ const I=b.ids; line(I.chain[0],I.chain[1]); line(I.chain[1],I.chain[2]); line(I.chain[2],I.A[0]); line(I.chain[2],I.B[0]);
+    line(I.A[0],I.T,1); line(I.B[0],I.T,1); line(I.A[0],I.A[1]); line(I.B[0],I.B[1]); });
+  svg.innerHTML=s;
+}
+window.addEventListener('resize',()=>{ layout(); if (tab==='skill') drawTreeLines(); });
+
+// ================= MODALS =================
+function showCookie(t){ const c=COOKIES[t], own=S.owned[t];
+  openModal(`<h2>${esc(c.name)}</h2><img class="bigimg" src="${BIGURL(t)}" style="${own?'':'filter:brightness(.55)'}"><div>${c.tags.map(chipTag).join('')}${c.from?` <small>${c.from}生まれ</small>`:''}</div><p>${c.desc}</p>
+   <div class="stat"><span>基本の値段</span><span>${fmt(c.v)}🪙${S.lv[t]?` → ★${S.lv[t]}で ${fmt(c.v*Math.pow(LV_MULT,S.lv[t]))}🪙`:''}</span></div>
+   <div class="mbtns"><button class="btn big" onclick="closeModal()">とじる</button></div>`); }
+function showChapter(c){ const C=CHAPTERS[c]; sFan();
+  const ids=COOKIES.map((x,i)=>i).filter(i=>COOKIES[i].ch===c).slice(0,4);
+  openModal(`<h2>${chName(c)}</h2><div>${ids.map(i=>`<img src="${IMG.ic[i]}" style="width:48px;height:48px;image-rendering:pixelated">`).join('')}</div><p><b>${C.intro[0]}</b><br>${C.intro[1]}</p>
+   <div class="mbtns"><button class="btn big" onclick="closeModal()">はじめる</button></div>`); }
+function showClear(){ sFan(); modalLock=true;
+  openModal(`<h2>🌌 銀河一のクッキー屋さん！</h2><img class="bigimg" src="${BIGURL(NC-1)}"><p>商店街のすみっこの小さなお店は、ついに銀河じゅうのお客さんが行列する、<b>銀河一のクッキー屋さん</b>になった！</p>
+   <div class="stat"><span>かかった時間</span><span>${fmtT(S.time)}</span></div><div class="stat"><span>累計売上</span><span>${fmt(S.earned)}🪙</span></div><div class="stat"><span>覚えたレシピ</span><span>${ownedCount()}/${NC}</span></div><div class="stat"><span>集めた評判</span><span>⭐${Math.floor(S.starsEarned)}</span></div>
+   <p>「伝説」のタブから<b>転生</b>できるようになった。転生すると伝説のレシピ📜を<b>${legendReward()}</b>もらえ、次の周がもっと楽になる。このまま遊びつづけることもできる。</p>
+   <div class="mbtns"><button class="btn big" onclick="modalLock=false;closeModal();tab='legend';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab==='legend'));renderPanel(true)">伝説のタブへ</button><button class="btn alt" onclick="modalLock=false;closeModal()">このまま続ける</button></div>`); }
+function confirmRebirth(){
+  openModal(`<h2>転生しますか？</h2><p>伝説のレシピ📜を<b>${legendReward()}</b>もらって、商店街の小さなお店から始め直します。</p><p>お店のコイン・設備・レシピ・スキルは最初からになります。伝説ツリーの力と記録は残ります。</p>
+   <div class="mbtns"><button class="btn big" id="rbYes">転生する</button><button class="btn alt" onclick="closeModal()">やめておく</button></div>`);
+  $('rbYes').onclick=()=>{ rebirth(); closeModal(); save(); era=0; selNode=null; tab='legend'; renderPanel(true); updateHUD(); showChapter(0); };
+}
+function showMenu(){
+  openModal(`<h2>メニュー</h2>
+   <div class="stat"><span>プレイ時間（この周）</span><span>${fmtT(S.time)}</span></div><div class="stat"><span>転生の回数</span><span>${S.runs}</span></div>
+   <p>データは、このブラウザに自動で保存されます（10秒ごと・画面を閉じたとき）。画面を閉じている間はお店もお休み（スキル「時間結晶」を取ると、閉じている間も進む）。</p>
+   <div class="mbtns"><button class="btn big" onclick="closeModal()">もどる</button><button class="btn alt" id="howBtn">あそびかた</button><button class="btn alt" id="rsBtn" style="color:#c4302a">データを消して最初から</button></div>`);
+  $('howBtn').onclick=showHow;
+  $('rsBtn').onclick=()=>{ openModal(`<h2>ほんとうに消しますか？</h2><p>転生や伝説ツリーもふくめて、ぜんぶのデータが消えます。元にはもどせません。</p><div class="mbtns"><button class="btn big" style="background:#e06a5a" id="rsYes">消して最初から</button><button class="btn alt" onclick="closeModal()">やめておく</button></div>`);
+    $('rsYes').onclick=()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} S=newState(); recalc(); applyRunStart(); closeModal(); tab='line'; renderPanel(true); updateHUD(); showChapter(0); }; };
+}
+function showHow(){
+  openModal(`<h2>あそびかた</h2><p>🍪 <b>焼く</b>：大きなクッキーをタップ。設備をそろえると自動で焼ける。<br>📣 <b>売る</b>：「売る！」ボタンか、売る設備で棚のクッキーを売ってコインに。<br>📋 <b>ライン</b>：焼くクッキーの種類。同じものばかりだと飽きられて値段が下がる。<br>🏪 <b>売り場</b>：好みとブームに合うクッキーは高く売れる。<br>⭐ <b>評判</b>：ライバルを追い抜くともらえる。スキルツリーで力をのばそう。<br>📜 <b>転生</b>：銀河一になったら、伝説のレシピを持って最初から。</p><div class="mbtns"><button class="btn big" onclick="closeModal()">わかった</button></div>`);
+}
+
+// ================= HUD / HINT =================
+function updateHUD(){
+  $('coins').innerHTML=fmt(S.coins)+'<small>🪙</small>';
+  $('starsBox').textContent='⭐'+Math.floor(S.stars+1e-9);
+  const C=CHAPTERS[S.ch];
+  $('chTitle').textContent=S.cleared?'🌌 銀河一のクッキー屋さん':`${chName(S.ch)}をめざせ`;
+  const bottleneck = D.auto<D.sell*0.7?'bake':D.sell<D.auto*0.7?'sell':'';
+  $('rates').innerHTML=`<span>焼く <b class="${bottleneck==='bake'?'warn':''}">${fmt(D.auto)}</b>/秒</span><span>売る <b class="${bottleneck==='sell'?'warn':''}">${fmt(D.sell)}</b>/秒</span><span>1タップ <b>${fmt(D.tap)}</b>枚</span><span>売上 <b>${fmt(incomeRate)}</b>🪙/秒</span>`;
+  if (S.cleared){ $('rivalFill').style.width='100%'; $('rivalTxt').textContent='🏆 銀河1位！'; }
+  else { const prev=S.rival>0?rivalScore(S.ch,S.rival-1):(S.ch>0?rivalScore(S.ch-1,4):0), next=rivalScore(S.ch,S.rival);
+    const f=Math.max(0,Math.min(1,(Math.log10(S.earned+1)-Math.log10(prev+1))/(Math.log10(next+1)-Math.log10(prev+1))));
+    $('rivalFill').style.width=(f*100)+'%'; $('rivalTxt').textContent=`${6-S.rival}位 → ${C.rivals[S.rival][0]} まで あと${fmt(Math.max(0,next-S.earned))}🪙`; }
+  const tot=stockTotal(); $('shelfTxt').textContent=`棚 ${fmt(tot)}/${fmt(D.shelf)}`; $('shelfTxt').classList.toggle('full', tot>=D.shelf*0.98);
+  // バッジ
+  const anyRecipe=COOKIES.some((c,t)=>!S.owned[t]&&c.ch<=S.ch&&can(recipeCost(t)));
+  $('b_line').hidden=!anyRecipe;
+  $('b_fac').hidden=!(BAKE_FAC.some((f,i)=>f.ch<=S.ch&&can(facCost(BAKE_FAC,i,S.bake[i]))&&S.bake[i]===0)||SELL_FAC.some((f,i)=>f.ch<=S.ch&&can(facCost(SELL_FAC,i,S.sell[i]))&&S.sell[i]===0));
+  $('b_skill').hidden=!Object.keys(NODES).some(id=>nodeState(id)==='open'&&S.stars+1e-9>=nodeCost(id));
+  $('b_region').hidden=!REGIONS.some((R,r)=>!S.open[r]&&R.ch<=S.ch&&can(regionCost(r)));
+  $('tabLegend').hidden=!(S.cleared||S.runs>0);
+  $('b_legend').hidden=!LEGEND.some(L=>S.legendPts>=legendCost(L));
+  updateHint();
+}
+function updateHint(){
+  let h='';
+  const low=S.line.find(t=>avgDemand(t)<0.35 && !fresh(t));
+  if (S.taps<3) h='👆 大きな<b>クッキーをタップ</b>して焼こう！';
+  else if (!S.soldTap && S.sell.every(x=>!x)) h='焼けたら<b>「📣売る！」</b>で棚のクッキーを売ろう';
+  else if (S.bake[0]===0 && S.sell[0]===0) h='コインがたまったら<b>設備</b>のタブで「見習い職人」「売り子」をやとおう（自動で焼ける・売れる）';
+  else if (S.stars>=1 && !Object.keys(S.skills).length) h='⭐評判がたまった！<b>スキル</b>のタブでスキルを取ろう';
+  else if (ownedCount()===1 && S.bake[0]+S.sell[0]>3) h='<b>ライン</b>のタブで新しいレシピを覚えよう。いろいろ焼くと飽きられにくい';
+  else if (fullShelf && D.sell<D.auto) h='棚がいっぱい！<b>売る設備</b>を増やそう';
+  else if (low!==undefined && S.time>60) h=`お客さんが「${COOKIES[low].name}」に<b>飽きてきた</b>…ラインに別のクッキーを足そう`;
+  else if (S.ch>=2 && !S.hintRegion && REGIONS.some((R,r)=>!S.open[r]&&R.ch<=S.ch&&can(regionCost(r)))) h='<b>売り場</b>のタブで新しい国にお店を出せる';
+  const el=$('hint'); if (h){ el.innerHTML=h; el.style.display='block'; } else el.style.display='none';
+}
+
+// ================= LOOP =================
+let uiT=0, incomeRate=0, incAcc=0, incT=0, coinFloatT=0, saveT=0, last=performance.now(), visible=true, hiddenAt=0;
+function processEvents(){
+  for (const e of events){
+    if (e.type==='star'){ if (e.why.indexOf('追い抜いた')<0) toast(`⭐+${Math.round(e.n*10)/10} ${esc(e.why)}`); }
+    else if (e.type==='rival'){ sFan(); toast(`🏁 <b>${esc(e.name)}</b>を追い抜いた！ いま${e.rank}位　⭐+${Math.round(e.star*10)/10}`, true); }
+    else if (e.type==='chapter'){ save(); era=TREES.findIndex(t=>t.ch===S.ch)>=0?TREES.findIndex(t=>t.ch===S.ch):era; setTimeout(()=>showChapter(e.ch),600); }
+    else if (e.type==='clear'){ save(); setTimeout(showClear,600); }
+  }
+  events.length=0;
+}
+function frame(now){
+  let dt=Math.min(0.25,(now-last)/1000); last=now;
+  if (visible){
+    const e0=S.earned; step(dt);
+    incAcc+=S.earned-e0; incT+=dt; if (incT>=1){ incomeRate=incAcc/incT; incAcc=0; incT=0; }
+    coinFloatT+=dt; if (coinFloatT>=1.2){ coinFloatT=0; if (lastSale.coins>0){ floatTxt('+'+fmt(lastSale.coins)+'🪙', 70+Math.random()*20, 30+Math.random()*20, 'coin'); if (Math.random()<Math.min(0.9,0.3+lastSale.n/20)) spawnGuest(); } lastSale.coins=0; lastSale.n=0; }
+    processEvents();
+    updGuests(dt); drawScene(dt);
+    uiT+=dt; if (uiT>=0.15){ uiT=0; updateHUD(); renderPanel(false); }
+    saveT+=dt; if (saveT>10){ saveT=0; save(); }
+  }
+  requestAnimationFrame(frame);
+}
+function layout(){ const w=Math.min(520, window.innerWidth); const sw=$('stageWrap'); const maxH=Math.max(150, window.innerHeight*0.30); let cw=w-16, ch=cw*H/W; if (ch>maxH){ ch=maxH; cw=ch*W/H; } sw.style.width=cw+'px'; sw.style.height=ch+'px'; }
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden){ visible=false; hiddenAt=Date.now(); save(); }
+  else { visible=true; last=performance.now(); const sec=(Date.now()-(hiddenAt||Date.now()))/1000; const r=offlineProgress(sec); if (r && r.coins>0){ processEventsQuiet(); toast(`⌛ 閉じていた間に ${fmt(r.coins)}🪙 売れた！`, true); } }
+});
+function processEventsQuiet(){ const ch=events.some(e=>e.type==='chapter'), cl=events.some(e=>e.type==='clear'); events.length=0; if (cl) setTimeout(showClear,300); else if (ch) setTimeout(()=>showChapter(S.ch),300); }
+window.addEventListener('pagehide', save);
+document.addEventListener('gesturestart', e=>e.preventDefault());
+document.addEventListener('dblclick', e=>e.preventDefault());
+
+// ================= START =================
+const loaded = load();
+if (!loaded){ S=newState(); recalc(); applyRunStart(); }
+$('sndBtn').textContent=S.muted?'×':'♪';
+bigIdx=S.line[0]||0;
+layout(); renderPanel(true); updateHUD();
+if (!loaded) showChapter(0);
+else { const sec=(Date.now()-(S.lastSeen||Date.now()))/1000; const r=offlineProgress(sec); if (r && r.coins>0){ processEventsQuiet(); toast(`⌛ 閉じていた間に ${fmt(r.coins)}🪙 売れた！`, true); } }
+if (!new URLSearchParams(location.search).has('nogame')) requestAnimationFrame(frame);
+</script>
+</body>
+</html>
