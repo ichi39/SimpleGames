@@ -354,67 +354,80 @@ window.addEventListener('pageshow',()=>setBgAudio(document.hidden));
 
 /* =====================================================================
    データ
+   料理は「土台(材料棚でとる) ＋ 具材」。具材は、その具材を扱う器具・台に持って行くとのる。
+   ナン・ドリンクなどは土台そのものを器具で焼く・作る(bake)。ピザは具材をのせてから窯で焼く
    ===================================================================== */
-// 加熱器具と仕上げ台
-const COOKERS={
- grill:{name:'グリル',burn:true,col:'#b9502a'},tandoor:{name:'タンドール',burn:true,col:'#a8602a'},
- pot:{name:'おなべ',burn:false,col:'#a03a4a'},drink:{name:'ドリンク',burn:false,col:'#2f7fa8'},
- oven:{name:'ピザ窯',burn:true,col:'#8a4a3a'},boil:{name:'パスタ鍋',burn:false,col:'#3a7a8a'},coffee:{name:'エスプレッソ',burn:false,col:'#5a3a2a'},
- griddle:{name:'グリドル',burn:true,col:'#6a6a7a'},fryer:{name:'フライヤー',burn:true,col:'#b8892a'},soda:{name:'ドリンク',burn:false,col:'#c9342a'},
+const PARTS={
+ pita:{name:'ピタ'},rice:{name:'ごはん'},dough:{name:'ピザ生地'},dish:{name:'パスタ皿'},bun:{name:'バンズ'},dogbun:{name:'ドッグパン'},
+ chicken:{name:'チキン'},veg:{name:'やさい'},roux:{name:'カレー'},tomato:{name:'トマト'},mozz:{name:'チーズ'},
+ pasta:{name:'ゆでパスタ'},meat:{name:'ミートソース'},cream:{name:'クリームソース'},
+ patty:{name:'パティ'},cheeseslice:{name:'チーズ'},lettuce:{name:'レタス'},sausage:{name:'ソーセージ'},mustard:{name:'マスタード'},
 };
-const BOARDS={
- board:{name:'仕上げ台'},pboard:{name:'ピザ台'},sboard:{name:'ソース台'},bboard:{name:'バーガー台'},mboard:{name:'マスタード台'},
-};
-// 工程: T=材料棚でとる / C=加熱器具 / B=仕上げ台(choice=ボタンで料理を選ぶ)
-const T_=()=>({k:'take'});
-const C_=(at,t)=>({k:'cook',at,t});
-const B_=(at,t,choice)=>({k:'board',at,t,choice:!!choice});
-// 料理。from=選ぶ前の土台。spicy=辛さを指定できる(インドの LV5〜)
+// 料理。base=材料棚でとるもの / parts=集める具材 / bake=最後にその器具で焼く・作る / spicy=辛さを指定できる
 const MENU={
- kebab:{name:'チキンケバブ',price:900,steps:[T_(),C_('grill',5),B_('board',.8)],spicy:true},
- lassi:{name:'ラッシー',price:350,steps:[T_(),C_('drink',2.5)]},
- naan:{name:'ナン',price:400,steps:[T_(),C_('tandoor',5)]},
- curry:{name:'バターチキンカレー',price:1000,steps:[T_(),C_('pot',4),B_('board',.6)],spicy:true},
- tandoori:{name:'タンドリーチキン',price:850,steps:[T_(),C_('grill',7)]},
- mango:{name:'マンゴーラッシー',price:450,steps:[T_(),C_('drink',3)]},
- cheese:{name:'チーズナン',price:700,steps:[T_(),C_('tandoor',6)]},
- margherita:{name:'マルゲリータ',price:1200,steps:[T_(),B_('pboard',.8,1),C_('oven',4.5)],from:'dough'},
- pizza4:{name:'4種チーズピザ',price:1300,steps:[T_(),B_('pboard',.8,1),C_('oven',4.5)],from:'dough'},
- espresso:{name:'エスプレッソ',price:400,steps:[T_(),C_('coffee',2.5)]},
- meatpasta:{name:'ミートソースパスタ',price:1200,steps:[T_(),C_('boil',5),B_('sboard',.7,1)],from:'pasta'},
- carbonara:{name:'カルボナーラ',price:1300,steps:[T_(),C_('boil',5),B_('sboard',.7,1)],from:'pasta'},
- tiramisu:{name:'ティラミス',price:700,steps:[T_()]},
- cappuccino:{name:'カプチーノ',price:500,steps:[T_(),C_('coffee',3.5)]},
- hamburger:{name:'ハンバーガー',price:800,steps:[T_(),C_('griddle',5),B_('bboard',.7,1)],from:'bun'},
- cheeseburger:{name:'チーズバーガー',price:950,steps:[T_(),C_('griddle',5),B_('bboard',.7,1)],from:'bun'},
- deluxe:{name:'デラックスバーガー',price:1250,steps:[T_(),C_('griddle',5),B_('bboard',.7,1)],from:'bun'},
- hotdog:{name:'ホットドッグ',price:750,steps:[T_(),C_('griddle',4),B_('mboard',.6)]},
- fries:{name:'ポテト',price:500,steps:[T_(),C_('fryer',5)]},
- cola:{name:'コーラ',price:300,steps:[T_(),C_('soda',2)]},
- shake:{name:'シェイク',price:550,steps:[T_(),C_('soda',3)]},
+ kebab:{name:'チキンケバブ',price:1000,base:'pita',parts:['chicken','veg'],spicy:1},
+ lassi:{name:'ラッシー',price:350,base:'lassi',parts:[],bake:'drink'},
+ naan:{name:'ナン',price:400,base:'naan',parts:[],bake:'tandoor'},
+ curry:{name:'バターチキンカレー',price:1000,base:'rice',parts:['roux'],spicy:1},
+ tandoori:{name:'タンドリーチキン',price:850,base:'tandoori',parts:[],bake:'grill'},
+ mango:{name:'マンゴーラッシー',price:450,base:'mango',parts:[],bake:'drink'},
+ don:{name:'ケバブライス',price:1200,base:'rice',parts:['chicken','veg'],spicy:1},
+ cheese:{name:'チーズナン',price:700,base:'cheese',parts:[],bake:'tandoor'},
+ margherita:{name:'マルゲリータ',price:1200,base:'dough',parts:['tomato','mozz'],bake:'oven'},
+ espresso:{name:'エスプレッソ',price:400,base:'espresso',parts:[],bake:'coffee'},
+ meatpasta:{name:'ミートソースパスタ',price:1200,base:'dish',parts:['pasta','meat']},
+ tiramisu:{name:'ティラミス',price:700,base:'tiramisu',parts:[]},
+ pizza4:{name:'4種チーズピザ',price:1300,base:'dough',parts:['mozz'],bake:'oven'},
+ cappuccino:{name:'カプチーノ',price:500,base:'cappuccino',parts:[],bake:'coffee'},
+ carbonara:{name:'カルボナーラ',price:1300,base:'dish',parts:['pasta','cream']},
+ meatpizza:{name:'ミートピザ',price:1500,base:'dough',parts:['meat','mozz'],bake:'oven'},
+ hamburger:{name:'ハンバーガー',price:800,base:'bun',parts:['patty']},
+ cola:{name:'コーラ',price:300,base:'cola',parts:[],bake:'soda'},
+ fries:{name:'ポテト',price:500,base:'fries',parts:[],bake:'fryer'},
+ cheeseburger:{name:'チーズバーガー',price:950,base:'bun',parts:['patty','cheeseslice']},
+ hotdog:{name:'ホットドッグ',price:800,base:'dogbun',parts:['sausage','mustard']},
+ shake:{name:'シェイク',price:550,base:'shake',parts:[],bake:'soda'},
+ deluxe:{name:'デラックスバーガー',price:1250,base:'bun',parts:['patty','cheeseslice','lettuce']},
 };
 for(const id in MENU)MENU[id].id=id;
-// 選ぶ前の土台(材料棚にはこれが並ぶ)。工程は選んだ料理と同じ
-const BASES={dough:{name:'ピザ生地'},pasta:{name:'パスタ'},bun:{name:'バンズ'}};
-for(const b in BASES){BASES[b].id=b;BASES[b].base=true;BASES[b].opts=Object.keys(MENU).filter(id=>MENU[id].from===b);BASES[b].steps=MENU[BASES[b].opts[0]].steps}
-const DEF=id=>MENU[id]||BASES[id];
-const startOf=id=>MENU[id].from||id;
-// お店。tiles=厨房のタイル(左の列 上→下 の4つ、右の列 上→下 の4つ)
+// 器具・台。cook=加熱器具(枠に置いて待つ) / table=具材の台(ボタンでのせる) / spice=スパイス台 / pantry=材料棚 / deco=飾り
+// adds=のせる具材({土台:具材} か [具材…]) / bakes=焼く・作る土台('*'は組み立てたものを焼く)
+const ST={
+ grill:{name:'グリル',kind:'cook',t:5,burn:true,adds:{pita:'chicken',rice:'chicken'},bakes:['tandoori']},
+ pot:{name:'おなべ',kind:'cook',t:4,adds:{rice:'roux'}},
+ tandoor:{name:'タンドール',kind:'cook',t:5,burn:true,bakes:['naan','cheese']},
+ drink:{name:'ドリンク',kind:'cook',t:2.5,bakes:['lassi','mango']},
+ veg:{name:'やさい台',kind:'table',t:.5,adds:['veg']},
+ spice:{name:'スパイス台',kind:'spice',t:.5},
+ topping:{name:'トッピング台',kind:'table',t:.5,adds:['tomato','mozz']},
+ oven:{name:'ピザ窯',kind:'cook',t:4.5,burn:true,bakes:'*'},
+ boil:{name:'パスタ鍋',kind:'cook',t:5,adds:{dish:'pasta'}},
+ sauce:{name:'ソース鍋',kind:'table',t:.5,adds:['meat','cream']}, // 温めてあるソースを、すくってかける
+ coffee:{name:'コーヒー',kind:'cook',t:2.5,bakes:['espresso','cappuccino']},
+ griddle:{name:'グリドル',kind:'cook',t:5,burn:true,adds:{bun:'patty',dogbun:'sausage'}},
+ fryer:{name:'フライヤー',kind:'cook',t:5,burn:true,bakes:['fries']},
+ soda:{name:'ドリンク',kind:'cook',t:2,bakes:['cola','shake']},
+ bar:{name:'トッピングバー',kind:'table',t:.5,adds:['cheeseslice','lettuce','mustard']},
+};
+for(const id in ST)ST[id].id=id;
+// 料理ごとの焼き時間(器具の標準とちがうもの)
+const BAKE_T={tandoori:7,cheese:6,mango:3,cappuccino:3.5,shake:3,pizza4:4.5,meatpizza:4.5};
+// お店。tiles=厨房のタイル(左の列 上→下 の5つ、右の列 上→下 の5つ)
 const SHOPS=[
  {name:'ナマステ食堂',sign1:'ナマステ',sub:'インド料理',wall:'#f6e2ae',wall2:'#f3d99b',sign:'#b8662f',floor:'#c8a878',floor2:'#bc9c6c',mult:1,spiceLv:5,patMul:1.15,
-  tiles:[{t:'pantry',items:['kebab','tandoori','curry']},{t:'cook',at:'grill'},{t:'board',at:'board'},{t:'pantry',items:['lassi','mango']},
-         {t:'pantry',items:['naan','cheese']},{t:'cook',at:'pot'},{t:'cook',at:'tandoor'},{t:'cook',at:'drink'}],
-  menu:[['kebab',1],['lassi',2],['naan',3],['curry',4],['tandoori',6],['mango',7],['cheese',8]]},
- {name:'トラットリア ケンタ',sign1:'トラットリア',sub:'イタリアン',wall:'#f6dccc',wall2:'#eecbb6',sign:'#a83a3a',floor:'#b8b0a8',floor2:'#a8a098',mult:1.6,patMul:.9,
-  tiles:[{t:'pantry',items:['dough','pasta']},{t:'board',at:'pboard'},{t:'cook',at:'oven'},{t:'none'},
-         {t:'pantry',items:['espresso','cappuccino','tiramisu']},{t:'cook',at:'coffee'},{t:'cook',at:'boil'},{t:'board',at:'sboard'}],
-  menu:[['margherita',1],['espresso',2],['meatpasta',3],['tiramisu',4],['pizza4',5],['cappuccino',6],['carbonara',7]]},
+  tiles:[{t:'pantry',items:['pita','rice','tandoori']},{t:'st',at:'grill'},{t:'st',at:'veg'},{t:'st',at:'spice'},{t:'pantry',items:['lassi','mango']},
+         {t:'pantry',items:['naan','cheese']},{t:'st',at:'tandoor'},{t:'st',at:'pot'},{t:'st',at:'drink'},{t:'deco',d:'sink'}],
+  menu:[['kebab',1],['lassi',2],['naan',3],['curry',4],['tandoori',6],['mango',7],['don',8],['cheese',9]]},
+ {name:'トラットリア ケンタ',sign1:'トラットリア',sub:'イタリアン',wall:'#f6dccc',wall2:'#eecbb6',sign:'#a83a3a',floor:'#b8b0a8',floor2:'#a8a098',mult:1.6,patMul:1,
+  tiles:[{t:'pantry',items:['dough','dish']},{t:'st',at:'topping'},{t:'st',at:'oven'},{t:'deco',d:'plant'},{t:'deco',d:'sink'},
+         {t:'pantry',items:['espresso','cappuccino','tiramisu']},{t:'st',at:'coffee'},{t:'st',at:'boil'},{t:'st',at:'sauce'},{t:'deco',d:'shelf'}],
+  menu:[['margherita',1],['espresso',2],['meatpasta',3],['tiramisu',4],['pizza4',5],['cappuccino',6],['carbonara',7],['meatpizza',8]]},
  {name:'ケンタ・ダイナー',sign1:'ダイナー',sub:'アメリカン',wall:'#d6ecf0',wall2:'#c6e0e6',sign:'#2f6fb0',floor:'#a8b8c0',floor2:'#98a8b0',mult:2.2,saleLv:3,patMul:.95,
-  tiles:[{t:'pantry',items:['bun','hotdog']},{t:'cook',at:'griddle'},{t:'board',at:'bboard'},{t:'board',at:'mboard'},
-         {t:'pantry',items:['fries','cola','shake']},{t:'cook',at:'soda'},{t:'cook',at:'fryer'},{t:'none'}],
+  tiles:[{t:'pantry',items:['bun','dogbun']},{t:'st',at:'griddle'},{t:'st',at:'bar'},{t:'deco',d:'shelf'},{t:'deco',d:'jukebox'},
+         {t:'pantry',items:['fries','cola','shake']},{t:'st',at:'soda'},{t:'st',at:'fryer'},{t:'deco',d:'sink'},{t:'deco',d:'plant'}],
   menu:[['hamburger',1],['cola',2],['fries',3],['cheeseburger',4],['hotdog',5],['shake',6],['deluxe',7]]},
 ];
-const LEVELS=10;
+const NPLACE=10,LEVELS=10;
 // 難しさの調整値(ボットで検証して決めた)
 const DIFF={patBase:30,patItem:12,gap0:7,gapLv:.35,gapSi:.4,gapMin:3.2,goal:[.55,.9,1.2]};
 const BURN_T=7;          // できあがってから焦げるまでの秒数
@@ -426,14 +439,20 @@ const menuAt=(si,lv)=>SHOPS[si].menu.filter(m=>m[1]<=lv).map(m=>MENU[m[0]]);
 const newAt=(si,lv)=>SHOPS[si].menu.filter(m=>m[1]===lv).map(m=>MENU[m[0]]);
 const spiceOn=(si,lv)=>!!SHOPS[si].spiceLv&&lv>=SHOPS[si].spiceLv;
 const saleOn=(si,lv)=>!!SHOPS[si].saleLv&&lv>=SHOPS[si].saleLv;
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const subset=(a,b)=>a.every(x=>b.includes(x));
+// 器具がのせる具材の一覧
+function stParts(st){if(Array.isArray(st.adds))return st.adds;return st.adds?Object.values(st.adds):[]}
 // そのレベルで使うタイル(使わないタイルは「準備中」)
-function tileUsed(tl,menu){
-  if(tl.t==='pantry')return tl.items.some(id=>menu.some(it=>startOf(it.id)===id));
-  if(tl.t==='cook'||tl.t==='board')return menu.some(it=>it.steps.some(s=>s.at===tl.at));
-  return false;
+function tileUsed(tl,menu,si,lv){
+  if(tl.t==='pantry')return tl.items.some(b=>menu.some(it=>it.base===b));
+  if(tl.t!=='st')return false;
+  const st=ST[tl.at];
+  if(st.kind==='spice')return spiceOn(si,lv);
+  return menu.some(it=>(it.bake&&(st.bakes==='*'?it.bake===st.id:(st.bakes||[]).includes(it.base)))||it.parts.some(p=>stParts(st).includes(p)));
 }
 // 厨房の並び(配置換えの結果)。G.layout[si] は「場所 → お店のタイル番号」
-const layoutOf=si=>{const l=G.layout&&G.layout[si];return (l&&l.length===8)?l:[0,1,2,3,4,5,6,7]};
+const layoutOf=si=>{const l=G.layout&&G.layout[si];return (l&&l.length===NPLACE)?l:[0,1,2,3,4,5,6,7,8,9]};
 
 /* ---------- お客さんの種類(カウンターキッチンと共通) ---------- */
 const TYPES={
@@ -457,7 +476,7 @@ function typeRate(si,lv){
 const VIP_PLAN={
  '0-3':{vip:'hana',items:[['naan'],['lassi']]},
  '0-7':{vip:'ryu',items:[['kebab',2],['mango']]},
- '0-9':{vip:'critic',items:[['curry',2],['cheese'],['mango']]},
+ '0-9':{vip:'critic',items:[['don',2],['cheese'],['mango']]},
  '0-10':{vip:'critic',items:[['kebab',2],['curry',2],['tandoori']]},
  '1-6':{vip:'marco',items:[['margherita'],['espresso']]},
  '1-8':{vip:'ryu',items:[['carbonara'],['cappuccino']]},
@@ -467,19 +486,22 @@ const VIP_PLAN={
  '2-10':{vip:'critic',items:[['deluxe'],['fries'],['shake']]},
 };
 const INTRO={
- '0-1':[{icon:'boy',title:'タップした順に走る',desc:'器具やお客さんをタップすると、ケンタがその順に走って作業する（4つまで）'}],
+ '0-1':[{icon:'boy',title:'タップした順に走る',desc:'器具やお客さんをタップすると、ケンタがその順に走って作業する（4つまで）'},
+        {icon:'kebab',title:'絵にある具材を集める',desc:'ふきだしの絵を見て、具材の器具・台を回ろう。手に持った料理に具材がのっていく'}],
  '0-3':[{icon:'hana',title:'★ハナさんが来店',desc:'常連のハナさん。ゆっくり待ってくれて、チップがたくさん'}],
  '0-4':[{icon:'kid',title:'せっかちな子ども',desc:TYPES.kid.desc}],
- '0-5':[{icon:'spice',title:'辛さ指定',desc:'仕上げ台で「甘口・中辛・辛口」のボタンを選ぶ。ふきだしの文字に合わせよう'}],
+ '0-5':[{icon:'spice',title:'辛さ指定',desc:'スパイス台で「中辛」「辛口」のびんを選ぶ。甘口ならスパイス台に寄らなくていい'}],
  '0-6':[{icon:'elder',title:'のんびりなお年寄り',desc:TYPES.elder.desc}],
- '0-7':[{icon:'ryu',title:'★リュウが偵察に来た',desc:'ライバル店の料理長。待たせると、うちの店の悪口を言いふらす…？'}],
+ '0-7':[{icon:'ryu',title:'★リュウが偵察に来た',desc:'ライバル店の料理長。待たせると「遅すぎる！」'}],
  '0-8':[{icon:'group',title:'団体さん',desc:TYPES.group.desc}],
  '0-9':[{icon:'critic',title:'★カラクチ先生',desc:'注文はいつも辛口。待たせて怒らせると★3なし'}],
- '1-1':[{icon:'pboard',title:'ピザは台で具を選んでから窯へ',desc:'生地をとる → ピザ台で種類を選ぶ → 窯で焼く。ほかの料理と順番が逆'}],
+ '1-1':[{icon:'dough',title:'ピザはのせてから焼く',desc:'生地をとる → トッピング台で具をのせる → ピザ窯で焼く'}],
+ '1-3':[{icon:'meatpasta',title:'パスタはゆでてからソース',desc:'パスタ皿をとる → パスタ鍋でゆでる → ソース鍋でミートソースをかける'}],
  '1-6':[{icon:'marco',title:'★マルコ師匠が来店',desc:'師匠がお客さんとして味見に来る'}],
- '1-8':[{icon:'ryu',title:'★リュウが来店',desc:'ライバルのリュウが、ふらりと食べに来た'}],
+ '1-8':[{icon:'ryu',title:'★リュウが来店',desc:'ライバルのリュウが、ふらりと食べに来た'},
+        {icon:'meatpizza',title:'ソース鍋はピザにも',desc:'ソース鍋のミートソースは、ピザ生地にもかけられる。チーズものせたら窯へ'}],
  '1-10':[{icon:'critic',title:'★カラクチ先生',desc:'待たせて怒らせると★3なし'}],
- '2-3':[{icon:'sale',title:'タイムセール',desc:'20秒ごとに特価の料理が変わる。特価は1.5倍で売れて、注文も集まる'}],
+ '2-3':[{icon:'fries',title:'タイムセール',desc:'20秒ごとに特価の料理が変わる。特価は1.5倍で売れて、注文も集まる'}],
  '2-5':[{icon:'peggy',title:'★ペギーと運転手さん',desc:'トラック運転手さんたちを連れて来る、大量注文の団体さん'}],
  '2-8':[{icon:'ryu',title:'★リュウが来店',desc:'リュウが、ダイナーにも食べに来た'}],
  '2-10':[{icon:'critic',title:'★カラクチ先生',desc:'待たせて怒らせると★3なし'}],
@@ -521,7 +543,7 @@ function levelDef(si,lv){
       if(type==='elder')k=Math.min(k,2);
       k=Math.min(k,kmax);
       let pool=menu.slice();
-      if(type==='kid'){const d=menu.filter(it=>it.steps.length<=2);if(d.length&&r()<.7)pool=d}
+      if(type==='kid'){const d=menu.filter(it=>!it.parts.length);if(d.length&&r()<.7)pool=d}
       if(fresh.length&&r()<.45){const it=pk(fresh);if(pool.includes(it)){ids.push(it.id);pool.splice(pool.indexOf(it),1)}}
       while(ids.length<k&&pool.length){const it=pk(pool);ids.push(it.id);pool.splice(pool.indexOf(it),1)}
     }
@@ -539,9 +561,12 @@ function levelDef(si,lv){
 /* =====================================================================
    セーブ
    ===================================================================== */
-const KEY='kenta_runner_v1';
+const KEY='kenta_runner_v2';
 function newGame(){return{coins:0,shops:1,stars:{},up:[{},{},{}],layout:[null,null,null],seen:{},hint:true}}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)return Object.assign(newGame(),s)}catch(e){}return null}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)return Object.assign(newGame(),s)}catch(e){}
+  // 旧版(v1)のセーブ: 厨房のタイルが変わったので、配置換えだけ初期化して引きつぐ
+  try{const o=JSON.parse(localStorage.getItem('kenta_runner_v1'));if(o&&o.stars)return Object.assign(newGame(),o,{layout:[null,null,null]})}catch(e){}
+  return null}
 function saveGame(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 let G=loadSave()||newGame();
 const starOf=(si,lv)=>G.stars[si+'-'+lv]||0;
@@ -550,13 +575,13 @@ const lvOpen=(si,lv)=>si<G.shops&&(lv===1||starOf(si,lv-1)>0);
 /* =====================================================================
    プレイ中の処理(描画なし)
    ===================================================================== */
-// 画面の区割り(論理px)。HUD 0-24 / お客さん 24-124 / カウンター 124-140 / 厨房 140-394 / てもち・よやく 394-480
-const TILE_W=88,TILE_H=60,TILE_Y0=144,TILE_DY=62;
-function placeRect(pl){const col=pl<4?0:1,row=pl%4;return{x:col?180:2,y:TILE_Y0+row*TILE_DY,w:TILE_W,h:TILE_H}}
+// 画面の区割り(論理px)。HUD 0-22 / お客さん 22-112 / カウンター 112-126 / 厨房 126-396(左右2列×5段) / てもち・よやく 396-480
+const TILE_W=88,TILE_H=52,TILE_Y0=128,TILE_DY=53.6;
+function placeRect(pl){const col=pl<5?0:1,row=pl%5;return{x:col?180:2,y:Math.round(TILE_Y0+row*TILE_DY),w:TILE_W,h:TILE_H}}
 // タイルの前(通路側)の立ち位置
-function standAt(pl){const r=placeRect(pl);return{x:pl<4?106:164,y:r.y+44}}
+function standAt(pl){const r=placeRect(pl);return{x:pl<5?106:164,y:r.y+40}}
 const SPOT_X=[48,135,222];
-const serveAt=c=>({x:Math.max(104,Math.min(166,SPOT_X[c.i])),y:160});
+const serveAt=c=>({x:Math.max(104,Math.min(166,SPOT_X[c.i])),y:142});
 let P=null;
 function startLevel(si,lv){
   const def=levelDef(si,lv),menu=menuAt(si,lv),lay=layoutOf(si);
@@ -564,22 +589,51 @@ function startLevel(si,lv){
      ck:{},hands:[],q:[],boy:{x:135,y:300,state:'idle',act:0,dur:0},sale:null,saleT:3,saleLast:null,
      earned:0,tips:0,served:0,lost:0,combo:0,maxCombo:0,critic:null,floats:[],fx:[],msg:'',msgT:0,
      ready:false,paused:false,over:0,t:0,idle:0,hl:null};
-  // 場所ごとのタイル
-  P.tiles=lay.map((ti,pl)=>{const tl=SHOPS[si].tiles[ti];return Object.assign({pl,used:tileUsed(tl,menu)},tl)});
-  P.tiles.forEach(tl=>{if(tl.t==='cook'&&tl.used)P.ck[tl.at]=Array(slotsOf(si)).fill(null)});
+  P.tiles=lay.map((ti,pl)=>{const tl=SHOPS[si].tiles[ti];return Object.assign({pl,used:tileUsed(tl,menu,si,lv)},tl)});
+  P.tiles.forEach(tl=>{if(tl.t==='st'&&tl.used&&ST[tl.at].kind==='cook')P.ck[tl.at]=Array(slotsOf(si)).fill(null)});
 }
 const tileOf=at=>P.tiles.find(tl=>tl.at===at);
-function say(m){P.msg=m;P.msgT=2.4}
+function say(m){P.msg=m;P.msgT=2.6}
 function floatTxt(x,y,s,col){P.floats.push({x,y,s,col:col||'#ffe066',t:0})}
 function sparkle(x,y,n,col){for(let i=0;i<n;i++)P.fx.push({x,y,vx:rnd(-40,40),vy:rnd(-70,-20),t:0,life:rnd(.4,.8),col:col||'#ffe066'})}
 const waiting=()=>P.spots.filter(c=>c&&c.state==='wait');
 const kindOf=c=>c.vip?VIPS[c.vip]:TYPES[c.type];
 // 待っている注文(カラクチ先生を最優先、あとは待ち時間の短い順)
 function needs(){const out=[];waiting().sort((a,b)=>((b.vip==='critic')-(a.vip==='critic'))||(a.pat-b.pat)).forEach(c=>c.need.forEach(nd=>{if(!nd.done)out.push({c,nd})}));return out}
-const stepOf=d=>DEF(d.id).steps[d.step];
-const dishDone=d=>!DEF(d.id).base&&d.step>=DEF(d.id).steps.length;
 const isSale=id=>!!(P.sale&&P.sale.id===id);
 const salePrice=id=>MENU[id].price*(isSale(id)?SALE_MULT:1);
+
+/* ---- 料理(手に持つもの)の判定 ----
+   d = {base, parts:[], baked, spice}。料理のどれかの途中なら「まだ作れる」 */
+// 焼き終えたものは、具材がちょうどそろっている料理だけ(焼いた後には具材をのせられない)
+const recipesFor=d=>P.menu.filter(r=>r.base===d.base&&subset(d.parts,r.parts)&&(!d.baked||(r.bake&&sameSet(d.parts,r.parts))));
+const recipeOf=d=>P.menu.find(r=>r.base===d.base&&sameSet(d.parts,r.parts)&&(!r.bake||d.baked));
+const dishDone=d=>!!recipeOf(d);
+// この具材をのせられるか(焼く前で、どれかの料理の途中になる)
+const canAdd=(d,part)=>!d.baked&&!d.parts.includes(part)&&P.menu.some(r=>r.base===d.base&&r.parts.includes(part)&&subset(d.parts.concat(part),r.parts));
+// この器具で焼けるか(具材がそろっていて、まだ焼いていない)
+const canBake=(d,at)=>!d.baked&&P.menu.some(r=>r.base===d.base&&r.bake===at&&sameSet(d.parts,r.parts));
+const canSpice=d=>spiceOn(P.si,P.lv)&&P.menu.some(r=>r.spicy&&r.base===d.base&&subset(d.parts,r.parts));
+// 加熱器具でこの料理にすること(のせる具材 or 焼く)
+function cookEffect(d,at){
+  const st=ST[at];
+  if(st.adds&&!Array.isArray(st.adds)){const p=st.adds[d.base];if(p&&canAdd(d,p))return{add:p}}
+  if(st.bakes==='*'?canBake(d,at):((st.bakes||[]).includes(d.base)&&canBake(d,at)))return{bake:true};
+  return null;
+}
+// その土台にこの具材をのせる器具(いまのお店にあるもの)
+const stationFor=(base,part)=>Object.values(ST).find(s=>tileOf(s.id)&&(Array.isArray(s.adds)?s.adds.includes(part):s.adds&&s.adds[base]===part));
+// 料理の次の行き先(器具の id の一覧。'serve' は届けるだけ)
+function nextStops(d,r){
+  const rs=r?[r]:recipesFor(d),out=[];
+  rs.forEach(r=>{
+    const miss=r.parts.filter(p=>!d.parts.includes(p));
+    if(miss.length){miss.forEach(p=>{const st=stationFor(d.base,p);if(st&&!out.includes(st.id))out.push(st.id)});return}
+    if(r.bake&&!d.baked){if(!out.includes(r.bake))out.push(r.bake);return}
+    if(!out.includes('serve'))out.push('serve');
+  });
+  return out;
+}
 
 function spawnCust(){
   const free=[];for(let i=0;i<P.conc;i++)if(!P.spots[i])free.push(i);
@@ -596,14 +650,15 @@ function spawnCust(){
   return true;
 }
 function deliverHeld(c){
-  let n=0;const frac=Math.max(0,c.pat/c.max);
+  let n=0,wrongSpice=false;const frac=Math.max(0,c.pat/c.max);
   c.need.forEach(nd=>{
     if(nd.done)return;
-    const k=P.hands.findIndex(d=>d.id===nd.id&&dishDone(d)&&(d.spice||0)===nd.spice);
+    const k=P.hands.findIndex(d=>{const r=recipeOf(d);return r&&r.id===nd.id&&(d.spice||0)===nd.spice});
     if(k>=0){P.hands.splice(k,1);nd.done=true;n++;c.pat=Math.min(c.max,c.pat+c.max*.1)}
+    else if(P.hands.some(d=>{const r=recipeOf(d);return r&&r.id===nd.id}))wrongSpice=true;
   });
-  if(!n){say('このお客さんの料理を持っていないよ');SFX.bad();return}
-  SFX.serve();sparkle(SPOT_X[c.i],70,6);
+  if(!n){say(wrongSpice?'辛さがちがうよ！ ふきだしの「甘口・中辛・辛口」を見てね':'このお客さんの料理を持っていないよ');SFX.bad();return}
+  SFX.serve();sparkle(SPOT_X[c.i],64,6);
   if(c.need.every(nd=>nd.done)){
     const kd=kindOf(c);
     const base=Math.round(c.need.reduce((s,nd)=>s+salePrice(nd.id),0)*kd.price);
@@ -611,11 +666,11 @@ function deliverHeld(c){
     P.combo++;P.maxCombo=Math.max(P.maxCombo,P.combo);
     const gain=Math.round((base+tip)*(1+Math.min(P.combo-1,6)*.05)/10)*10;
     P.earned+=gain;P.tips+=tip;P.served++;
-    floatTxt(SPOT_X[c.i],50,'+'+yen(gain));
+    floatTxt(SPOT_X[c.i],44,'+'+yen(gain));
     const msg={critic:'うむ、合格だ',hana:'ありがとうね',marco:'ブラーボ！',peggy:'グッジョブ！',ryu:'…うまいじゃないか'}[c.vip];
     if(c.vip==='critic')P.critic='ok';
-    if(msg)floatTxt(SPOT_X[c.i],64,msg,'#9affb0');else if(P.combo>=2)floatTxt(SPOT_X[c.i],64,'COMBO ×'+P.combo,'#ff9fd0');
-    SFX.coin();sparkle(SPOT_X[c.i],70,12);leave(c,'happy');
+    if(msg)floatTxt(SPOT_X[c.i],58,msg,'#9affb0');else if(P.combo>=2)floatTxt(SPOT_X[c.i],58,'COMBO ×'+P.combo,'#ff9fd0');
+    SFX.coin();sparkle(SPOT_X[c.i],64,12);leave(c,'happy');
   }
 }
 function leave(c,mood){
@@ -623,63 +678,93 @@ function leave(c,mood){
   c.state='leave';c.mood=mood;c.lt=.9;P.leaving.push(c);
   if(mood==='angry'){
     const paid=Math.round(c.need.filter(n=>n.done).reduce((s,n)=>s+MENU[n.id].price,0)*kindOf(c).price);
-    if(paid){P.earned+=paid;floatTxt(SPOT_X[c.i],50,'+'+yen(paid),'#ffb0a0')}
+    if(paid){P.earned+=paid;floatTxt(SPOT_X[c.i],44,'+'+yen(paid),'#ffb0a0')}
     P.lost++;P.combo=0;SFX.bad();
     const msg={critic:'…出直したまえ',marco:'マンマ・ミーア！',ryu:'遅すぎる！',hana:'また来るわね…'}[c.vip];
     if(c.vip==='critic')P.critic='ng';
-    say(msg?VIPS[c.vip].name+'「'+msg+'」':'お客さんが帰っちゃった…');if(msg)floatTxt(SPOT_X[c.i],64,msg,'#ff8a7a');
+    say(msg?VIPS[c.vip].name+'「'+msg+'」':'お客さんが帰っちゃった…');if(msg)floatTxt(SPOT_X[c.i],58,msg,'#ff8a7a');
   }
 }
-/* ---- 予約: タップした順にケンタが走る ---- */
-function enqueue(a){
-  if(P.q.length>=QMAX){say('よやくは4つまで！');SFX.bad();return false}
-  P.q.push(a);SFX.click();return true;
+
+/* ---- 予約: タップした順にケンタが走る ----
+   予約する前に「予約が全部すんだときの手の中」を予想し、行っても何もできない予約はその場で断る */
+const cloneD=d=>({base:d.base,parts:d.parts.slice(),baked:d.baked,spice:d.spice||0});
+function predictHands(){
+  const hands=P.hands.map(cloneD),inCk={};
+  for(const at in P.ck)inCk[at]=P.ck[at].filter(Boolean).map(s=>{const d=cloneD(s.d);if(s.add)d.parts.push(s.add);if(s.bake)d.baked=true;return d});
+  P.q.forEach(a=>applyPredict(a,hands,inCk));
+  return{hands,inCk};
+}
+function applyPredict(a,hands,inCk){
+  if(a.k==='take'){hands.push({base:a.item,parts:[],baked:false,spice:0});return}
+  if(a.k==='serve'){const c=a.c;c.need.forEach(nd=>{if(nd.done)return;const k=hands.findIndex(d=>{const r=recipeOf(d);return r&&r.id===nd.id});if(k>=0)hands.splice(k,1)});return}
+  const st=ST[a.at];
+  if(st.kind==='cook'){
+    const i=hands.findIndex(d=>cookEffect(d,a.at));
+    if(i>=0){const d=hands.splice(i,1)[0],e=cookEffect(d,a.at);if(e.add)d.parts.push(e.add);if(e.bake)d.baked=true;inCk[a.at]=(inCk[a.at]||[]).concat([d]);return}
+    if(inCk[a.at]&&inCk[a.at].length)hands.push(inCk[a.at].shift());
+    return;
+  }
+  if(st.kind==='table'){const d=hands.find(d=>canAdd(d,a.v));if(d)d.parts.push(a.v);return}
+  if(st.kind==='spice'){const d=hands.find(d=>canSpice(d));if(d)d.spice=a.v}
+}
+// 予約してよいか。だめなら理由を返す
+function checkAction(a){
+  const pr=predictHands(),hands=pr.hands,hm=handsOf(P.si);
+  if(a.k==='take')return hands.length<hm?null:'手がいっぱいになるよ（てもちは'+hm+'つまで）';
+  if(a.k==='serve')return null;
+  const st=ST[a.at];
+  if(st.kind==='cook'){
+    if(hands.some(d=>cookEffect(d,a.at)))return null;
+    if(pr.inCk[a.at]&&pr.inCk[a.at].length&&hands.length<hm)return null;
+  }else if(st.kind==='table'){if(hands.some(d=>canAdd(d,a.v)))return null}
+  else if(st.kind==='spice'){if(hands.some(d=>canSpice(d)))return null}
+  // 断る: 持っている料理の、本当の次の行き先を教える
+  const tips=hands.filter(d=>!dishDone(d)).slice(0,2).map(d=>dishName(d)+'の次は「'+nextStops(d).map(id=>id==='serve'?'お客さん':ST[id].name).join('か')+'」');
+  return (st.kind==='cook'?st.name+'でできることがないよ。':st.name+'でのせられる料理を持っていないよ。')+(tips.length?tips.join('、'):'');
+}
+// 料理の呼び名(作りかけは「ケバブ（作りかけ）」のように、なりうる料理の名前で)
+function dishName(d){const r=recipeOf(d);if(r)return r.name;const rs=recipesFor(d);return rs.length===1?rs[0].name+'（作りかけ）':PARTS[d.base]?PARTS[d.base].name:MENU[d.base]?MENU[d.base].name:'料理'}
+function enqueue(a,quiet){
+  if(P.q.length>=QMAX){if(!quiet){say('よやくは4つまで！');SFX.bad()}return false}
+  const ng=checkAction(a);
+  if(ng){if(!quiet){say(ng);SFX.bad()}return false}
+  P.q.push(a);if(!quiet)SFX.click();return true;
 }
 function actPoint(a){return a.k==='serve'?serveAt(a.c):standAt(a.pl)}
 function actValid(a){if(a.k==='serve')return a.c.state==='wait'&&P.spots.includes(a.c);return true}
 // 加熱器具でやること: 置く / 取る / 待つ / なし
 function cookPlan(at){
   const arr=P.ck[at],hm=handsOf(P.si);
-  const hi=P.hands.findIndex(d=>{const s=stepOf(d);return s&&s.k==='cook'&&s.at===at});
+  const hi=P.hands.findIndex(d=>cookEffect(d,at));
   const free=arr.findIndex(s=>!s);
-  if(hi>=0&&free>=0)return{k:'place',hi,slot:free};
+  if(hi>=0&&free>=0)return{k:'place',hi,slot:free,e:cookEffect(P.hands[hi],at)};
   const rdy=arr.findIndex(s=>s&&(s.state==='ready'||s.state==='burnt'));
   if(rdy>=0&&(arr[rdy].state==='burnt'||P.hands.length<hm))return{k:'take',slot:rdy};
   if(arr.some(s=>s&&s.state==='cook')&&!(rdy>=0))return{k:'wait'};
   if(rdy>=0)return{k:'full'};
   return{k:'none'};
 }
-// 仕上げ台でやること
-function boardPlan(at,v){
-  const cands=P.hands.map((d,i)=>({d,i})).filter(o=>{const s=stepOf(o.d);return s&&s.k==='board'&&s.at===at});
-  if(!cands.length)return{k:'none'};
-  for(const o of cands){
-    const s=stepOf(o.d),def=DEF(o.d.id);
-    if(s.choice){if(v&&def.base&&def.opts.includes(v))return{k:'do',hi:o.i,v,t:s.t}}
-    else if(MENU[o.d.id].spicy&&spiceOn(P.si,P.lv)){if(v!==undefined&&v!==null&&typeof v==='number')return{k:'do',hi:o.i,v,t:s.t}}
-    else return{k:'do',hi:o.i,t:s.t};
-  }
-  return{k:'choose'};
-}
 function doTake(item,tgt){
   if(P.hands.length>=handsOf(P.si)){say('手がいっぱい！ 届けるか、てもちをタップしてすてよう');SFX.bad();return}
-  P.hands.push({id:item,step:1,spice:0,tgt:tgt||null});SFX.take();
+  P.hands.push({base:item,parts:[],baked:false,spice:0,tgt:tgt||null});SFX.take();
 }
 function doCook(at,plan){
   const arr=P.ck[at];
-  if(plan.k==='place'){const d=P.hands.splice(plan.hi,1)[0];arr[plan.slot]={d,state:'cook',t:0,rt:0};SFX.cook()}
+  if(plan.k==='place'){const d=P.hands.splice(plan.hi,1)[0];arr[plan.slot]={d,add:plan.e.add||null,bake:!!plan.e.bake,state:'cook',t:0,rt:0,tt:cookTimeOf(at,d,plan.e)};SFX.cook()}
   else if(plan.k==='take'){
     const s=arr[plan.slot];arr[plan.slot]=null;
     if(s.state==='burnt'){say('こげちゃった…すてたよ');SFX.bad();return}
-    s.d.step++;P.hands.push(s.d);SFX.take();
+    if(s.add)s.d.parts.push(s.add);if(s.bake)s.d.baked=true;
+    P.hands.push(s.d);SFX.take();
   }
 }
-function doBoard(plan){
-  const d=P.hands[plan.hi],s=stepOf(d);
-  if(s.choice)d.id=plan.v;else if(typeof plan.v==='number')d.spice=plan.v;
-  d.step++;SFX.ready();sparkle(P.boy.x,P.boy.y-30,5);
+function cookTimeOf(at,d,e){
+  let t=ST[at].t;
+  if(e.bake){const r=P.menu.find(r=>r.base===d.base&&r.bake===at&&sameSet(d.parts,r.parts));if(r&&BAKE_T[r.id])t=BAKE_T[r.id]}
+  return t*cookMul(P.si);
 }
-const MSG_NONE={none:'ここでできることがないよ',full:'手がいっぱい！ 先に届けよう',choose:'ボタンで種類を選んでね'};
+const MSG_NONE={none:'ここでできることがないよ',full:'手がいっぱい！ 先に届けよう'};
 function updateBoy(dt){
   const b=P.boy,q=P.q;
   while(q.length&&!actValid(q[0]))q.shift();
@@ -687,23 +772,26 @@ function updateBoy(dt){
   const a=q[0],tp=actPoint(a),dx=tp.x-b.x,dy=tp.y-b.y,dist=Math.hypot(dx,dy);
   if(dist>1){const st=Math.min(dist,walkSp(P.si)*dt);b.x+=dx/dist*st;b.y+=dy/dist*st;b.state='walk';b.act=0;return}
   b.x=tp.x;b.y=tp.y;
-  let plan=null,dur=ACT_T;
-  if(a.k==='cook'){
-    plan=cookPlan(a.at);
-    if(plan.k==='wait'){b.state='wait';b.act=0;return}
-    if(plan.k==='none'||plan.k==='full'){q.shift();say(MSG_NONE[plan.k]);SFX.bad();return}
-  }else if(a.k==='board'){
-    plan=boardPlan(a.at,a.v);
-    if(plan.k!=='do'){q.shift();say(MSG_NONE[plan.k]||MSG_NONE.none);SFX.bad();return}
-    dur=plan.t*cookMul(P.si);
+  let plan=null,dur=ACT_T,target=-1;
+  if(a.k==='st'){
+    const st=ST[a.at];
+    if(st.kind==='cook'){
+      plan=cookPlan(a.at);
+      if(plan.k==='wait'){b.state='wait';b.act=0;return}
+      if(plan.k==='none'||plan.k==='full'){q.shift();say(MSG_NONE[plan.k]);SFX.bad();return}
+    }else{
+      target=P.hands.findIndex(d=>st.kind==='spice'?canSpice(d):canAdd(d,a.v));
+      if(target<0){q.shift();say('のせられる料理を持っていないよ');SFX.bad();return}
+      dur=st.t*cookMul(P.si);
+    }
   }
   b.state='act';b.dur=dur;b.act+=dt;
   if(b.act<dur)return;
   b.act=0;q.shift();
   if(a.k==='take')doTake(a.item,a.tgt);
-  else if(a.k==='cook')doCook(a.at,plan);
-  else if(a.k==='board')doBoard(plan);
   else if(a.k==='serve')deliverHeld(a.c);
+  else if(ST[a.at].kind==='cook')doCook(a.at,plan);
+  else{const d=P.hands[target];if(ST[a.at].kind==='spice')d.spice=a.v;else d.parts.push(a.v);SFX.ready();sparkle(b.x,b.y-30,5)}
 }
 // タイムセール(ダイナーの LV3〜)
 function updateSale(dt){
@@ -722,8 +810,8 @@ function updatePlay(dt){
   P.t+=dt;
   for(const at in P.ck)P.ck[at].forEach(s=>{
     if(!s)return;
-    if(s.state==='cook'){s.t+=dt;if(s.t>=stepOf(s.d).t*cookMul(P.si)){s.state='ready';s.rt=0;SFX.ready()}}
-    else if(s.state==='ready'&&COOKERS[at].burn){s.rt+=dt;if(s.rt>burnWin(P.si)){s.state='burnt';SFX.burn()}}
+    if(s.state==='cook'){s.t+=dt;if(s.t>=s.tt){s.state='ready';s.rt=0;SFX.ready()}}
+    else if(s.state==='ready'&&ST[at].burn){s.rt+=dt;if(s.rt>burnWin(P.si)){s.state='burnt';SFX.burn()}}
   });
   updateSale(dt);
   updateBoy(dt);
@@ -750,63 +838,56 @@ function finishLevel(){
   scene='result';
 }
 /* ---- 次にやるとよい操作(ヒント表示とボットで使う) ----
-   1) 届けられる料理を持っていれば届ける 2) 焦げそうなものを取る 3) 持っている料理を次の工程へ
-   4) できあがったものを取る 5) まだ手をつけていない注文の材料をとる。同じ段階の候補なら、近いものを選ぶ */
+   1) 届けられる料理を持っていれば届ける 2) 焦げそうなものを取る 3) 持っている料理を次の行き先へ
+   4) できあがったものを取る 5) まだ手をつけていない注文の材料をとる 6) 加熱中のものを待つ。同じ段階なら近いものを選ぶ */
 function suggest(){
   const ns=needs(),hm=handsOf(P.si),b=P.boy;
   if(!ns.length&&!P.hands.length)return null;
   const dist=pt=>Math.hypot(pt.x-b.x,pt.y-b.y);
-  const near=list=>list.sort((a,b2)=>a.d-b2.d)[0];
+  const near=list=>list.sort((x,y)=>x.d-y.d)[0];
   // 1) 届ける
-  for(const {c,nd} of ns){if(P.hands.some(d=>d.id===nd.id&&dishDone(d)&&(d.spice||0)===nd.spice))return{k:'serve',c}}
-  // どの注文に向けた料理か(足りない注文の一覧)を数える
+  for(const {c,nd} of ns){if(P.hands.some(d=>{const r=recipeOf(d);return r&&r.id===nd.id&&(d.spice||0)===nd.spice}))return{k:'serve',c}}
+  // どの注文に向けた料理か(手の中・器具の中の料理を、足りない注文に割り当てる)
   const pend=ns.map(o=>({id:o.nd.id,spice:o.nd.spice,used:false}));
-  const claim=d=>{
-    const def=DEF(d.id);
-    let p=pend.find(x=>!x.used&&(d.tgt?x.id===d.tgt.id&&x.spice===d.tgt.spice:(def.base?def.opts.includes(x.id):x.id===d.id&&(!dishDone(d)||x.spice===(d.spice||0)))));
-    if(!p&&!d.tgt)p=pend.find(x=>!x.used&&(def.base?def.opts.includes(x.id):x.id===d.id));
-    if(p)p.used=true;return p||null;
-  };
+  const fits=(d,x,effect)=>{const r=MENU[x.id],dd=cloneD(d);if(effect){if(effect.add)dd.parts.push(effect.add);if(effect.bake)dd.baked=true}
+    return r.base===dd.base&&subset(dd.parts,r.parts)&&(!dd.baked||(r.bake&&sameSet(dd.parts,r.parts)))&&(dd.spice||0)<=x.spice};
+  const claim=(d,eff)=>{let p=d.tgt&&pend.find(x=>!x.used&&x.id===d.tgt.id&&x.spice===d.tgt.spice&&fits(d,x,eff));if(!p)p=pend.find(x=>!x.used&&fits(d,x,eff));if(p)p.used=true;return p||null};
   const heldClaims=P.hands.map(d=>claim(d));
-  const slotClaims={};for(const at in P.ck)slotClaims[at]=P.ck[at].map(s=>s&&s.state!=='burnt'?claim(s.d):null);
-  // 2) 焦げそうなもの
-  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&COOKERS[at].burn&&s.rt>burnWin(P.si)*.45&&slotClaims[at][k]){const tl=tileOf(at);c.push({a:{k:'cook',pl:tl.pl,at},d:dist(standAt(tl.pl))})}});if(c.length)return near(c).a}
-  // 焦げたものは捨てに行く
-  {const c=[];for(const at in P.ck)P.ck[at].forEach(s=>{if(s&&s.state==='burnt'){const tl=tileOf(at);c.push({a:{k:'cook',pl:tl.pl,at},d:dist(standAt(tl.pl))})}});if(c.length&&P.hands.length===0)return near(c).a}
-  // 3) 持っている料理を次の工程へ
+  const slotClaims={};for(const at in P.ck)slotClaims[at]=P.ck[at].map(s=>s&&s.state!=='burnt'?claim(s.d,s):null);
+  const act=(at,v)=>{const tl=tileOf(at);return tl?{a:{k:'st',pl:tl.pl,at,v},d:dist(standAt(tl.pl))}:null};
+  // 2) 焦げそうなもの / 焦げたもの
+  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&ST[at].burn&&s.rt>burnWin(P.si)*.45&&slotClaims[at][k]){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
+  // 焦げたものは、手がいっぱいでも捨てに行ける
+  {const c=[];for(const at in P.ck)P.ck[at].forEach(s=>{if(s&&s.state==='burnt'){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
+  // 3) 持っている料理を次の行き先へ
   {const c=[];P.hands.forEach((d,i)=>{
-    const s=stepOf(d);if(!s)return;const tl=tileOf(s.at);if(!tl)return;
-    if(s.k==='cook'){if(P.ck[s.at].some(x=>!x))c.push({a:{k:'cook',pl:tl.pl,at:s.at},d:dist(standAt(tl.pl))})}
-    else{
-      const cl=heldClaims[i];let v;
-      if(s.choice)v=cl?cl.id:DEF(d.id).opts[0];
-      else if(MENU[d.id].spicy&&spiceOn(P.si,P.lv))v=cl?cl.spice:0;
-      c.push({a:{k:'board',pl:tl.pl,at:s.at,v},d:dist(standAt(tl.pl))});
-    }});
+    const p=heldClaims[i];if(!p)return;const r=MENU[p.id];
+    const miss=r.parts.filter(x=>!d.parts.includes(x));
+    miss.forEach(part=>{
+      const st=stationFor(d.base,part);if(!st)return;
+      if(st.kind==='cook'){if(P.ck[st.id].some(x=>!x)){const x=act(st.id);if(x)c.push(x)}}
+      else{const x=act(st.id,part);if(x)c.push(x)}
+    });
+    if(!miss.length&&r.bake&&!d.baked&&P.ck[r.bake].some(x=>!x)){const x=act(r.bake);if(x)c.push(x)}
+    if(!miss.length&&r.spicy&&(d.spice||0)<p.spice){const x=act('spice',p.spice);if(x)c.push(x)}
+   });
    if(c.length)return near(c).a}
   // 4) できあがったものを取る
-  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&slotClaims[at][k]){const tl=tileOf(at);c.push({a:{k:'cook',pl:tl.pl,at},d:dist(standAt(tl.pl))})}});if(c.length)return near(c).a}
-  // 5) 新しく材料をとる
+  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&slotClaims[at][k]){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
+  // 5) 新しく材料をとる(待ち時間の短い注文から)
   if(P.hands.length<hm){
-    const c=[];
-    pend.filter(x=>!x.used).forEach(x=>{
-      const item=startOf(x.id),tl=P.tiles.find(t=>t.t==='pantry'&&t.items.includes(item));if(!tl)return;
-      const s1=MENU[x.id].steps[1];
-      // 加熱器具が埋まっているなら、待ちが長くなるので後回し
-      if(s1&&s1.k==='cook'&&!P.ck[s1.at].some(v=>!v)&&P.hands.length>0)return;
-      c.push({a:{k:'take',pl:tl.pl,item,tgt:{id:x.id,spice:x.spice}},d:dist(standAt(tl.pl))+(c.length?0:0)});
-    });
-    if(c.length)return c[0].a; // 待ち時間の短い注文を優先
+    for(const x of pend){
+      if(x.used)continue;
+      const r=MENU[x.id],tl=P.tiles.find(t=>t.t==='pantry'&&t.items.includes(r.base));if(!tl)continue;
+      return{k:'take',pl:tl.pl,item:r.base,tgt:{id:x.id,spice:x.spice}};
+    }
   }
   // 6) 加熱中のものを待つ
-  {const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='cook'&&slotClaims[at][k]&&P.hands.length<hm){const tl=tileOf(at);c.push({a:{k:'cook',pl:tl.pl,at},d:dist(standAt(tl.pl))+(stepOf(s.d).t-s.t)*30})}});if(c.length)return near(c).a}
+  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='cook'&&slotClaims[at][k]){const x=act(at);if(x){x.d+=(s.tt-s.t)*30;c.push(x)}}});if(c.length)return near(c).a}
+  // 7) もう誰も注文していない料理を持っている / 手がいっぱいで、どこにも置けず、できたものも取れない → てもちを1つ捨てる
+  {const i=heldClaims.findIndex(p=>!p);if(i>=0&&(P.hands.length>=hm||pend.some(x=>!x.used)))return{k:'discard',i}}
+  if(P.hands.length>=hm&&Object.keys(P.ck).some(at=>P.ck[at].some(s=>s&&s.state!=='cook')))return{k:'discard',i:P.hands.length-1};
   return null;
-}
-// ボット・ヒントの操作を予約に積む(材料には「どの注文用か」を覚えさせる)
-function doAction(a){
-  if(!a)return false;
-  const ok=enqueue(a);
-  return ok;
 }
 /* =====================================================================
    入力
@@ -865,28 +946,39 @@ function drawNightBG(h){
   R(200,30,24,24,'#fff3b0');R(208,28,20,24,'#14173a');
 }
 // 料理の絵: 工程の進み具合に合わせて、下から色がついていく
-function drawDish(d,x,y,size,extra){
-  const def=DEF(d.id),n=def.steps.length,f=Math.min(1,(d.step+(extra||0))/n),sc=size/16,sp=SP[d.id];
-  spr(SPG[d.id],x,y,sc,.5);
-  if(f>=1){spr(sp,x,y,sc);return}
-  const h=Math.max(1,Math.round(16*f));
-  ctx.drawImage(sp,0,16-h,16,h,Math.round(x),Math.round(y+(16-h)*sc),16*sc,h*sc);
+// 料理(手に持つもの)の絵。できあがり=完成品の絵 / 組み立て中=土台に具材を重ねた絵 / ナンやドリンクの生=灰色
+function dishSprite(d){
+  const r=P&&recipeOf(d);if(r)return SP[r.id];
+  if(STACK[d.base])return stackSprite([d.base].concat(d.parts));
+  return SPG[d.base];
 }
+function drawDish(d,x,y,size){spr(dishSprite(d),x,y,size/16)}
 const SPICE_TXT=['甘口','中辛','辛口'];
 // 辛さのラベル(濃い地に白い文字で、色に頼らず読める)
 function spiceTag(sp,cx,y,w){
   w=w||26;box(Math.round(cx-w/2),y,w,11,sp?'#3b2418':'#5a6a7a','#3b2418');txt(SPICE_TXT[sp],Math.round(cx),y+1,9,'#fff','center');
 }
-const stepName=(s)=>s.k==='take'?'とる':s.k==='cook'?COOKERS[s.at].name:BOARDS[s.at].name+(s.choice?'で選ぶ':'');
-// レシピ: 料理の絵 + 「とる → グリル → 仕上げ台」
-function drawRecipe(it,x,y,si,lv){
-  spr(SP[it.id],x,y,2);
-  txt(it.name,x+38,y+1,10,'#ffe066','left','#3b2418');
-  let st=it.steps.map(stepName).join(' → ');
-  if(it.spicy&&spiceOn(si,lv))st+='（辛さ）';
-  wrap(st,206,9).slice(0,2).forEach((l,i)=>txt(l,x+38,y+15+i*11,9,'#fff','left',null,false));
+// 材料棚に並ぶ絵(土台はそのもの、ナン・ドリンクなどは生の灰色)
+const baseIcon=b=>STACK[b]?SP[b]:SPG[b];
+// 器具で手に入るもの(名札の横に小さく出す)
+function stGives(st){
+  if(st.kind==='cook'){if(st.adds)return Object.values(st.adds).filter((v,i,a)=>a.indexOf(v)===i);if(st.bakes==='*')return ['margherita'];return st.bakes||[]}
+  if(st.kind==='table')return st.adds;
+  return [];
 }
-function introIcon(k){return{boy:BOY_JOY,hana:HANA,critic:CRITIC,marco:MARCO,peggy:PEGGY,ryu:RYU,kid:CUSTS[1],elder:ELDERS[0],group:CUSTS[2],spice:SP.spice,pboard:SP.dough,sale:SP.fries}[k]}
+// レシピ: 料理の絵 + 「土台 + 具材… (→ 焼く器具) (+ 辛さ)」を絵で
+const shortSt=st=>st.name.replace(/トッピング(台|バー)/,'トッピング');
+function drawRecipe(it,x,y,si,lv){
+  spr(SP[it.id],x,y+4,2);
+  txt(it.name,x+38,y,10,'#ffe066','left','#3b2418');
+  let cx=x+38;const icon=(sp,label)=>{box(cx,y+15,20,20,'#fff6dc','#3b2418');spr(sp,cx+2,y+17,1);if(label)txt(label,cx+10,y+36,label.length>4?6:7,'#fff','center',null,false);cx+=24};
+  const plus=s=>{txt(s,cx,y+19,10,'#ffe066','left','#3b2418');cx+=s.length*9+2};
+  icon(baseIcon(it.base),PARTS[it.base]?'':'材料');
+  it.parts.forEach(p=>{plus('+');const st=Object.values(ST).find(s=>Array.isArray(s.adds)?s.adds.includes(p):s.adds&&s.adds[it.base]===p);icon(SP[p],st?shortSt(st):'')});
+  if(it.bake){plus('→');icon(SP[it.id],shortSt(ST[it.bake]))}
+  if(it.spicy&&spiceOn(si,lv)){plus('+');icon(SP.spice,'辛さ')}
+}
+function introIcon(k){return{boy:BOY_JOY,hana:HANA,critic:CRITIC,marco:MARCO,peggy:PEGGY,ryu:RYU,kid:CUSTS[1],elder:ELDERS[0],group:CUSTS[2],spice:SP.spice}[k]||SP[k]}
 function drawInfo(inf,x,y){
   box(x-4,y-2,252,48,'#3a2a44','#ffd84a');
   spr(introIcon(inf.icon),x,y+5,2);
@@ -995,15 +1087,124 @@ function goLevel(si,lv){
   go();
 }
 
+/* ===== 器具の絵 ===== */
+const tileName=tl=>tl.t==='pantry'?'材料棚':tl.t==='st'?ST[tl.at].name:{sink:'シンク',shelf:'食器棚',plant:'観葉植物',jukebox:'ジュークボックス'}[tl.d]||'';
+const flame=(x,y,n,w)=>{for(let i=0;i<n;i++){const h=3+Math.round(Math.abs(Math.sin(T*8+i))*4);R(x+i*w,y-h,w-1,h,'#ff9a2a');R(x+i*w+1,y-Math.max(2,h-2),Math.max(1,w-3),Math.max(2,h-2),'#ffe066')}};
+const steam=(x,y,n)=>{for(let i=0;i<n;i++){const o=(T*14+i*9)%14;R(x+i*9,y-o,3,3,'#ffffffaa')}};
+// 加熱器具の枠(器具の絵の上の、料理を置く場所)
+function slotRects(tl,n){const r=placeRect(tl.pl),sw=24,gap=4,tot=n*sw+(n-1)*gap,sx=Math.round(r.x+(r.w-tot)/2);return Array.from({length:n},(_,k)=>({x:sx+k*(sw+gap),y:r.y+17,w:sw,h:sw}))}
+// 器具そのものの絵(台・棚・窯・鍋…)。used=false なら暗く
+function drawStationArt(tl,r){
+  const x=r.x,y=r.y,w=r.w,h=r.h;
+  // 床の影
+  ctx.fillStyle='#00000026';ctx.fillRect(x+2,y+h-4,w-2,4);
+  if(tl.t==='pantry'){ // 木の棚
+    box(x,y+4,w,h-4,'#7a5030','#3b2418');R(x+3,y+7,w-6,h-10,'#5a3820');R(x+3,y+h-8,w-6,2,'#8a6040');
+    return;
+  }
+  if(tl.t==='deco'){
+    if(tl.d==='sink'){box(x+8,y+14,w-16,h-18,'#c8d0da','#59606a');R(x+14,y+20,w-28,h-30,'#8ea8bc');R(x+w/2-2,y+6,4,10,'#9aa0aa');R(x+w/2-8,y+6,16,3,'#9aa0aa')}
+    else if(tl.d==='shelf'){box(x+6,y+6,w-12,h-8,'#8a6040','#3b2418');for(let i=0;i<2;i++){R(x+9,y+18+i*14,w-18,2,'#5a3820');for(let k=0;k<5;k++)R(x+12+k*13,y+10+i*14,9,8,'#f4f4f4')}}
+    else if(tl.d==='plant'){R(x+w/2-10,y+h-18,20,14,'#b8662f');ctx.fillStyle='#3aa04a';ctx.beginPath();ctx.ellipse(x+w/2,y+h-28,18,14,0,0,7);ctx.fill();ctx.fillStyle='#5cc05a';ctx.beginPath();ctx.ellipse(x+w/2-6,y+h-32,8,6,0,0,7);ctx.fill()}
+    else if(tl.d==='jukebox'){box(x+20,y+6,48,h-8,'#c9342a','#3b2418');ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.ellipse(x+44,y+18,18,10,0,Math.PI,0);ctx.fill();R(x+28,y+26,32,12,'#2a2a33');for(let i=0;i<4;i++)R(x+30+i*8,y+28,5,8,['#ff9a2a','#4aa3df','#3aa06a','#ff9fd0'][i])}
+    return;
+  }
+  const st=ST[tl.at];
+  switch(st.id){
+   case 'grill': case 'griddle': // 網(グリル)/鉄板(グリドル)と炎
+    box(x+2,y+12,w-4,h-14,'#2a2a30','#111');
+    if(st.id==='grill')for(let i=0;i<9;i++)R(x+8+i*9,y+15,2,28,'#5a606a');else R(x+5,y+15,w-10,28,'#6a6a76');
+    flame(x+10,y+h-2,8,9);break;
+   case 'tandoor': // 土の窯
+    ctx.fillStyle='#a8602a';ctx.beginPath();ctx.ellipse(x+w/2,y+h/2+6,w/2-4,h/2-2,0,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#3b2418';ctx.stroke();
+    ctx.fillStyle='#1a0f0a';ctx.beginPath();ctx.ellipse(x+w/2,y+28,w/2-12,12,0,0,7);ctx.fill();R(x+w/2-10,y+h-8,20,3,'#ff9a2a');break;
+   case 'oven': // レンガのドーム
+    ctx.fillStyle='#8a4a3a';ctx.beginPath();ctx.ellipse(x+w/2,y+h,w/2-2,h-8,0,Math.PI,0);ctx.fill();
+    for(let i=0;i<5;i++)for(let k=0;k<8;k++)if((i+k)%2)R(x+6+k*10,y+12+i*8,8,3,'#a8604a');
+    ctx.fillStyle='#1a0f0a';ctx.beginPath();ctx.ellipse(x+w/2,y+h-2,w/2-12,22,0,Math.PI,0);ctx.fill();flame(x+30,y+h-2,4,7);break;
+   case 'pot': case 'boil': // コンロと鍋
+    box(x+2,y+30,w-4,h-30,'#3a3a42','#111');R(x+6,y+h-6,w-12,2,'#ff9a2a');
+    const col={pot:'#e8541e',boil:'#8ecbe8'}[st.id];
+    box(x+8,y+12,w-16,22,'#9aa4b0','#3b2418');R(x+10,y+13,w-20,4,col);steam(x+18,y+12,5);break;
+   case 'drink': case 'soda': case 'coffee': // ドリンク機・エスプレッソマシン
+    box(x+4,y+6,w-8,h-6,st.id==='coffee'?'#5a3a2a':st.id==='soda'?'#c9342a':'#2f7fa8','#111');
+    R(x+8,y+10,w-16,5,'#e8edf0');R(x+8,y+h-8,w-16,4,'#59606a');
+    break;
+   case 'fryer': // 油の入ったフライヤー
+    box(x+4,y+14,w-8,h-14,'#6a6a72','#2a2a30');R(x+8,y+18,w-16,26,'#f0b030');for(let i=0;i<5;i++){const o=(T*10+i*7)%8;R(x+14+i*13,y+38-o,2,2,'#ffe066')}break;
+   case 'veg': case 'topping': case 'bar': // 具材の台(木・大理石・ステンレス)
+    box(x,y+8,w,h-8,st.id==='veg'?'#b07840':st.id==='topping'?'#e8e4dc':'#a8b0b8','#3b2418');R(x+2,y+10,w-4,2,'#ffffff55');break;
+   case 'sauce': // 保温台(ボタンが鍋)
+    box(x,y+8,w,h-8,'#3a3a42','#111');R(x+3,y+h-6,w-6,2,'#ff9a2a');break;
+   case 'spice': // スパイスの棚
+    box(x,y+8,w,h-8,'#7a5030','#3b2418');R(x+3,y+h-10,w-6,3,'#5a3820');break;
+  }
+}
+// 名札と、その器具で手に入るものの小さな絵
+function drawStationLabel(tl,r,used){
+  const name=tileName(tl);ctx.font='bold 9px '+FONT;const nw=ctx.measureText(name).width+8;
+  box(r.x+2,r.y,nw,12,used?'#2a1a2e':'#4a4048','#000');txt(name,r.x+2+nw/2,r.y+1,9,used?'#fff':'#9a8a90','center');
+  if(tl.t==='st'&&used&&ST[tl.at].kind==='cook'){const g=stGives(ST[tl.at]).filter(id=>P.menu.some(it=>it.parts.includes(id)||it.base===id||it.id===id));g.slice(0,3).forEach((id,i)=>{box(r.x+r.w-15-i*15,r.y-1,15,15,'#fff6dc','#3b2418');spr(SP[id],r.x+r.w-14-i*15,r.y,13/16)})}
+}
+// タイルの中のボタン(材料棚の品物 / 具材の台のボウル / スパイスのびん)
+function innerButtons(tl){
+  const r=placeRect(tl.pl);let items=[];
+  if(tl.t==='pantry')items=tl.items.filter(b=>P.menu.some(it=>it.base===b)).map(b=>({k:'take',item:b,icon:baseIcon(b)}));
+  else if(tl.t==='st'){
+    const st=ST[tl.at];
+    if(st.kind==='table')items=st.adds.filter(p=>P.menu.some(it=>it.parts.includes(p))).map(p=>({k:'st',v:p,icon:SP[p]}));
+    else if(st.kind==='spice')items=[1,2].map(v=>({k:'st',v,label:SPICE_TXT[v]}));
+  }
+  const n=items.length;if(!n)return[];
+  const bw=Math.min(40,Math.floor((r.w-8-(n-1)*3)/n)),tot=n*bw+(n-1)*3,sx=Math.round(r.x+(r.w-tot)/2);
+  return items.map((it,i)=>Object.assign({x:sx+i*(bw+3),y:r.y+14,w:bw,h:r.h-18},it));
+}
+function drawTile(tl,live,lhit,badges,dest){
+  const r=placeRect(tl.pl),used=tl.used;
+  drawStationArt(tl,r);
+  if(tl.t!=='deco'&&!used){R(r.x,r.y+4,r.w,r.h-4,'#00000088');txt('準備中',r.x+r.w/2,r.y+24,9,'#c8b8c0','center')}
+  if(used){
+    const btns=innerButtons(tl),st=tl.t==='st'?ST[tl.at]:null;
+    btns.forEach(o=>{
+      const hov=inside(o.x,o.y,o.w,o.h)&&live;
+      if(st&&st.kind==='spice'){ // びん(ラベルつき)
+        R(o.x+o.w/2-4,o.y,8,5,'#8a5a2a');box(o.x+4,o.y+5,o.w-8,o.h-6,hov?'#fff8e8':'#f4ece0','#3b2418');R(o.x+6,o.y+o.h-16,o.w-12,10,o.v===2?'#d9392b':'#f08a3a');
+        txt(o.label,o.x+o.w/2,o.y+10,10,'#3b2418','center');
+      }else if(tl.t==='pantry'){ // 木箱
+        box(o.x,o.y,o.w,o.h,hov?'#c8a070':'#a8804a','#3b2418');R(o.x+2,o.y+o.h-6,o.w-4,2,'#7a5030');
+        spr(o.icon,o.x+Math.round((o.w-24)/2),o.y+Math.round((o.h-24)/2)-2,1.5);
+      }else if(st&&st.id==='sauce'){ // 鍋(ソースが見える)
+        box(o.x+2,o.y+o.h-22,o.w-4,18,hov?'#b8c0ca':'#9aa4b0','#3b2418');R(o.x+4,o.y+o.h-20,o.w-8,5,o.v==='meat'?'#8a2410':'#fff3c8');R(o.x+o.w-3,o.y+o.h-16,5,3,'#59606a');
+        spr(o.icon,o.x+Math.round((o.w-24)/2),o.y+Math.round(o.h-46),1.5);steam(o.x+8,o.y+o.h-22,2);
+      }else{ // 具材のボウル
+        ctx.fillStyle=hov?'#ffffff':'#f4f0e8';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h-10,o.w/2-1,9,0,0,7);ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#3b2418';ctx.stroke();
+        spr(o.icon,o.x+Math.round((o.w-24)/2),o.y+Math.round(o.h-36),1.5);
+      }
+      lhit(o.x,o.y,o.w,o.h,()=>enqueue(o.k==='take'?{k:'take',pl:tl.pl,item:o.item}:{k:'st',pl:tl.pl,at:tl.at,v:o.v}));
+    });
+    if(st&&st.kind==='cook'){
+      lhit(r.x,r.y,r.w,r.h,()=>enqueue({k:'st',pl:tl.pl,at:tl.at}));
+      const arr=P.ck[tl.at];
+      slotRects(tl,arr.length).forEach((q,k)=>{
+        const s=arr[k];
+        ctx.fillStyle='#00000055';ctx.fillRect(q.x,q.y,q.w,q.h);ctx.lineWidth=1;ctx.strokeStyle='#ffffff55';ctx.strokeRect(q.x+.5,q.y+.5,q.w-1,q.h-1);
+        if(!s)return;
+        const res=cloneD(s.d);if(s.add)res.parts.push(s.add);if(s.bake)res.baked=true;
+        if(s.state==='cook'){const f=Math.min(1,s.t/s.tt);spr(dishSprite(res),q.x,q.y,1.5,.45);R(q.x+1,q.y+q.h-4,q.w-2,3,'#1e1214');R(q.x+1,q.y+q.h-4,Math.round((q.w-2)*f),3,'#6fd36a')}
+        else if(s.state==='ready'){const b=Math.round(Math.abs(Math.sin(T*6))*2);spr(dishSprite(res),q.x,q.y-b,1.5);txt('✓',q.x+q.w-2,q.y-4,10,'#fff','center','#2f8a3a');
+          if(st.burn){const f=1-s.rt/burnWin(P.si);R(q.x+1,q.y+q.h-4,q.w-2,3,'#1e1214');R(q.x+1,q.y+q.h-4,Math.max(0,Math.round((q.w-2)*f)),3,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');if(f<.3&&Math.floor(T*6)%2)R(q.x,q.y,q.w,2,'#ff5a4a')}}
+        else{spr(SPB[res.base]||dishSprite(res),q.x,q.y,1.5);txt('×',q.x+12,q.y+3,16,'#ff5a4a','center','#000')}
+      });
+    }
+  }
+  drawStationLabel(tl,r,used);
+  // 持っている料理の行き先は点線の枠で囲む
+  if(dest){ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle=Math.floor(T*3)%2?'#ffffff':'#ffd84a';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);ctx.setLineDash([])}
+  const bd=badges[tl.pl];if(bd){box(r.x+r.w-bd.length*6-8,r.y+r.h-12,bd.length*6+6,11,'#ffd84a','#3b2418');txt(bd,r.x+r.w-bd.length*3-5,r.y+r.h-11,8,'#3b2418','center')}
+}
+
 /* ===== キッチン(強化・配置換え) ===== */
 let kTab=0,kSel=-1;
-function tileIcon(tl){
-  if(tl.t==='pantry')return SP[tl.items[0]];
-  if(tl.t==='cook')return {grill:SP.chicken,tandoor:SP.naan,pot:SP.roux,drink:SP.lassi,oven:SP.margherita,boil:SP.pasta,coffee:SP.espresso,griddle:SP.patty,fryer:SP.fries,soda:SP.cola}[tl.at];
-  if(tl.t==='board')return {board:SP.veg,pboard:SP.dough,sboard:SP.meat,bboard:SP.cheeseslice,mboard:SP.mustard}[tl.at];
-  return null;
-}
-const tileName=tl=>tl.t==='pantry'?'材料棚':tl.t==='cook'?COOKERS[tl.at].name:tl.t==='board'?BOARDS[tl.at].name:'シンク';
 SC.kitchen={
   draw(){
     const si=mapSi,sh=SHOPS[si];
@@ -1016,7 +1217,7 @@ SC.kitchen={
       const cards=[
         {id:'dash',name:'ダッシュ特訓',cost:DASH_COST,fx:['歩く速さ +15%','歩く速さ +15%','歩く速さ +15%'],icon:BOY_JOY},
         {id:'hand',name:'お盆',cost:HAND_COST,fx:['持てる数 2 → 3'],icon:SP.dish},
-        {id:'cook',name:'調理器具',cost:COOK_COST,fx:['加熱器具の枠 2 → 3','加熱・仕上げの時間 -20%','焦げにくい（焦げるまで2.5倍）'],icon:SP.chicken},
+        {id:'cook',name:'調理器具',cost:COOK_COST,fx:['加熱器具の枠 2 → 3','加熱・台の作業時間 -20%','焦げにくい（焦げるまで2.5倍）'],icon:SP.chicken},
         {id:'decor',name:'内装',cost:DECOR_COST,fx:['待ち時間+12% チップ+10%','待ち時間+12% チップ+10%','待ち時間+12% チップ+10%'],icon:null},
       ];
       cards.forEach((cd,i)=>{
@@ -1030,66 +1231,57 @@ SC.kitchen={
         else{const c=costOf(si,cd.cost,lv);button(180,y+8,74,34,yen(c),()=>{G.coins-=c;upOf(si)[cd.id]=lv+1;saveGame();SFX.coin()},{disabled:G.coins<c,sz:11,col:'#3a8a5a'})}
       });
     }else{
-      // 配置換え: 2つのタイルを順にタップすると入れかわる(無料)
-      txt('タイルを2つタップすると入れかわる',135,82,10,'#d8c8e0','center',null,false);
-      txt('（よく使う器具をカウンターの近くへ）',135,96,10,'#d8c8e0','center',null,false);
+      // 配置換え: プレイ画面と同じ位置・同じ絵で並べ、2つ順にタップすると入れかわる(無料)
+      txt('タイルを2つタップすると入れかわる',135,80,10,'#d8c8e0','center',null,false);
+      txt('（よく使う器具をカウンターや材料棚の近くへ）',135,94,9,'#d8c8e0','center',null,false);
       const lay=layoutOf(si).slice();
-      R(90,112,90,262,sh.floor);txt('通路',135,236,10,'#5a4a3a','center');R(2,108,W-4,4,'#d99a58');txt('カウンター',135,98+12,8,'#3b2418','center');
+      R(0,112,W,14,'#d99a58');txt('カウンター',135,114,9,'#3b2418','center');
+      R(0,126,W,270,sh.floor);for(let y=126;y<396;y+=20)for(let x=(y/20)%2?0:20;x<W;x+=40)R(x,y,20,20,sh.floor2);
       lay.forEach((ti,pl)=>{
-        const tl=sh.tiles[ti],r=placeRect(pl),y=r.y-28;
-        box(r.x,y,r.w,r.h,kSel===pl?'#ffd84a':'#5e4a43','#1e1214');
-        txt(tileName(tl),r.x+r.w/2,y+4,10,kSel===pl?'#3b2418':'#fff','center');
-        const ic=tileIcon(tl);if(ic)spr(ic,r.x+r.w/2-16,y+20,2);
-        hit(r.x,y,r.w,r.h,()=>{
+        const tl=Object.assign({pl},sh.tiles[ti]),r=placeRect(pl);
+        drawStationArt(tl,r);
+        const name=tileName(tl);ctx.font='bold 9px '+FONT;const nw=ctx.measureText(name).width+8;box(r.x+2,r.y,nw,12,'#2a1a2e','#000');txt(name,r.x+2+nw/2,r.y+1,9,'#fff','center');
+        if(tl.t==='pantry')tl.items.forEach((b,i)=>spr(baseIcon(b),r.x+6+i*28,r.y+18,1.5));
+        else if(tl.t==='st'&&ST[tl.at].kind==='table')ST[tl.at].adds.forEach((p,i)=>spr(SP[p],r.x+6+i*28,r.y+18,1.5));
+        else if(tl.t==='st'&&ST[tl.at].kind==='spice')[1,2].forEach((v,i)=>{box(r.x+12+i*40,r.y+18,30,28,'#f4ece0','#3b2418');R(r.x+14+i*40,r.y+34,26,8,v===2?'#d9392b':'#f08a3a');txt(SPICE_TXT[v],r.x+27+i*40,r.y+21,10,'#3b2418','center')});
+        if(kSel===pl){ctx.lineWidth=3;ctx.strokeStyle='#ffd84a';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2)}
+        hit(r.x,r.y,r.w,r.h,()=>{
           if(kSel<0){kSel=pl;SFX.click();return}
           if(kSel!==pl){const a=lay[kSel];lay[kSel]=lay[pl];lay[pl]=a;G.layout[si]=lay;saveGame();SFX.take()}
           kSel=-1;
         });
       });
-      button(8,388,124,28,'最初の配置に戻す',()=>{G.layout[si]=null;saveGame();kSel=-1},{sz:10,col:'#8a4a5a'});
+      button(8,436,124,32,'最初の配置に戻す',()=>{G.layout[si]=null;saveGame();kSel=-1},{sz:10,col:'#8a4a5a'});
     }
     button(176,428,86,40,'もどる',()=>{scene='map'},{sz:13,col:'#6a5a7a'});
   }
 };
 
 /* ===== プレイ ===== */
-function tileRectOf(tl){return placeRect(tl.pl)}
-// タイルの中のボタン(材料棚の品物 / 仕上げ台の選択肢)
-function innerButtons(tl){
-  const r=tileRectOf(tl),list=[];
-  let items=[];
-  if(tl.t==='pantry')items=tl.items.filter(id=>P.menu.some(it=>startOf(it.id)===id)).map(id=>({k:'take',item:id,icon:SP[id]}));
-  else if(tl.t==='board'){
-    const bases=Object.values(BASES).filter(b=>b.steps.some(s=>s.at===tl.at&&s.choice));
-    bases.forEach(b=>b.opts.filter(id=>P.menu.some(it=>it.id===id)).forEach(id=>items.push({k:'board',v:id,icon:SP[id]})));
-    if(!items.length&&spiceOn(P.si,P.lv)&&P.menu.some(it=>it.spicy&&it.steps.some(s=>s.at===tl.at)))items=[0,1,2].map(v=>({k:'board',v,label:SPICE_TXT[v]}));
-  }
-  const n=items.length;if(!n)return list;
-  const bw=Math.floor((r.w-6-(n-1)*2)/n);
-  items.forEach((it,i)=>list.push(Object.assign({x:r.x+3+i*(bw+2),y:r.y+14,w:bw,h:r.h-17},it)));
-  return list;
-}
 function actionRect(a){
   if(!a)return null;
-  if(a.k==='serve'){const x=SPOT_X[a.c.i];return{x:x-40,y:30,w:80,h:94}}
+  if(a.k==='serve'){const x=SPOT_X[a.c.i];return{x:x-40,y:26,w:80,h:86}}
+  if(a.k==='discard')return{x:4+a.i*39,y:409,w:36,h:36};
   const tl=P.tiles[a.pl];if(!tl)return null;
-  if(a.k==='take'||(a.k==='board'&&a.v!==undefined&&a.v!==null)){const b=innerButtons(tl).find(o=>a.k==='take'?o.item===a.item:o.v===a.v);if(b)return b}
-  return tileRectOf(tl);
+  const b=innerButtons(tl).find(o=>a.k==='take'?o.item===a.item:o.v===a.v);if(b)return b;
+  return placeRect(tl.pl);
 }
 function hintText(a){
   if(!a)return '';
   if(a.k==='serve')return 'できた料理をお客さんに届けよう';
-  if(a.k==='take')return DEF(a.item).name+'をとりに行こう';
-  if(a.k==='cook'){const s=P.ck[a.at];return s&&s.some(x=>x&&x.state==='ready')?'できたものを取りに行こう':COOKERS[a.at].name+'に置こう / できあがりを待とう'}
-  if(a.k==='board')return typeof a.v==='number'?'仕上げ台で「'+SPICE_TXT[a.v]+'」を選ぼう':a.v?BOARDS[a.at].name+'で「'+MENU[a.v].name+'」を選ぼう':BOARDS[a.at].name+'で仕上げよう';
-  return '';
+  if(a.k==='discard')return '手がいっぱいで動けない！ てもちをタップして1つすてよう';
+  if(a.k==='take')return (PARTS[a.item]?PARTS[a.item].name:MENU[a.item].name)+'を材料棚からとろう';
+  const st=ST[a.at];
+  if(st.kind==='cook'){const s=P.ck[a.at];return s&&s.some(x=>x&&x.state==='ready')?st.name+'の、できたものを取りに行こう':st.name+'に置こう（できたら取る）'}
+  if(st.kind==='spice')return 'スパイス台で「'+SPICE_TXT[a.v]+'」のびんを選ぼう';
+  return st.name+'で'+PARTS[a.v].name+'をのせよう';
 }
-const actIcon=a=>a.k==='take'?SP[a.item]:a.k==='serve'?a.c.spr:a.k==='board'&&typeof a.v==='string'?SP[a.v]:tileIcon(P.tiles[a.pl]);
+const actIcon=a=>a.k==='take'?baseIcon(a.item):a.k==='serve'?a.c.spr:typeof a.v==='string'?SP[a.v]:a.k==='st'&&ST[a.at].kind==='spice'?SP.spice:(stGives(ST[a.at])[0]?SP[stGives(ST[a.at])[0]]:null);
 function drawBubble(c,x){
   const groups=[];
   c.need.forEach(nd=>{let g=groups.find(g=>g.id===nd.id&&g.spice===nd.spice);if(!g){g={id:nd.id,spice:nd.spice,n:0,done:0};groups.push(g)}g.n++;if(nd.done)g.done++});
   const spicy=spiceOn(P.si,P.lv)&&groups.some(g=>MENU[g.id].spicy);
-  const n=groups.length,px=24,st=27,w=n*st+5,h=px+7+(spicy?11:0),bx=Math.round(x-w/2),by=82-h;
+  const n=groups.length,px=24,st=27,w=n*st+5,h=px+7+(spicy?11:0),bx=Math.round(x-w/2),by=72-h;
   R(bx+1,by+3,w,h,'#00000033');box(bx,by,w,h,c.vip?'#fff6c8':'#fff',c.vip?'#c88a00':'#3b2418');
   R(Math.round(x)-3,by+h,6,3,c.vip?'#fff6c8':'#fff');
   groups.forEach((g,i)=>{
@@ -1109,7 +1301,7 @@ function drawBubble(c,x){
 function drawCust(c){
   const wait=c.state==='wait',x=c.x;
   const bob=wait?Math.round(Math.sin(T*4+c.bob)):Math.round(Math.sin(T*14)*1.5);
-  let y=82+bob,a=1;
+  let y=72+bob,a=1;
   if(c.state==='leave'){a=Math.max(0,c.lt/.9);y-=Math.round((1-a)*10)}
   ctx.globalAlpha=a;
   if(c.extra){spr(c.extra[0],x-34,y+8,2);spr(c.extra[1],x+2,y+8,2)}
@@ -1118,69 +1310,36 @@ function drawCust(c){
   if(wait){
     drawBubble(c,x);
     const f=Math.max(0,c.pat/c.max),gx=Math.round(x)+21,gh=34,fh=Math.round((gh-2)*f);
-    R(gx,86,5,gh,'#2a1a1e');R(gx+1,86+gh-1-fh,3,fh,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');R(gx,86+Math.round(gh*.7),5,1,'#fff');
-    if(f<.3&&Math.floor(T*4)%2)txt('!',gx+3,72,13,'#ff3a2a','center','#fff');
+    R(gx,76,5,gh,'#2a1a1e');R(gx+1,76+gh-1-fh,3,fh,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');R(gx,76+Math.round(gh*.7),5,1,'#fff');
+    if(f<.3&&Math.floor(T*4)%2)txt('!',gx+3,62,13,'#ff3a2a','center','#fff');
   }else if(c.state==='leave'){
     if(c.mood==='happy')spr(HEART,x-4,y-8-(1-a)*14,2,a);else txt('！！',x,y-8,12,'#ff3a2a','center','#fff');
   }
 }
-function drawTile(tl,live,lhit,badges){
-  const r=tileRectOf(tl),used=tl.used;
-  const col=tl.t==='pantry'?'#5a7a3a':tl.t==='board'?'#8a5aa8':tl.t==='cook'?COOKERS[tl.at].col:'#6a6a72';
-  box(r.x,r.y,r.w,r.h,used?'#4a3a40':'#3a3036','#1e1214');
-  box(r.x+2,r.y+2,r.w-4,11,used?col:'#5a5056','#1e1214');
-  txt(tileName(tl),r.x+r.w/2,r.y+2,9,'#fff','center','#1e1214');
-  if(!used){txt(tl.t==='none'?'':'準備中',r.x+r.w/2,r.y+30,9,'#8a7a80','center');if(tl.t==='none'){R(r.x+20,r.y+22,48,26,'#9aa4b0');R(r.x+24,r.y+26,40,18,'#cfd8e0')}return}
-  const btns=innerButtons(tl);
-  if(tl.t==='cook'){
-    lhit(r.x,r.y,r.w,r.h,()=>enqueue({k:'cook',pl:tl.pl,at:tl.at}));
-    const arr=P.ck[tl.at],n=arr.length,sw=26,tot=n*sw+(n-1)*2,sx=Math.round(r.x+(r.w-tot)/2);
-    arr.forEach((s,k)=>{
-      const x=sx+k*(sw+2),y=r.y+17;
-      box(x,y,sw,sw,'#14181e','#05070a');
-      if(!s)return;
-      if(s.state==='cook'){const f=Math.min(1,s.t/(stepOf(s.d).t*cookMul(P.si)));drawDish(s.d,x+1,y+1,24,f);R(x+2,y+sw-4,sw-4,3,'#1e1214');R(x+2,y+sw-4,Math.round((sw-4)*f),3,'#6fd36a')}
-      else if(s.state==='ready'){const b=Math.round(Math.abs(Math.sin(T*6))*2);drawDish(s.d,x+1,y+1-b,24,1);txt('✓',x+sw-3,y-3,10,'#fff','center','#2f8a3a');
-        if(COOKERS[tl.at].burn){const f=1-s.rt/burnWin(P.si);R(x+2,y+sw-4,sw-4,3,'#1e1214');R(x+2,y+sw-4,Math.max(0,Math.round((sw-4)*f)),3,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');if(f<.3&&Math.floor(T*6)%2)R(x,y,sw,2,'#ff5a4a')}}
-      else{spr(SPB[s.d.id],x+1,y+1,1.5);txt('×',x+13,y+4,16,'#ff5a4a','center','#000')}
-    });
-    if(!arr.some(Boolean))txt('タップで置く・取る',r.x+r.w/2,r.y+r.h-12,8,'#c8b8c0','center',null,false);
-  }else if(btns.length){
-    btns.forEach(o=>{
-      const hov=inside(o.x,o.y,o.w,o.h)&&live;
-      box(o.x,o.y,o.w,o.h,hov?'#c8b898':'#a8987c','#0e0a0e');R(o.x+2,o.y+2,o.w-4,1,'#ffffff55');
-      if(o.icon)spr(o.icon,o.x+Math.round((o.w-24)/2),o.y+Math.round((o.h-24)/2)-2,1.5);
-      else txt(o.label,o.x+o.w/2,o.y+o.h/2-6,11,'#fff','center','#3b2418');
-      lhit(o.x,o.y,o.w,o.h,()=>enqueue(o.k==='take'?{k:'take',pl:tl.pl,item:o.item}:{k:'board',pl:tl.pl,at:tl.at,v:o.v}));
-    });
-  }else if(tl.t==='board'){
-    lhit(r.x,r.y,r.w,r.h,()=>enqueue({k:'board',pl:tl.pl,at:tl.at}));
-    box(r.x+14,r.y+20,60,30,'#d9b27a','#8a5a2a');for(let i=0;i<4;i++)R(r.x+20+i*13,r.y+24,2,22,'#c8a06a');
-    txt('タップで仕上げ',r.x+r.w/2,r.y+r.h-11,8,'#e8d8f0','center',null,false);
-  }
-  const bd=badges[tl.pl];if(bd)box(r.x+r.w-4-bd.length*6-4,r.y-4,bd.length*6+6,11,'#ffd84a','#3b2418'),txt(bd,r.x+r.w-4-bd.length*3-1,r.y-3,8,'#3b2418','center');
-}
+// 料理の次の行き先(短い名前)
+const stopName=id=>id==='serve'?'届ける':ST[id].name.replace('トッピング','トッピ');
 SC.play={
-  // ヒント: 最初のお店の LV1〜3 は常に、それ以外は5秒なにもしないと、次にやるとよい場所を光らせる
+  // ヒント: 最初のお店の LV1〜3 は常に、それ以外は予約が空のまま5秒たつと、次にやるとよい場所を光らせる
   update(dt){updatePlay(dt);P.idle+=dt;P.hl=(P.ready&&!P.paused&&G.hint&&!P.q.length&&((P.si===0&&P.lv<=3)||P.idle>5))?suggest():null},
   draw(){
     const sh=SHOPS[P.si],live=P.ready&&!P.paused;
     const lhit=(x,y,w,h,fn)=>{if(live)hit(x,y,w,h,()=>{P.idle=0;fn()})};
     // 店内(お客さん)
-    R(0,24,W,100,sh.wall);for(let x=0;x<W;x+=16)R(x,24,8,100,sh.wall2);
+    R(0,22,W,90,sh.wall);for(let x=0;x<W;x+=16)R(x,22,8,90,sh.wall2);
     const dl=decorOf(P.si);
-    if(dl>=1)for(let x=0;x<W;x+=12){const col=['#d9392b','#f2c14e','#3aa06a','#4aa3df'][(x/12)%4];R(x+1,26,8,2,col);R(x+2,28,6,2,col)}
-    if(dl>=2){R(0,112,W,12,'#d98a3a');for(let x=0;x<W;x+=12)R(x+4,115,4,4,'#f2c14e')}
+    if(dl>=1)for(let x=0;x<W;x+=12){const col=['#d9392b','#f2c14e','#3aa06a','#4aa3df'][(x/12)%4];R(x+1,24,8,2,col);R(x+2,26,6,2,col)}
+    if(dl>=2){R(0,100,W,12,'#d98a3a');for(let x=0;x<W;x+=12)R(x+4,103,4,4,'#f2c14e')}
     P.leaving.forEach(drawCust);
-    P.spots.forEach(c=>{if(!c)return;drawCust(c);if(c.state==='wait')lhit(c.x-42,28,84,96,()=>enqueue({k:'serve',c}))});
+    P.spots.forEach(c=>{if(!c)return;drawCust(c);if(c.state==='wait')lhit(c.x-42,24,84,88,()=>enqueue({k:'serve',c}))});
     // カウンター
-    R(0,124,W,16,'#d99a58');R(0,124,W,2,'#f0bb7a');R(0,138,W,2,'#8f5a2b');
-    if(P.sale){const it=MENU[P.sale.id];box(170,124,98,16,'#d9392b','#3b2418');txt('SALE',192,127,9,'#fff','center');spr(SP[it.id],206,124,1);txt('×1.5',244,127,9,'#ffe066','center')}
+    R(0,112,W,14,'#d99a58');R(0,112,W,2,'#f0bb7a');R(0,124,W,2,'#8f5a2b');
+    if(P.sale){const it=MENU[P.sale.id];box(170,112,98,14,'#d9392b','#3b2418');txt('SALE',192,114,9,'#fff','center');spr(SP[it.id],206,111,1);txt('×1.5',244,114,9,'#ffe066','center')}
     // 厨房
-    R(0,140,W,254,sh.floor);for(let y=140;y<394;y+=20)for(let x=(y/20)%2?0:20;x<W;x+=40)R(x,y,20,20,sh.floor2);
-    // 予約の番号
+    R(0,126,W,270,sh.floor);for(let y=126;y<396;y+=20)for(let x=(y/20)%2?0:20;x<W;x+=40)R(x,y,20,20,sh.floor2);
     const badges={};P.q.forEach((a,i)=>{if(a.k!=='serve')badges[a.pl]=(badges[a.pl]?badges[a.pl]+'・':'')+(i+1)});
-    P.tiles.forEach(tl=>drawTile(tl,live,lhit,badges));
+    // 持っている料理の行き先(点線で囲む)
+    const dests=new Set();P.hands.forEach(d=>{if(!dishDone(d))nextStops(d).forEach(id=>{const tl=tileOf(id);if(tl)dests.add(tl.pl)})});
+    P.tiles.forEach(tl=>drawTile(tl,live,lhit,badges,dests.has(tl.pl)));
     // 予約のルート
     if(P.q.length){
       ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.beginPath();ctx.moveTo(P.boy.x,P.boy.y-10);
@@ -1194,42 +1353,48 @@ SC.play={
      P.hands.forEach((d,k)=>drawDish(d,b.x-8*P.hands.length+k*16,b.y-50+bob,16));
      if(b.state==='wait')txt('…',b.x+14,b.y-38,12,'#3b2418','center','#fff');
      if(b.state==='act'&&b.dur>.35){R(b.x-11,b.y-36,22,4,'#000');R(b.x-10,b.y-35,Math.round(20*Math.min(1,b.act/b.dur)),2,'#6fd36a')}}
-    // ヒントの光る枠
     if(P.hl){const r=actionRect(P.hl);if(r&&Math.floor(T*4)%2){ctx.lineWidth=2;ctx.strokeStyle='#ffd84a';ctx.strokeRect(r.x-1,r.y-1,r.w+2,r.h+2);txt('▼',r.x+r.w/2,r.y-12,11,'#ffd84a','center','#3b2418')}}
     P.fx.forEach(p=>R(Math.round(p.x),Math.round(p.y),2,2,p.col));
     P.floats.forEach(f=>{ctx.globalAlpha=Math.max(0,1-f.t/1.2);txt(f.s,Math.round(f.x),Math.round(f.y-f.t*18),10,f.col,'center','#3b2418');ctx.globalAlpha=1});
-    // てもち・よやく
-    R(0,394,W,86,'#2a1a2e');R(0,394,W,1,'#5a3a6a');
-    txt('てもち（タップですてる）',4,397,9,'#d8c8e0','left',null,false);txt('よやく（タップで取り消し）',126,397,9,'#d8c8e0','left',null,false);
+    // てもち(下に次の行き先)・よやく
+    R(0,396,W,84,'#2a1a2e');R(0,396,W,1,'#5a3a6a');
+    txt('てもち（下は次の行き先）',4,398,8,'#d8c8e0','left',null,false);txt('よやく（タップで取り消し）',126,398,8,'#d8c8e0','left',null,false);
     const hm=handsOf(P.si);
     for(let k=0;k<3;k++){
       const x=4+k*39,y=409;
       if(k>=hm){box(x,y,36,36,'#2a2030','#1e1214');txt('🔒',x+18,y+11,11,'#6a5a70','center');continue}
       box(x,y,36,36,'#fff6dc','#3b2418');
       const d=P.hands[k];
-      if(d){drawDish(d,x+2,y+2,32);if(dishDone(d)&&MENU[d.id].spicy&&spiceOn(P.si,P.lv))spiceTag(d.spice||0,x+18,y+26,28);else if(dishDone(d))txt('✓',x+31,y-2,10,'#fff','center','#2f8a3a');
-        lhit(x,y,36,36,()=>{P.hands.splice(k,1);say('すてたよ');SFX.bad()})}
+      if(d){
+        drawDish(d,x+2,y+2,32);
+        const done=dishDone(d),r=recipeOf(d);
+        if(done&&r.spicy&&spiceOn(P.si,P.lv))spiceTag(d.spice||0,x+18,y+26,28);
+        if(done)txt('✓',x+31,y-2,10,'#fff','center','#2f8a3a');
+        const ns=nextStops(d),labels=done?['届ける']:ns.length?ns.map(stopName).slice(0,2):['×'];
+        labels.forEach((l,j)=>txt((j?'か ':'')+l,x+18,y+37+j*8,l.length>5?7:8,done?'#9affb0':'#ffe066','center','#1e1214'));
+        lhit(x,y,36,36,()=>{P.hands.splice(k,1);say('すてたよ');SFX.bad()});
+      }
     }
     for(let i=0;i<QMAX;i++){
       const x=126+i*36,y=410,a=P.q[i];
       box(x,y,34,34,a?(i===0?'#ffd84a':'#fff'):'#3a2a40','#3b2418');
       if(!a){txt(String(i+1),x+17,y+11,10,'#6a5a70','center');continue}
       const ic=actIcon(a);if(ic)ctx.drawImage(ic,x+3,y+3,28,28);
-      if(a.k==='board'&&typeof a.v==='number')spiceTag(a.v,x+17,y+22,28);
+      if(a.k==='st'&&ST[a.at].kind==='spice')spiceTag(a.v,x+17,y+22,28);
       lhit(x,y,34,34,()=>{P.q.splice(i,1);SFX.click()});
     }
     const ht=P.msgT>0?P.msg:hintText(P.hl);
-    if(ht)wrap(ht,262,10).slice(0,2).forEach((l,i)=>txt(l,4,452+i*13,10,'#fff8e0','left','#1e1214'));
+    if(ht)wrap(ht,262,9).slice(0,2).forEach((l,i)=>txt(l,4,461+i*10,9,'#fff8e0','left','#1e1214'));
     // HUD
-    R(0,0,W,24,'#2a1a2e');R(0,23,W,1,'#5a3a6a');
-    txt('LV'+P.lv,4,6,11,'#ffd84a');
+    R(0,0,W,22,'#2a1a2e');R(0,21,W,1,'#5a3a6a');
+    txt('LV'+P.lv,4,5,11,'#ffd84a');
     const g=P.def.goal,bx=34,bw=84,sc=g[2]*1.1,f=Math.min(1,P.earned/sc);
-    R(bx,5,bw,8,'#000');R(bx+1,6,bw-2,6,'#3a2a3e');R(bx+1,6,Math.round((bw-2)*f),6,P.earned>=g[1]?'#ffd84a':P.earned>=g[0]?'#6fd36a':'#f7931e');
-    g.forEach((v,i)=>{const mx=bx+Math.round(bw*v/sc);R(mx,3,1,11,'#fff');txt('★',mx,13,8,P.earned>=v&&!(i===2&&P.critic==='ng')?'#ffd84a':'#8a7a8a','center')});
-    txt(yen(P.earned),bx+bw+4,6,10,'#fff');
-    txt('のこり'+(P.queue.length+P.spots.filter(Boolean).length)+'人',214,7,9,'#fff','right');
-    if(live)hit(218,1,50,22,()=>{P.paused=true;SFX.click()});
-    box(218,1,50,22,'#5a3a6a','#000');txt('Ⅱ',243,5,11,'#fff','center');
+    R(bx,4,bw,8,'#000');R(bx+1,5,bw-2,6,'#3a2a3e');R(bx+1,5,Math.round((bw-2)*f),6,P.earned>=g[1]?'#ffd84a':P.earned>=g[0]?'#6fd36a':'#f7931e');
+    g.forEach((v,i)=>{const mx=bx+Math.round(bw*v/sc);R(mx,2,1,11,'#fff');txt('★',mx,12,8,P.earned>=v&&!(i===2&&P.critic==='ng')?'#ffd84a':'#8a7a8a','center')});
+    txt(yen(P.earned),bx+bw+4,5,10,'#fff');
+    txt('のこり'+(P.queue.length+P.spots.filter(Boolean).length)+'人',214,6,9,'#fff','right');
+    if(live)hit(218,0,50,21,()=>{P.paused=true;SFX.click()});
+    box(218,0,50,21,'#5a3a6a','#000');txt('Ⅱ',243,4,11,'#fff','center');
     // 開始前
     if(!P.ready){
       R(0,0,W,H,'#000000cc');
@@ -1237,11 +1402,11 @@ SC.play={
       txt('目標',135,58,10,'#fff','center','#3b2418');
       g.forEach((v,i)=>txt('★'.repeat(i+1)+' '+yen(v),135,72+i*14,11,'#fff','center','#3b2418'));
       const cards=[];
-      newAt(P.si,P.lv).forEach(it=>cards.push({recipe:it}));
       (INTRO[P.si+'-'+P.lv]||[]).forEach(inf=>cards.push({info:inf}));
+      newAt(P.si,P.lv).forEach(it=>cards.push({recipe:it}));
       if(!cards.length)P.menu.slice(-2).forEach(it=>cards.push({recipe:it}));
       txt(newAt(P.si,P.lv).length||INTRO[P.si+'-'+P.lv]?'★ 新しく登場 ★':'メニュー',135,122,12,'#ff9a6a','center','#3b2418');
-      cards.slice(0,4).forEach((cd,i)=>{const y=142+i*56;if(cd.recipe){box(6,y-2,258,48,'#2a3a44','#ffd84a');drawRecipe(cd.recipe,12,y+4,P.si,P.lv)}else drawInfo(cd.info,12,y)});
+      cards.slice(0,4).forEach((cd,i)=>{const y=142+i*56;if(cd.recipe){box(6,y-2,258,50,'#2a3a44','#ffd84a');drawRecipe(cd.recipe,12,y+2,P.si,P.lv)}else drawInfo(cd.info,12,y)});
       txt('お客さん '+P.def.custs.length+'人',135,412,11,'#fff','center','#3b2418');
       if(Math.floor(T*2)%2)txt('タップでスタート！',135,432,14,'#ffd84a','center','#3b2418');
       hit(0,0,W,H,()=>{P.ready=true;SFX.click()});
@@ -1254,7 +1419,7 @@ function drawPause(){
   R(0,0,W,H,'#000000cc');
   if(recipeOpen){
     R(0,0,W,H,'#2a1a2e');txt('レシピ',135,8,15,'#ffe066','center','#3b2418');
-    P.menu.forEach((it,i)=>{const y=34+i*50;box(6,y-2,258,46,'#2a3a44','#5a6a7a');drawRecipe(it,12,y+4,P.si,P.lv)});
+    P.menu.forEach((it,i)=>{const y=32+i*48;box(6,y-2,258,46,'#2a3a44','#5a6a7a');drawRecipe(it,12,y+1,P.si,P.lv)});
     button(160,428,100,40,'とじる',()=>{recipeOpen=false},{sz:13});
     return;
   }
@@ -1335,7 +1500,7 @@ const PROLOGUE=[
  pg('ケンタ','すごい…！ でも、こんなに広いと、\n端から端まで走るだけで、ひと苦労だね。','boy dad:ok'),
  pg('お父さん','そうだ。広い厨房は「段取り」の勝負だ。\nどこへ何を取りに行き、どの順で回るか。\n走り出す前に、頭の中で道すじを描くんだ。','boy dad:ok'),
  pg('ミナ','お兄ちゃん、器具やお客さんをタップすると、\n「よやく」に4つまでたまるよ。\nお兄ちゃんは、その順番に走っていくの！','boy mina'),
- pg('ケンタ','材料をとって、焼いて、仕上げて、届ける…。\n両手で2つまでなら、まとめて運べるね！','boy:joy mina'),
+ pg('ケンタ','ピタをとって、グリルでチキンをのせて、\nやさい台でやさいをはさんで、届ける…。\nふきだしの絵にあるものを集めて回ればいいんだね！','boy:joy mina'),
  NA('その日の午後。\n向かいのビルに、ぴかぴかの看板がかかった。\n「グルメタワー 本日オープン」'),
  pg('リュウ','フン。ここが評判のナマステ食堂か。\nオレはリュウ。グルメタワーの料理長だ。','boy ryu'),
  pg('リュウ','厨房の広さも、腕前も、オレの店が上だ。\n客はみんな、うちがいただく。\nせいぜい、走り回るんだな。','boy ryu'),
@@ -1348,8 +1513,8 @@ const LV_STORY=[
      pg('ハナさん','わたしはのんびり待てるから、\n走って転ばないでちょうだいね。','boy:joy hana')],
   4:[pg('ミナ','お兄ちゃん、学校帰りの子どもたちが来るよ！\nみんなせっかちだから、すぐ出せるものがいいかも。','boy mina'),
      pg('ケンタ','ドリンクやナンなら、材料をとって焼くだけだ。\nよし、近くの器具から先に回ろう！','boy:joy mina')],
-  5:[pg('お父さん','ケンタ、仕上げ台を見てごらん。\n「甘口」「中辛」「辛口」のボタンがあるだろう。','boy dad:ok'),
-     pg('お父さん','カレーとケバブは、最後に仕上げ台で辛さを決める。\nふきだしの文字に合わせて、ボタンを選ぶんだ。','boy dad:ok'),
+  5:[pg('お父さん','ケンタ、スパイス台を見てごらん。\n「中辛」「辛口」と書いたびんが並んでいるだろう。','boy dad:ok'),
+     pg('お父さん','カレーとケバブは、ふきだしに辛さが書いてある。\n中辛や辛口なら、スパイス台で同じびんをふるんだ。\n甘口なら、寄らなくていい。','boy dad:ok'),
      pg('ケンタ','まちがえて持っていったら、お客さんがびっくりしちゃう。\nよく見てから選ばなきゃ！','boy dad:ok')],
   6:[pg('ハナさん','きょうは老人会のお友だちを連れてきたわ。\nみんな、のんびり屋さんよ。','boy hana'),
      pg('ケンタ','ゆっくり待ってもらえるぶん、\nせっかちな子を先にしても大丈夫そうだ。\n…順番を考えるのも、段取りだね！','boy:joy hana')],
@@ -1364,8 +1529,8 @@ const LV_STORY=[
   10:[pg('ケンタ','今日は審査の日…。リュウの店も、\n朝から行列ができてるって。','boy mina'),
       pg('お父さん','よその店を気にするな。\nお前は、目の前のお客さんだけ見て走ればいい。','boy dad:ok'),
       pg('ケンタ','…うん。いつも通り、段取りよく！','boy:joy dad:ok')]},
- {3:[pg('マルコ師匠','パスタは、ゆでてからソース台へ運べ。\nそこでミートかクリームかを選ぶんだ。\nピザとは、順番がちがうぞ。','boy marco'),
-     pg('ケンタ','ピザは「台で選んでから窯」、\nパスタは「鍋でゆでてから台で選ぶ」…。\n頭の中で、ルートを分けておかなきゃ。','boy marco')],
+ {3:[pg('マルコ師匠','パスタは、パスタ鍋でゆでてから、\nソース鍋でミートソースをすくってかけろ。\nあとで、クリームソースも使うようになるぞ。','boy marco'),
+     pg('ケンタ','ピザは「具をのせてから窯」、\nパスタは「ゆでてからソース」…。\n鍋が近くにあると、走らずにすみそうだ。','boy marco')],
   6:[pg('マルコ師匠','今日はオレも、ひとりの客としてすわらせてもらう。\nマルゲリータとエスプレッソだ。','boy marco'),
      pg('マルコ師匠','…リュウもな、昔はここで、\nいちばん速く走る弟子だったんだ。','boy marco')],
   8:[NA('閉店まぎわ。リュウが、ひとりで店に入ってきた。'),
@@ -1385,12 +1550,12 @@ const LV_STORY=[
 const SHOP_PRO=[null,
  [NA('一回目の審査に勝ったケンタは、\nマルコ師匠のレストランの手伝いに呼ばれた。'),
   pg('マルコ師匠','チャオ、ケンタ！ よく来たな。\n見てのとおり、足をくじいてしまってな。\n厨房を走れないんだ。','boy marco'),
-  pg('マルコ師匠','いいか、ピザは「ピザ台で種類を選んでから窯」だ。\nほかの料理と順番が逆だから、気をつけろ。','boy marco'),
-  pg('ケンタ','材料棚 → ピザ台 → 窯 → カウンター…。\nよし、ルートは頭に入った！','boy:joy marco')],
+  pg('マルコ師匠','いいか、ピザは「トッピング台で具をのせてから窯」だ。\nトマトとチーズのボウルが並んでいるだろう？','boy marco'),
+  pg('ケンタ','生地をとって、トッピング台、それから窯…。\nよし、ルートは頭に入った！','boy:joy marco')],
  [NA('二回目の審査にも勝ったケンタは、\nアメリカの国道ぞいにある、24時間営業のダイナーへ。'),
   pg('ペギー','ハーイ！ あんたがマルコの言ってた子ね？\nアタシはペギー。この店を40年まわしてるの。','boy peggy'),
-  pg('ペギー','バンズをグリドルで焼いて、バーガー台で\nハンバーガーかチーズかデラックスかを選ぶの。\nホットドッグは、マスタード台で仕上げよ。','boy peggy'),
-  pg('ケンタ','グリドルの近くに台があると、走らずにすむな…。\nキッチンの「配置換え」も、使ってみよう！','boy:joy peggy')],
+  pg('ペギー','バンズを持ってグリドルへ行けばパティ、\nドッグパンならソーセージがのるわ。\nチーズやレタス、マスタードはトッピングバーよ。','boy peggy'),
+  pg('ケンタ','グリドルの隣にトッピングバーがあると、走らずにすむな…。\nキッチンの「配置換え」も、使ってみよう！','boy:joy peggy')],
 ];
 const SHOP_END=[
  [pg('カラクチ先生','…ふむ。辛さの加減、料理の熱さ。\nそして、客を待たせない足の運び。','boy critic'),
