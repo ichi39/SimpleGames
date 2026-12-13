@@ -393,18 +393,18 @@ for(const id in MENU)MENU[id].id=id;
 // 器具・台。cook=加熱器具(枠に置いて待つ) / table=具材の台(ボタンでのせる) / spice=スパイス台 / pantry=材料棚 / deco=飾り
 // adds=のせる具材({土台:具材} か [具材…]) / bakes=焼く・作る土台('*'は組み立てたものを焼く)
 const ST={
- grill:{name:'グリル',kind:'cook',t:5,burn:true,adds:{pita:'chicken',rice:'chicken'},bakes:['tandoori']},
- pot:{name:'おなべ',kind:'cook',t:4,adds:{rice:'roux'}},
+ grill:{name:'グリル',kind:'cook',t:4,burn:true,adds:{pita:'chicken',rice:'chicken'},bakes:['tandoori']},
+ pot:{name:'おなべ',kind:'cook',t:3.5,adds:{rice:'roux'}},
  tandoor:{name:'タンドール',kind:'cook',t:5,burn:true,bakes:['naan','cheese']},
  drink:{name:'ドリンク',kind:'cook',t:2.5,bakes:['lassi','mango']},
  veg:{name:'やさい台',kind:'table',t:.5,adds:['veg']},
  spice:{name:'スパイス台',kind:'spice',t:.5},
  topping:{name:'トッピング台',kind:'table',t:.5,adds:['tomato','mozz']},
  oven:{name:'ピザ窯',kind:'cook',t:4.5,burn:true,bakes:'*'},
- boil:{name:'パスタ鍋',kind:'cook',t:5,adds:{dish:'pasta'}},
+ boil:{name:'パスタ鍋',kind:'cook',t:4,adds:{dish:'pasta'}},
  sauce:{name:'ソース鍋',kind:'table',t:.5,adds:['meat','cream']}, // 温めてあるソースを、すくってかける
  coffee:{name:'コーヒー',kind:'cook',t:2.5,bakes:['espresso','cappuccino']},
- griddle:{name:'グリドル',kind:'cook',t:5,burn:true,adds:{bun:'patty',dogbun:'sausage'}},
+ griddle:{name:'グリドル',kind:'cook',t:4,burn:true,adds:{bun:'patty',dogbun:'sausage'}},
  fryer:{name:'フライヤー',kind:'cook',t:5,burn:true,bakes:['fries']},
  soda:{name:'ドリンク',kind:'cook',t:2,bakes:['cola','shake']},
  bar:{name:'トッピングバー',kind:'table',t:.5,adds:['cheeseslice','lettuce','mustard']},
@@ -414,15 +414,15 @@ for(const id in ST)ST[id].id=id;
 const BAKE_T={tandoori:7,cheese:6,mango:3,cappuccino:3.5,shake:3,pizza4:4.5,meatpizza:4.5};
 // お店。tiles=厨房のタイル(左の列 上→下 の5つ、右の列 上→下 の5つ)
 const SHOPS=[
- {name:'ナマステ食堂',sign1:'ナマステ',sub:'インド料理',wall:'#f6e2ae',wall2:'#f3d99b',sign:'#b8662f',floor:'#c8a878',floor2:'#bc9c6c',mult:1,spiceLv:5,patMul:1.15,
+ {name:'ナマステ食堂',sign1:'ナマステ',sub:'インド料理',wall:'#f6e2ae',wall2:'#f3d99b',sign:'#b8662f',floor:'#c8a878',floor2:'#bc9c6c',mult:1,spiceLv:5,patMul:1.25,
   tiles:[{t:'pantry',items:['pita','rice','tandoori']},{t:'st',at:'grill'},{t:'st',at:'veg'},{t:'st',at:'spice'},{t:'pantry',items:['lassi','mango']},
          {t:'pantry',items:['naan','cheese']},{t:'st',at:'tandoor'},{t:'st',at:'pot'},{t:'st',at:'drink'},{t:'deco',d:'sink'}],
   menu:[['kebab',1],['lassi',2],['naan',3],['curry',4],['tandoori',6],['mango',7],['don',8],['cheese',9]]},
- {name:'トラットリア ケンタ',sign1:'トラットリア',sub:'イタリアン',wall:'#f6dccc',wall2:'#eecbb6',sign:'#a83a3a',floor:'#b8b0a8',floor2:'#a8a098',mult:1.6,patMul:1,
+ {name:'トラットリア ケンタ',sign1:'トラットリア',sub:'イタリアン',wall:'#f6dccc',wall2:'#eecbb6',sign:'#a83a3a',floor:'#b8b0a8',floor2:'#a8a098',mult:1.6,patMul:1.15,
   tiles:[{t:'pantry',items:['dough','dish']},{t:'st',at:'topping'},{t:'st',at:'oven'},{t:'deco',d:'plant'},{t:'deco',d:'sink'},
          {t:'pantry',items:['espresso','cappuccino','tiramisu']},{t:'st',at:'coffee'},{t:'st',at:'boil'},{t:'st',at:'sauce'},{t:'deco',d:'shelf'}],
   menu:[['margherita',1],['espresso',2],['meatpasta',3],['tiramisu',4],['pizza4',5],['cappuccino',6],['carbonara',7],['meatpizza',8]]},
- {name:'ケンタ・ダイナー',sign1:'ダイナー',sub:'アメリカン',wall:'#d6ecf0',wall2:'#c6e0e6',sign:'#2f6fb0',floor:'#a8b8c0',floor2:'#98a8b0',mult:2.2,saleLv:3,patMul:.95,
+ {name:'ケンタ・ダイナー',sign1:'ダイナー',sub:'アメリカン',wall:'#d6ecf0',wall2:'#c6e0e6',sign:'#2f6fb0',floor:'#a8b8c0',floor2:'#98a8b0',mult:2.2,saleLv:3,patMul:1.05,
   tiles:[{t:'pantry',items:['bun','dogbun']},{t:'st',at:'griddle'},{t:'st',at:'bar'},{t:'deco',d:'shelf'},{t:'deco',d:'jukebox'},
          {t:'pantry',items:['fries','cola','shake']},{t:'st',at:'soda'},{t:'st',at:'fryer'},{t:'deco',d:'sink'},{t:'deco',d:'plant'}],
   menu:[['hamburger',1],['cola',2],['fries',3],['cheeseburger',4],['hotdog',5],['shake',6],['deluxe',7]]},
@@ -441,6 +441,8 @@ const spiceOn=(si,lv)=>!!SHOPS[si].spiceLv&&lv>=SHOPS[si].spiceLv;
 const saleOn=(si,lv)=>!!SHOPS[si].saleLv&&lv>=SHOPS[si].saleLv;
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 const subset=(a,b)=>a.every(x=>b.includes(x));
+// 具材はレシピの順番どおりにのせる(a が b の先頭の部分と同じ並び)
+const prefix=(a,b)=>a.length<=b.length&&a.every((x,i)=>b[i]===x);
 // 器具がのせる具材の一覧
 function stParts(st){if(Array.isArray(st.adds))return st.adds;return st.adds?Object.values(st.adds):[]}
 // そのレベルで使うタイル(使わないタイルは「準備中」)
@@ -487,16 +489,17 @@ const VIP_PLAN={
 };
 const INTRO={
  '0-1':[{icon:'boy',title:'タップした順に走る',desc:'器具やお客さんをタップすると、ケンタがその順に走って作業する（4つまで）'},
-        {icon:'kebab',title:'絵にある具材を集める',desc:'ふきだしの絵を見て、具材の器具・台を回ろう。手に持った料理に具材がのっていく'}],
+        {icon:'kebab',title:'絵にある具材を集める',desc:'ふきだしの絵を見て、具材の器具・台を回ろう。手に持った料理に具材がのっていく'},
+        {icon:'chicken',title:'焼いた具材をのせる',desc:'グリルはチキンを焼く。ピタを持って行けば焼けたチキンをのせる。何も持たずにタップすれば先に焼き始めておける'}],
  '0-3':[{icon:'hana',title:'★ハナさんが来店',desc:'常連のハナさん。ゆっくり待ってくれて、チップがたくさん'}],
- '0-4':[{icon:'kid',title:'せっかちな子ども',desc:TYPES.kid.desc}],
+ '0-4':[{icon:'kid',title:'せっかちな子ども',desc:TYPES.kid.desc},{icon:'curry',title:'カレーはおなべで',desc:'おなべでカレーを煮て、ごはんを持って行くとよそう。先に煮始めておける'}],
  '0-5':[{icon:'spice',title:'辛さ指定',desc:'スパイス台で「中辛」「辛口」のびんを選ぶ。甘口ならスパイス台に寄らなくていい'}],
  '0-6':[{icon:'elder',title:'のんびりなお年寄り',desc:TYPES.elder.desc}],
  '0-7':[{icon:'ryu',title:'★リュウが偵察に来た',desc:'ライバル店の料理長。待たせると「遅すぎる！」'}],
  '0-8':[{icon:'group',title:'団体さん',desc:TYPES.group.desc}],
  '0-9':[{icon:'critic',title:'★カラクチ先生',desc:'注文はいつも辛口。待たせて怒らせると★3なし'}],
  '1-1':[{icon:'dough',title:'ピザはのせてから焼く',desc:'生地をとる → トッピング台で具をのせる → ピザ窯で焼く'}],
- '1-3':[{icon:'meatpasta',title:'パスタはゆでてからソース',desc:'パスタ皿をとる → パスタ鍋でゆでる → ソース鍋でミートソースをかける'}],
+ '1-3':[{icon:'meatpasta',title:'パスタはゆでてからソース',desc:'パスタ鍋でゆでたパスタを皿に盛り、ソース鍋でミートソースをかける'}],
  '1-6':[{icon:'marco',title:'★マルコ師匠が来店',desc:'師匠がお客さんとして味見に来る'}],
  '1-8':[{icon:'ryu',title:'★リュウが来店',desc:'ライバルのリュウが、ふらりと食べに来た'},
         {icon:'meatpizza',title:'ソース鍋はピザにも',desc:'ソース鍋のミートソースは、ピザ生地にもかけられる。チーズものせたら窯へ'}],
@@ -606,14 +609,14 @@ const salePrice=id=>MENU[id].price*(isSale(id)?SALE_MULT:1);
 /* ---- 料理(手に持つもの)の判定 ----
    d = {base, parts:[], baked, spice}。料理のどれかの途中なら「まだ作れる」 */
 // 焼き終えたものは、具材がちょうどそろっている料理だけ(焼いた後には具材をのせられない)
-const recipesFor=d=>P.menu.filter(r=>r.base===d.base&&subset(d.parts,r.parts)&&(!d.baked||(r.bake&&sameSet(d.parts,r.parts))));
+const recipesFor=d=>P.menu.filter(r=>r.base===d.base&&prefix(d.parts,r.parts)&&(!d.baked||(r.bake&&sameSet(d.parts,r.parts))));
 const recipeOf=d=>P.menu.find(r=>r.base===d.base&&sameSet(d.parts,r.parts)&&(!r.bake||d.baked));
 const dishDone=d=>!!recipeOf(d);
 // この具材をのせられるか(焼く前で、どれかの料理の途中になる)
-const canAdd=(d,part)=>!d.baked&&!d.parts.includes(part)&&P.menu.some(r=>r.base===d.base&&r.parts.includes(part)&&subset(d.parts.concat(part),r.parts));
+const canAdd=(d,part)=>!d.baked&&!d.parts.includes(part)&&P.menu.some(r=>r.base===d.base&&prefix(d.parts.concat(part),r.parts));
 // この器具で焼けるか(具材がそろっていて、まだ焼いていない)
 const canBake=(d,at)=>!d.baked&&P.menu.some(r=>r.base===d.base&&r.bake===at&&sameSet(d.parts,r.parts));
-const canSpice=d=>spiceOn(P.si,P.lv)&&P.menu.some(r=>r.spicy&&r.base===d.base&&subset(d.parts,r.parts));
+const canSpice=d=>spiceOn(P.si,P.lv)&&P.menu.some(r=>r.spicy&&r.base===d.base&&prefix(d.parts,r.parts));
 // 加熱器具でこの料理にすること(のせる具材 or 焼く)
 function cookEffect(d,at){
   const st=ST[at];
@@ -628,7 +631,7 @@ function nextStops(d,r){
   const rs=r?[r]:recipesFor(d),out=[];
   rs.forEach(r=>{
     const miss=r.parts.filter(p=>!d.parts.includes(p));
-    if(miss.length){miss.forEach(p=>{const st=stationFor(d.base,p);if(st&&!out.includes(st.id))out.push(st.id)});return}
+    if(miss.length){const st=stationFor(d.base,miss[0]);if(st&&!out.includes(st.id))out.push(st.id);return}
     if(r.bake&&!d.baked){if(!out.includes(r.bake))out.push(r.bake);return}
     if(!out.includes('serve'))out.push('serve');
   });
@@ -689,24 +692,47 @@ function leave(c,mood){
 /* ---- 予約: タップした順にケンタが走る ----
    予約する前に「予約が全部すんだときの手の中」を予想し、行っても何もできない予約はその場で断る */
 const cloneD=d=>({base:d.base,parts:d.parts.slice(),baked:d.baked,spice:d.spice||0});
+// 器具の枠の中身: {ing:具材}(具材を焼いている) か {d:料理}(料理を焼いている)
+const stAddsOf=(at,d)=>{const st=ST[at];return st.adds&&!Array.isArray(st.adds)?st.adds[d.base]||null:null};
+// その器具で焼き始める具材(具材のボタンで選んだもの、なければこのメニューで使う最初の具材)
+function startIng(at,v){if(v)return v;const st=ST[at];if(!st.adds||Array.isArray(st.adds))return null;return [...new Set(Object.values(st.adds))].find(p=>P.menu.some(r=>r.parts.includes(p)))||null}
 function predictHands(){
   const hands=P.hands.map(cloneD),inCk={};
-  for(const at in P.ck)inCk[at]=P.ck[at].filter(Boolean).map(s=>{const d=cloneD(s.d);if(s.add)d.parts.push(s.add);if(s.bake)d.baked=true;return d});
+  for(const at in P.ck)inCk[at]=P.ck[at].filter(s=>s&&s.state!=='burnt').map(s=>s.ing?{ing:s.ing}:{d:Object.assign(cloneD(s.d),{baked:true})});
   P.q.forEach(a=>applyPredict(a,hands,inCk));
   return{hands,inCk};
+}
+// 加熱器具での1回の作業を、予想の手と枠に当てはめる(できることがなければ null)
+function predCook(at,v,hands,inCk){
+  const list=inCk[at]||(inCk[at]=[]),cap=P.ck[at].length,hm=handsOf(P.si);
+  // 1) 持っている料理に、焼いた具材をのせる(焼けていなければ焼き始めて待つ)
+  for(const d of hands){const p=stAddsOf(at,d);if(!p||!canAdd(d,p)||(v&&v!==p))continue;
+    const k=list.findIndex(x=>x.ing===p);if(k>=0){list.splice(k,1);d.parts.push(p);return'add'}
+    if(list.length<cap){d.parts.push(p);return'add'}}
+  // 2) 焼く料理を置く
+  const i=hands.findIndex(d=>{const e=cookEffect(d,at);return e&&e.bake});
+  if(i>=0&&list.length<cap){const d=hands.splice(i,1)[0];d.baked=true;list.push({d});return'place'}
+  // 3) 焼いた料理を取る
+  const j=list.findIndex(x=>x.d);if(j>=0&&hands.length<hm){hands.push(list.splice(j,1)[0].d);return'take'}
+  // 4) 具材を焼き始める(手はいらない)
+  const p=startIng(at,v);if(p&&list.length<cap){list.push({ing:p});return'start'}
+  return null;
+}
+// 辛さをつける料理: その辛さを注文している料理を優先する(同じ辛さのものにはつけ直さない)
+function spiceTarget(hands,v){
+  const cand=hands.filter(canSpice);if(!cand.length)return null;
+  const want={};needs().forEach(({nd})=>{if(nd.spice===v)want[nd.id]=(want[nd.id]||0)+1});
+  hands.forEach(d=>{if((d.spice||0)===v){const rs=recipesFor(d);if(rs.length===1&&want[rs[0].id])want[rs[0].id]--}});
+  const score=d=>{if((d.spice||0)===v)return -1;let sc=recipesFor(d).some(r=>r.spicy&&want[r.id]>0)?2:0;if(d.tgt&&d.tgt.spice===v)sc+=1;return sc};
+  return cand.slice().sort((a,b)=>score(b)-score(a))[0];
 }
 function applyPredict(a,hands,inCk){
   if(a.k==='take'){hands.push({base:a.item,parts:[],baked:false,spice:0});return}
   if(a.k==='serve'){const c=a.c;c.need.forEach(nd=>{if(nd.done)return;const k=hands.findIndex(d=>{const r=recipeOf(d);return r&&r.id===nd.id});if(k>=0)hands.splice(k,1)});return}
   const st=ST[a.at];
-  if(st.kind==='cook'){
-    const i=hands.findIndex(d=>cookEffect(d,a.at));
-    if(i>=0){const d=hands.splice(i,1)[0],e=cookEffect(d,a.at);if(e.add)d.parts.push(e.add);if(e.bake)d.baked=true;inCk[a.at]=(inCk[a.at]||[]).concat([d]);return}
-    if(inCk[a.at]&&inCk[a.at].length)hands.push(inCk[a.at].shift());
-    return;
-  }
+  if(st.kind==='cook'){predCook(a.at,a.v,hands,inCk);return}
   if(st.kind==='table'){const d=hands.find(d=>canAdd(d,a.v));if(d)d.parts.push(a.v);return}
-  if(st.kind==='spice'){const d=hands.find(d=>canSpice(d));if(d)d.spice=a.v}
+  if(st.kind==='spice'){const d=spiceTarget(hands,a.v);if(d)d.spice=a.v}
 }
 // 予約してよいか。だめなら理由を返す
 function checkAction(a){
@@ -714,10 +740,9 @@ function checkAction(a){
   if(a.k==='take')return hands.length<hm?null:'手がいっぱいになるよ（てもちは'+hm+'つまで）';
   if(a.k==='serve')return null;
   const st=ST[a.at];
-  if(st.kind==='cook'){
-    if(hands.some(d=>cookEffect(d,a.at)))return null;
-    if(pr.inCk[a.at]&&pr.inCk[a.at].length&&hands.length<hm)return null;
-  }else if(st.kind==='table'){if(hands.some(d=>canAdd(d,a.v)))return null}
+  if(st.kind==='cook'){if(predCook(a.at,a.v,hands,pr.inCk)||P.ck[a.at].some(x=>x&&x.state==='burnt'))return null;
+    if(!(pr.inCk[a.at]||[]).some(x=>x.d)&&(pr.inCk[a.at]||[]).length>=P.ck[a.at].length)return st.name+'がいっぱいだよ。できたものを料理にのせよう'}
+  else if(st.kind==='table'){if(hands.some(d=>canAdd(d,a.v)))return null}
   else if(st.kind==='spice'){if(hands.some(d=>canSpice(d)))return null}
   // 断る: 持っている料理の、本当の次の行き先を教える
   const tips=hands.filter(d=>!dishDone(d)).slice(0,2).map(d=>dishName(d)+'の次は「'+nextStops(d).map(id=>id==='serve'?'お客さん':ST[id].name).join('か')+'」');
@@ -733,17 +758,25 @@ function enqueue(a,quiet){
 }
 function actPoint(a){return a.k==='serve'?serveAt(a.c):standAt(a.pl)}
 function actValid(a){if(a.k==='serve')return a.c.state==='wait'&&P.spots.includes(a.c);return true}
-// 加熱器具でやること: 置く / 取る / 待つ / なし
-function cookPlan(at){
+// 加熱器具でやること: のせる / 焼き始める / 置く / 取る / 焦げを捨てる / 待つ / なし
+function cookPlan(at,v){
   const arr=P.ck[at],hm=handsOf(P.si);
-  const hi=P.hands.findIndex(d=>cookEffect(d,at));
+  const burnt=arr.findIndex(s=>s&&s.state==='burnt');
+  for(let hi=0;hi<P.hands.length;hi++){const d=P.hands[hi],p=stAddsOf(at,d);if(!p||!canAdd(d,p)||(v&&v!==p))continue;
+    const rd=arr.findIndex(s=>s&&s.ing===p&&s.state==='ready');if(rd>=0)return{k:'add',hi,slot:rd,p};
+    if(arr.some(s=>s&&s.ing===p&&s.state==='cook'))return{k:'wait'};
+    if(burnt>=0)return{k:'discard',slot:burnt};
+    const fr=arr.findIndex(s=>!s);if(fr>=0)return{k:'start',slot:fr,p,stay:true};
+  }
+  if(burnt>=0)return{k:'discard',slot:burnt};
   const free=arr.findIndex(s=>!s);
-  if(hi>=0&&free>=0)return{k:'place',hi,slot:free,e:cookEffect(P.hands[hi],at)};
-  const rdy=arr.findIndex(s=>s&&(s.state==='ready'||s.state==='burnt'));
-  if(rdy>=0&&(arr[rdy].state==='burnt'||P.hands.length<hm))return{k:'take',slot:rdy};
-  if(arr.some(s=>s&&s.state==='cook')&&!(rdy>=0))return{k:'wait'};
-  if(rdy>=0)return{k:'full'};
-  return{k:'none'};
+  const hi=P.hands.findIndex(d=>{const e=cookEffect(d,at);return e&&e.bake});
+  if(hi>=0&&free>=0)return{k:'place',hi,slot:free};
+  const rdy=arr.findIndex(s=>s&&s.d&&s.state==='ready');
+  if(rdy>=0&&P.hands.length<hm)return{k:'take',slot:rdy};
+  const p=startIng(at,v);if(p&&free>=0)return{k:'start',slot:free,p};
+  if(arr.some(s=>s&&s.d&&s.state==='cook')&&P.hands.length<hm)return{k:'wait'};
+  return{k:rdy>=0?'full':'none'};
 }
 function doTake(item,tgt){
   if(P.hands.length>=handsOf(P.si)){say('手がいっぱい！ 届けるか、てもちをタップしてすてよう');SFX.bad();return}
@@ -751,17 +784,15 @@ function doTake(item,tgt){
 }
 function doCook(at,plan){
   const arr=P.ck[at];
-  if(plan.k==='place'){const d=P.hands.splice(plan.hi,1)[0];arr[plan.slot]={d,add:plan.e.add||null,bake:!!plan.e.bake,state:'cook',t:0,rt:0,tt:cookTimeOf(at,d,plan.e)};SFX.cook()}
-  else if(plan.k==='take'){
-    const s=arr[plan.slot];arr[plan.slot]=null;
-    if(s.state==='burnt'){say('こげちゃった…すてたよ');SFX.bad();return}
-    if(s.add)s.d.parts.push(s.add);if(s.bake)s.d.baked=true;
-    P.hands.push(s.d);SFX.take();
-  }
+  if(plan.k==='start'){arr[plan.slot]={ing:plan.p,state:'cook',t:0,rt:0,tt:ST[at].t*cookMul(P.si)};SFX.cook()}
+  else if(plan.k==='add'){arr[plan.slot]=null;P.hands[plan.hi].parts.push(plan.p);SFX.ready();sparkle(P.boy.x,P.boy.y-30,5)}
+  else if(plan.k==='discard'){arr[plan.slot]=null;say('こげちゃった…すてたよ');SFX.bad()}
+  else if(plan.k==='place'){const d=P.hands.splice(plan.hi,1)[0];arr[plan.slot]={d,state:'cook',t:0,rt:0,tt:cookTimeOf(at,d)};SFX.cook()}
+  else if(plan.k==='take'){const s=arr[plan.slot];arr[plan.slot]=null;s.d.baked=true;P.hands.push(s.d);SFX.take()}
 }
-function cookTimeOf(at,d,e){
+function cookTimeOf(at,d){
   let t=ST[at].t;
-  if(e.bake){const r=P.menu.find(r=>r.base===d.base&&r.bake===at&&sameSet(d.parts,r.parts));if(r&&BAKE_T[r.id])t=BAKE_T[r.id]}
+  const r=P.menu.find(r=>r.base===d.base&&r.bake===at&&sameSet(d.parts,r.parts));if(r&&BAKE_T[r.id])t=BAKE_T[r.id];
   return t*cookMul(P.si);
 }
 const MSG_NONE={none:'ここでできることがないよ',full:'手がいっぱい！ 先に届けよう'};
@@ -776,18 +807,21 @@ function updateBoy(dt){
   if(a.k==='st'){
     const st=ST[a.at];
     if(st.kind==='cook'){
-      plan=cookPlan(a.at);
+      plan=cookPlan(a.at,a.v);
       if(plan.k==='wait'){b.state='wait';b.act=0;return}
-      if(plan.k==='none'||plan.k==='full'){q.shift();say(MSG_NONE[plan.k]);SFX.bad();return}
+      if(plan.k==='none'||plan.k==='full'){q.shift();if(!a.did){say(MSG_NONE[plan.k]);SFX.bad()}return}
     }else{
-      target=P.hands.findIndex(d=>st.kind==='spice'?canSpice(d):canAdd(d,a.v));
+      target=st.kind==='spice'?P.hands.indexOf(spiceTarget(P.hands,a.v)):P.hands.findIndex(d=>canAdd(d,a.v));
       if(target<0){q.shift();say('のせられる料理を持っていないよ');SFX.bad();return}
       dur=st.t*cookMul(P.si);
     }
   }
   b.state='act';b.dur=dur;b.act+=dt;
   if(b.act<dur)return;
-  b.act=0;q.shift();
+  b.act=0;
+  // 焦げを捨てた・焼き始めて待つときは、同じ予約のまま続ける
+  if(plan&&(plan.k==='discard'||plan.stay)){doCook(a.at,plan);a.did=true;return}
+  q.shift();
   if(a.k==='take')doTake(a.item,a.tgt);
   else if(a.k==='serve')deliverHeld(a.c);
   else if(ST[a.at].kind==='cook')doCook(a.at,plan);
@@ -850,30 +884,36 @@ function suggest(){
   // どの注文に向けた料理か(手の中・器具の中の料理を、足りない注文に割り当てる)
   const pend=ns.map(o=>({id:o.nd.id,spice:o.nd.spice,used:false}));
   const fits=(d,x,effect)=>{const r=MENU[x.id],dd=cloneD(d);if(effect){if(effect.add)dd.parts.push(effect.add);if(effect.bake)dd.baked=true}
-    return r.base===dd.base&&subset(dd.parts,r.parts)&&(!dd.baked||(r.bake&&sameSet(dd.parts,r.parts)))&&(dd.spice||0)<=x.spice};
+    return r.base===dd.base&&prefix(dd.parts,r.parts)&&(!dd.baked||(r.bake&&sameSet(dd.parts,r.parts)))&&(dd.spice||0)<=x.spice};
   const claim=(d,eff)=>{let p=d.tgt&&pend.find(x=>!x.used&&x.id===d.tgt.id&&x.spice===d.tgt.spice&&fits(d,x,eff));if(!p)p=pend.find(x=>!x.used&&fits(d,x,eff));if(p)p.used=true;return p||null};
   const heldClaims=P.hands.map(d=>claim(d));
-  const slotClaims={};for(const at in P.ck)slotClaims[at]=P.ck[at].map(s=>s&&s.state!=='burnt'?claim(s.d,s):null);
+  const slotClaims={};for(const at in P.ck)slotClaims[at]=P.ck[at].map(s=>s&&s.d&&s.state!=='burnt'?claim(s.d,{bake:true}):null);
   const act=(at,v)=>{const tl=tileOf(at);return tl?{a:{k:'st',pl:tl.pl,at,v},d:dist(standAt(tl.pl))}:null};
-  // 2) 焦げそうなもの / 焦げたもの
-  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&ST[at].burn&&s.rt>burnWin(P.si)*.45&&slotClaims[at][k]){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
-  // 焦げたものは、手がいっぱいでも捨てに行ける
+  const ingHolder=(at,p)=>P.hands.some((d,i)=>heldClaims[i]&&stAddsOf(at,d)===p&&canAdd(d,p)&&MENU[heldClaims[i].id].parts.includes(p));
+  // 2) 焦げそうなもの(料理は取る、具材はのせる料理を持っていればのせに行く) / 焦げたものは捨てる
+  {const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(!s||s.state!=='ready'||!ST[at].burn||s.rt<=burnWin(P.si)*.45)return;
+    if(s.d?(P.hands.length<hm&&slotClaims[at][k]):ingHolder(at,s.ing)){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
   {const c=[];for(const at in P.ck)P.ck[at].forEach(s=>{if(s&&s.state==='burnt'){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
   // 3) 持っている料理を次の行き先へ
   {const c=[];P.hands.forEach((d,i)=>{
     const p=heldClaims[i];if(!p)return;const r=MENU[p.id];
     const miss=r.parts.filter(x=>!d.parts.includes(x));
-    miss.forEach(part=>{
+    miss.slice(0,1).forEach(part=>{
       const st=stationFor(d.base,part);if(!st)return;
-      if(st.kind==='cook'){if(P.ck[st.id].some(x=>!x)){const x=act(st.id);if(x)c.push(x)}}
+      if(st.kind==='cook'){const arr=P.ck[st.id];if(arr.some(x=>!x||x.ing===part)){const x=act(st.id,part);if(x){const s=arr.find(x=>x&&x.ing===part);if(s&&s.state==='cook')x.d+=(s.tt-s.t)*30;c.push(x)}}}
       else{const x=act(st.id,part);if(x)c.push(x)}
     });
     if(!miss.length&&r.bake&&!d.baked&&P.ck[r.bake].some(x=>!x)){const x=act(r.bake);if(x)c.push(x)}
     if(!miss.length&&r.spicy&&(d.spice||0)<p.spice){const x=act('spice',p.spice);if(x)c.push(x)}
    });
    if(c.length)return near(c).a}
-  // 4) できあがったものを取る
-  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='ready'&&slotClaims[at][k]){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
+  // 4) 焼けた料理を取る
+  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.d&&s.state==='ready'&&slotClaims[at][k]){const x=act(at);if(x)c.push(x)}});if(c.length)return near(c).a}
+  // 4.5) まだの注文に使う具材を、先に焼き始めておく
+  {const dem={};pend.forEach(x=>{if(x.used)return;const r=MENU[x.id];r.parts.forEach(pt=>{const st=stationFor(r.base,pt);if(st&&st.kind==='cook'){const k=st.id+':'+pt;dem[k]=(dem[k]||0)+1}})});
+   const c=[];for(const k in dem){const [at,pt]=k.split(':'),arr=P.ck[at];if(!arr)continue;const sup=arr.filter(s=>s&&s.ing===pt&&s.state!=='burnt').length;
+     if(dem[k]>sup&&arr.some(s=>!s)){const x=act(at,pt);if(x)c.push(x)}}
+   if(c.length&&P.ck&&(P.hands.length>=hm||pend.filter(x=>!x.used).length))return near(c).a}
   // 5) 新しく材料をとる(待ち時間の短い注文から)
   if(P.hands.length<hm){
     for(const x of pend){
@@ -882,11 +922,11 @@ function suggest(){
       return{k:'take',pl:tl.pl,item:r.base,tgt:{id:x.id,spice:x.spice}};
     }
   }
-  // 6) 加熱中のものを待つ
-  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.state==='cook'&&slotClaims[at][k]){const x=act(at);if(x){x.d+=(s.tt-s.t)*30;c.push(x)}}});if(c.length)return near(c).a}
+  // 6) 加熱中の料理を待つ
+  if(P.hands.length<hm){const c=[];for(const at in P.ck)P.ck[at].forEach((s,k)=>{if(s&&s.d&&s.state==='cook'&&slotClaims[at][k]){const x=act(at);if(x){x.d+=(s.tt-s.t)*30;c.push(x)}}});if(c.length)return near(c).a}
   // 7) もう誰も注文していない料理を持っている / 手がいっぱいで、どこにも置けず、できたものも取れない → てもちを1つ捨てる
   {const i=heldClaims.findIndex(p=>!p);if(i>=0&&(P.hands.length>=hm||pend.some(x=>!x.used)))return{k:'discard',i}}
-  if(P.hands.length>=hm&&Object.keys(P.ck).some(at=>P.ck[at].some(s=>s&&s.state!=='cook')))return{k:'discard',i:P.hands.length-1};
+  if(P.hands.length>=hm&&Object.keys(P.ck).some(at=>P.ck[at].some(s=>s&&s.d&&s.state!=='cook')))return{k:'discard',i:P.hands.length-1};
   return null;
 }
 /* =====================================================================
@@ -1141,10 +1181,13 @@ function drawStationArt(tl,r){
   }
 }
 // 名札と、その器具で手に入るものの小さな絵
-function drawStationLabel(tl,r,used){
+function drawStationLabel(tl,r,used,lhit){
   const name=tileName(tl);ctx.font='bold 9px '+FONT;const nw=ctx.measureText(name).width+8;
   box(r.x+2,r.y,nw,12,used?'#2a1a2e':'#4a4048','#000');txt(name,r.x+2+nw/2,r.y+1,9,used?'#fff':'#9a8a90','center');
-  if(tl.t==='st'&&used&&ST[tl.at].kind==='cook'){const g=stGives(ST[tl.at]).filter(id=>P.menu.some(it=>it.parts.includes(id)||it.base===id||it.id===id));g.slice(0,3).forEach((id,i)=>{box(r.x+r.w-15-i*15,r.y-1,15,15,'#fff6dc','#3b2418');spr(SP[id],r.x+r.w-14-i*15,r.y,13/16)})}
+  if(tl.t==='st'&&used&&ST[tl.at].kind==='cook'){const g=stGives(ST[tl.at]).filter(id=>P.menu.some(it=>it.parts.includes(id)||it.base===id||it.id===id));
+    const ings=g.filter(id=>PARTS[id]),pick=ings.length>1&&lhit; // 具材が2つ以上なら、絵をタップして焼く具材を選べる
+    g.slice(0,3).forEach((id,i)=>{const bs=pick?17:15,bx=r.x+r.w-bs-i*bs;box(bx,r.y-1,bs,bs,'#fff6dc','#3b2418');spr(SP[id],bx+1,r.y,(bs-2)/16);
+      if(pick&&PARTS[id])lhit(bx,r.y-1,bs,bs,()=>enqueue({k:'st',pl:tl.pl,at:tl.at,v:id}))})}
 }
 // タイルの中のボタン(材料棚の品物 / 具材の台のボウル / スパイスのびん)
 function innerButtons(tl){
@@ -1189,15 +1232,15 @@ function drawTile(tl,live,lhit,badges,dest){
         const s=arr[k];
         ctx.fillStyle='#00000055';ctx.fillRect(q.x,q.y,q.w,q.h);ctx.lineWidth=1;ctx.strokeStyle='#ffffff55';ctx.strokeRect(q.x+.5,q.y+.5,q.w-1,q.h-1);
         if(!s)return;
-        const res=cloneD(s.d);if(s.add)res.parts.push(s.add);if(s.bake)res.baked=true;
-        if(s.state==='cook'){const f=Math.min(1,s.t/s.tt);spr(dishSprite(res),q.x,q.y,1.5,.45);R(q.x+1,q.y+q.h-4,q.w-2,3,'#1e1214');R(q.x+1,q.y+q.h-4,Math.round((q.w-2)*f),3,'#6fd36a')}
-        else if(s.state==='ready'){const b=Math.round(Math.abs(Math.sin(T*6))*2);spr(dishSprite(res),q.x,q.y-b,1.5);txt('✓',q.x+q.w-2,q.y-4,10,'#fff','center','#2f8a3a');
+        let img;if(s.ing)img=SP[s.ing];else{const res=cloneD(s.d);res.baked=true;img=dishSprite(res)}
+        if(s.state==='cook'){const f=Math.min(1,s.t/s.tt);spr(s.ing?img:dishSprite(cloneD(s.d)),q.x,q.y,1.5,s.ing?.6:.45);R(q.x+1,q.y+q.h-4,q.w-2,3,'#1e1214');R(q.x+1,q.y+q.h-4,Math.round((q.w-2)*f),3,'#6fd36a')}
+        else if(s.state==='ready'){const b=Math.round(Math.abs(Math.sin(T*6))*2);spr(img,q.x,q.y-b,1.5);txt('✓',q.x+q.w-2,q.y-4,10,'#fff','center','#2f8a3a');
           if(st.burn){const f=1-s.rt/burnWin(P.si);R(q.x+1,q.y+q.h-4,q.w-2,3,'#1e1214');R(q.x+1,q.y+q.h-4,Math.max(0,Math.round((q.w-2)*f)),3,f>.5?'#6fd36a':f>.25?'#ffd84a':'#ff5a4a');if(f<.3&&Math.floor(T*6)%2)R(q.x,q.y,q.w,2,'#ff5a4a')}}
-        else{spr(SPB[res.base]||dishSprite(res),q.x,q.y,1.5);txt('×',q.x+12,q.y+3,16,'#ff5a4a','center','#000')}
+        else{spr(s.ing?img:(SPB[s.d.base]||img),q.x,q.y,1.5,.5);txt('×',q.x+12,q.y+3,16,'#ff5a4a','center','#000')}
       });
     }
   }
-  drawStationLabel(tl,r,used);
+  drawStationLabel(tl,r,used,live&&lhit);
   // 持っている料理の行き先は点線の枠で囲む
   if(dest){ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle=Math.floor(T*3)%2?'#ffffff':'#ffd84a';ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);ctx.setLineDash([])}
   const bd=badges[tl.pl];if(bd){box(r.x+r.w-bd.length*6-8,r.y+r.h-12,bd.length*6+6,11,'#ffd84a','#3b2418');txt(bd,r.x+r.w-bd.length*3-5,r.y+r.h-11,8,'#3b2418','center')}
@@ -1272,7 +1315,8 @@ function hintText(a){
   if(a.k==='discard')return '手がいっぱいで動けない！ てもちをタップして1つすてよう';
   if(a.k==='take')return (PARTS[a.item]?PARTS[a.item].name:MENU[a.item].name)+'を材料棚からとろう';
   const st=ST[a.at];
-  if(st.kind==='cook'){const s=P.ck[a.at];return s&&s.some(x=>x&&x.state==='ready')?st.name+'の、できたものを取りに行こう':st.name+'に置こう（できたら取る）'}
+  if(st.kind==='cook'){if(a.v&&PARTS[a.v])return st.name+'で'+PARTS[a.v].name+'を焼いて、料理にのせよう（先に焼き始めておける）';
+    const s=P.ck[a.at];return s&&s.some(x=>x&&x.d&&x.state==='ready')?st.name+'の、できたものを取りに行こう':st.name+'に置こう（できたら取る）'}
   if(st.kind==='spice')return 'スパイス台で「'+SPICE_TXT[a.v]+'」のびんを選ぼう';
   return st.name+'で'+PARTS[a.v].name+'をのせよう';
 }
@@ -1500,7 +1544,7 @@ const PROLOGUE=[
  pg('ケンタ','すごい…！ でも、こんなに広いと、\n端から端まで走るだけで、ひと苦労だね。','boy dad:ok'),
  pg('お父さん','そうだ。広い厨房は「段取り」の勝負だ。\nどこへ何を取りに行き、どの順で回るか。\n走り出す前に、頭の中で道すじを描くんだ。','boy dad:ok'),
  pg('ミナ','お兄ちゃん、器具やお客さんをタップすると、\n「よやく」に4つまでたまるよ。\nお兄ちゃんは、その順番に走っていくの！','boy mina'),
- pg('ケンタ','ピタをとって、グリルでチキンをのせて、\nやさい台でやさいをはさんで、届ける…。\nふきだしの絵にあるものを集めて回ればいいんだね！','boy:joy mina'),
+ pg('ケンタ','グリルでチキンを焼いて、ピタにのせて、\nやさい台でやさいをはさんで、届ける…。\nふきだしの絵にあるものを集めて回ればいいんだね！','boy:joy mina'),
  NA('その日の午後。\n向かいのビルに、ぴかぴかの看板がかかった。\n「グルメタワー 本日オープン」'),
  pg('リュウ','フン。ここが評判のナマステ食堂か。\nオレはリュウ。グルメタワーの料理長だ。','boy ryu'),
  pg('リュウ','厨房の広さも、腕前も、オレの店が上だ。\n客はみんな、うちがいただく。\nせいぜい、走り回るんだな。','boy ryu'),
