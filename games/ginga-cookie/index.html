@@ -357,19 +357,19 @@ const TAG_COL = {'素朴':'#c98a3e','チョコ':'#6e3a1e','フルーツ':'#d8434
 // 章：ライバルの売上（この周の累計売上で追い抜く）
 const CHAPTERS = [
  {goal:'町一番', area:'商店街', star:2, bg:0,
-  rivals:[['パン屋まるやま',4.5e2],['喫茶ぽぷら',5.2e3],['駅前ベーカリー',5.9e4],['洋菓子ミルフィーユ',6.7e5],['老舗 亀屋',7.6e6]],
+  rivals:[['パン屋まるやま',1.8e02],['喫茶ぽぷら',8.5e02],['駅前ベーカリー',3.9e03],['洋菓子ミルフィーユ',1.8e04],['老舗 亀屋',8.4e04]],
   intro:['小さなクッキー屋さん、開店！','商店街のすみっこに、小さなお店をひらいた。まずはクッキーを<b>焼いて</b>、<b>売る</b>ところから。<br><br>商店街のライバル店を追い抜いて、<b>町一番</b>のクッキー屋さんをめざそう！']},
  {goal:'日本一', area:'日本', star:3, bg:1,
-  rivals:[['札幌ミルク工房',2.3e7],['横浜ベイ洋菓子店',6.9e7],['名古屋あんこ堂',2.1e8],['神戸ハイカラ堂',6.2e8],['銀座ショコラティエ',1.9e9]],
+  rivals:[['札幌ミルク工房',5.7e05],['横浜ベイ洋菓子店',3.9e06],['名古屋あんこ堂',2.6e07],['神戸ハイカラ堂',1.8e08],['銀座ショコラティエ',1.2e09]],
   intro:['町一番になった！','商店街のお客さんの行列は、駅の向こうまでのびている。うわさは日本じゅうに広がって、東京からも注文が来た。<br><br>次の目標は<b>日本一</b>。新しいレシピで、全国のお客さんをとりこにしよう！']},
  {goal:'世界一', area:'世界', star:5, bg:2,
-  rivals:[['パリ メゾン・ド・ビスキュイ',5.8e10],['NY ビッグアップル・クッキーズ',1.8e12],['ウィーン 王宮菓子店',5.5e13],['シドニー サザンクロス',1.7e15],['世界チャンピオン ゴールデン・オーブン',5.2e16]],
+  rivals:[['パリ メゾン・ド・ビスキュイ',3.3e10],['NY ビッグアップル・クッキーズ',9.1e11],['ウィーン 王宮菓子店',2.4e13],['シドニー サザンクロス',6.6e14],['世界チャンピオン ゴールデン・オーブン',1.8e16]],
   intro:['日本一になった！','「あなたのクッキーを、世界に届けませんか？」空港には、世界中からの注文書が山積み。<br><br>世界の国々のクッキーを覚えて、<b>世界一</b>のクッキー屋さんへ。新しい<b>🌍世界進出ツリー</b>がひらいた！']},
  {goal:'太陽系一', area:'太陽系', star:7, bg:3,
-  rivals:[['月面ベーカリー かぐや',1.5e17],['火星の赤い窯',4.4e17],['木星ガスオーブン',1.3e18],['土星リング製菓',3.7e18],['太陽系連合 公式菓子店',1.1e19]],
+  rivals:[['月面ベーカリー かぐや',6.1e16],['火星の赤い窯',2.1e17],['木星ガスオーブン',7.3e17],['土星リング製菓',2.5e18],['太陽系連合 公式菓子店',8.7e18]],
   intro:['世界一になった！','ロケットの打ち上げ台に、クッキーの箱が積みこまれていく。宇宙ステーションから「こっちにも売ってほしい」と通信が入った。<br><br>月へ、火星へ、そのもっと先へ。<b>太陽系一</b>をめざそう！<b>🌌宇宙ツリー</b>もひらいた！']},
  {goal:'銀河一', area:'銀河', star:9, bg:4,
-  rivals:[['アンドロメダ星雲堂',2.1e20],['オリオン星屑ベーカリー',4.2e21],['プレアデス七つ星菓子店',8.1e22],['ベガ天の川クッキー',1.6e24],['銀河皇帝御用達 ギャラクシー・ロイヤル',3.1e25]],
+  rivals:[['アンドロメダ星雲堂',1.5e20],['オリオン星屑ベーカリー',2.8e21],['プレアデス七つ星菓子店',4.9e22],['ベガ天の川クッキー',8.8e23],['銀河皇帝御用達 ギャラクシー・ロイヤル',1.6e25]],
   intro:['太陽系一になった！','ワープゲートの向こうには、まだ見ぬ星々と、クッキーを知らない宇宙人たち。<br><br>銀河じゅうのライバルを追い抜いて、ついに<b>銀河一</b>のクッキー屋さんへ！']},
 ];
 // 売り場（地域）。好みのタグに合うクッキーは高く売れる
@@ -451,8 +451,8 @@ const TREES = [
     ['看板','🪧','売る速さ ×1.5',{sellMult:1.5}],
     ['常連さん','😊','値段 ×1.3',{priceMult:1.3}]],
    A:{name:'高級路線', nodes:[
-    ['高級路線','💎','値段 ×1.8',{priceMult:1.8}],
-    ['予約制','🎩','値段 ×1.8',{priceMult:1.8}]]},
+    ['高級路線','💎','値段 ×2、売る速さ ×1.4',{priceMult:2,sellMult:1.4}],
+    ['予約制','🎩','値段 ×2、売る速さ ×1.4',{priceMult:2,sellMult:1.4}]]},
    B:{name:'薄利多売', nodes:[
     ['薄利多売','🛍','売る速さ ×4',{sellMult:4}],
     ['行列のできる店','🏃','売る速さ ×3.5。「売る」ボタンで売れる量 ×5',{sellMult:3.5,sellTap:5}]]}},
@@ -508,8 +508,8 @@ const TREES = [
     ['恒星の熱','☀','設備の焼く量 ×3',{bakeMult:3}],
     ['ダイソン球','🌟','設備の焼く量 ×4',{bakeMult:4}]]},
    B:{name:'量子オーブン', nodes:[
-    ['量子オーブン','⚛','タップ ×10。上乗せ +30%',{tapMult:10,tapAuto:0.3}],
-    ['量子もつれ','🌀','タップ ×10。上乗せ +50%',{tapMult:10,tapAuto:0.5}]]}},
+    ['量子オーブン','⚛','タップ ×10。上乗せ +30%。設備の焼く量 ×1.5',{tapMult:10,tapAuto:0.3,bakeMult:1.5}],
+    ['量子もつれ','🌀','タップ ×10。上乗せ +50%。設備の焼く量 ×2',{tapMult:10,tapAuto:0.5,bakeMult:2}]]}},
   {name:'売る', chain:[
     ['星間配送','🚀','同時に売れる売り場 +1（売り場が1つ増えるごとに売る速さ +50%）',{regions:1}],
     ['異星人の味覚研究','👽','売り場の好みに合うクッキーの倍率 さらに +1.0',{prefAdd:1}],
@@ -649,7 +649,7 @@ function priceAt(t,r,ignoreDemand){
   if (isPref(r,t)) p*=D.prefMult;
   if (isBoom(r,t)) p*=D.boomMult;
   if (D.F.variety) p*=1+D.F.variety*S.line.length;
-  if (!ignoreDemand) p*=0.5+0.5*S.demand[r][t];
+  if (!ignoreDemand){ const d=S.demand[r][t]; p*=DEM_FLOOR+(1-DEM_FLOOR)*d*d; }   // 人気が下がるほど、値段は急に下がる
   return p;
 }
 function fresh(t){ return (t===S.kanban && D.F.kanbanFresh) || (t===0 && D.F.momChip2); }
@@ -663,7 +663,8 @@ function rivalScore(ch,i){ return CHAPTERS[ch].rivals[i][1]*(S.legend.L_rival?0.
 function regionCost(r){ return REGIONS[r].cost; }
 
 // ================= SIMULATION STEP =================
-const FATIGUE = 0.03, RECOVER = 0.03, BOOM_T = 120;
+// 人気：売れた割合に応じて下がり、売らないと少しずつ戻る。1種類だけ売りつづけると人気0（値段は3割）
+const FATIGUE = 0.0375, RECOVER = 0.025, DEM_FLOOR = 0.3, BOOM_T = 120;
 let lastSale = {coins:0, n:0}, fullShelf=false;
 function stockTotal(){ let s=0; for (let i=0;i<NC;i++) s+=S.stock[i]; return s; }
 function addBaked(n){
@@ -712,7 +713,7 @@ function step(dt){
   sellN(D.sell*dt, dt);
   // 飽きの回復とブーム
   for (let r=0;r<REGIONS.length;r++){ if (!S.open[r]) continue;
-    const dem=S.demand[r]; for (let t=0;t<NC;t++) if (dem[t]<1) dem[t]=Math.min(1, dem[t]+RECOVER*(1-dem[t]*0.7)*dt);
+    const dem=S.demand[r]; for (let t=0;t<NC;t++) if (dem[t]<1) dem[t]=Math.min(1, dem[t]+RECOVER*(1-dem[t])*dt);
     const b=S.boom[r]; b.t-=dt; if (b.t<=0) rollBoom(r);
   }
   checkProgress();
@@ -741,7 +742,7 @@ function enterChapter(){
   S.open[r0]=true; for (let t=0;t<NC;t++) S.demand[r0][t]=1; rollBoom(r0);
   if (!S.active.includes(r0)){
     if (S.active.length < D.regions) S.active.push(r0);
-    else { let lo=0; S.active.forEach((r,i)=>{ if (REGIONS[r].mult<REGIONS[S.active[lo]].mult) lo=i; }); S.active[lo]=r0; }
+    else { let lo=0; S.active.forEach((r,i)=>{ if (regionScore(r)<regionScore(S.active[lo])) lo=i; }); S.active[lo]=r0; }
   }
   recalc();
 }
@@ -774,12 +775,17 @@ function buyRecipe(t){
   if (S.owned[t] || COOKIES[t].ch>S.ch) return false; const c=recipeCost(t); if (S.coins<c) return false;
   S.coins-=c; S.owned[t]=true; if (S.line.length<D.lines) S.line.push(t); recalc(); return true;
 }
+// いまの売り場でのクッキー t の強さ（人気こみの値段、市場の大きさで重みづけ）
+function lineScore(t){ let w=0,v=0; for (const r of S.active){ const m=REGIONS[r].mult; v+=m*priceAt(t,r); w+=m; } return w?v/w:0; }
+// 売り場 r の強さ（市場の大きさ × ラインのクッキーの平均の値段）
+function regionScore(r){ if (!S.line.length) return REGIONS[r].mult; return REGIONS[r].mult*S.line.reduce((a,t)=>a+priceAt(t,r),0)/S.line.length; }
+let lastSwap=null;   // 枠がいっぱいで入れかえたときに外したもの（画面に知らせる用）
 function toggleLine(t){
   if (!S.owned[t]) return;
-  const i=S.line.indexOf(t);
+  const i=S.line.indexOf(t); lastSwap=null;
   if (i>=0){ if (S.line.length>1) S.line.splice(i,1); }
   else if (S.line.length<D.lines) S.line.push(t);
-  else { S.line.shift(); S.line.push(t); }
+  else { let lo=0; S.line.forEach((x,j)=>{ if (lineScore(x)<lineScore(S.line[lo])) lo=j; }); lastSwap=S.line[lo]; S.line[lo]=t; }
   recalc();
 }
 function openRegion(r){
@@ -790,14 +796,14 @@ function openRegion(r){
 }
 function toggleRegion(r){
   if (!S.open[r]) return;
-  const i=S.active.indexOf(r);
+  const i=S.active.indexOf(r); lastSwap=null;
   if (i>=0){ if (S.active.length>1) S.active.splice(i,1); }
   else if (S.active.length<D.regions) S.active.push(r);
-  else { S.active.shift(); S.active.push(r); }
+  else { let lo=0; S.active.forEach((x,j)=>{ if (regionScore(x)<regionScore(S.active[lo])) lo=j; }); lastSwap=S.active[lo]; S.active[lo]=r; }
   recalc();
 }
 function tapBake(){ S.taps++; return addBaked(D.tap); }
-function tapSell(){ return sellN(D.tapSell, 0); }
+function tapSell(){ return sellN(D.tapSell, Math.min(1, D.tapSell/Math.max(1,D.sell))); }   // 手で売った分も飽きにふくめる
 // 転生
 function legendReward(){ return S.cleared ? 8 + Math.floor(S.starsEarned/20) : 0; }
 function legendCost(L){ const lv=S.legend[L.id]||0; if (!L.rep && lv) return Infinity; return L.cost[Math.min(lv,L.cost.length-1)]; }
@@ -975,14 +981,14 @@ panel.addEventListener('click', e=>{
   const a=b.dataset.a, v=b.dataset.v!==undefined?+b.dataset.v:null;
   let ok=false;
   if (a==='recipe'){ ok=buyRecipe(v); if (ok){ toast(`<img src="${IMG.ic[v]}" width="32" height="32" style="image-rendering:pixelated">「${COOKIES[v].name}」を覚えた！`); } }
-  else if (a==='line'){ toggleLine(v); ok=true; }
+  else if (a==='line'){ toggleLine(v); ok=true; if (lastSwap!==null) toast(`ラインがいっぱいなので「${COOKIES[lastSwap].name}」と入れかえた`); }
   else if (a==='lv'){ ok=levelUp(v); }
   else if (a==='kanban'){ S.kanban = S.kanban===v ? -1 : v; ok=true; }
   else if (a==='info'){ showCookie(v); return; }
   else if (a==='bake'||a==='sell'){ ok=buyFac(a,v,facMode); if(ok) spawnGuest(); }
   else if (a==='mode'){ facMode=v; ok=true; }
   else if (a==='ropen'){ ok=openRegion(v); if (ok) toast(`🏪 ${REGIONS[v].name}にお店を出した！`); }
-  else if (a==='ract'){ toggleRegion(v); ok=true; }
+  else if (a==='ract'){ toggleRegion(v); ok=true; if (lastSwap!==null) toast(`売り場がいっぱいなので「${REGIONS[lastSwap].name}」と入れかえた`); }
   else if (a==='era'){ era=v; selNode=null; ok=true; }
   else if (a==='node'){ selNode=b.dataset.v; renderPanel(true); return; }
   else if (a==='take'){ const id=b.dataset.v; ok=takeNode(id); if (ok){ toast(`${NODES[id].ic} スキル「${NODES[id].name}」を取った！`); } }
@@ -1003,7 +1009,7 @@ function renderPanel(force){
 const can = c => S.coins>=c;
 function panelSig(){
   const k=x=>x?1:0;
-  if (tab==='line') return 'l'+S.line.join(',')+S.kanban+S.owned.map((o,t)=>o?(S.lv[t]+''+k(can(levelCost(t)))+Math.round(avgDemand(t)*10)+(S.active.some(r=>isBoom(r,t))?'b':'')):(COOKIES[t].ch<=S.ch?k(can(recipeCost(t))):'x')).join('')+S.active.join(',')+D.lines;
+  if (tab==='line') return 'l'+S.line.join(',')+S.kanban+S.owned.map((o,t)=>o?(S.lv[t]+''+k(can(levelCost(t)))+Math.round(avgDemand(t)*20)+(S.active.some(r=>isBoom(r,t))?'b':'')):(COOKIES[t].ch<=S.ch?k(can(recipeCost(t))):'x')).join('')+S.active.join(',')+D.lines;
   if (tab==='fac') return 'f'+facMode+S.ch+S.bake.join(',')+S.sell.join(',')+BAKE_FAC.map((f,i)=>k(can(facCostN(BAKE_FAC,i,S.bake[i],facMode)))).join('')+SELL_FAC.map((f,i)=>k(can(facCostN(SELL_FAC,i,S.sell[i],facMode)))).join('');
   if (tab==='skill') return 's'+era+selNode+Math.floor(S.stars)+Object.keys(S.skills).length+S.ch;
   if (tab==='region') return 'r'+S.active.join(',')+S.open.map((o,r)=>o?'1'+S.boom[r].ids.join('.')+(D.F.forecast?S.boom[r].next.join('.'):''):(REGIONS[r].ch<=S.ch?k(can(regionCost(r))):'x')).join('')+D.regions;
@@ -1030,7 +1036,7 @@ function pLine(){
       const r0=S.active[0], p=priceAt(t,r0), dem=avgDemand(t);
       const lvc=levelCost(t);
       h+=`<div class="row ${onLine?'online':''}"><img class="ic" src="${IMG.ic[t]}" data-a="info" data-v="${t}"><div class="t"><div class="n">${esc(c.name)}${S.lv[t]?`<small>★${S.lv[t]}</small>`:''}</div><div class="d">${chips}</div>
-        <div class="d">1枚 ${fmt(p)}🪙 ・ 人気<span class="meter ${dem<0.5?'low':''}"><i style="width:${Math.round(dem*100)}%"></i></span></div></div>
+        <div class="d">1枚 ${fmt(p)}🪙 ・ 人気<span class="meter ${dem<0.5?'low':''}"><i style="width:${Math.round(dem*100)}%"></i></span> ${Math.round(dem*100)}%</div></div>
         <div class="btns"><button class="btn ${onLine?'on':''}" data-a="line" data-v="${t}">${onLine?'ライン中':'ラインへ'}</button>
         ${S.lv[t]<LV_MAX?`<button class="btn" data-a="lv" data-v="${t}" ${can(lvc)?'':'disabled'}>★磨く ${fmt(lvc)}</button>`:'<button class="btn" disabled>★MAX</button>'}
         ${D.F.kanban>1?`<button class="btn ${t===S.kanban?'on':''}" data-a="kanban" data-v="${t}">看板</button>`:''}</div></div>`;
