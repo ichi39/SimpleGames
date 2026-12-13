@@ -11,7 +11,6 @@
 - [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
 - [ケンタのキッチンラン](games/kenta-runner/) — ver2 を作り直したB案。厨房を走り回り、タップした順に作業する段取りゲーム、スマホ縦向き対応（[ドキュメント](games/kenta-runner/README.md)）
-- [クッキー！](games/cookie-stage/) — 手焼きではじめて窯を育てる、放置寄りのクリッカー。チュートリアル＋7つの街で、お店ごとにくせのちがう窯。周回のチョコチップと実績つき（[ドキュメント](games/cookie-stage/README.md)）
 - [銀河一のクッキー屋さん](games/ginga-cookie/) — 焼くと売るが分かれたクリッカー。商店街から日本・世界・太陽系・銀河へ全5章、スキルツリーの分かれ道と転向、転生の伝説ツリーつき（[ドキュメント](games/ginga-cookie/README.md)）
 
 ### 大人向けコーナー（[adults/](adults/)）
