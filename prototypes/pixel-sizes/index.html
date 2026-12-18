@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ドット絵のサイズ比べ（ケバブの材料）</title>
+<style>
+  body{margin:0;padding:24px;background:#2a2230;color:#fff6e6;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+  h1{font-size:22px;margin:0 0 6px}
+  p.lead{margin:0 0 18px;color:#e8d8c0;font-size:14px;line-height:1.6}
+  table{border-collapse:separate;border-spacing:8px}
+  th{font-size:13px;font-weight:600;color:#ffd89a;text-align:center;padding:2px 4px}
+  th.row{text-align:right;color:#fff6e6;white-space:nowrap}
+  th small{display:block;font-weight:400;color:#c8b8a0;font-size:11px;margin-top:2px}
+  td{background:#f3e6cc;border-radius:8px;padding:8px;text-align:center}
+  td.cur{background:#e6dccb}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+  h2{font-size:16px;margin:26px 0 8px}
+  .native td{padding:10px 14px;white-space:nowrap}
+  .native canvas{display:inline-block;margin:0 3px;vertical-align:bottom}
+  ul{margin:6px 0 0;padding-left:20px;color:#e8d8c0;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>ドット絵のサイズ比べ：ケバブの材料</h1>
+<p class="lead">どれも同じ 96×96px の枠に、整数倍（16→×6、24→×4、32→×3、48→×2）で拡大して表示しています。<br>
+左はいまのゲームのドット絵（カウンターキッチンのコードそのまま）。右の4列は、同じ描き方（図形で描いて、自動で陰影と輪郭をつける）で、サイズごとに描きこみを足した試作です。</p>
+
+<table id="grid"></table>
+
+<h2>実際の大きさ（1倍・2倍）</h2>
+<table class="native" id="native"></table>
+
+<h2>サイズごとに足した描きこみ</h2>
+<ul>
+  <li><b>24</b>：レタスのギザギザと葉脈、トマトの断面と種、チキンの焼き目（しま模様）、ピタのつや、スパイスびんのガラスの光</li>
+  <li><b>32</b>：チキンの串のあいだにピーマンとたまねぎ、きゅうり、ピタの焼き色の濃淡と粉、スパイスのラベルとふたのギザギザ、ケバブの包み紙とヨーグルトソース、こげたチキンの煙</li>
+  <li><b>48</b>：ピタのふくらみ、チキンの肉汁の光、焼き目を細く、きゅうりの種、スパイスのこぼれた粉</li>
+</ul>
+
+<script>
+/* =========================================================
+   いまのゲームのドット絵（games/kenta-counter/index.html から写したもの）
+   ========================================================= */
+function shadeHex(h,a){
+  const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  if(a>=0){r+=(255-r)*a;g+=(255-g)*a;b+=(255-b)*a}else{r*=1+a;g*=1+a;b*=1+a}
+  return '#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+}
+function paint(fn){
+  const g=Array.from({length:16},()=>Array(16).fill(null));
+  const P={
+    d(x,y,c){x=Math.round(x);y=Math.round(y);if(x>=0&&x<16&&y>=0&&y<16)g[y][x]=c},
+    r(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)P.d(x+i,y+j,c)},
+    e(cx,cy,rx,ry,c){for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1)P.d(x,y,c)}},
+    l(x1,y1,x2,y2,c){const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1))||1;for(let i=0;i<=n;i++)P.d(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,c)},
+    p(pts,c){pts.forEach(q=>P.d(q[0],q[1],c))},
+  };
+  fn(P);
+  const c=document.createElement('canvas');c.width=c.height=16;const c2=c.getContext('2d');
+  const at=(i,j)=>(i>=0&&i<16&&j>=0&&j<16)?g[j][i]:null;
+  for(let y=0;y<16;y++)for(let i=0;i<16;i++){
+    const col=g[y][i];
+    if(col){let k=col;if(!at(i,y-1))k=shadeHex(col,.2);else if(!at(i,y+1))k=shadeHex(col,-.2);c2.fillStyle=k;c2.fillRect(i,y,1,1)}
+    else if(at(i-1,y)||at(i+1,y)||at(i,y-1)||at(i,y+1)){c2.fillStyle='#3b2418';c2.fillRect(i,y,1,1)}
+  }
+  return c;
+}
+const PAL={k:'#3b2418',w:'#ffffff',W:'#f7ead0',y:'#ffe066',Y:'#f0b020',o:'#f7931e',O:'#d0640c',r:'#d9392b',R:'#8e1f1f',
+ g:'#5cc05a',G:'#2f8a3a',n:'#f0c27a',N:'#c88a40',b:'#9a5f2e',B:'#5f3b20',s:'#dfe6ec',S:'#808b97',p:'#ff9fb5',h:'#fffbe0'};
+function mk(rows){const c=document.createElement('canvas');c.width=16;c.height=16;const g=c.getContext('2d');
+  rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch!=='.'&&PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}});return c}
+function tint(src,col,a){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');
+  g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c}
+const KEBAB=["................","....kkkkkkkk....","...kgGgggGggk...","..kgGgrrgGgGgk..","..kgrrgGgrgggk..","..kbbbBbbbBbbk..","..kbBbbbbBbbbk..",".kknnnnnnnnnnkk.",".knhnnnnnnnnnNk.",".knnnnnnnnnnNNk.",".knnnnnnnnnNNNk.","..knnnnnnnNNNk..","..knnnnnNNNNNk..","...kNNNNNNNNk...","....kkkkkkkk....","................"];
+const CUR={};
+CUR.pita=paint(P=>{P.e(8,9.5,7,3.6,'#e8b878');P.e(8,8.8,6,2.6,'#f6d49a');P.p([[5,8],[9,9],[11,8],[7,10]],'#c88a40')});
+CUR.chicken=paint(P=>{P.l(1,12,14,4,'#9aa0aa');[[4,10.4],[7.5,9],[11,7.6]].forEach(q=>P.e(q[0],q[1],2.4,2,'#c8742a'));P.p([[4,9],[7,8],[11,7]],'#f0a050');P.p([[5,11],[8,10]],'#8a4a1a')});
+CUR.burnt=tint(CUR.chicken,'#150a05',.72);
+CUR.veg=paint(P=>{P.e(5,9,3.4,2.6,'#5cc05a');P.e(10,9.5,3.4,2.4,'#3aa04a');P.e(8,7,2.6,2,'#e0302a');P.e(11,6.5,2,1.6,'#f2e8ff');P.p([[4,8],[6,10],[10,9]],'#8ad870')});
+CUR.spice=paint(P=>{P.r(5,5,6,9,'#f4ece0');P.r(6,8,4,5,'#d9392b');P.p([[7,9],[8,11],[9,10]],'#ff7a4a');P.r(5,3,6,2,'#8a5a2a');P.r(6,2,4,1,'#6a3a1a');P.p([[12,4],[13,3],[13,5]],'#d9392b')});
+CUR.kebab=mk(KEBAB);
+
+/* =========================================================
+   試作のペインター：N×N（16・24・32・48）
+   座標はどのサイズでも 0〜16 の「16ドット単位」で書き、
+   サイズに合わせて自動で細かく塗る。陰影と輪郭も自動でつける。
+   ========================================================= */
+const OUTLINE='#3b2418';
+const hash=(i,j)=>{const v=Math.sin(i*12.9898+j*78.233)*43758.5453;return v-Math.floor(v)};
+function paintN(N,fn){
+  const s=N/16,g=Array.from({length:N},()=>Array(N).fill(null));
+  const inb=(i,j)=>i>=0&&i<N&&j>=0&&j<N;
+  // 範囲内の各ピクセルの中心 (x,y)（16ドット単位）で test を呼び、真なら塗る（文字列が返ればその色）
+  const each=(x0,y0,x1,y1,test,c)=>{
+    const i0=Math.max(0,Math.floor(x0*s)),i1=Math.min(N-1,Math.ceil(x1*s)),j0=Math.max(0,Math.floor(y0*s)),j1=Math.min(N-1,Math.ceil(y1*s));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const r=test((i+.5)/s,(j+.5)/s,i,j);if(r)g[j][i]=typeof r==='string'?r:c}
+  };
+  const segD=(x,y,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-(x1+dx*t),y-(y1+dy*t))};
+  const P={N,s,
+    d(x,y,c){const i=Math.floor(x*s),j=Math.floor(y*s);if(inb(i,j))g[j][i]=c},           // 1ピクセル
+    e(cx,cy,rx,ry,c,clip){each(cx-rx,cy-ry,cx+rx,cy+ry,(x,y)=>{const dx=(x-cx)/rx,dy=(y-cy)/ry;return dx*dx+dy*dy<=1&&(!clip||clip(x,y))},c)},
+    dot(x,y,r,c){if(r*s<.9)P.d(x,y,c);else P.e(x,y,r,r,c)},                              // 小さいサイズでも消えない点
+    r(x,y,w,h,c){each(x,y,x+w,y+h,(X,Y)=>X>=x&&X<x+w&&Y>=y&&Y<y+h,c)},
+    l(x1,y1,x2,y2,w,c){const hw=Math.max(w*s,1)/s/2;each(Math.min(x1,x2)-hw,Math.min(y1,y2)-hw,Math.max(x1,x2)+hw,Math.max(y1,y2)+hw,(x,y)=>segD(x,y,x1,y1,x2,y2)<=hw,c)},
+    fx(x0,y0,x1,y1,f){each(x0,y0,x1,y1,f)},
+  };
+  fn(P);
+  const c=document.createElement('canvas');c.width=c.height=N;const cx=c.getContext('2d');
+  const at=(i,j)=>inb(i,j)?g[j][i]:null;
+  const t=Math.max(1,Math.round(s*.5));   // 光と影の帯の太さ（48で2ピクセル）
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const col=g[j][i];
+    if(col){
+      let up=false,dn=false;for(let d=1;d<=t;d++){if(!at(i,j-d))up=true;if(!at(i,j+d))dn=true}
+      cx.fillStyle=up?shadeHex(col,.22):dn?shadeHex(col,-.22):col;cx.fillRect(i,j,1,1);
+    }else if(at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1)){cx.fillStyle=OUTLINE;cx.fillRect(i,j,1,1)}
+  }
+  return c;
+}
+
+/* ---------- 部品 ---------- */
+// レタス：24以上はふちがギザギザ、葉脈つき
+function leaf(P,cx,cy,rx,ry,col,vein,rot){
+  const N=P.N;
+  if(N<24){P.e(cx,cy,rx,ry,col);P.d(cx-rx*.4,cy-ry*.3,vein);return}
+  const waves=N>=48?9:7,amp=N>=48?.09:.12;
+  P.fx(cx-rx*1.15,cy-ry*1.15,cx+rx*1.15,cy+ry*1.15,(x,y)=>{
+    const dx=(x-cx)/rx,dy=(y-cy)/ry,a=Math.atan2(dy,dx),rr=1+amp*Math.sin(a*waves+(rot||0));
+    return dx*dx+dy*dy<=rr*rr?col:null});
+  P.l(cx-rx*.75,cy+ry*.25,cx+rx*.7,cy-ry*.2,.35,vein);                 // まんなかの葉脈
+  if(N>=32){P.l(cx-rx*.1,cy+ry*.05,cx-rx*.35,cy-ry*.6,.3,vein);P.l(cx+rx*.3,cy-ry*.05,cx+rx*.1,cy+ry*.6,.3,vein)}
+}
+// トマトの輪切り
+function tomato(P,cx,cy,rx,ry){
+  const N=P.N;
+  P.e(cx,cy,rx,ry,'#d8281e');
+  if(N<24){P.d(cx-rx*.3,cy-ry*.3,'#ff7a5a');return}
+  P.e(cx,cy,rx*.8,ry*.78,'#f2503a');
+  P.e(cx,cy,rx*.28,ry*.28,'#ffa890');
+  const k=N>=32?4:3;
+  for(let n=0;n<k;n++){const a=n/k*Math.PI*2+.4,px=cx+Math.cos(a)*rx*.5,py=cy+Math.sin(a)*ry*.5;
+    P.e(px,py,rx*.2,ry*.2,'#ff8a6a');P.dot(px,py,.25,'#ffe08a');if(N>=48)P.dot(px+.4,py+.2,.2,'#ffe08a')}
+}
+// 赤たまねぎの輪切り
+function onion(P,cx,cy,rx,ry){
+  const N=P.N;
+  if(N<24){P.e(cx,cy,rx,ry,'#f2e8ff');P.d(cx+rx*.4,cy,'#b07ac0');return}
+  P.e(cx,cy,rx,ry,'#a860b8');P.e(cx,cy,rx*.8,ry*.78,'#f4ecff');
+  P.e(cx,cy,rx*.55,ry*.52,'#c890d8');P.e(cx,cy,rx*.42,ry*.38,'#f4ecff');
+}
+// きゅうりの輪切り
+function cucumber(P,cx,cy,rx,ry){
+  P.e(cx,cy,rx,ry,'#2f7a32');P.e(cx,cy,rx*.78,ry*.76,'#d4ecaa');
+  if(P.N>=48){for(let n=0;n<5;n++){const a=n/5*Math.PI*2;P.d(cx+Math.cos(a)*rx*.35,cy+Math.sin(a)*ry*.35,'#f6fbe6')}}
+}
+// チキンのかたまり
+function chunk(P,x,y,rx,ry,C){
+  const N=P.N;
+  P.e(x,y,rx,ry,C.base);
+  if(N>=32)P.e(x+.5,y+ry*.45,rx*.6,ry*.38,C.dark);                       // 下の焼きこげ
+  P.e(x-rx*.25,y-ry*.3,rx*.55,ry*.45,C.hi);                              // 上の明るい面
+  if(N<24){P.d(x+.8,y+1,C.mark);return}
+  const pitch=N>=48?1.3:1.6,w=N>=48?.28:.42;
+  P.fx(x-rx,y-ry,x+rx,y+ry,(X,Y)=>{const dx=(X-x)/rx,dy=(Y-y)/ry;if(dx*dx+dy*dy>.8)return null;
+    const v=((X+Y*.9)%pitch+pitch)%pitch;return v<w?C.mark:null});        // 焼き目のしま
+  if(N>=48&&C.shine){P.d(x-rx*.45,y-ry*.55,C.shine);P.d(x-rx*.3,y-ry*.6,C.shine);P.d(x+rx*.35,y-ry*.2,C.shine)}
+}
+const GRILLED={base:'#c8742a',hi:'#e8964a',mark:'#7a3a12',dark:'#9a5420',shine:'#fff0c8'};
+const BURNT={base:'#4a2612',hi:'#5e3418',mark:'#1e0e06',dark:'#2a1408'};
+
+/* ---------- 材料 ---------- */
+const DRAW={
+  pita(P){
+    const N=P.N;
+    P.e(8,9.6,7.2,3.9,'#dca060');                     // ふち
+    P.e(8,9.0,6.4,3.1,'#f4d29a');                     // 上の面
+    if(N>=48){[[5,9.6,1.5,.8],[10.2,8.4,1.7,.9],[8.6,10.8,1.4,.6]].forEach(([x,y,rx,ry])=>{P.e(x,y+.25,rx,ry,'#e8bc7c');P.e(x,y,rx,ry*.8,'#f9e2b0')})} // ふくらみ
+    if(N>=24)P.e(6.2,8.1,2.8,1,'#fbe6bc');            // つや
+    if(N<24){P.d(5,8.5,'#c88a40');P.d(9.4,9.6,'#c88a40');P.d(11.4,8.4,'#c88a40');P.d(7.2,10.4,'#c88a40');return}
+    const spots=[[4.6,9,.9,.55],[9.4,9.8,1.1,.65],[11.6,8.4,.8,.5],[7,10.8,.8,.45],[10.8,11,.6,.4],[5.6,11,.55,.35],[8.6,7.8,.6,.35],[3.4,10.4,.5,.35]];
+    spots.forEach(([x,y,rx,ry],k)=>{if(N<32&&k>4)return;P.e(x,y,rx,ry,'#d49a50');if(N>=32)P.e(x+.1,y+.05,rx*.5,ry*.5,'#b0703a')});
+    if(N>=32)P.fx(2,6,14,12.5,(x,y,i,j)=>{const dx=(x-8)/6,dy=(y-9)/3;return dx*dx+dy*dy<.85&&hash(i,j)<.025?'#fffaf0':null}); // 粉
+  },
+  chicken(P){DRAW._skewer(P,GRILLED,false)},
+  burnt(P){DRAW._skewer(P,BURNT,true)},
+  _skewer(P,C,burnt){
+    const N=P.N,big=N>=32;
+    P.l(.8,13.4,15.2,4.2,.9,'#9aa0aa');                                   // 串
+    if(big)P.e(1.2,13.1,.8,.8,'#80868f');                                 // 串の持ち手
+    const ch=big?[[3.9,10.9,2.1,1.85],[7.7,8.5,2.2,1.9],[11.5,6.1,2.1,1.85]]:[[4,10.6,2.4,2],[7.6,8.6,2.4,2],[11.2,6.6,2.4,2]];
+    if(big&&!burnt){P.e(5.8,9.6,.75,1.5,'#3aa04a');P.e(9.6,7.3,.75,1.5,'#f4ecff');P.e(9.6,7.3,.45,1.1,'#c890d8')} // ピーマン・たまねぎ
+    if(big&&burnt){P.e(5.8,9.6,.75,1.5,'#2a2a1a');P.e(9.6,7.3,.75,1.5,'#3a2a2a')}
+    ch.forEach(([x,y,rx,ry])=>chunk(P,x,y,rx,ry,C));
+    if(burnt&&big){[[6,3.6,1.3,.9],[8,2.4,1.6,1],[10.4,2.8,1.1,.8],[4.6,5.4,1,.7]].forEach(([x,y,rx,ry])=>P.e(x,y,rx,ry,'#cfc6bc'))} // 煙
+    if(burnt&&N<32)P.d(8,3.4,'#9a928a');
+  },
+  veg(P){
+    const N=P.N;
+    leaf(P,5,9.4,3.9,2.9,'#5cc05a','#9ae080',0);
+    leaf(P,10.8,10,3.7,2.6,'#3aa04a','#6ac050',1.3);
+    if(N>=32)cucumber(P,3.9,6.6,1.9,1.5);
+    tomato(P,7.8,7,3,2.4);
+    onion(P,11.8,6.4,2.3,1.9);
+  },
+  spice(P){
+    const N=P.N;
+    P.r(4.4,5.4,7.2,8.2,'#e6eef4');                                       // ガラスびん
+    if(N>=24){P.e(8,13.5,3.6,.6,'#e6eef4')}
+    P.r(5,7.2,6,6.2,'#d9392b');                                           // 中の粉
+    if(N>=24)P.fx(5,7.2,11,13.4,(x,y,i,j)=>{const h=hash(i,j);return h<.12?'#ff7a4a':h>.9?'#a82418':null});
+    if(N<24)P.d(7,9,'#ff7a4a');
+    if(N>=32){P.r(4.4,9.2,7.2,2.8,'#fff3d0');                             // ラベル
+      P.l(6.6,11,9,10.2,.7,'#d9392b');P.l(9,10.2,9.6,9.6,.35,'#3aa04a')}
+    if(N>=24)P.l(5.3,6,5.3,12.6,.45,'#ffffff');                           // ガラスの光
+    P.r(4,3.2,8,2.4,'#8a5a2a');                                           // ふた
+    P.r(4.8,2.4,6.4,1,'#6a3a1a');
+    if(N>=32)for(let x=4.6;x<12;x+=.9)P.l(x,3.5,x,5.4,.2,'#6a3a1a');      // ふたのギザギザ
+    if(N>=24){P.l(11.4,14.6,14.6,11.2,1.5,'#e0302a');P.l(14.4,11.4,15.2,10.4,.55,'#3aa04a'); // 唐辛子
+      if(N>=32)P.l(12.2,13.4,13.8,11.8,.35,'#ff8a6a')}
+    else{P.d(12.6,4,'#d9392b');P.d(13.4,3,'#d9392b');P.d(13.4,5,'#d9392b')}
+    if(N>=48)[[2.2,14.6],[3,15.1],[1.6,15.2],[13.4,15.2],[2.8,14.2]].forEach(([x,y])=>P.d(x,y,'#d9392b')); // こぼれた粉
+  },
+  kebab(P){
+    const N=P.N,big=N>=32;
+    P.e(8,7.6,5.9,1.6,'#d8a060');                                         // 奥のピタ
+    [[3.6,6.4,1.9,1.5,'#5cc05a'],[6.2,5,2,1.5,'#3aa04a'],[9.8,5.1,2.1,1.5,'#5cc05a'],[12.4,6.4,1.8,1.4,'#3aa04a']]
+      .forEach(([x,y,rx,ry,c],k)=>leaf(P,x,y,rx,ry,c,shadeHex(c,.3),k));
+    [[5.2,6.7,1.7,1.3],[8.1,6.1,1.8,1.4],[11,6.7,1.7,1.3]].forEach(([x,y,rx,ry])=>chunk(P,x,y,rx,ry,GRILLED));
+    if(N<24){P.d(6.6,4.8,'#e0302a');P.d(10.2,4.6,'#e0302a')}
+    else{tomato(P,6.6,4.8,1.1,.85);tomato(P,10.2,4.5,1.1,.85)}
+    if(big){P.l(3.6,5.4,4.8,4.9,.3,'#c890d8');P.l(11.6,5,12.6,5.6,.3,'#c890d8');           // たまねぎ
+      P.e(8.3,5.4,1.6,.5,'#fffbe8');P.l(7.3,5.6,7.2,6.8,.45,'#fffbe8');P.l(9.2,5.6,9.4,6.4,.4,'#fffbe8')} // ヨーグルトソース
+    const lip=x=>6.9+1.5*(1-Math.pow((x-8)/6.3,2));                       // 手前のピタの上ふち
+    const inF=(x,y)=>y>=lip(x)&&((x-8)/6.3)**2+((y-8.2)/6.9)**2<=1;
+    P.e(8,8.2,6.3,6.9,'#f0c27a',inF);                                     // 手前のピタ（U字に包む）
+    P.e(11.8,10.6,3.4,4.4,'#d8a060',inF);                                 // 右側の影
+    P.fx(1,6,15,10,(x,y)=>inF(x,y)&&y<lip(x)+1/P.s?'#fbe4b8':null);       // ふちの明るい線
+    if(N>=24)[[5.2,10.4,.7,.4],[8.4,11.8,.8,.45],[4.4,8.8,.5,.3]].forEach(([x,y,rx,ry])=>P.e(x,y,rx,ry,'#d49a50'));
+    else P.d(5,10.4,'#c88a40');
+    if(big){P.e(8,8.2,6.3,6.9,'#f2ede2',(x,y)=>inF(x,y)&&y>=11.6);P.e(8,8.2,6.3,6.9,'#d9392b',(x,y)=>inF(x,y)&&y>=12.1&&y<12.6)} // 包み紙
+  },
+};
+
+/* ---------- 表を作る ---------- */
+const ROWS=[['pita','ピタ'],['chicken','焼いたチキン'],['burnt','こげたチキン'],['veg','やさい'],['spice','スパイス'],['kebab','完成：チキンケバブ']];
+const COLS=[['cur',16,'いまのゲーム','16×16'],['new',16,'試作','16×16'],['new',24,'試作','24×24'],['new',32,'試作','32×32'],['new',48,'試作','48×48']];
+const BOX=96;
+const sprite=(kind,N,id)=>kind==='cur'?CUR[id]:paintN(N,DRAW[id]);
+const cv=(src,scale)=>{const c=document.createElement('canvas');c.width=src.width*scale;c.height=src.height*scale;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,c.width,c.height);return c};
+
+const grid=document.getElementById('grid');
+let tr=grid.insertRow();tr.appendChild(document.createElement('th'));
+COLS.forEach(([k,N,a,b])=>{const th=document.createElement('th');th.innerHTML=`${b}<small>${a}</small>`;tr.appendChild(th)});
+ROWS.forEach(([id,name])=>{
+  const tr=grid.insertRow();const th=document.createElement('th');th.className='row';th.textContent=name;tr.appendChild(th);
+  COLS.forEach(([k,N])=>{const td=tr.insertCell();if(k==='cur')td.className='cur';td.appendChild(cv(sprite(k,N,id),BOX/N))});
+});
+
+const nat=document.getElementById('native');
+tr=nat.insertRow();tr.appendChild(document.createElement('th'));
+['1倍','2倍'].forEach(t=>{const th=document.createElement('th');th.textContent=t;tr.appendChild(th)});
+COLS.forEach(([k,N,a,b])=>{
+  const tr=nat.insertRow();const th=document.createElement('th');th.className='row';th.innerHTML=`${b}<small>${a}</small>`;tr.appendChild(th);
+  [1,2].forEach(sc=>{const td=tr.insertCell();if(k==='cur')td.className='cur';ROWS.forEach(([id])=>td.appendChild(cv(sprite(k,N,id),sc)))});
+});
+</script>
+</body>
+</html>
