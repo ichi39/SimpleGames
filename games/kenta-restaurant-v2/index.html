@@ -536,8 +536,8 @@ function button(x,y,w,h,label,fn,o){
   if(hov)R(x+1,y+1,w-2,h-2,'#ffffff22');
   txt(label,x+w/2,y+(h-(o.sz||9))/2-1,o.sz||9,o.disabled?'#b8aebd':'#fff',  'center','#3b2418');
 }
-// ゲーム一覧ページ(リポジトリのルート)に戻る
-function goList(){location.href='../../index.html'}
+// 試作品コーナーの一覧ページに戻る
+function goList(){location.href='../../prototypes/'}
 function drawMute(){
   const x=462,y=1,w=16,h=12;hit(x,y,w,h,()=>{muted=!muted;if(!muted)SFX.click()});
   box(x,y,w,h,muted?'#6b6270':'#5a3a6a','#000');txt(muted?'×':'♪',x+w/2,y+1,9,'#fff','center');
