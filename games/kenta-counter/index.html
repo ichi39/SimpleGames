@@ -56,7 +56,7 @@ function wrap(s,maxW,sz){
   String(s).split('\n').forEach(par=>{let line='';for(const ch of par){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}out.push(line)});
   return out;
 }
-const spr=(c,x,y,s,a)=>{if(a!==undefined)ctx.globalAlpha=a;ctx.drawImage(c,Math.round(x),Math.round(y),c.width*s,c.height*s);if(a!==undefined)ctx.globalAlpha=1};
+const spr=(c,x,y,s,a)=>{if(a!==undefined)ctx.globalAlpha=a;if(c.lw){ctx.imageSmoothingEnabled=true;ctx.drawImage(c,Math.round(x),Math.round(y),c.lw*s,c.lh*s);ctx.imageSmoothingEnabled=false}else ctx.drawImage(c,Math.round(x),Math.round(y),c.width*s,c.height*s);if(a!==undefined)ctx.globalAlpha=1};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const yen=n=>(n<0?'-¥':'¥')+Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -516,7 +516,7 @@ function spawnCust(){
   const pat=(DIFF.patBase+n*DIFF.patItem)*kd.pat*(SHOPS[P.si].patMul||1)*(1+.12*decorOf(P.si));
   const spr=cd.vip?VIP_SPR[cd.vip]:cd.type==='elder'?pick(ELDERS):pick(CUSTS);
   const extra=cd.type==='group'?[pick(CUSTS),pick(CUSTS)]:null;
-  P.spots[i]={spr,extra,type:cd.type,vip:cd.vip||null,x:W+30,tx:0,i,need:cd.items.map(o=>({id:o.id,spice:o.spice,done:false})),pat,max:pat,state:'enter',bob:rnd(0,6),shake:0};
+  P.spots[i]={spr,extra,type:cd.type,vip:cd.vip||null,x:W+30,tx:0,i,need:cd.items.map(o=>({id:o.id,spice:o.spice,done:false})),pat,max:pat,state:'enter',bob:rnd(0,6),shake:0,look:Math.floor(Math.random()*3),looks:[Math.floor(Math.random()*3),Math.floor(Math.random()*3)]};
   if(cd.vip){say('★'+VIPS[cd.vip].name+'が来店！');SFX.fanfare()}
   return true;
 }
@@ -814,6 +814,54 @@ const PEGGY=mk('peggy',STYLES.long,{s:'#ffd9b3',p:'#ff8a8a',H:'#f2c14e',C:'#e030
 const ELDERS=[];
 for(let i=0;i<8;i++)ELDERS.push(mk('e',STYLES[pick(['base','long','cap'])],{p:'#ffb0a0',M:'#2a2230',s:pick(SKINS),H:pick(['#d8d8e0','#bfc0c8','#e8e8ee']),C:pick(['#9a6ad9','#7a8a6a','#a85a4a','#5a7aa8']),P:pick(PANTS),T:'#8a6a4a'}));
 const VIP_SPR={hana:HANA,critic:CRITIC,marco:MARCO,peggy:PEGGY};
+/* ---------- ステッカー風の画像(img/)。読みこめるまで、読みこめないときは今までのドット絵のまま ----------
+   今の絵のキャンバスを、そのまま高解像度の絵に描きかえる(lw/lh に元の大きさを残し、spr はその大きさで描く) */
+const HI={},HI_IMG={};
+function hiFill(c,im,lw,lh,align){
+  c.lw=lw||c.lw||c.width;c.lh=lh||c.lh||c.height;c.width=c.lw*8;c.height=c.lh*8;
+  const g=c.getContext('2d'),r=Math.min(c.width/im.width,c.height/im.height),w=im.width*r,h=im.height*r;
+  g.imageSmoothingQuality='high';g.drawImage(im,(c.width-w)/2,align==='bottom'?c.height-h:(c.height-h)/2,w,h);return c;
+}
+function hiTint(dst,src,col,a){
+  dst.lw=src.lw;dst.lh=src.lh;dst.width=src.width;dst.height=src.height;const g=dst.getContext('2d');
+  g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,dst.width,dst.height);
+}
+const hiNew=(lw,lh)=>{const c=document.createElement('canvas');c.lw=lw;c.lh=lh;c.width=lw;c.height=lh;return c};
+// [画像名, 描きかえる先]
+const HI_MAP=[
+ ['food_chicken_kebab',()=>SP.kebab],['food_lassi',()=>SP.lassi],['food_naan',()=>SP.naan],['food_butter_chicken',()=>SP.curry],
+ ['food_tandoori',()=>SP.tandoori],['food_mango_lassi',()=>SP.mango],['food_kebab_rice',()=>SP.don],['food_cheese_naan',()=>SP.cheese],
+ ['food_keema',()=>SP.keema],['ing_pita',()=>SP.pita],['ing_rice',()=>SP.rice],['ing_vegetables',()=>SP.veg],['ing_spice',()=>SP.spice],
+ ['ing_chicken',()=>SP.chicken],['ing_roux',()=>SP.roux],['ing_keemaroux',()=>SP.keemaroux],
+ ['stack_pita_chicken',()=>stackSprite(['pita','chicken'])],['stack_pita_veg',()=>stackSprite(['pita','veg'])],
+ ['stack_rice_chicken',()=>stackSprite(['rice','chicken'])],['stack_rice_veg',()=>stackSprite(['rice','veg'])],
+ ['kenta_normal',()=>BOY,'bottom'],['kenta_happy',()=>BOY_JOY,'bottom'],['hana_happy',()=>HANA,'bottom'],['karakuchi_happy',()=>CRITIC,'bottom'],
+ ['icon_bolt',()=>MARK.bolt,null,7,7],['icon_tea',()=>MARK.tea,null,7,7],['icon_group',()=>MARK.group,null,7,7],
+];
+// 描きかえ先のない絵(お客さん・表情・器具など)は HI[名前] に入れる
+const HI_OWN={kenta_panic:16,kenta_sad:16,cust_a_happy:16,cust_a_angry:16,cust_b_happy:16,cust_b_angry:16,cust_c_happy:16,cust_c_angry:16,
+ kid_happy:16,kid_angry:16,elder_happy:16,elder_angry:16,hana_angry:16,karakuchi_angry:16,
+ eq_grill:24,eq_tandoor:24,eq_pot:24,eq_lassi:24,icon_trash:11,burnt_chicken:16,burnt_naan:16};
+// 焦げた絵は専用の画像、調理中の灰色は描きかえた絵から作りなおす
+const HI_TINT=['kebab','lassi','naan','curry','tandoori','mango','don','cheese','keema','pita','rice','veg','spice','chicken','roux','keemaroux'];
+function hiLoad(){
+  const names=new Set(HI_MAP.map(m=>m[0]).concat(Object.keys(HI_OWN),['bg_namaste']));let left=names.size;
+  const done=()=>{if(--left)return;
+    HI_MAP.forEach(([n,f,al,lw,lh])=>{if(HI_IMG[n])hiFill(f(),HI_IMG[n],lw,lh,al)});
+    for(const n in HI_OWN)if(HI_IMG[n])HI[n]=hiFill(hiNew(HI_OWN[n],HI_OWN[n]),HI_IMG[n],0,0,'bottom');
+    HI_TINT.forEach(k=>{if(SP[k].lw){hiTint(SPG[k],SP[k],'#000000',.55);hiTint(SPB[k],SP[k],'#150a05',.72)}});
+    if(HI.burnt_chicken){[['chicken',HI.burnt_chicken],['tandoori',HI.burnt_chicken],['naan',HI.burnt_naan],['cheese',HI.burnt_naan]].forEach(([k,c])=>{if(c)hiTint(SPB[k],c,'#000',0)})}
+  };
+  names.forEach(n=>{const im=new Image();im.onload=()=>{HI_IMG[n]=im;done()};im.onerror=done;im.src='img/'+n+'.webp'});
+}
+hiLoad();
+// ナマステ食堂のお客さんの絵(種類ごと)。表情は待ち時間とようすで変える
+function custHi(c){
+  if(c.vip==='hana')return['hana_happy','hana_angry'];if(c.vip==='critic')return['karakuchi_happy','karakuchi_angry'];
+  if(P.si!==0||c.vip)return null;
+  if(c.type==='kid')return['kid_happy','kid_angry'];if(c.type==='elder')return['elder_happy','elder_angry'];
+  const k='abc'[c.look];return['cust_'+k+'_happy','cust_'+k+'_angry'];
+}
 const HEART=mk('heart',[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."]);
 
 let AC=null,muted=false,bgmTimer=null,bgPaused=false,bgmStep=0;
@@ -1232,7 +1280,7 @@ function drawBubble(c,x){
   const kd=TYPES[c.type];
   // 種類のマークは、ふきだしの左端の中ほどに(どのふきだしのマークか分かるよう、枠に重ねる)
   if(c.vip)txt('★',bx,by+h/2-8,14,'#ffb000','center','#3b2418');
-  else if(kd&&kd.mark){const m=MARK[kd.mark];box(bx-m.width-3,Math.round(by+h/2-m.height-2),m.width*2+2,m.height*2+4,'#fff','#3b2418');spr(m,bx-m.width-2,Math.round(by+h/2-m.height),2)}
+  else if(kd&&kd.mark){const m=MARK[kd.mark],mw=m.lw||m.width,mh=m.lh||m.height;box(bx-mw-3,Math.round(by+h/2-mh-2),mw*2+2,mh*2+4,'#fff','#3b2418');spr(m,bx-mw-2,Math.round(by+h/2-mh),2)}
 }
 function drawCust(c){
   const wait=c.state==='wait';
@@ -1241,8 +1289,10 @@ function drawCust(c){
   let y=78+bob,a=1;
   if(c.state==='leave'){a=Math.max(0,c.lt/.9);y-=Math.round((1-a)*10)}
   ctx.globalAlpha=a;
-  if(c.extra){spr(c.extra[0],x-44,y+8,2.5);spr(c.extra[1],x+4,y+8,2.5)}
-  if(c.type==='kid')spr(c.spr,x-19,y+10,2.4);else spr(c.spr,x-24,y,3);
+  const hk=custHi(c),mad=c.state==='leave'?c.mood!=='happy':wait&&c.pat/c.max<.3,hi=hk&&HI[hk[1]]&&(mad?HI[hk[1]]:hk[0]==='hana_happy'?HANA:hk[0]==='karakuchi_happy'?CRITIC:HI[hk[0]]);
+  if(c.extra){if(hi&&P.si===0)c.looks.forEach((l,j)=>spr(HI['cust_'+'abc'[l]+(mad?'_angry':'_happy')]||c.extra[j],x+(j?4:-44),y+8,2.5));else{spr(c.extra[0],x-44,y+8,2.5);spr(c.extra[1],x+4,y+8,2.5)}}
+  if(hi)spr(hi,x-(c.type==='kid'?19:24),y+(c.type==='kid'?10:0),c.type==='kid'?2.4:3);
+  else if(c.type==='kid')spr(c.spr,x-19,y+10,2.4);else spr(c.spr,x-24,y,3);
   ctx.globalAlpha=1;
   if(wait){
     drawBubble(c,x);
@@ -1283,19 +1333,23 @@ SC.play={
     const lhit=(x,y,w,h,fn)=>{if(live)hit(x,y,w,h,()=>{P.idle=0;fn()})};
     // 壁
     R(0,26,W,100,sh.wall);for(let x=0;x<W;x+=16)R(x,26,8,100,sh.wall2);
+    const bgi=P.si===0&&HI_IMG.bg_namaste;
+    if(bgi){ctx.imageSmoothingEnabled=true;const iw=bgi.width,ih=bgi.height,cut=ih*.5,sh1=iw/4.8;ctx.drawImage(bgi,0,cut-sh1,iw,sh1,0,26,W,100);ctx.imageSmoothingEnabled=false}
     const dl=decorOf(P.si);
     if(dl>=1)for(let x=0;x<W;x+=12){const col=['#d9392b','#f2c14e','#3aa06a','#4aa3df'][(x/12)%4];R(x+1,28,8,2,col);R(x+2,30,6,2,col);R(x+3,32,4,2,col)}
     if(dl>=2){R(0,112,W,14,'#d98a3a');for(let x=0;x<W;x+=12)R(x+4,116,4,4,'#f2c14e')}
     if(dl>=3){R(0,26,W,1,'#ffd84a');R(0,124,W,2,'#ffd84a')}
     box(4,34,66,26,'#5a3a22','#3b2418');box(6,36,62,22,sh.sign,'#3b2418');
     txt(sh.sign1,37,41,sh.sign1.length>5?9:11,'#fff3d0','center','#3b2418');
-    spr(P.combo>=3?BOY_JOY:BOY,6,78,3);
+    {const panic=P.spots.some(c=>c&&c.state==='wait'&&c.pat/c.max<.25),sad=P.leaving.some(c=>c.mood!=='happy');
+     spr(sad&&HI.kenta_sad?HI.kenta_sad:panic&&HI.kenta_panic?HI.kenta_panic:P.combo>=3?BOY_JOY:BOY,6,78,3)}
     // お客さん
     P.leaving.forEach(drawCust);
     P.spots.forEach(c=>{if(c)drawCust(c)});
     // カウンター(ヒントの文字はカウンターの帯に出す)
     R(0,126,W,10,'#8f5a2b');R(0,126,W,1,'#f0bb7a');
-    R(0,136,W,52,'#c88a50');for(let x=0;x<W;x+=40)R(x,136,1,52,'#b07840');
+    if(bgi){ctx.imageSmoothingEnabled=true;const iw=bgi.width,ih=bgi.height;ctx.drawImage(bgi,0,ih*.5,iw,iw*52/W,0,136,W,52);ctx.imageSmoothingEnabled=false}
+    else{R(0,136,W,52,'#c88a50');for(let x=0;x<W;x+=40)R(x,136,1,52,'#b07840')}
     const ht=P.msgT>0?P.msg:hintText(P.hl);
     if(ht)txt(ht,6,126,9,'#fff8e0','left','#3b2418');
     // 保温ランプ
@@ -1314,7 +1368,7 @@ SC.play={
       lhit(r.x,r.y,r.w,r.h,()=>{tapPlate(i)});
     });
     // ゴミ箱
-    {const x=TR_X,y=140;box(x+6,y+8,32,34,'#9aa5b0','#3b2418');for(let i=0;i<3;i++)R(x+12+i*8,y+13,2,24,'#7a8590');box(x+3,y+3,38,7,'#b6c0ca','#3b2418');R(x+16,y,12,4,'#59606a');
+    {const x=TR_X,y=140;if(HI.icon_trash&&P.si===0)spr(HI.icon_trash,x,y,4);else{box(x+6,y+8,32,34,'#9aa5b0','#3b2418');for(let i=0;i<3;i++)R(x+12+i*8,y+13,2,24,'#7a8590');box(x+3,y+3,38,7,'#b6c0ca','#3b2418');R(x+16,y,12,4,'#59606a')}
      lhit(x,y-2,44,46,()=>{tapTrash()})}
     // 調理場
     R(0,188,W,82,'#2a1e24');
@@ -1326,7 +1380,9 @@ SC.play={
     });
     P.cookers.forEach((o,ci)=>{
       const r=cookerRect(ci);
-      R(r.x+1,r.y,r.w-1,r.h,'#3a4048');R(r.x+1,r.y,r.w-1,11,o.c.col);
+      R(r.x+1,r.y,r.w-1,r.h,'#3a4048');
+      {const eq=P.si===0&&HI[{grill:'eq_grill',tandoor:'eq_tandoor',pot:'eq_pot',drink:'eq_lassi'}[o.c.id]];if(eq)spr(eq,r.x+r.w/2-36,r.y+8,3,.45)}
+      R(r.x+1,r.y,r.w-1,11,o.c.col);
       txt(o.c.name,r.x+r.w/2,r.y+1,9,'#fff','center','#0e0a0e');
       const arr=P.ck[o.c.id];
       arr.forEach((s,k)=>{
