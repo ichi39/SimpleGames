@@ -31,7 +31,7 @@ header{display:flex;align-items:center;gap:6px;padding:5px 8px 4px;background:#5
 .fl{position:absolute;font-size:14px;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;white-space:nowrap;animation:flup 1s ease-out forwards;transform:translateX(-50%)}
 .fl.coin{color:#ffe36a}
 @keyframes flup{to{transform:translate(-50%,-34px);opacity:0}}
-#sellBtn{position:absolute;right:6px;bottom:6px;font-size:15px;padding:6px 10px;background:#ffb13d;color:var(--ink);border:2px solid var(--dark);box-shadow:inset -3px -3px 0 #c4741e,2px 2px 0 #1a0c04;cursor:pointer}
+#sellBtn{position:absolute;right:6px;bottom:6px;font-size:var(--sellFs,20px);min-width:calc(var(--sellFs,20px)*5.4);min-height:max(44px,calc(var(--sellFs,20px)*2.3));padding:4px 12px;touch-action:manipulation;background:#ffb13d;color:var(--ink);border:2px solid var(--dark);box-shadow:inset -3px -3px 0 #c4741e,2px 2px 0 #1a0c04;cursor:pointer}
 #sellBtn:active{transform:translate(1px,1px);box-shadow:inset -2px -2px 0 #c4741e,1px 1px 0 #1a0c04}
 #shelfTxt{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(26,12,4,.7);padding:1px 5px;border:1px solid #1a0c04}
 #shelfTxt.full{color:#ff9a7a}
@@ -1237,7 +1237,7 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
-function layout(){ const w=Math.min(520, window.innerWidth); const sw=$('stageWrap'); const maxH=Math.max(150, window.innerHeight*0.30); let cw=w-16, ch=cw*H/W; if (ch>maxH){ ch=maxH; cw=ch*W/H; } sw.style.width=cw+'px'; sw.style.height=ch+'px'; }
+function layout(){ const w=Math.min(520, window.innerWidth); const sw=$('stageWrap'); const maxH=Math.max(150, window.innerHeight*0.30); let cw=w-16, ch=cw*H/W; if (ch>maxH){ ch=maxH; cw=ch*W/H; } sw.style.width=cw+'px'; sw.style.height=ch+'px'; sw.style.setProperty('--sellFs', Math.round(Math.max(17, Math.min(30, cw*0.056)))+'px'); }
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden){ visible=false; hiddenAt=Date.now(); save(); }
   else { visible=true; last=performance.now(); const sec=(Date.now()-(hiddenAt||Date.now()))/1000; const r=offlineProgress(sec); if (r && r.coins>0){ processEventsQuiet(); toast(`⌛ 閉じていた間に ${fmt(r.coins)}🪙 売れた！`, true); } }
