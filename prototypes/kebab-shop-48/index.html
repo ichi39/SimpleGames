@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ケバブ店の料理 48×48 と色覚シミュレーション</title>
+<style>
+  body{margin:0;padding:24px;background:#2a2230;color:#fff6e6;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:17px;margin:28px 0 8px}
+  p{margin:0 0 12px;color:#e8d8c0;font-size:14px;line-height:1.65;max-width:980px}
+  table{border-collapse:separate;border-spacing:6px}
+  th{font-size:12px;font-weight:600;color:#ffd89a;text-align:center;padding:2px 4px;line-height:1.3}
+  th.row{text-align:right;color:#fff6e6;white-space:nowrap;font-size:13px}
+  th small{display:block;font-weight:400;color:#c8b8a0;font-size:11px}
+  td{background:#f3e6cc;border-radius:8px;padding:6px;text-align:center}
+  td.arr{background:#e4f0d8}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+  table.de td{background:#3a3040;color:#fff6e6;font-size:13px;padding:6px 10px;text-align:left}
+  table.de td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .ok{color:#8fe08a}.mid{color:#ffd060}.ng{color:#ff8a7a;font-weight:700}
+  ul{margin:6px 0 0;padding-left:20px;color:#e8d8c0;font-size:14px;line-height:1.75;max-width:980px}
+</style>
+</head>
+<body>
+<h1>ケバブ店（ナマステ食堂）の料理 48×48</h1>
+<p>写真を参考に、9品を48×48ドットで描き直しました。表示は2倍（96px）です。下の行は、色覚の型ごとの見え方のシミュレーション（Machado 2009 の方式、いちばん強い程度）です。</p>
+<div id="main"></div>
+
+<h2>アレンジ案の中身</h2>
+<ul>
+<li><b>カレー2種</b>：キーマを暗い茶色にして<b>銀の器</b>へ。バターチキンは明るいオレンジのまま赤ふちの器。色ではなく「器」と「明るさ」で分かるようにした</li>
+<li><b>トマト</b>：まわりを黒い線でくぎり、切り口を明るくした。チキンと色が近くても形で分かる</li>
+<li><b>タンドリー</b>：暗く深い赤にして、ケバブのチキン（明るい茶色）と明るさで分けた</li>
+<li><b>チーズナン</b>：チーズを濃い黄色にして、こげ茶のふちをつけた。3型とモノクロではチーズとナンの色が同じになるが、ふちの線で見える</li>
+<li><b>ソース</b>：明るいピンクにして、チキンと明るさの差をつけた</li>
+<li>ラッシー2種、ナン、赤いふち、レタスとトマトは、そのままでも見分けられるので変えていない</li>
+</ul>
+<h2>色の見分けやすさ（色差 ΔE）</h2>
+<p>料理の中や料理どうしで、見分けたい色の組み合わせの色差です。<span class="ok">20以上は見分けやすい</span>、<span class="mid">10〜20は少し近い</span>、<span class="ng">10未満は見分けにくい</span>の目安です。</p>
+<div id="de"></div>
+
+<script>
+/* ================= ペインター（48ドット座標で描く） ================= */
+const OUTLINE='#3b2418';
+function shadeHex(h,a){
+  const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+  if(a>=0){r+=(255-r)*a;g+=(255-g)*a;b+=(255-b)*a}else{r*=1+a;g*=1+a;b*=1+a}
+  return '#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+}
+const hash=(i,j)=>{const v=Math.sin(i*12.9898+j*78.233)*43758.5453;return v-Math.floor(v)};
+const N=48;
+function paint(fn){
+  const g=Array.from({length:N},()=>Array(N).fill(null));
+  const inb=(i,j)=>i>=0&&i<N&&j>=0&&j<N;
+  const each=(x0,y0,x1,y1,test,c)=>{
+    for(let j=Math.max(0,Math.floor(y0));j<=Math.min(N-1,Math.ceil(y1));j++)
+      for(let i=Math.max(0,Math.floor(x0));i<=Math.min(N-1,Math.ceil(x1));i++){const r=test(i+.5,j+.5,i,j);if(r)g[j][i]=typeof r==='string'?r:c}
+  };
+  const segD=(x,y,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-(x1+dx*t),y-(y1+dy*t))};
+  const inPoly=(x,y,pts)=>{let c=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++){const[xi,yi]=pts[a],[xj,yj]=pts[b];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  const P={
+    get:(i,j)=>inb(i,j)?g[j][i]:null,
+    d(x,y,c){x=Math.floor(x);y=Math.floor(y);if(inb(x,y))g[y][x]=c},
+    e(cx,cy,rx,ry,c,clip){each(cx-rx,cy-ry,cx+rx,cy+ry,(x,y)=>{const dx=(x-cx)/rx,dy=(y-cy)/ry;return dx*dx+dy*dy<=1&&(!clip||clip(x,y))},c)},
+    r(x,y,w,h,c){each(x,y,x+w,y+h,(X,Y)=>X>=x&&X<x+w&&Y>=y&&Y<y+h,c)},
+    l(x1,y1,x2,y2,w,c){const hw=Math.max(w,1)/2;each(Math.min(x1,x2)-hw,Math.min(y1,y2)-hw,Math.max(x1,x2)+hw,Math.max(y1,y2)+hw,(x,y)=>segD(x,y,x1,y1,x2,y2)<=hw,c)},
+    pl(pts,w,c){for(let k=1;k<pts.length;k++)P.l(pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1],w,c)},
+    poly(pts,c,clip){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);each(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),(x,y)=>inPoly(x,y,pts)&&(!clip||clip(x,y)),c)},
+    fx(x0,y0,x1,y1,f){each(x0,y0,x1,y1,f)},
+  };
+  fn(P);
+  const c=document.createElement('canvas');c.width=c.height=N;const cx=c.getContext('2d');
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const col=g[j][i];
+    if(col){
+      let up=!P.get(i,j-1)||!P.get(i,j-2),dn=!P.get(i,j+1)||!P.get(i,j+2);
+      cx.fillStyle=up?shadeHex(col,.22):dn?shadeHex(col,-.2):col;cx.fillRect(i,j,1,1);
+    }else if(P.get(i-1,j)||P.get(i+1,j)||P.get(i,j-1)||P.get(i,j+1)){cx.fillStyle=OUTLINE;cx.fillRect(i,j,1,1)}
+  }
+  return c;
+}
+
+/* ================= 色 ================= */
+// A=写真に近い色、B=アレンジ案（下の ARR で切りかえ）
+const COL_A={
+  lettuce:'#7cc84a',lettuceD:'#4e9a30',tomato:'#e0302a',tomatoIn:'#f2604a',
+  chicken:'#d0783a',chickenD:'#9a4a1e',chickenH:'#eca060',sauce:'#f49a9a',
+  pita:'#f2dcb0',pitaSpot:'#b87838',
+  curry:'#f0702a',cream:'#fff4e0',butter:'#ffe8a0',
+  keema:'#c8561e',keemaD:'#8a3010',keemaH:'#e88a4a',
+  tandoori:'#d8401e',tandooriD:'#8a1e10',tandooriH:'#f07a4a',
+  mango:'#ffb020',mangoH:'#ffd060',
+  cheese:'#ffe27a',naan:'#f4dcae',naanSpot:'#c88a40',naanSpotD:'#8a5422',
+  rim:'#c8283c',bowl:'#f8f6f2',plate:'#f2f4f6',herb:'#3a9a3a',ginger:'#f6d27a',
+  rice:'#fffdf6',seed:'#ffe08a',cheeseEdge:null,keemaBowl:null,lassi:'#fbf8ec',glass:'#d8ecf6',
+};
+let C=COL_A,ARR=false;
+
+/* ================= 部品 ================= */
+function rimBowl(P,content,o={}){
+  const cy=o.cy||25,rim=o.rim===undefined?C.rim:o.rim;
+  P.e(24,cy+5,20,14,C.bowl,(x,y)=>y>=cy);                      // 器の胴
+  P.r(15,cy+15,18,4,'#dcd8d0');                                 // 高台
+  if(rim)P.fx(4,cy+9,44,cy+12,(x,y)=>{const dx=(x-24)/20,dy=(y-cy-5)/14;return dx*dx+dy*dy<=1&&y>=cy+10&&y<cy+11.6?rim:null}); // 胴の赤い線
+  P.e(24,cy,21.5,8.5,rim||'#e8e4dc');                           // ふち
+  P.e(24,cy,19.6,7.2,C.bowl);
+  P.e(24,cy+.6,17,5.8,content);                                 // 中身
+}
+function plate(P,cy){P.e(24,cy,22.5,8.5,'#c9d3de');P.e(24,cy-.6,20.5,7,C.plate)}
+function leafy(P,cx,cy,rx,ry,col,vein,seed){
+  P.fx(cx-rx*1.2,cy-ry*1.2,cx+rx*1.2,cy+ry*1.2,(x,y)=>{const dx=(x-cx)/rx,dy=(y-cy)/ry,a=Math.atan2(dy,dx),rr=1+.12*Math.sin(a*9+seed);return dx*dx+dy*dy<=rr*rr?col:null});
+  P.l(cx-rx*.7,cy+ry*.3,cx+rx*.6,cy-ry*.25,1,vein);
+  P.l(cx-rx*.1,cy+ry*.05,cx-rx*.35,cy-ry*.6,1,vein);P.l(cx+rx*.25,cy-ry*.05,cx+rx*.05,cy+ry*.6,1,vein);
+}
+function tomatoWedge(P,cx,cy,rx,ry){ // くし切りトマト（皮が下、切り口が上）
+  const half=(x,y)=>y>=cy-ry*.15;
+  if(ARR)P.e(cx,cy,rx+1.2,ry+1.2,OUTLINE,half);               // アレンジ：まわりを黒線でくぎる
+  P.e(cx,cy,rx,ry,C.tomato,half);
+  P.e(cx,cy-ry*.1,rx*.72,ry*.55,C.tomatoIn,half);
+  [[-.35,.12],[0,.2],[.35,.12]].forEach(([a,b])=>P.e(cx+a*rx,cy+b*ry,1,.8,C.seed));
+}
+function chickenPile(P,pts){
+  pts.forEach(([x,y,rx,ry],k)=>{
+    P.e(x,y,rx,ry,C.chicken);P.e(x+.6,y+ry*.45,rx*.7,ry*.4,C.chickenD);P.e(x-rx*.3,y-ry*.35,rx*.5,ry*.4,C.chickenH);
+    P.d(x+rx*.2,y-ry*.1,C.chickenD);
+  });
+}
+function sauceZig(P,pts){P.pl(pts,1.6,C.sauce)}
+function glassTrap(P,x0,x1,top,bot,inset){
+  const pts=[[x0,top],[48-x0,top],[48-x1,bot],[x1,bot]];P.poly(pts,C.glass);
+  return pts;
+}
+
+/* ================= 料理 ================= */
+const DISH={
+  kebab(P){ // 開いたピタに山盛りのチキン、レタス、トマト、ピンクのソース
+    P.e(24,25,20,5,'#e8c690');                                                  // 奥のピタ
+    leafy(P,13,17,9,6.5,C.lettuce,C.lettuceD,0);
+    leafy(P,21,13,7,5,C.lettuce,C.lettuceD,2);
+    tomatoWedge(P,36,21,8,7);
+    chickenPile(P,[[12,25,4,3],[18,23,4.2,3.2],[24,21,4,3],[29,24,4.4,3.2],[35,26,4,3],[22,27,4,2.8],[15,28,3.6,2.6],[31,29,3.8,2.6],[26,25,3.6,2.6],[38,28,3,2.4]]);
+    sauceZig(P,[[9,24],[13,21],[16,26],[20,20],[24,25],[28,20],[31,26],[35,22],[38,27]]);
+    const lip=x=>27+5*(1-((x-24)/22)**2);
+    const inF=(x,y)=>y>=lip(x)&&((x-24)/22)**2+((y-27)/16)**2<=1;
+    P.e(24,27,22,16,C.pita,inF);                                                // 手前のピタ
+    P.fx(1,26,47,44,(x,y,i,j)=>inF(x,y)&&y<lip(x)+1.2?'#fdf0d4':null);
+    P.fx(1,26,47,44,(x,y,i,j)=>{if(!inF(x,y))return null;const h=hash(Math.floor(i/2),Math.floor(j/2));return h<.08?C.pitaSpot:h<.12?'#d8a868':null});
+  },
+  lassi(P){ // 低いグラスに白いラッシー、氷
+    const pts=[[11,10],[37,10],[34,43],[14,43]];P.poly(pts,C.glass);
+    P.poly([[12.5,14],[35.5,14],[32.8,41.5],[15.2,41.5]],C.lassi);
+    P.e(24,14,11.5,2.6,'#fffef8');
+    [[17,12,5,4],[25,11,6,4],[31,13,4,3]].forEach(([x,y,w,h])=>{P.r(x,y,w,h,'#eef8ff');P.r(x,y,w,1,'#ffffff')});
+    P.l(15.5,16,17.2,39,1,'#ffffff');
+    P.r(14,42,20,2,'#b8d0e0');
+  },
+  mango(P){ // 背の高いグラス、マンゴー色に白いうずまき、上にマンゴー
+    const pts=[[13,8],[35,8],[33,44],[15,44]];P.poly(pts,C.glass);
+    P.poly([[14.4,12],[33.6,12],[31.8,42.5],[16.2,42.5]],C.mango);
+    P.fx(14,12,34,43,(x,y,i,j)=>{if(P.get(i,j)!==C.mango)return null;const w=y+Math.sin(x*.5)*3+Math.sin(x*.21+1)*2;return w>36?'#fff6e4':w>31&&Math.sin(x*.9+y*.3)>.2?'#fff6e4':null});
+    P.e(24,12,9.8,2.2,C.mangoH);
+    [[18,8,5,4],[24,6,5,5],[29,9,4,3]].forEach(([x,y,w,h])=>{P.r(x,y,w,h,'#ffc030');P.r(x,y,w,1,'#ffe080')});
+    P.l(16.2,14,17.6,40,1,'#ffffff');
+    P.r(15,43,18,2,'#b8d0e0');
+  },
+  naan(P){ // しずく形のナン、焼き色の斑点
+    P.e(19,30,16,11,C.naan);P.poly([[12,21],[42,7],[45,10],[33,36]],C.naan);P.e(41,9,3.4,3,C.naan);
+    const spots=[[10,30,2.4,1.6],[16,24,2,1.4],[22,33,2.8,1.8],[28,26,2.2,1.5],[34,18,2,1.4],[39,12,1.6,1.2],[14,36,1.8,1.2],[27,37,1.6,1.1],[31,30,1.8,1.2],[20,28,1.4,1],[8,26,1.2,.9],[24,20,1.5,1.1]];
+    spots.forEach(([x,y,rx,ry])=>{P.e(x,y,rx,ry,C.naanSpot);P.e(x+.3,y+.2,rx*.5,ry*.5,C.naanSpotD)});
+    P.fx(2,6,47,42,(x,y,i,j)=>P.get(i,j)===C.naan&&hash(i,j)<.05?'#e0b878':null);
+  },
+  cheese(P){ // 丸いナンを切り分け、1切れを持ち上げてチーズがのびる
+    plate(P,34);
+    const E=C.cheeseEdge;
+    P.e(24,32,19,8.5,C.naan);
+    [[24,32,6,27],[24,32,9,38.5],[24,32,30,40],[24,32,42,33]].forEach(([a,b,c,d])=>{if(E)P.l(a,b,c,d,3,E);P.l(a,b,c,d,1.6,C.cheese)});
+    if(E)P.poly([[22,32],[43,30],[39,23],[27,25]],E);
+    P.poly([[23,31.5],[42,30],[38.5,24],[27.5,25.5]],C.cheese);                 // 1切れぬいたあとのチーズ
+    [[12,34,1.8,1],[18,37,2,1.1],[30,37,1.8,1],[14,29,1.6,.9],[9,31,1.2,.7],[34,35,1.4,.8]].forEach(([x,y,rx,ry])=>{P.e(x,y,rx,ry,C.naanSpot);P.d(x,y,C.naanSpotD)});
+    [[28,25,28,15],[32,25,32.5,13],[36,24.5,37,11],[39.5,24,41,10]].forEach(([a,b,c,d])=>{if(E)P.l(a,b,c,d,3,E);P.l(a,b,c,d,1.5,C.cheese)}); // のびるチーズ
+    const lift=[[25,13],[44,7],[38,2]];                                          // 持ち上げた1切れ
+    P.poly(lift,C.naan);P.l(25.5,13,43.5,7.2,1.5,C.cheese);
+    P.e(36,8,1.6,.9,C.naanSpot);P.e(39,6,1.2,.7,C.naanSpot);P.e(31,10,1.2,.7,C.naanSpot);
+  },
+  curry(P){ // 赤ふちの白い器、オレンジのカレーにクリームのうずと バター
+    rimBowl(P,C.curry);
+    const pts=[];for(let t=0;t<=3.3*Math.PI;t+=.12){const r=1+t*1.15;pts.push([24+Math.cos(t)*r*1.6,25.6+Math.sin(t)*r*.55])}
+    P.pl(pts,1.2,C.cream);
+    P.r(24,22,5,4,C.butter);P.r(24,22,5,1,'#fffbe0');
+    [[14,24],[31,28],[33,23]].forEach(([x,y])=>{P.d(x,y,C.herb);P.d(x+1,y,C.herb)});
+  },
+  keema(P){ // 赤ふちの器、ひき肉のつぶつぶ、ゆで卵、しょうが、パクチー
+    rimBowl(P,C.keema,C.keemaBowl?{rim:C.keemaBowl}:{});
+    P.fx(7,19,41,32,(x,y,i,j)=>{if(P.get(i,j)!==C.keema)return null;const h=hash(i,j);return h<.2?C.keemaD:h>.84?C.keemaH:null});
+    P.e(27,24.5,6,3.8,'#ffffff');P.e(27.6,24.6,3.2,2.2,'#ffb020');P.d(27,24,'#ffd060');
+    [[13,23,21,27],[17,21,23,29],[32,22,38,27]].forEach(([a,b,c,d])=>P.l(a,b,c,d,1,C.ginger));
+    [[16,26],[19,23],[33,27],[35,24],[21,25]].forEach(([x,y])=>{P.d(x,y,C.herb);P.d(x+1,y-1,C.herb);P.d(x,y-1,'#5cc05a')});
+  },
+  tandoori(P){ // 白いお皿に骨つきの赤いチキン、レモン、たまねぎ
+    plate(P,34);
+    P.e(14,34,5,2.4,'#f2e8ff');P.e(14,34,3.2,1.4,C.plate);                     // たまねぎの輪
+    P.l(28,23,40,11,4,'#fff4e0');P.e(41,9.5,2.6,2.4,'#fff4e0');P.e(43,12,2.6,2.4,'#fff4e0'); // 骨
+    P.e(20,29,12,8.5,C.tandoori);P.e(28,24,6.5,5.5,C.tandoori);
+    P.fx(8,19,35,38,(x,y,i,j)=>{if(P.get(i,j)!==C.tandoori)return null;const h=hash(i,j);return h<.12?C.tandooriD:null});
+    P.e(17,26,6,3,C.tandooriH);P.e(27,21.5,3,1.6,C.tandooriH);
+    P.poly([[33,36],[42,33],[41,38]],'#ffe060');P.l(34,36,41.5,34,1,'#fff8c0');    // レモン
+  },
+  don(P){ // 白い丼にごはん、千切りキャベツ、チキン、ピンクのソース、トマト
+    rimBowl(P,C.rice,{rim:null,cy:26});P.e(24,24,15,6,C.rice);
+    P.fx(7,18,41,31,(x,y,i,j)=>P.get(i,j)===C.rice&&hash(i,j)<.25?'#ffffff':null);
+    leafy(P,14,21,8,5,'#b8e070','#8ac050',1);
+    P.fx(6,17,22,25,(x,y,i,j)=>P.get(i,j)==='#b8e070'&&(i+j*2)%5===0?'#e8f8c0':null);
+    tomatoWedge(P,34,22,6,5);
+    chickenPile(P,[[20,22,3.8,2.6],[26,20,3.8,2.6],[23,25,3.8,2.6],[29,25,3.6,2.4],[17,26,3.4,2.4],[12,26,3,2]]);
+    sauceZig(P,[[14,23],[18,20],[21,25],[25,19],[28,24],[31,21]]);
+  },
+};
+const ORDER=[['kebab','チキンケバブ'],['don','ケバブライス'],['curry','バターチキン\nカレー'],['keema','キーマカレー'],['tandoori','タンドリー\nチキン'],['naan','ナン'],['cheese','チーズナン'],['lassi','ラッシー'],['mango','マンゴー\nラッシー']];
+
+/* ================= 色覚シミュレーション ================= */
+const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const unlin=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))};
+const SIM={
+  normal:null,
+  P:[[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],
+  D:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],
+  T:[[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]],
+  G:'gray',
+};
+const SIMNAME={normal:['ふつう',''],P:['1型','P型・赤が暗く見える'],D:['2型','D型・いちばん多い'],T:['3型','T型・青と黄'],G:['モノクロ','明るさだけ']};
+function simRGB(rgb,k){
+  const m=SIM[k];if(!m)return rgb;
+  const l=rgb.map(lin);
+  if(m==='gray'){const y=.2126*l[0]+.7152*l[1]+.0722*l[2];return [unlin(y),unlin(y),unlin(y)]}
+  return m.map(r=>unlin(r[0]*l[0]+r[1]*l[1]+r[2]*l[2]));
+}
+function simCanvas(src,k){
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);
+  if(!SIM[k])return c;
+  const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const s=simRGB([a[i],a[i+1],a[i+2]],k);a[i]=s[0];a[i+1]=s[1];a[i+2]=s[2]}
+  g.putImageData(d,0,0);return c;
+}
+const hexRGB=h=>{const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255]};
+function lab(rgb){
+  const [r,g,b]=rgb.map(lin);
+  let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  return [116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))];
+}
+const dE=(a,b,k)=>{const A=lab(simRGB(hexRGB(a),k)),B=lab(simRGB(hexRGB(b),k));return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])};
+
+/* ================= 表示 ================= */
+const scale=(src,s)=>{const c=document.createElement('canvas');c.width=src.width*s;c.height=src.height*s;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,0,0,c.width,c.height);return c};
+function sprites(arr){ARR=arr;C=arr?COL_B:COL_A;const o={};ORDER.forEach(([id])=>o[id]=paint(DISH[id]));ARR=false;C=COL_A;return o}
+function grid(title,arr,el){
+  const h=document.createElement('h2');h.textContent=title;el.appendChild(h);
+  const sp=sprites(arr);const t=document.createElement('table');el.appendChild(t);
+  let tr=t.insertRow();tr.appendChild(document.createElement('th'));
+  ORDER.forEach(([id,n])=>{const th=document.createElement('th');th.innerHTML=n.replace('\n','<br>');tr.appendChild(th)});
+  Object.keys(SIM).forEach(k=>{
+    tr=t.insertRow();const th=document.createElement('th');th.className='row';th.innerHTML=`${SIMNAME[k][0]}<small>${SIMNAME[k][1]}</small>`;tr.appendChild(th);
+    ORDER.forEach(([id])=>{const td=tr.insertCell();if(arr)td.className='arr';td.appendChild(scale(simCanvas(sp[id],k),2))});
+  });
+}
+let COL_B=Object.assign({},COL_A,{
+  tomatoIn:'#ff9a80',seed:'#fff6c8',          // トマト：切り口を明るく、黒線でくぎる（tomatoWedge）
+  chicken:'#dc8a48',chickenH:'#f4b070',       // ケバブのチキン：少し明るく
+  sauce:'#ffc4c4',                            // ソース：明るいピンク（チキンと明るさで分ける）
+  tandoori:'#b8301a',tandooriD:'#6a1408',tandooriH:'#e0603a', // タンドリー：暗く深い赤
+  curry:'#f88c3c',                            // バターチキン：明るいオレンジ
+  keema:'#9a3e14',keemaD:'#5e2008',keemaH:'#c8682e',keemaBowl:'#a8b0bc', // キーマ：暗く、銀の器
+  cheese:'#ffd23a',cheeseEdge:'#b8780a',       // チーズ：濃い黄色に、こげ茶のふち
+});
+const PAIRS=[
+  ['トマト と レタス（ケバブ）','tomato','lettuce'],
+  ['トマト と チキン（ケバブ）','tomato','chicken'],
+  ['ソース と チキン','sauce','chicken'],
+  ['バターチキン と キーマ（カレーの色）','curry','keema'],
+  ['バターチキン と タンドリー','curry','tandoori'],
+  ['タンドリー と ケバブのチキン','tandoori','chicken'],
+  ['マンゴー と ラッシー','mango','lassi'],
+  ['チーズ と ナン','cheese','naan'],
+  ['器の赤いふち と 白','rim','bowl'],
+];
+function deTable(el,cols,label){
+  const h=document.createElement('h2');h.textContent=label;h.style.fontSize='15px';el.appendChild(h);
+  const t=document.createElement('table');t.className='de';el.appendChild(t);
+  let tr=t.insertRow();['組み合わせ',...Object.keys(SIM).map(k=>SIMNAME[k][0])].forEach(s=>{const th=document.createElement('th');th.textContent=s;tr.appendChild(th)});
+  PAIRS.forEach(([n,a,b])=>{tr=t.insertRow();tr.insertCell().textContent=n;
+    Object.keys(SIM).forEach(k=>{const v=dE(cols[a],cols[b],k);const td=tr.insertCell();td.className='n '+(v>=20?'ok':v>=10?'mid':'ng');td.textContent=v.toFixed(0)})});
+}
+window.render=()=>{
+  const m=document.getElementById('main');m.innerHTML='';
+  grid('写真に近い色（そのまま）',false,m);
+  if(COL_B!==COL_A)grid('アレンジ案',true,m);
+  const d=document.getElementById('de');d.innerHTML='';
+  deTable(d,COL_A,'写真に近い色');
+  if(COL_B!==COL_A)deTable(d,COL_B,'アレンジ案');
+};
+render();
+</script>
+</body>
+</html>
