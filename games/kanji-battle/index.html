@@ -74,6 +74,10 @@ canvas.scene{display:block;width:100%;image-rendering:pixelated;border:3px solid
 .tag.l0{background:#cdb8d8}.tag.l1{background:#ff9a8a}.tag.l2{background:#9ad8ff}.tag.l3{background:var(--accent)}
 .prm{font-size:22px;font-weight:bold;text-align:center;margin:4px 0 8px}
 .prm em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.cmp canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:6px;background:#fffaf0}
+.cmp .cap{font-size:12px;text-align:center;color:#cdb8d8;margin-bottom:2px}
+canvas.mini{display:none;width:min(60%,200px);aspect-ratio:1;margin:0 auto 8px;border:3px solid var(--ink);border-radius:6px;background:#fffaf0}
 canvas.pad{display:block;width:min(100%,360px);margin:0 auto;aspect-ratio:1;border:4px solid var(--ink);border-radius:6px;touch-action:none;cursor:crosshair;background:#fffaf0}
 .res{text-align:center}
 .res .sc{font-size:54px;font-weight:bold;color:var(--accent);line-height:1.1}
@@ -173,7 +177,7 @@ function lis(seq){ // 最長増加部分列(添字を返す)
 /* user: 0〜109座標系のストローク配列。戻り値: {raw(0-100), acc, order, msgs[]} */
 function judge(k,user){
   const R=refPts(k),nr=R.length,nu=user.length;
-  if(!nu)return{raw:0,acc:0,order:0,msgs:['なにもかいていないよ']};
+  if(!nu)return{raw:0,acc:0,order:0,msgs:['なにもかいていないよ'],bad:[]};
   const U=normalize(user.map(p=>resample(p,NP)),R);
   const pairs=[];
   for(let j=0;j<nu;j++)for(let i=0;i<nr;i++){const dF=mdist(U[j],R[i]),dR=mdist(U[j],R[i].slice().reverse());pairs.push({j,i,dF,dR,c:Math.min(dF,dR)})}
@@ -192,11 +196,14 @@ function judge(k,user){
   const msgs=[];
   if(nu<nr)msgs.push('かくすうが たりないよ（あなた '+nu+'かく／せいかい '+nr+'かく）');
   else if(nu>nr)msgs.push('かくすうが おおいよ（あなた '+nu+'かく／せいかい '+nr+'かく）');
-  if(order<1){const bad=as.findIndex((p,x)=>!keep.has(x));if(bad>=0)msgs.push((as[bad].j+1)+'かくめの かきじゅんが ちがうよ（ほんとうは '+(as[bad].i+1)+'かくめ）')}
+  // 書いた順に並べたとき、本来その順番に来るはずの手本の画と合っていない画を「ちがう画」とする
+  const sortedRef=as.map(p=>p.i).sort((x,y)=>x-y);
+  const bad=as.filter((p,x)=>p.i!==sortedRef[x]).map(p=>p.j).sort((x,y)=>x-y);
+  if(bad.length&&acc>=.6)msgs.push('かきじゅんが ちがうよ。あかい せんが ちがう ところ（'+bad.map(x=>(x+1)+'かくめ').join('・')+'）。ただしい じゅんばんは みぎの おてほんを みてね');
   if(rev.length)msgs.push(rev.slice(0,3).join('・')+'かくめの ふでの むきが ぎゃくだよ');
   if(acc<.6&&nu===nr)msgs.push('かたちを もうすこし ていねいに かいてみよう');
   if(!msgs.length)msgs.push('かたちも かきじゅんも ばっちり!');
-  return{raw,acc,order,msgs};
+  return{raw,acc,order,msgs,bad};
 }
 const rating=s=>s>=90?'かんぺき!':s>=75?'すごい!':s>=55?'いいね!':s>=30?'おしい!':'もういちど!';
 
@@ -373,68 +380,96 @@ function pickCard(ctl,f,hand){
 }
 
 /* ---------- かきとり画面 ---------- */
+const REFLEN={};
+function refLens(k){
+  if(REFLEN[k])return REFLEN[k];
+  return REFLEN[k]=KD[k].d.map(d=>{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',d);svgw.appendChild(el);const L=el.getTotalLength();svgw.removeChild(el);return L});
+}
 function writeKanji(host,k,f){
   return new Promise(res=>{
-    const SZ=360,S=SZ/109,paths=KD[k].d.map(d=>new Path2D(d)),ref=refPts(k);
-    host.innerHTML=`<div class="prm">${promptHTML(k)}</div><canvas class="pad" width="${SZ}" height="${SZ}"></canvas>
-     <div class="row3"><button class="btn sub" id="wH">ヒント</button><button class="btn sub" id="wU">1かく もどす</button><button class="btn sub" id="wC">ぜんぶ けす</button></div>
-     <div class="small" id="wN" style="text-align:center;min-height:18px">ヒントを つかうと てんすうが ×${HINT_RATE} になるよ</div>
+    const SZ=360,S=SZ/109,paths=KD[k].d.map(d=>new Path2D(d)),ref=refPts(k),lens=refLens(k),n=paths.length;
+    const cvs=(id,cls)=>`<canvas ${id?'id="'+id+'"':''} class="${cls||''}" width="${SZ}" height="${SZ}"></canvas>`;
+    host.innerHTML=`<div class="prm">${promptHTML(k)}</div>
+     ${cvs('wM','mini')}${cvs('wP','pad')}
+     <div class="cmp" id="wCmp"><div><div class="cap">じぶんの かきじゅん</div>${cvs('cU')}</div><div><div class="cap">ただしい かきじゅん</div>${cvs('cM')}</div></div>
+     <div class="row3" id="wTools"><button class="btn sub" id="wH">ヒント</button><button class="btn sub" id="wU">1かく もどす</button><button class="btn sub" id="wC">ぜんぶ けす</button></div>
+     <button class="btn sub" id="wV">かきじゅんを みる</button>
+     <div class="small" id="wN" style="text-align:center;min-height:18px"></div>
      <button class="btn big" id="wOK">かけた!</button><div id="wR"></div>`;
-    const cv=host.querySelector('canvas'),c=cv.getContext('2d');
-    let user=[],cur=null,hint=false,used=false,done=false,tries=0,best=null;
-    function base(){
-      c.setTransform(1,0,0,1,0,0);c.fillStyle='#fffaf0';c.fillRect(0,0,SZ,SZ);
-      c.strokeStyle='#e9d3a8';c.lineWidth=2;c.setLineDash([8,8]);c.strokeRect(3,3,SZ-6,SZ-6);
-      c.beginPath();c.moveTo(SZ/2,0);c.lineTo(SZ/2,SZ);c.moveTo(0,SZ/2);c.lineTo(SZ,SZ/2);c.stroke();c.setLineDash([]);
+    const $h=s=>host.querySelector(s),cv=$h('#wP'),c=cv.getContext('2d'),mini=$h('#wM'),cU=$h('#cU'),cM=$h('#cM');
+    let user=[],cur=null,hint=false,used=false,done=false,tries=0,best=null,knew=true,tok=0;
+    function grid(g){
+      g.setTransform(1,0,0,1,0,0);g.setLineDash([]);g.fillStyle='#fffaf0';g.fillRect(0,0,SZ,SZ);
+      g.strokeStyle='#e9d3a8';g.lineWidth=2;g.setLineDash([8,8]);g.strokeRect(3,3,SZ-6,SZ-6);
+      g.beginPath();g.moveTo(SZ/2,0);g.lineTo(SZ/2,SZ);g.moveTo(0,SZ/2);g.lineTo(SZ,SZ/2);g.stroke();g.setLineDash([]);
     }
-    function nums(col,from){c.font='bold 15px '+FONT;c.textAlign='center';c.textBaseline='middle';ref.forEach((p,i)=>{if(i<from)return;const x=p[0][0]*S,y=p[0][1]*S;c.fillStyle=col;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)})}
-    function inkStrokes(col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';user.forEach(s=>{c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(s.length===1)c.lineTo(s[0][0]+.1,s[0][1]);c.stroke()})}
+    function badge(g,x,y,col,txt){g.font='bold 15px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle='#fff';g.fillText(txt,x,y+1)}
+    function nums(g,col,from){ref.forEach((p,i)=>{if(i>=from)badge(g,p[0][0]*S,p[0][1]*S,col,i+1)})}
+    function ink(g,col,w,bad){user.forEach((s,j)=>{g.strokeStyle=bad?(bad.has(j)?'#e03a3a':'#2b3a7a'):col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})}
     function redraw(){
-      base();
+      grid(c);
       if(hint&&!done){c.save();c.scale(S,S);c.lineCap='round';c.lineJoin='round';
-        paths.forEach((p,i)=>{const nx=i===user.length;c.strokeStyle=nx?'rgba(255,110,40,.8)':'rgba(90,90,150,.25)';c.lineWidth=nx?5.5:4.5;c.stroke(p)});c.restore();nums('rgba(255,110,40,.9)',user.length)}
-      inkStrokes('#2b1b2e',11);
+        paths.forEach((p,i)=>{const nx=i===user.length;c.strokeStyle=nx?'rgba(255,110,40,.8)':'rgba(90,90,150,.25)';c.lineWidth=nx?5.5:4.5;c.stroke(p)});c.restore();nums(c,'rgba(255,110,40,.9)',user.length)}
+      ink(c,'#2b1b2e',11);
     }
-    function showResult(){
-      base();c.save();c.scale(S,S);c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(40,170,80,.75)';c.lineWidth=5;paths.forEach(p=>c.stroke(p));c.restore();
-      inkStrokes('rgba(43,27,46,.55)',9);nums('rgba(40,150,70,.95)',0);
+    /* 手本の書き順アニメ。t=0〜n（1が1画ぶん） */
+    function drawModel(g,t){
+      grid(g);g.save();g.scale(S,S);g.lineCap='round';g.lineJoin='round';g.lineWidth=5.5;
+      paths.forEach((p,i)=>{if(t<=i)return;const q=Math.min(1,t-i);g.strokeStyle=q>=1?'rgba(40,170,80,.85)':'rgba(255,120,40,.95)';g.setLineDash([lens[i]*q+.01,lens[i]*2]);g.stroke(p)});
+      g.restore();g.setLineDash([]);
+      ref.forEach((p,i)=>{if(t>i)badge(g,p[0][0]*S,p[0][1]*S,'rgba(30,140,65,.95)',i+1)});
+    }
+    function play(cvEl,msPer){
+      const my=++tok,g=cvEl.getContext('2d'),t0=performance.now();
+      return new Promise(r=>{(function step(now){if(my!==tok)return r();const t=Math.min(n,(now-t0)/msPer);drawModel(g,t);if(t<n)requestAnimationFrame(step);else r()})(t0)});
+    }
+    const hide=(sel,v)=>host.querySelectorAll(sel).forEach(x=>x.style.display=v?'none':'');
+    function reset(){
+      tok++;user=[];cur=null;hint=false;used=false;done=false;
+      hide('#wCmp',1);hide('#wP');hide('#wTools');hide('#wOK');hide('#wN');hide('#wM',1);hide('#wV',!tries);
+      $h('#wH').classList.remove('on');$h('#wV').textContent='かきじゅんを みる';
+      $h('#wN').textContent=!tries?'ヒントを つかうと てんすうが ×'+HINT_RATE+' になるよ'
+        :knew?'かきなおし！ かきじゅんを みなおして かこう（てんすうは ×'+RETRY[tries]+'）'
+        :'おもいだせなかったので、かきなおしの てんすうは ×'+HINT_RATE+'（ヒントと おなじ）';
+      $h('#wR').innerHTML='';redraw();
     }
     const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
     cv.onpointerdown=e=>{if(done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pt(e)];user.push(cur);redraw()};
     cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.5)return;cur.push(p);redraw()};
     cv.onpointerup=cv.onpointercancel=()=>{if(cur&&cur.length===1)cur.push(cur[0].slice());cur=null};
-    on(host,'#wH',()=>{if(done)return;hint=!hint;if(hint)used=true;host.querySelector('#wH').classList.toggle('on',hint);
-      host.querySelector('#wN').textContent=used?'ヒントを つかったので てんすうは ×'+HINT_RATE+'（でも ひつようなかんじは おぼえやすい!）':'';redraw()});
+    on(host,'#wH',()=>{if(done)return;hint=!hint;if(hint)used=true;$h('#wH').classList.toggle('on',hint);
+      $h('#wN').textContent=used?'ヒントを つかったので てんすうは ×'+HINT_RATE+'（でも ひつようなかんじは おぼえやすい!）':'';redraw()});
     on(host,'#wU',()=>{if(!done){user.pop();redraw()}});
     on(host,'#wC',()=>{if(!done){user=[];redraw()}});
-    function reset(){
-      user=[];cur=null;hint=false;used=false;done=false;
-      host.querySelectorAll('.row3,#wN,#wOK').forEach(x=>x.style.display='');
-      host.querySelector('#wH').classList.remove('on');
-      host.querySelector('.prm').innerHTML=promptHTML(k);
-      host.querySelector('#wN').textContent=tries?'かきなおし！ みどりの おてほんを おもいだして かこう（てんすうは ×'+RETRY[tries]+'）':'ヒントを つかうと てんすうが ×'+HINT_RATE+' になるよ';
-      host.querySelector('#wR').innerHTML='';redraw();
-    }
+    on(host,'#wV',()=>{ // 書き直し中: ゆっくり再生する小さな手本（てんすうは変わらない）
+      const m=$h('#wM');m.style.display='block';play(m,800)});
     on(host,'#wOK',()=>{
-      if(!user.length){host.querySelector('#wN').textContent='まず かんじを かいてみよう';return}
+      if(!user.length){$h('#wN').textContent='まず かんじを かいてみよう';return}
       done=true;const u109=user.map(s=>s.map(([x,y])=>[x*109/SZ,y*109/SZ]));
-      const pen=RETRY[tries],j=judge(k,u109),final=Math.round((used?j.raw*HINT_RATE:j.raw)*pen);
+      const j=judge(k,u109);
+      if(tries===0)knew=j.acc>=.6;                       // 1回目で漢字を思い出せたか
+      const pen=tries===0?1:(knew?RETRY[tries]:HINT_RATE); // 思い出せなかったなら、書き直しはヒントと同じ倍率
+      const mult=Math.min(pen,used?HINT_RATE:1),final=Math.round(j.raw*mult);
       const better=!best||final>best.final,now={final,raw:j.raw,used,acc:j.acc,order:j.order};
       if(better)best=now;tries++;
-      showResult();
-      host.querySelectorAll('.row3,#wN,#wOK').forEach(x=>x.style.display='none');
-      host.querySelector('.prm').innerHTML='<span class="ok">みどり</span>が せいかいの かきじゅん';
-      const r=host.querySelector('#wR'),canRetry=tries<RETRY.length;
+      hide('#wP',1);hide('#wTools',1);hide('#wOK',1);hide('#wV',1);hide('#wM',1);hide('#wN',1);hide('#wCmp');
+      const bad=new Set(j.bad);grid(cU.getContext('2d'));
+      {const g=cU.getContext('2d');ink(g,null,9,bad);user.forEach((s,i)=>badge(g,s[0][0],s[0][1],bad.has(i)?'#e03a3a':'#2b3a7a',i+1))}
+      const canRetry=tries<RETRY.length,nextPen=knew?RETRY[tries]:HINT_RATE;
+      const r=$h('#wR');
       r.innerHTML=`<div class="res"><div class="sc">${final}<small>てん</small></div><div class="rt">${rating(final)}</div>
-        <div class="bd">かたち ${Math.round(j.acc*100)}% ／ かきじゅん ${Math.round(j.order*100)}%${used?' ／ ヒントで ×'+HINT_RATE:''}${pen<1?' ／ かきなおしで ×'+pen:''}</div>
+        <div class="bd">かたち ${Math.round(j.acc*100)}% ／ かきじゅん ${Math.round(j.order*100)}%${used?' ／ ヒントで ×'+HINT_RATE:''}${pen<1&&!used?' ／ かきなおしで ×'+pen:''}</div>
         <ul>${j.msgs.map(m=>'<li>'+esc(m)+'</li>').join('')}</ul>
         ${better?'':'<p class="small">まえに かいた ほう（'+best.final+'てん）が よかったので、そちらで こうげきするよ</p>'}
-        ${canRetry?`<button class="btn sub" id="wRe">もういちど かく（×${RETRY[tries]}・あと${RETRY.length-tries}かい）</button>`:''}
+        <button class="btn sub" id="wPl">もういちど みる（ふつうの はやさ）</button>
+        ${canRetry?`<button class="btn sub" id="wRe">もういちど かく（×${nextPen}・あと${RETRY.length-tries}かい）</button>`:''}
         <button class="btn big" id="wGo">こうげき! （${best.final}てん）</button></div>`;
-      on(r,'#wGo',()=>res(best));
+      if(j.bad.length)play(cM,260);else drawModel(cM.getContext('2d'),n);   // 書き順が違うときは、正しい書き順を高速で自動再生
+      on(r,'#wPl',()=>play(cM,800));
+      on(r,'#wGo',()=>{tok++;res(best)});
       on(r,'#wRe',reset);
     });
-    redraw();
+    reset();
   });
 }
 
