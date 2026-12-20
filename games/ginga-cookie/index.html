@@ -18,7 +18,8 @@ header{display:flex;align-items:center;gap:6px;padding:5px 8px 4px;background:#5
 #hud{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:4px 10px 0;color:var(--cream)}
 #coins{font-size:26px;line-height:1.05;color:#ffe9b0;text-shadow:2px 2px 0 #1a0c04;white-space:nowrap}
 #coins small{font-size:13px;color:#e8c99a;margin-left:2px}
-#starsBox{font-size:18px;color:#ffe36a;text-shadow:2px 2px 0 #1a0c04;white-space:nowrap}
+#starsBox{font:inherit;font-size:18px;color:#ffe36a;text-shadow:2px 2px 0 #1a0c04;white-space:nowrap;background:none;border:0;padding:0 2px;cursor:pointer}
+#starsBox small{display:inline-block;margin-left:4px;font-size:11px;line-height:14px;width:16px;height:16px;border:2px solid #ffe36a;border-radius:50%;text-align:center;vertical-align:4px;text-shadow:none}
 #rates{font-size:11px;color:#e8c99a;padding:1px 10px 2px;display:flex;gap:10px;flex-wrap:wrap}
 #rates b{font-weight:normal;color:#fff4dc}
 #rates .warn{color:#ff9a7a}
@@ -123,6 +124,9 @@ h3{font-size:14px;margin:8px 2px 4px;font-weight:normal;color:#8a4f24}
 #mbox .bigimg{width:128px;height:128px;image-rendering:pixelated;display:block;margin:4px auto}
 #mbox .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:center}
 .stat{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px dashed #c9a46e;padding:3px 2px;text-align:left}
+.stat>span:last-child{white-space:nowrap;padding-left:8px;font-weight:bold}
+.stat small{font-size:11px;color:#8a6a4a}
+#mbox p.small{font-size:11px;text-align:left;color:#6a4a2a;margin:8px 0}
 .ladder{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:4px 0 8px;font-size:11px}
 .ladder div{flex:1;text-align:center;padding:4px 0;background:#e8dcc4;border:2px solid #c9a46e;color:#9a7a5a}
 .ladder div.done{background:#ffcc4d;color:#3a1f0e;border-color:#8a5a10}
@@ -142,7 +146,7 @@ h3{font-size:14px;margin:8px 2px 4px;font-weight:normal;color:#8a4f24}
     <button class="ib" id="sndBtn" aria-label="音">♪</button>
     <button class="ib" id="menuBtn" aria-label="メニュー">≡</button>
   </header>
-  <div id="hud"><div id="coins">0<small>🪙</small></div><div id="starsBox">⭐0</div></div>
+  <div id="hud"><div id="coins">0<small>🪙</small></div><button id="starsBox" title="評判のもらい方">⭐0<small>?</small></button></div>
   <div id="rates"></div>
   <div id="rival"><div id="rivalFill"></div><div id="rivalTxt"></div></div>
   <div id="stageWrap">
@@ -967,6 +971,7 @@ scene.addEventListener('pointerdown', e=>{
   floatTxt(n>0?'+'+fmt(n)+'枚':'棚がいっぱい', Math.min(90,Math.max(10,x)), Math.max(5,y-10));
   S.started=true;
 });
+$('starsBox').addEventListener('click', ()=>{ showStars(); });
 $('sellBtn').addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation();
   const c=tapSell(); if (c>0){ sCoin(); floatTxt('+'+fmt(c)+'🪙', 78, 62, 'coin'); spawnGuest(); S.soldTap=(S.soldTap||0)+1; } else floatTxt('棚がからっぽ', 78, 62); });
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ tab=b.dataset.tab; if (tab==='region') S.hintRegion=1; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); renderPanel(true); panel.scrollTop=0; }));
@@ -1173,13 +1178,24 @@ function showMenu(){
     $('rsYes').onclick=()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} S=newState(); recalc(); applyRunStart(); closeModal(); tab='line'; renderPanel(true); updateHUD(); showChapter(0); }; };
 }
 function showHow(){
-  openModal(`<h2>あそびかた</h2><p>🍪 <b>焼く</b>：大きなクッキーをタップ。設備をそろえると自動で焼ける。<br>📣 <b>売る</b>：「売る！」ボタンか、売る設備で棚のクッキーを売ってコインに。<br>📋 <b>ライン</b>：焼くクッキーの種類。同じものばかりだと飽きられて値段が下がる。<br>🏪 <b>売り場</b>：好みとブームに合うクッキーは高く売れる。<br>⭐ <b>評判</b>：ライバルを追い抜くともらえる。スキルツリーで力をのばそう。<br>📜 <b>転生</b>：銀河一になったら、伝説のレシピを持って最初から。</p><div class="mbtns"><button class="btn big" onclick="closeModal()">わかった</button></div>`);
+  openModal(`<h2>あそびかた</h2><p>🍪 <b>焼く</b>：大きなクッキーをタップ。設備をそろえると自動で焼ける。<br>📣 <b>売る</b>：「売る！」ボタンか、売る設備で棚のクッキーを売ってコインに。<br>📋 <b>ライン</b>：焼くクッキーの種類。同じものばかりだと飽きられて値段が下がる。<br>🏪 <b>売り場</b>：好みとブームに合うクッキーは高く売れる。<br>⭐ <b>評判</b>：ライバルを追い抜く、または累計売上のけたが上がるともらえる（右上の⭐をタップで次の条件）。スキルツリーで力をのばそう。<br>📜 <b>転生</b>：銀河一になったら、伝説のレシピを持って最初から。</p><div class="mbtns"><button class="btn big" onclick="closeModal()">わかった</button></div>`);
 }
 
 // ================= HUD / HINT =================
+function fmtStar(n){ return Math.round(n*10)/10; }
+function showStars(){
+  const m=D.F.starMult, rows=[];
+  if (!S.cleared){ const C=CHAPTERS[S.ch], next=rivalScore(S.ch,S.rival);
+    rows.push(`<div class="stat"><span>🏁 次のライバル「${esc(C.rivals[S.rival][0])}」を追い抜く<br><small>累計売上 ${fmt(next)}🪙（あと${fmt(Math.max(0,next-S.earned))}🪙）</small></span><span>⭐+${fmtStar(C.star*m)}</span></div>`); }
+  rows.push(`<div class="stat"><span>📈 累計売上が ${fmt(S.nextMs)}🪙 になる<br><small>あと${fmt(Math.max(0,S.nextMs-S.earned))}🪙。そのあとも、けたが1つ上がるごとに</small></span><span>⭐+${fmtStar(m)}</span></div>`);
+  openModal(`<h2>⭐ 評判のもらい方</h2><p>評判はスキルツリーでスキルを取るのに使う。もらえるのは次の2つ。</p>${rows.join('')}
+  <p class="small">・ライバルを追い抜いてもらえる⭐は、章が進むほど多い（${CHAPTERS.map(c=>c.star).join('→')}）<br>・累計売上は使っても減らない、これまでに売ったコインの合計${m>1?`<br>・スキルの効果で、もらえる⭐が×${fmtStar(m)}`:''}</p>
+  <div class="stat"><span>いまの評判</span><span>⭐${Math.floor(S.stars+1e-9)}</span></div><div class="stat"><span>これまでに集めた評判</span><span>⭐${Math.floor(S.starsEarned+1e-9)}</span></div>
+  <div class="mbtns"><button class="btn big" onclick="closeModal()">とじる</button></div>`);
+}
 function updateHUD(){
   $('coins').innerHTML=fmt(S.coins)+'<small>🪙</small>';
-  $('starsBox').textContent='⭐'+Math.floor(S.stars+1e-9);
+  $('starsBox').innerHTML='⭐'+Math.floor(S.stars+1e-9)+'<small>?</small>';
   const C=CHAPTERS[S.ch];
   $('chTitle').textContent=S.cleared?'🌌 銀河一のクッキー屋さん':`${chName(S.ch)}をめざせ`;
   const bottleneck = D.auto<D.sell*0.7?'bake':D.sell<D.auto*0.7?'sell':'';
@@ -1187,7 +1203,7 @@ function updateHUD(){
   if (S.cleared){ $('rivalFill').style.width='100%'; $('rivalTxt').textContent='🏆 銀河1位！'; }
   else { const prev=S.rival>0?rivalScore(S.ch,S.rival-1):(S.ch>0?rivalScore(S.ch-1,4):0), next=rivalScore(S.ch,S.rival);
     const f=Math.max(0,Math.min(1,(Math.log10(S.earned+1)-Math.log10(prev+1))/(Math.log10(next+1)-Math.log10(prev+1))));
-    $('rivalFill').style.width=(f*100)+'%'; $('rivalTxt').textContent=`${6-S.rival}位 → ${C.rivals[S.rival][0]} まで あと${fmt(Math.max(0,next-S.earned))}🪙`; }
+    $('rivalFill').style.width=(f*100)+'%'; $('rivalTxt').textContent=`${6-S.rival}位→${C.rivals[S.rival][0]} あと${fmt(Math.max(0,next-S.earned))}🪙 で⭐+${fmtStar(C.star*D.F.starMult)}`; const rt=$('rivalTxt'); rt.style.fontSize=''; if (rt.scrollWidth>rt.clientWidth) rt.style.fontSize='10px'; }
   const tot=stockTotal(); $('shelfTxt').textContent=`棚 ${fmt(tot)}/${fmt(D.shelf)}`; $('shelfTxt').classList.toggle('full', tot>=D.shelf*0.98);
   // バッジ
   const anyRecipe=COOKIES.some((c,t)=>!S.owned[t]&&c.ch<=S.ch&&can(recipeCost(t)));
