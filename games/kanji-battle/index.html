@@ -74,6 +74,15 @@ canvas.scene{display:block;width:100%;image-rendering:pixelated;border:3px solid
 .tag.l0{background:#cdb8d8}.tag.l1{background:#ff9a8a}.tag.l2{background:#9ad8ff}.tag.l3{background:var(--accent)}
 .prm{font-size:22px;font-weight:bold;text-align:center;margin:4px 0 8px}
 .prm em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent)}
+.vh{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.pl{display:flex;gap:6px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:8px;padding:4px 6px;min-width:0}
+.pl.on{border-color:var(--accent)}
+.pl img{width:26px;image-rendering:pixelated;flex:none}
+.pl b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl span{display:block;font-size:10px;color:#cdb8d8;line-height:1.4}
+.pl.R{flex-direction:row-reverse;text-align:right}
+.rd{font-size:11px;text-align:center;color:var(--accent);font-weight:bold;white-space:pre-line;line-height:1.3}
+canvas.board{display:block;width:min(100%,380px);margin:0 auto;aspect-ratio:1;border:4px solid var(--ink);border-radius:8px;background:#2b1b3a;touch-action:manipulation;cursor:pointer}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
 .cmp canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:6px;background:#fffaf0}
 .cmp .cap{font-size:12px;text-align:center;color:#cdb8d8;margin-bottom:2px}
@@ -385,15 +394,17 @@ function refLens(k){
   if(REFLEN[k])return REFLEN[k];
   return REFLEN[k]=KD[k].d.map(d=>{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',d);svgw.appendChild(el);const L=el.getTotalLength();svgw.removeChild(el);return L});
 }
-function writeKanji(host,k,f){
+function writeKanji(host,k,f,opts){
+  opts=opts||{};
   return new Promise(res=>{
     const SZ=360,S=SZ/109,paths=KD[k].d.map(d=>new Path2D(d)),ref=refPts(k),lens=refLens(k),n=paths.length;
     const cvs=(id,cls)=>`<canvas ${id?'id="'+id+'"':''} class="${cls||''}" width="${SZ}" height="${SZ}"></canvas>`;
-    host.innerHTML=`<div class="prm">${promptHTML(k)}</div>
+    host.innerHTML=`<div class="prm">${promptHTML(k)}</div>${opts.note?'<div class="small" style="text-align:center;color:var(--accent);margin-bottom:6px">'+esc(opts.note)+'</div>':''}
      ${cvs('wM','mini')}${cvs('wP','pad')}
      <div class="cmp" id="wCmp"><div><div class="cap">じぶんの かきじゅん</div>${cvs('cU')}</div><div><div class="cap">ただしい かきじゅん</div>${cvs('cM')}</div></div>
      <div class="row3" id="wTools"><button class="btn sub" id="wH">ヒント</button><button class="btn sub" id="wU">1かく もどす</button><button class="btn sub" id="wC">ぜんぶ けす</button></div>
      <button class="btn sub" id="wV">かきじゅんを みる</button>
+     <button class="btn sub" id="wT" style="display:none"></button>
      <div class="small" id="wN" style="text-align:center;min-height:18px"></div>
      <button class="btn big" id="wOK">かけた!</button><div id="wR"></div>`;
     const $h=s=>host.querySelector(s),cv=$h('#wP'),c=cv.getContext('2d'),mini=$h('#wM'),cU=$h('#cU'),cM=$h('#cM');
@@ -406,8 +417,9 @@ function writeKanji(host,k,f){
     function badge(g,x,y,col,txt){g.font='bold 15px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle='#fff';g.fillText(txt,x,y+1)}
     function nums(g,col,from){ref.forEach((p,i)=>{if(i>=from)badge(g,p[0][0]*S,p[0][1]*S,col,i+1)})}
     function ink(g,col,w,bad){user.forEach((s,j)=>{g.strokeStyle=bad?(bad.has(j)?'#e03a3a':'#2b3a7a'):col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})}
+    function tix(){const b=$h('#wT');if(!b)return;const show=(opts.tickets||0)>0&&tries===0&&!user.length&&!done;b.style.display=show?'':'none';if(show)b.textContent='ひらめきチケットで ひきなおす（のこり'+opts.tickets+'まい）'}
     function redraw(){
-      grid(c);
+      tix();grid(c);
       if(hint&&!done){c.save();c.scale(S,S);c.lineCap='round';c.lineJoin='round';
         paths.forEach((p,i)=>{const nx=i===user.length;c.strokeStyle=nx?'rgba(255,110,40,.8)':'rgba(90,90,150,.25)';c.lineWidth=nx?5.5:4.5;c.stroke(p)});c.restore();nums(c,'rgba(255,110,40,.9)',user.length)}
       ink(c,'#2b1b2e',11);
@@ -441,6 +453,7 @@ function writeKanji(host,k,f){
       $h('#wN').textContent=used?'ヒントを つかったので てんすうは ×'+HINT_RATE+'（でも ひつようなかんじは おぼえやすい!）':'';redraw()});
     on(host,'#wU',()=>{if(!done){user.pop();redraw()}});
     on(host,'#wC',()=>{if(!done){user=[];redraw()}});
+    on(host,'#wT',()=>{tok++;res({swapped:true})});
     on(host,'#wV',()=>{ // 書き直し中: ゆっくり再生する小さな手本（てんすうは変わらない）
       const m=$h('#wM');m.style.display='block';play(m,800)});
     on(host,'#wOK',()=>{
@@ -450,20 +463,20 @@ function writeKanji(host,k,f){
       if(tries===0)knew=j.acc>=.6;                       // 1回目で漢字を思い出せたか
       const pen=tries===0?1:(knew?RETRY[tries]:HINT_RATE); // 思い出せなかったなら、書き直しはヒントと同じ倍率
       const mult=Math.min(pen,used?HINT_RATE:1),final=Math.round(j.raw*mult);
-      const better=!best||final>best.final,now={final,raw:j.raw,used,acc:j.acc,order:j.order};
+      const better=!best||final>best.final,now={final,raw:j.raw,used,acc:j.acc,order:j.order,strokes:user.map(s=>s.map(p=>p.slice()))};
       if(better)best=now;tries++;
-      hide('#wP',1);hide('#wTools',1);hide('#wOK',1);hide('#wV',1);hide('#wM',1);hide('#wN',1);hide('#wCmp');
+      hide('#wP',1);hide('#wTools',1);hide('#wOK',1);hide('#wV',1);hide('#wT',1);hide('#wM',1);hide('#wN',1);hide('#wCmp');
       const bad=new Set(j.bad);grid(cU.getContext('2d'));
       {const g=cU.getContext('2d');ink(g,null,9,bad);user.forEach((s,i)=>badge(g,s[0][0],s[0][1],bad.has(i)?'#e03a3a':'#2b3a7a',i+1))}
       const canRetry=tries<RETRY.length,nextPen=knew?RETRY[tries]:HINT_RATE;
       const r=$h('#wR');
-      r.innerHTML=`<div class="res"><div class="sc">${final}<small>てん</small></div><div class="rt">${rating(final)}</div>
+      r.innerHTML=`<div class="res"><div class="sc">${final}<small>てん</small></div><div class="rt">${rating(final)}</div>${opts.preview?'<div class="rt" style="font-size:16px;color:var(--accent)">'+esc(opts.preview(final))+'</div>':''}
         <div class="bd">かたち ${Math.round(j.acc*100)}% ／ かきじゅん ${Math.round(j.order*100)}%${used?' ／ ヒントで ×'+HINT_RATE:''}${pen<1&&!used?' ／ かきなおしで ×'+pen:''}</div>
         <ul>${j.msgs.map(m=>'<li>'+esc(m)+'</li>').join('')}</ul>
         ${better?'':'<p class="small">まえに かいた ほう（'+best.final+'てん）が よかったので、そちらで こうげきするよ</p>'}
         <button class="btn sub" id="wPl">もういちど みる（ふつうの はやさ）</button>
         ${canRetry?`<button class="btn sub" id="wRe">もういちど かく（×${nextPen}・あと${RETRY.length-tries}かい）</button>`:''}
-        <button class="btn big" id="wGo">こうげき! （${best.final}てん）</button></div>`;
+        <button class="btn big" id="wGo">${opts.goLabel||'こうげき!'} （${best.final}てん）</button></div>`;
       if(j.bad.length)play(cM,260);else drawModel(cM.getContext('2d'),n);   // 書き順が違うときは、正しい書き順を高速で自動再生
       on(r,'#wPl',()=>play(cM,800));
       on(r,'#wGo',()=>{tok++;res(best)});
@@ -534,36 +547,248 @@ async function playStory(ch,g){
   await choose(ctl,[{t:'ステージえらびへ',v:1}]);storySelect(ch);
 }
 
-/* ---------- たいせん ---------- */
+/* ---------- たいせん（はたさがし） ---------- */
+/* 5×5の盤面に、相手の旗が3本かくれている。マスを選ぶと山札から1字ひき、書いた点で「ひらく広さ」が決まる。
+   旗を先に全部こわしたほうの勝ち。広さは書き取りの点だけで決まり、学年・画数は関係しない。 */
+const GN=5,NFLAG=3,MAXR=8,DECK_N=12,TICKETS=2;
+const PRESETS={
+  hard:{name:'にがて 多め',q:[7,3,2],d:'にがて・はじめての字が多い。にがての字を かけると ひろがりアップ'},
+  normal:{name:'ふつう',q:[4,4,4],d:'いろいろ まぜた デッキ'},
+  easy:{name:'やさしめ',q:[2,4,6],d:'とくいな字が多い。あんしん'}};
+const TIERS=[
+  {n:'ひらけない…',c:[]},
+  {n:'1マス ひらく',c:[[0,0]]},
+  {n:'よこ3マス ひらく',c:[[0,0],[-1,0],[1,0]]},
+  {n:'じゅうじ5マス ひらく',c:[[0,0],[-1,0],[1,0],[0,-1],[0,1]]},
+  {n:'3×3の 9マス ひらく',c:[[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]}];
+/* 点 → ひろがり。にがての字は成功すると 1だんかい アップ */
+const tierOf=(s,bonus)=>{let t=s>=100?4:s>=80?3:s>=60?2:s>=40?1:0;if(bonus&&s>=60&&t<4)t++;return t};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function buildDeck(f,preset){
+  const g=[[],[],[]];
+  BYG[f.grade].forEach(k=>{const l=mlevel(f.m,k);g[l<=1?0:l===2?1:2].push(k)});
+  for(let i=0;i<3;i++)g[i]=shuf(g[i]);
+  const q=PRESETS[preset].q,deck=[];
+  for(let i=0;i<3;i++)deck.push(...g[i].splice(0,q[i]));
+  const order=preset==='hard'?[0,1,2]:preset==='easy'?[2,1,0]:shuf([0,1,2]);
+  while(deck.length<DECK_N){const gi=order.find(i=>g[i].length);if(gi===undefined)break;deck.push(g[gi].pop())}
+  return shuf(deck);
+}
+function newBoard(){
+  const cells=[...Array(GN*GN).keys()],flags=shuf(cells).slice(0,NFLAG);
+  const dist=cells.map(i=>Math.min(...flags.map(fl=>Math.abs(fl%GN-i%GN)+Math.abs(Math.floor(fl/GN)-Math.floor(i/GN)))));
+  return{flags,dist,open:Array(GN*GN).fill(false),broken:[]};
+}
+function drawCard(s){
+  if(!s.pile.length){const p=shuf(s.deck);if(p.length>1&&p[p.length-1]===s.last)p.unshift(p.pop());s.pile=p}
+  return s.last=s.pile.pop();
+}
+
+/* 盤面キャンバス（マスの表示・演出） */
+function makeBoard(cv){
+  const c=cv.getContext('2d'),S=cv.width,CS=S/GN,fx=[],pops={},rev={};
+  let bd=null,sel=-1,alive=true,onTap=null;
+  const cx=i=>(i%GN)*CS+CS/2,cy=i=>Math.floor(i/GN)*CS+CS/2;
+  const DC=['#ffd84a','#ff9a3a','#ffe066','#6fb6ff'];
+  function anim(dur,fn){return new Promise(res=>fx.push({t0:performance.now(),dur,fn,res}))}
+  function flagIcon(g,x,y,s,broken){
+    g.fillStyle='#5a3a1a';g.fillRect(x-s*.28,y-s*.4,s*.09,s*.8);
+    g.fillStyle='#e8453a';g.beginPath();g.moveTo(x-s*.19,y-s*.4);g.lineTo(x+s*.34,y-s*.18);g.lineTo(x-s*.19,y+s*.04);g.fill();
+    if(broken){g.strokeStyle='#fff';g.lineWidth=s*.09;g.lineCap='round';g.beginPath();g.moveTo(x+s*.02,y-s*.28);g.lineTo(x+s*.22,y-s*.08);g.moveTo(x+s*.22,y-s*.28);g.lineTo(x+s*.02,y-s*.08);g.stroke()}
+  }
+  function frame(now){
+    if(!alive)return;
+    c.clearRect(0,0,S,S);
+    for(let i=0;i<GN*GN;i++){
+      const x=(i%GN)*CS,y=Math.floor(i/GN)*CS,open=bd&&bd.open[i]&&(rev[i]===undefined||now>=rev[i]);
+      c.save();
+      const pp=pops[i]!==undefined?clamp((now-pops[i])/260,0,1):1,sc=open?(.6+.4*Math.sin(Math.min(1,pp)*Math.PI/2*1.0)+(pp<1?.12*Math.sin(pp*Math.PI):0)):1;
+      c.translate(x+CS/2,y+CS/2);c.scale(sc,sc);c.translate(-CS/2,-CS/2);
+      if(!open){
+        c.fillStyle='#4a3566';c.fillRect(3,3,CS-6,CS-6);c.fillStyle='#5b4380';c.fillRect(3,3,CS-6,6);
+        c.fillStyle='#ffffff14';for(let q=0;q<3;q++)c.fillRect(CS*.3+q*CS*.14,CS*.45,CS*.07,CS*.07);
+        if(i===sel){c.strokeStyle='#ffd84a';c.lineWidth=5+Math.sin(now/120)*1.5;c.strokeRect(5,5,CS-10,CS-10)}
+      }else{
+        const broken=bd.broken.includes(i),d=bd.dist[i];
+        c.fillStyle=broken?'#ffd84a':DC[Math.min(d,3)];c.fillRect(3,3,CS-6,CS-6);
+        c.fillStyle='#0003';c.fillRect(3,CS-9,CS-6,6);
+        if(broken)flagIcon(c,CS/2,CS/2,CS*.8,true);
+        else{c.font='bold '+Math.round(CS*.46)+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2b1b2e';c.fillText(Math.min(d,3)+(d>=3?'+':''),CS/2,CS/2+2)}
+      }
+      c.restore();
+    }
+    for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=clamp((now-f.t0)/f.dur,0,1);c.save();f.fn(c,p);c.restore();if(p>=1){fx.splice(i,1);f.res()}}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  cv.addEventListener('pointerdown',e=>{
+    if(!onTap||!bd)return;const r=cv.getBoundingClientRect();
+    const x=Math.floor((e.clientX-r.left)*GN/r.width),y=Math.floor((e.clientY-r.top)*GN/r.height),i=y*GN+x;
+    if(x>=0&&x<GN&&y>=0&&y<GN&&!bd.open[i]){sel=i;onTap(i)}
+  });
+  const api={
+    set(b){bd=b;sel=-1;for(const k in rev)delete rev[k];for(const k in pops)delete pops[k]},
+    ask(cb){onTap=cb},clearSel(){sel=-1},stop(){alive=false},
+    reveal(list,hit){
+      const now=performance.now();
+      list.forEach((i,k)=>{rev[i]=now+k*110;pops[i]=rev[i];if(hit.has(i))setTimeout(()=>api.burst(i,26,['#ff5a4a','#ffd84a','#fff','#ff9a3a']),k*110+60)});
+      return sleep(list.length*110+350);
+    },
+    burst(i,n,cols){
+      const x0=cx(i),y0=cy(i),ps=Array.from({length:n},()=>{const a=Math.random()*6.28,v=50+Math.random()*150;return{vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,col:cols[Math.floor(Math.random()*cols.length)],r:3+Math.random()*4}});
+      return anim(900,(g,p)=>{const t=p*.9;ps.forEach(q=>{g.globalAlpha=1-p;g.fillStyle=q.col;g.beginPath();g.arc(x0+q.vx*t,y0+q.vy*t+320*t*t,q.r,0,7);g.fill()})});
+    },
+    confetti(n){
+      const cols=['#ffd84a','#ff7ad9','#6fb6ff','#6fd16f','#ff9a3a','#fff'];
+      const ps=Array.from({length:n},()=>({x:Math.random()*S,v:70+Math.random()*150,sw:Math.random()*6,col:cols[Math.floor(Math.random()*cols.length)],d:Math.random()*.35,w:6+Math.random()*6,h:3+Math.random()*4,r:Math.random()*6}));
+      return anim(2000,(g,p)=>{ps.forEach(q=>{const t=Math.max(0,p-q.d);if(!t)return;g.save();g.translate(q.x+Math.sin(t*10+q.sw)*18,-10+q.v*t*8);g.rotate(q.r+t*8);g.globalAlpha=Math.min(1,(1-p)*3);g.fillStyle=q.col;g.fillRect(-q.w/2,-q.h/2,q.w,q.h);g.restore()})});
+    },
+    flash(a){return anim(380,(g,p)=>{g.globalAlpha=a*(1-p);g.fillStyle='#fff';g.fillRect(0,0,S,S)})},
+    banner(text,col,ms){
+      return anim(ms||900,(g,p)=>{const sc=p<.2?.4+p/.2*.75:1.15-clamp((p-.2)/.8,0,1)*.1;g.globalAlpha=p>.8?(1-p)/.2:1;g.translate(S/2,S/2);g.scale(sc,sc);
+        g.font='bold 54px '+FONT;g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#2b1b2e';g.strokeText(text,0,0);g.fillStyle=col||'#ffd84a';g.fillText(text,0,0)});
+    },
+    /* 自分の書いた字が、光りながらマスへ飛ぶ */
+    fly(strokes,i,col){
+      const sx=S/2,sy=S-70,ex=cx(i),ey=cy(i),sp=[];
+      return anim(1300,(g,p)=>{
+        const hold=.25,m=p<hold?0:(p-hold)/(1-hold),e=m*m*(3-2*m);
+        const x=sx+(ex-sx)*e,y=sy+(ey-sy)*e-Math.sin(e*Math.PI)*70;
+        const size=150+(26-150)*e,k=size/360,pulse=p<hold?1+Math.sin(p/hold*Math.PI*3)*.04:1;
+        if(m>0&&Math.random()<.9)sp.push({x,y,t:p,dx:(Math.random()-.5)*18,dy:(Math.random()-.5)*18});
+        sp.forEach(q=>{const a=clamp(1-(p-q.t)*4,0,1);g.globalAlpha=a*.8;g.fillStyle=col;g.beginPath();g.arc(q.x+q.dx,q.y+q.dy,3+a*3,0,7);g.fill()});
+        g.globalAlpha=1;g.save();g.translate(x,y);g.scale(k*pulse,k*pulse);g.translate(-180,-180);
+        g.shadowColor=col;g.shadowBlur=26;g.strokeStyle='#fff';g.lineWidth=15;g.lineCap='round';g.lineJoin='round';
+        strokes.forEach(s=>{g.beginPath();s.forEach(([px,py],q)=>q?g.lineTo(px,py):g.moveTo(px,py));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()});
+        g.restore();
+      });
+    }
+  };
+  return api;
+}
+
+/* たいせんの準備画面 */
 function vsSetup(){
   const opts=DB.chars.map((c,i)=>c?`<option value="c${i}">${esc(c.name)}（${GNAME[c.rank]}）</option>`:'').join('');
+  const pre=Object.keys(PRESETS).map(k=>`<option value="${k}"${k==='normal'?' selected':''}>${PRESETS[k].name}</option>`).join('');
   const side=n=>`<div class="panel"><b>プレイヤー${n}</b><label>だれで あそぶ?</label><select id="p${n}">${opts}<option value="g">ゲスト</option></select>
-    <div id="gd${n}" style="display:none"><label>ゲストの なんいど</label><select id="g${n}">${Array.from({length:AVAIL},(_,i)=>`<option value="${i+1}">${GNAME[i+1]}の かんじ</option>`).join('')}</select></div></div>`;
-  screen(`<h2>たいせん</h2><p class="small">1つの たんまつで こうたい しながら あそびます。ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かいて たたかいます。つよさは「かきとりの できばえ」と「とくい・にがて」だけで きまるので、がくねんの ちがいで ふりには なりません。</p>
-   ${side(1)}${side(2)}<button class="btn big" id="go">バトル かいし!</button><button class="btn sub" id="bB">← もどる</button>`);
+    <div id="gd${n}" style="display:none"><label>ゲストの なんいど</label><select id="g${n}">${Array.from({length:AVAIL},(_,i)=>`<option value="${i+1}">${GNAME[i+1]}の かんじ</option>`).join('')}</select></div>
+    <label>デッキ（ひく かんじの タイプ）</label><select id="d${n}">${pre}</select></div>`;
+  screen(`<h2>たいせん　はたさがし</h2>
+   <div class="panel"><p class="small" style="margin:0">あいての「はた」3本が 5×5のマスに かくれています。マスを えらぶと、デッキから かんじが 1つ でるので、それを かこう。うまく かけるほど、ひろく ひらけます。はたを さきに ぜんぶ こわしたら かち!<br>ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かきます。</p></div>
+   ${side(1)}${side(2)}<p class="small" id="dd" style="margin:6px 0">　</p>
+   <button class="btn big" id="go">バトル かいし!</button><button class="btn sub" id="bB">← もどる</button>`);
   const first=DB.chars.findIndex(c=>c);
   [1,2].forEach(n=>{const s=$('#p'+n);if(first<0)s.value='g';else{const idx=DB.chars.map((c,i)=>c?i:-1).filter(i=>i>=0);s.value='c'+(idx[(n-1)%idx.length])}
-    const sync=()=>{$('#gd'+n).style.display=s.value==='g'?'block':'none'};s.onchange=sync;sync()});
+    const sync=()=>{$('#gd'+n).style.display=s.value==='g'?'block':'none'};s.onchange=sync;sync();
+    $('#d'+n).onchange=()=>{$('#dd').textContent='P'+n+' '+PRESETS[$('#d'+n).value].name+': '+PRESETS[$('#d'+n).value].d}});
   on(App,'#go',()=>{
-    const mk=n=>{const v=$('#p'+n).value;if(v==='g')return mkGuest(n,+$('#g'+n).value);const ch=DB.chars[+v.slice(1)];return mkHero(ch,ch.rank)};
-    const a=mk(1),b=mk(2);if(a.ch&&a.ch===b.ch){b.name=b.name+'②'}
+    const mk=n=>{const v=$('#p'+n).value;const f=v==='g'?mkGuest(n,+$('#g'+n).value):(ch=>mkHero(ch,ch.rank))(DB.chars[+v.slice(1)]);
+      return{f,preset:$('#d'+n).value,pile:[],last:null,deck:null,board:newBoard(),tickets:TICKETS,writes:0,total:0}};
+    const a=mk(1),b=mk(2);if(a.f.ch&&a.f.ch===b.f.ch)b.f=Object.assign({},b.f,{name:b.f.name+'②'});
+    a.deck=buildDeck(a.f,a.preset);b.deck=buildDeck(b.f,b.preset);
     playVs(a,b);
   });
   on(App,'#bB',title);
 }
-async function playVs(a,b){
-  battleUI(ARENA);const ctl=$('#ctl');
-  setSide('L',a);setSide('R',b);
-  await say(a.name+' VS '+b.name+'!',1000);
-  let turn=0;
-  while(a.hp>0&&b.hp>0){
-    const [me,foe,s,fs]=turn%2===0?[a,b,'L','R']:[b,a,'R','L'];
-    await heroTurn(me,foe,s,fs,ctl,!!me.ch);
-    turn++;
+
+function decideVs(A,B){
+  const fa=A.board.broken.length,fb=B.board.broken.length;
+  if(fa>=NFLAG||fb>=NFLAG){
+    if(fa>=NFLAG&&fb>=NFLAG){
+      if(A.writes!==B.writes)return{w:A.writes<B.writes?A:B,why:'どちらも ぜんぶ みつけた! すくない かいすうで みつけたほうの かち'};
+      if(A.total!==B.total)return{w:A.total>B.total?A:B,why:'どちらも ぜんぶ みつけた! てんすうの ごうけいが たかいほうの かち'};
+      return{w:null,why:'ぴったり おなじ! ひきわけ'};
+    }
+    return{w:fa>=NFLAG?A:B,why:'はたを ぜんぶ こわした!'};
   }
-  const win=a.hp>0?a:b,lose=a.hp>0?b:a,ls=a.hp>0?'R':'L';
-  await SC.ko(ls);await say(win.name+' の かち!',0);
+  if(fa!==fb)return{w:fa>fb?A:B,why:'ラウンド しゅうりょう。こわした はたが おおいほうの かち'};
+  if(A.total!==B.total)return{w:A.total>B.total?A:B,why:'はたの かずは おなじ。てんすうの ごうけいで けっちゃく'};
+  return{w:null,why:'ひきわけ'};
+}
+
+async function playVs(A,B){
+  const sides=[A,B];
+  screen(`<div class="vh">
+     <div class="pl" id="pA"><img id="iA" alt=""><div><b id="nA"></b><span id="sA"></span></div></div>
+     <div class="rd" id="rd"></div>
+     <div class="pl R" id="pB"><img id="iB" alt=""><div><b id="nB"></b><span id="sB"></span></div></div></div>
+   <div class="msg" id="vmsg" style="min-height:44px"></div>
+   <div id="bdw"><canvas class="board" id="bd" width="360" height="360"></canvas>
+     <p class="small" style="text-align:center;margin:6px 0">ひらいたマスの すうじ ＝ はたまでの きょり（<b style="color:#ff9a3a">1</b>:となり <b style="color:#ffe066">2</b>:ふたつさき <b style="color:#6fb6ff">3+</b>:とおい）</p></div>
+   <div id="vctl"></div>
+   <button class="link" id="bQ" style="background:none;border:0;cursor:pointer;font:inherit">× やめて タイトルへ</button>`);
+  $('#iA').src=A.f.spr.toDataURL();$('#iB').src=B.f.spr.toDataURL();
+  const bd=makeBoard($('#bd')),ctl=$('#vctl'),msg=$('#vmsg'),wrap=$('#bdw');
+  on(App,'#bQ',()=>{if(confirm('バトルを やめますか?'))location.reload()});
+  const hud=(active,r)=>{
+    sides.forEach((s,i)=>{const id=i?'B':'A';$('#n'+id).textContent=s.f.name;$('#s'+id).textContent='はた '+s.board.broken.length+'/'+NFLAG+' ・ひらめき'+s.tickets;$('#p'+id).classList.toggle('on',s===active)});
+    if(r)$('#rd').textContent='ラウンド\n'+r+' / '+MAXR;
+  };
+  const say2=async(t,ms)=>{msg.textContent=t;await sleep(ms===undefined?600:ms)};
+
+  async function shot(s,round){
+    hud(s);bd.set(s.board);wrap.style.display='';
+    msg.textContent=s.f.name+'：ねらう マスを タップ!';
+    const cell=await new Promise(res=>{
+      ctl.innerHTML='<button class="btn" id="vOK" disabled>マスを えらんでね</button>';let chosen=-1;
+      bd.ask(i=>{chosen=i;const b=$('#vOK');b.disabled=false;b.textContent='このマスを ねらう!'});
+      $('#vOK').onclick=()=>{if(chosen<0)return;bd.ask(null);ctl.innerHTML='';res(chosen)};
+    });
+    wrap.style.display='none';
+    let k,lv,bonus,r;
+    for(;;){
+      k=drawCard(s);lv=mlevel(s.f.m,k);bonus=lv===1;
+      r=await writeKanji(ctl,k,s.f,{tickets:s.tickets,goLabel:'ひらく!',note:bonus?'にがての じ! うまく かけると ひろがりが 1だんかい アップ!':'',preview:f=>'→ '+TIERS[tierOf(f,bonus)].n});
+      if(r.swapped){s.tickets--;hud(s);continue}
+      break;
+    }
+    ctl.innerHTML='';wrap.style.display='';
+    record(s.f.m,k,r.final);if(s.f.ch)save();
+    s.writes++;s.total+=r.final;
+    const t=tierOf(r.final,bonus),col=COLORS[k.codePointAt(0)%COLORS.length][0];
+    msg.textContent='「'+k+'」 '+r.final+'てん!';
+    bd.clearSel();
+    await bd.fly(r.strokes,cell,col);
+    const b=s.board,cells=[];
+    TIERS[t].c.forEach(([dx,dy])=>{const x=cell%GN+dx,y=Math.floor(cell/GN)+dy;if(x>=0&&x<GN&&y>=0&&y<GN){const i=y*GN+x;if(!b.open[i])cells.push(i)}});
+    const hit=new Set();cells.forEach(i=>{b.open[i]=true;if(b.flags.includes(i)&&!b.broken.includes(i)){b.broken.push(i);hit.add(i)}});
+    if(r.final>=80)bd.flash(r.final>=100?.8:.45);
+    if(t===0){bd.burst(cell,10,['#9a8aa8','#cdb8d8']);msg.textContent='「'+k+'」 '+r.final+'てん… ひらけなかった';await sleep(700)}
+    else{msg.textContent='「'+k+'」 '+r.final+'てん!  '+TIERS[t].n+(bonus&&r.final>=60?'（にがてボーナス!）':'');await bd.reveal(cells,hit)}
+    hud(s);
+    if(hit.size){await bd.banner('はた げきは!','#ff5a4a',900);hud(s)}
+    if(r.final>=100){bd.confetti(90);await bd.banner('かんぺき!','#ffd84a',1100)}
+    else if(r.final>=90){bd.confetti(45);await sleep(400)}
+    else await sleep(300);
+    return r;
+  }
+
+  let r=0;
+  rounds:for(r=1;r<=MAXR;r++){
+    for(const s of sides){
+      if(s.board.open.every(Boolean))continue;
+      hud(s,r);bd.set(s.board);wrap.style.display='';
+      msg.textContent='';
+      await choose(ctl,[{t:s.f.name+' の ばん! スタート',v:1}]);
+      let extra=false;
+      for(;;){
+        const res=await shot(s,r);
+        if(s.board.broken.length>=NFLAG)break;
+        if(res.final>=100&&!extra&&!s.board.open.every(Boolean)){extra=true;await bd.banner('ついかターン!','#ff7ad9',1000);continue}
+        break;
+      }
+    }
+    if(sides.some(s=>s.board.broken.length>=NFLAG))break rounds;
+  }
+  hud(null);
+  const {w,why}=decideVs(A,B);
+  wrap.style.display='';
+  msg.textContent=(w?w.f.name+' の かち!':'ひきわけ!')+'  '+why;
+  bd.confetti(w?90:20);await bd.banner(w?'しょうり!':'ひきわけ','#ffd84a',1400);
   const v=await choose(ctl,[{t:'もういちど たたかう',v:1},{t:'タイトルへ',v:0,cls:'sub'}]);
+  bd.stop();
   if(v)vsSetup();else title();
 }
 
@@ -574,6 +799,7 @@ function credits(){
    <p>・てんすうは「かたち」と「かきじゅん」で きまります。かきじゅんが ちがうと てんすうが へります。</p>
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。かわりに てんすうは ×${HINT_RATE} です。</p>
    <p>・わざの つよさは「てんすう」と、その かんじの「とくい・にがて」で きまります（とくい ×1.3 ／ ふつう ×1 ／ にがて ×0.8）。3かい れんぞくで 80てんいじょうだと「とくい」に なります。がくねんや かくすうは つよさに かんけい しません。</p>
+   <p>・たいせん（はたさがし）: 5×5のマスに、あいての はた3本が かくれています。マスを えらぶと デッキから かんじが 1つ でるので かきます。てんすうが たかいほど ひろく ひらき（40てん=1マス、60=よこ3、80=じゅうじ5、100=3×3と ついかターン）、はたが あれば こわせます。ひらいたマスの すうじは、いちばん ちかい はたまでの きょりです。はたを ぜんぶ さきに こわしたら かち。にがての かんじを うまく かくと ひろがりが 1だんかい アップ。ひらめきチケットで、でた かんじを 2かいまで ひきなおせます。</p>
    <p>・キャラクターは 10たいまで。きろくは この ブラウザの なかに ほぞん されます（ブラウザの データを けすと きえます）。</p></div>
    <h2>クレジット</h2><div class="panel credit">
    <h3>かきじゅん（ふでの うごき）の データ</h3>
