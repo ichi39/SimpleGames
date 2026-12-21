@@ -185,38 +185,29 @@ h2 .mt{float:right;margin-top:2px}
 .pbtn small{display:block;font-size:11px;margin-top:2px;opacity:.85}
 .pbtn .ic i{background:#0003}.pbtn .ic i.on{background:#2b1b2e}
 .pcancel{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:#cdb8d8;background:none;border:0;cursor:pointer}
-.rs{position:relative;text-align:center}
-.rs-bg{position:absolute;left:0;right:0;top:0;height:430px;overflow:hidden;pointer-events:none}
-.rs-rays{position:absolute;left:-40%;right:-40%;top:-30px;height:420px;background:repeating-conic-gradient(from 0deg at 50% 38%,#ffe36a30 0 7deg,#0000 7deg 18deg);animation:rsrot 18s linear infinite;pointer-events:none;mask-image:radial-gradient(circle at 50% 38%,#000 20%,#0000 70%);-webkit-mask-image:radial-gradient(circle at 50% 38%,#000 20%,#0000 70%)}
+.rs{position:relative;text-align:center;padding-top:6px}
+.rs-bg{position:absolute;left:0;right:0;top:0;height:380px;overflow:hidden;pointer-events:none}
+.rs-rays{position:absolute;left:-40%;right:-40%;top:-30px;height:420px;background:repeating-conic-gradient(from 0deg at 50% 40%,#ffe36a30 0 7deg,#0000 7deg 18deg);animation:rsrot 18s linear infinite;mask-image:radial-gradient(circle at 50% 40%,#000 20%,#0000 70%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000 20%,#0000 70%)}
 @keyframes rsrot{to{transform:rotate(360deg)}}
-.rs-top{position:relative;font-size:13px;letter-spacing:.4em;color:#cdb8d8;margin-top:4px}
-.rs-title{position:relative;font-size:clamp(26px,8vw,38px);font-weight:bold;color:var(--accent);text-shadow:0 3px 0 #0009;margin:2px 0;opacity:0;animation:rspop .6s cubic-bezier(.2,1.6,.4,1) forwards}
-.rs-why{position:relative;font-size:12px;color:#cdb8d8;min-height:18px}
-@keyframes rspop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
-.rs-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:8px;height:216px;margin-top:2px}
-.rs-col{position:relative;display:flex;flex-direction:column;align-items:center;width:42%;opacity:0;animation:rsrise .7s cubic-bezier(.2,1.3,.4,1) forwards}
-@keyframes rsrise{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:translateY(0)}}
-.rs-spr{width:88px;image-rendering:pixelated;margin-bottom:-2px;filter:drop-shadow(0 6px 0 #0005)}
-.rs-spr.win{width:108px;animation:rshop .7s ease-in-out 2.1s infinite}
-.rs-spr.sad{width:76px;filter:grayscale(.45) drop-shadow(0 6px 0 #0005);animation:rssway 1.6s ease-in-out infinite}
-@keyframes rshop{0%,100%{transform:translateY(0)}45%{transform:translateY(-26px)}}
+.rs-top{position:relative;font-size:13px;letter-spacing:.4em;color:#cdb8d8}
+.rs-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:14px;height:200px;margin-top:8px}
+.rs-col{position:relative;display:flex;flex-direction:column;align-items:center;opacity:0;animation:rsrise .45s cubic-bezier(.2,1.3,.4,1) forwards}
+.rs-col.first{animation-delay:.1s}.rs-col.second{animation-delay:.25s}
+@keyframes rsrise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.rs-spr{width:96px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0005)}
+.rs-spr.win{width:132px;animation:rshop .7s ease-in-out .6s infinite}
+.rs-spr.sad{width:72px;filter:grayscale(.45) drop-shadow(0 6px 0 #0005);animation:rssway 1.6s ease-in-out infinite}
+@keyframes rshop{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
 @keyframes rssway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.rs-crown{width:54px;image-rendering:pixelated;margin-bottom:-6px;z-index:2;opacity:0;animation:rscrown .6s cubic-bezier(.2,1.8,.4,1) 2s forwards,rshop .7s ease-in-out 2.1s infinite}
-@keyframes rscrown{from{opacity:0;transform:translateY(-40px) scale(.2)}to{opacity:1;transform:translateY(0) scale(1)}}
-.rs-pod{width:100%;border:3px solid;border-bottom:0;border-radius:8px 8px 0 0;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px}
-.rs-pod b{font-size:22px;line-height:1}
-.rs-pod.p1{height:84px;background:linear-gradient(#ffe27a,#f0b429)}
-.rs-pod.p2{height:54px;background:linear-gradient(#e6e6f4,#a6a6c0)}
-.rs-tbl{position:relative;background:#0007;border:3px solid var(--line);border-radius:10px;padding:4px 10px;margin:6px 0}
-.rs-row{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;font-size:15px;padding:3px 0;opacity:0;animation:rsfade .4s ease forwards}
-.rs-row.head{opacity:1;animation:none;font-size:13px;border-bottom:2px solid var(--line);margin-bottom:2px}
-.rs-row span{font-size:12px;color:#cdb8d8}
-.rs-row b{font-size:18px}.rs-row.head b{font-size:13px}
-.rs-row b.best{text-shadow:0 0 8px #ffd84a;text-decoration:underline}
-@keyframes rsfade{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-.rs-awards{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;min-height:10px}
-.rs-aw{opacity:0;animation:rspop .5s cubic-bezier(.2,1.6,.4,1) forwards;background:var(--card);border:3px solid;border-radius:10px;padding:4px 8px;font-size:11px;line-height:1.4;min-width:30%}
-.rs-aw b{display:block;color:var(--accent);font-size:13px}.rs-aw span{display:block;font-weight:bold;font-size:15px}.rs-aw small{color:#cdb8d8}
+.rs-crown{width:58px;image-rendering:pixelated;margin-bottom:-6px;z-index:2;opacity:0;animation:rscrown .4s cubic-bezier(.2,1.8,.4,1) .45s forwards,rshop .7s ease-in-out .6s infinite}
+@keyframes rscrown{from{opacity:0;transform:translateY(-30px) scale(.2)}to{opacity:1;transform:none}}
+.rs-nm{font-size:13px;font-weight:bold;margin-top:6px}
+.rs-title{position:relative;font-size:clamp(26px,8vw,36px);font-weight:bold;color:var(--accent);text-shadow:0 3px 0 #0009;margin:14px 0 2px;opacity:0;animation:rspop .45s cubic-bezier(.2,1.6,.4,1) .55s forwards}
+@keyframes rspop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.rs-score{position:relative;font-size:20px;opacity:0;animation:rsfade .35s ease .8s forwards}
+.rs-score b{font-size:30px}
+.rs-why{position:relative;font-size:12px;color:#cdb8d8;margin-top:4px;opacity:0;animation:rsfade .35s ease .9s forwards}
+@keyframes rsfade{from{opacity:0}to{opacity:1}}
 @keyframes cutband{0%{transform:skewY(-6deg) translateX(-115%)}16%{transform:skewY(-6deg) translateX(0)}78%{transform:skewY(-6deg) translateX(0)}100%{transform:skewY(-6deg) translateX(115%)}}
 @keyframes cutrays{0%{opacity:0;transform:rotate(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:rotate(25deg) scale(1.2)}}
 .ok{color:var(--grn)}
@@ -1447,38 +1438,26 @@ async function playVs(A,B){
   msg.textContent='けっちゃく!';sfx.turn();
   await bd.banner('けっちゃく!','#ffd84a',1100);
   bd.stop();
-  vsResult(A,B,w,why,board);
+  vsResult(A,B,w,why);
 }
 
-/* ---------- リザルト（マリオパーティふう）: 表彰台・王冠・ボーナス賞・成績表 ---------- */
+/* ---------- リザルト（あっさり）: 勝ったキャラ（王冠）・スコア・ボタンだけ。約1秒で出そろう ---------- */
 const crownURL=()=>mkSprite(["Y...Y...Y","YY.YYY.YY","YYYYYYYYY","YRYYBYYRY","YYYYYYYYY"],{Y:'#ffd84a',R:'#e8453a',B:'#4aa8e8'},8).toDataURL();
-function vsResult(A,B,w,why,board){
-  const own=id=>board.owner.filter(x=>x===id).length;
-  const st=s=>({got:s.got,pf:s.perfects,cells:own(s.id),wr:s.writes});
-  const sa=st(A),sb=st(B),lose=w?(w===A?B:A):null;
-  const spr=s=>s.f.spr.toDataURL();
-  const rows=[['はた こわした','got'],['◎ かんぺき','pf'],['ひらいた マス','cells'],['かいた かず','wr']];
-  const tbl=rows.map(([lb,key],n)=>{const a=sa[key],b=sb[key];
-    return `<div class="rs-row" style="animation-delay:${2.6+n*.25}s"><b class="${a>b?'best':''}" style="color:${OWNC[1]}">${a}</b><span>${lb}</span><b class="${b>a?'best':''}" style="color:${OWNC[2]}">${b}</b></div>`}).join('');
-  /* ボーナス賞（そのぶもんで いちばんの人に ★） */
-  const awards=[['はたハンター','got','はたを いちばん こわした'],['かんぺきマスター','pf','◎ が いちばん おおい'],['ひろげ めいじん','cells','いちばん ひろく ひらいた']].map(([n,key,d],i)=>{
-    const a=sa[key],b=sb[key];if(a===b||!Math.max(a,b))return'';const who=a>b?A:B;
-    return `<div class="rs-aw" style="animation-delay:${3.8+i*.3}s;border-color:${OWNC[who.id]}"><b>★ ${n}</b><span style="color:${OWNC[who.id]}">${esc(who.f.name)}</span><small>${d}</small></div>`}).join('');
-  const col=(s,place)=>`<div class="rs-col ${place===1?'first':'second'}" style="animation-delay:${place===1?'1.5s':'.6s'}">
-      ${place===1?`<img class="rs-crown" src="${crownURL()}" alt="">`:''}
-      <img class="rs-spr ${place===1?'win':'sad'}" src="${spr(s)}" alt="">
-      <div class="rs-pod p${place}" style="border-color:${OWNC[s.id]}"><b>${place}い</b><span>${esc(s.f.name)}</span></div></div>`;
-  const stage=w?col(lose,2)+col(w,1):`<div class="rs-col first" style="animation-delay:.6s"><img class="rs-spr" src="${spr(A)}" alt=""><div class="rs-pod p2" style="border-color:${OWNC[1]}"><b>1い</b><span>${esc(A.f.name)}</span></div></div><div class="rs-col first" style="animation-delay:.9s"><img class="rs-spr" src="${spr(B)}" alt=""><div class="rs-pod p2" style="border-color:${OWNC[2]}"><b>1い</b><span>${esc(B.f.name)}</span></div></div>`;
+function vsResult(A,B,w,why){
+  const lose=w?(w===A?B:A):null,spr=s=>s.f.spr.toDataURL();
+  const nm=s=>`<span class="rs-nm" style="color:${OWNC[s.id]}">${esc(s.f.name)}</span>`;
+  const stage=w
+    ?`<div class="rs-col first"><img class="rs-crown" src="${crownURL()}" alt=""><img class="rs-spr win" src="${spr(w)}" alt="">${nm(w)}</div><div class="rs-col second"><img class="rs-spr sad" src="${spr(lose)}" alt="">${nm(lose)}</div>`
+    :`<div class="rs-col second"><img class="rs-spr" src="${spr(A)}" alt="">${nm(A)}</div><div class="rs-col second"><img class="rs-spr" src="${spr(B)}" alt="">${nm(B)}</div>`;
   screen(`<div class="rs"><div class="rs-bg"><div class="rs-rays"></div></div>
      <div class="rs-top">リザルト</div>
-     <div class="rs-title" style="animation-delay:1.3s">${w?esc(w.f.name)+' の しょうり!':'ひきわけ!'}</div>
-     <div class="rs-why">${esc(why)}</div>
      <div class="rs-stage">${stage}</div>
-     <div class="rs-tbl"><div class="rs-row head"><b style="color:${OWNC[1]}">${esc(A.f.name)}</b><span></span><b style="color:${OWNC[2]}">${esc(B.f.name)}</b></div>${tbl}</div>
-     <div class="rs-awards">${awards}</div>
+     <div class="rs-title">${w?esc(w.f.name)+' の しょうり!':'ひきわけ!'}</div>
+     <div class="rs-score">はた <b style="color:${OWNC[1]}">${A.got}</b> ー <b style="color:${OWNC[2]}">${B.got}</b></div>
+     <div class="rs-why">${esc(why)}</div>
      <div class="sticky"><div class="row2b"><button class="btn sub" id="rTt">タイトルへ</button><button class="btn" id="rAg">もういちど たたかう</button></div></div></div>`);
-  setTimeout(()=>{if(!document.querySelector('.rs'))return;(w?sfx.win:sfx.lose)()},350);
-  setTimeout(()=>{if(!document.querySelector('.rs'))return;if(w){screenConfetti(90);bgm('victory')}else bgm('title')},1500);
+  setTimeout(()=>{if(document.querySelector('.rs'))(w?sfx.win:sfx.lose)()},200);
+  setTimeout(()=>{if(document.querySelector('.rs')){if(w){screenConfetti(60);bgm('victory')}}},450);
   on(App,'#rAg',vsSetup);on(App,'#rTt',title);
 }
 
@@ -1492,7 +1471,7 @@ function credits(){
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。ストーリーでは すこし よわく なり、たいせんでは かたちが ちいさく なります。</p>
    <p>・ストーリー: てきを たおして ランクアップ。ダメージは けっかで きまります（◎ 40 ／ ○ 30 ／ △ 15）。</p>
    <p>・たいせん（はたさがし）: ひとつの 6×6の ばんめんに、はたが 7ほん かくれています。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
-   <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて 1い に ならびます。ボーナス賞（★）も でます。</p>
+   <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで かきじゅんまで 9わり かけた かんじは ★マスター。かたちは 9わり でも かきじゅんが ちがった かんじは ▲。まだ みていない かんじは ？です。★マスターの かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
    <p>・キャラクターは 10たいまで。きろくは この ブラウザの なかに ほぞん されます（ブラウザの データを けすと きえます）。</p></div>
