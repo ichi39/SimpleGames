@@ -206,6 +206,12 @@ h2 .mt{float:right;margin-top:2px}
 @keyframes rspop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .rs-score{position:relative;font-size:20px;opacity:0;animation:rsfade .35s ease .8s forwards}
 .rs-score b{font-size:30px}
+.pzimg{display:block;width:100%;max-width:256px;margin:6px auto 0;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px}
+.pzp{text-align:center}
+.rs-pz{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:14px;font-weight:bold;color:#ffe27a;text-align:left;opacity:0;animation:rsfade .35s ease 1s forwards}
+.rs-pz small{font-weight:normal;color:#cdb8d8;font-size:12px}
+.pzimg.sm{width:64px;margin:0;border-width:2px;animation:pzpulse .6s ease-in-out 1.2s 3}
+@keyframes pzpulse{50%{transform:scale(1.18)}}
 .rs-why{position:relative;font-size:12px;color:#cdb8d8;margin-top:4px;opacity:0;animation:rsfade .35s ease .9s forwards}
 @keyframes rsfade{from{opacity:0}to{opacity:1}}
 @keyframes cutband{0%{transform:skewY(-6deg) translateX(-115%)}16%{transform:skewY(-6deg) translateX(0)}78%{transform:skewY(-6deg) translateX(0)}100%{transform:skewY(-6deg) translateX(115%)}}
@@ -708,12 +714,13 @@ function title(){
    <button class="btn big" id="bS">ストーリー</button>
    <button class="btn big" id="bV">たいせん</button>
    <button class="btn sub" id="bZ">ずかん（かんじ コレクション）</button>
+   <button class="btn sub" id="bP">ギャラリー（ピース ${pzTotal()} / ${PZ_N*PZ_N*PZ_PICS}）</button>
    <button class="btn sub" id="bC">キャラクター（つくる・けす）</button>
    <button class="btn sub" id="bR">あそびかた・クレジット</button>
    <div style="display:flex;justify-content:space-between;align-items:center"><a class="link" href="../../prototypes/">← 試作品コーナーへ</a><button class="mt mt-inline" data-mute></button></div>`);
   const c=$('#tt').getContext('2d');c.imageSmoothingEnabled=false;
   c.drawImage(heroSprite(1,5),20,15);c.drawImage(enemySprite(STAGES[1].enemies[0]),120,28);
-  bind({'#bS':()=>charList('story'),'#bV':vsSetup,'#bZ':()=>charList('zukan'),'#bC':()=>charList('manage'),'#bR':credits});
+  bind({'#bS':()=>charList('story'),'#bV':vsSetup,'#bZ':()=>charList('zukan'),'#bP':pzGallery,'#bC':()=>charList('manage'),'#bR':credits});
 }
 
 /* ---------- キャラクター ---------- */
@@ -1049,6 +1056,91 @@ async function playStory(ch,g){
   else if(g>=AVAIL)msg='ここまでの かんじは ぜんぶ クリア!  つづきの がくねんは じゅんびちゅうだよ'
   save();sfx.win();await say(msg,0);
   await choose(ctl,[{t:'ステージえらびへ',v:1}]);storySelect(ch);
+}
+
+/* ---------- パズル（たいせんを さいごまで あそぶと、ピースが 1まい もらえる）---------- */
+/* 4×4=16ピースの え が3まい。ピースは、まだ もっていない ものが ランダムで でる。かった・まけた、キャラは かんけいなし。
+   えは ドットで コードから かく（がぞう しざい なし）。ギャラリーに ならぶだけで、ゲームの ルールには えいきょうしない。 */
+const PZ_N=4,PZ_PICS=3,PZ_NAMES=['ひるの がっこう','よるの おしろ','ゆうやけの うみ'];
+function pzDraw(k){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const D=(cx,cy,r,col)=>{c.fillStyle=col;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.6)c.fillRect(cx+x,cy+y,1,1)};
+  const T=(cx,top,h,col)=>{c.fillStyle=col;for(let i=0;i<h;i++)c.fillRect(cx-i,top+i,2*i+1,1)};
+  const mix=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+  const sky=(y1,a,b)=>{for(let y=0;y<y1;y++)R(0,y,64,1,mix(a,b,y/(y1-1)))};
+  if(k===0){
+    sky(50,'#5fb8ff','#d6f2ff');D(52,10,6,'#ffe14a');
+    R(6,9,14,3,'#fff');R(9,7,8,2,'#fff');R(34,15,12,3,'#fff');R(37,13,6,2,'#fff');
+    D(10,50,16,'#5cbf5c');D(56,52,18,'#4aa84a');R(0,50,64,14,'#58b858');R(28,50,8,14,'#e8d8a8');
+    R(14,32,36,18,'#f1d9a0');R(12,28,40,4,'#d9503d');R(27,18,10,10,'#f1d9a0');T(32,12,6,'#d9503d');
+    D(32,23,3,'#fff');R(32,21,1,3,'#222');R(32,23,2,1,'#222');
+    [17,24,40,45].forEach(x=>{R(x,36,4,5,'#6cc4ff');R(x+1,36,1,5,'#fff')});
+    R(29,42,6,8,'#8a5a2a');R(33,46,1,1,'#ffe14a');
+    R(4,40,3,12,'#7a4a1a');D(5,36,7,'#2e8b3e');D(3,34,4,'#3aa04a');
+    [[10,56,'#ff7aa8'],[18,58,'#ffe14a'],[46,56,'#fff'],[54,58,'#ff7aa8'],[40,60,'#ffe14a']].forEach(([x,y,col])=>{R(x,y,2,2,col)});
+  }else if(k===1){
+    sky(52,'#0b0f33','#34307a');
+    let s=7;const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+    for(let i=0;i<26;i++)R(Math.floor(rnd()*64),Math.floor(rnd()*30),1,1,rnd()<.3?'#ffe27a':'#fff');
+    D(50,11,6,'#fff6c8');D(52,9,5,'#1a1c55');
+    D(8,60,18,'#1f4a3a');R(0,52,64,12,'#1f4a3a');
+    R(16,34,32,18,'#8888b8');R(8,26,10,26,'#7676a8');R(46,26,10,26,'#7676a8');R(26,22,12,12,'#9898c8');
+    for(let x=16;x<48;x+=4)R(x,32,2,2,'#8888b8');
+    T(13,19,7,'#c8443a');T(51,19,7,'#c8443a');T(32,14,8,'#c8443a');
+    R(32,7,1,7,'#ddd');R(33,7,4,3,'#ff5a4a');
+    [[12,30],[12,38],[50,30],[50,38],[31,26],[20,40],[40,40]].forEach(([x,y])=>R(x,y,2,3,'#ffe27a'));
+    R(29,42,6,10,'#2a2040');D(32,42,3,'#2a2040');R(0,56,64,1,'#2e6a50');
+  }else{
+    sky(34,'#ff9a5a','#ffe9b0');D(32,34,10,'#ff6a3a');
+    R(5,18,14,3,'#fff8');R(8,16,8,2,'#fff8');R(44,10,12,3,'#fff8');
+    R(0,34,64,30,'#2b6fb8');
+    for(let y=36;y<64;y+=3)R(0,y,64,1,y%6?'#2460a8':'#3a82cc');
+    for(let i=0;i<7;i++)R(32-(9-i)+0,35+i*2,(9-i)*2,1,'#ffcf80');
+    R(20,46,24,3,'#7a4a1a');R(22,49,20,2,'#5a3010');
+    R(31,27,1,19,'#4a3010');
+    for(let i=0;i<15;i++){const w=Math.round(i*.7);R(31-w,30+i,w,1,'#fff')}
+    for(let i=0;i<12;i++)R(33,32+i,Math.round(i*.5)+1,1,'#ff5a4a');
+    R(31,24,4,2,'#ffd84a');
+    [[10,8],[18,12],[50,20]].forEach(([x,y])=>{R(x,y,1,1,'#3a2a2a');R(x+1,y+1,1,1,'#3a2a2a');R(x+2,y,1,1,'#3a2a2a')});
+    D(52,44,2,'#ff9a3a');R(54,43,3,1,'#ff9a3a');R(54,45,3,1,'#ff9a3a');R(48,44,1,1,'#fff');
+  }
+  return cv;
+}
+const PZ_CACHE=[],pzImg=k=>PZ_CACHE[k]||(PZ_CACHE[k]=pzDraw(k));
+function pzState(){const z=DB.pz;if(!z||!Array.isArray(z.p)||z.p.length!==PZ_PICS)DB.pz={g:0,p:Array.from({length:PZ_PICS},()=>[])};return DB.pz}
+const pzTotal=()=>pzState().p.reduce((a,b)=>a+b.length,0);
+/* もっている ピースだけ えを出す。ない ピースは くらく「？」。hl のピースは きんいろの わく */
+function pzURL(k,px,hl){
+  const z=pzState(),cv=document.createElement('canvas');cv.width=cv.height=px;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+  const cs=px/PZ_N,src=64/PZ_N;
+  for(let i=0;i<PZ_N*PZ_N;i++){
+    const x=(i%PZ_N)*cs,y=Math.floor(i/PZ_N)*cs;
+    if(z.p[k].includes(i))c.drawImage(pzImg(k),(i%PZ_N)*src,Math.floor(i/PZ_N)*src,src,src,x,y,cs,cs);
+    else{c.fillStyle='#2b1b2e';c.fillRect(x,y,cs,cs);c.fillStyle='#5b4380';c.font='bold '+Math.round(cs*.5)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',x+cs/2,y+cs/2)}
+  }
+  c.strokeStyle='#0004';c.lineWidth=1;for(let i=1;i<PZ_N;i++){c.beginPath();c.moveTo(i*cs,0);c.lineTo(i*cs,px);c.moveTo(0,i*cs);c.lineTo(px,i*cs);c.stroke()}
+  if(hl!==undefined){c.strokeStyle='#ffd84a';c.lineWidth=Math.max(2,px/40);c.strokeRect((hl%PZ_N)*cs+1,Math.floor(hl/PZ_N)*cs+1,cs-2,cs-2)}
+  return cv.toDataURL();
+}
+/* たいせんを さいごまで あそんだら 1かい。まだ ない ピースを 1まい わたす */
+function pzGrant(){
+  const z=pzState();z.g++;
+  const k=z.p.findIndex(a=>a.length<PZ_N*PZ_N);
+  if(k<0){save();return{all:true}}
+  const free=[...Array(PZ_N*PZ_N).keys()].filter(i=>!z.p[k].includes(i)),idx=free[Math.floor(Math.random()*free.length)];
+  z.p[k].push(idx);save();
+  return{k,idx,left:PZ_N*PZ_N-z.p[k].length,done:z.p[k].length===PZ_N*PZ_N};
+}
+function pzGallery(){
+  const z=pzState();
+  let h=`<h2>ギャラリー</h2><p class="small">たいせんを さいごまで あそぶと、ピースが 1まい もらえるよ（${z.g}かい あそんだ）。ぜんぶ そろうと えが かんせい!</p>`;
+  for(let k=0;k<PZ_PICS;k++){
+    const n=z.p[k].length,ok=n===PZ_N*PZ_N;
+    h+=`<div class="panel pzp"><b>${ok?'★ ':''}${k+1}. ${ok?PZ_NAMES[k]:'？？？'}</b> <span class="small">${n} / ${PZ_N*PZ_N}</span><img class="pzimg" src="${pzURL(k,256)}" alt=""></div>`;
+  }
+  screen(h+`<button class="btn sub" id="bB">← もどる</button>`);
+  on(App,'#bB',title);
 }
 
 /* ---------- たいせん（はたさがし・ひとつの盤面） ---------- */
@@ -1455,12 +1547,12 @@ async function playVs(A,B){
   msg.textContent='けっちゃく!';sfx.turn();
   await bd.banner('けっちゃく!','#ffd84a',1100);
   bd.stop();
-  vsResult(A,B,w,why);
+  vsResult(A,B,w,why,pzGrant());
 }
 
 /* ---------- リザルト（あっさり）: 勝ったキャラ（王冠）・スコア・ボタンだけ。約1秒で出そろう ---------- */
 const crownURL=()=>mkSprite(["Y...Y...Y","YY.YYY.YY","YYYYYYYYY","YRYYBYYRY","YYYYYYYYY"],{Y:'#ffd84a',R:'#e8453a',B:'#4aa8e8'},8).toDataURL();
-function vsResult(A,B,w,why){
+function vsResult(A,B,w,why,pz){
   const lose=w?(w===A?B:A):null,spr=s=>s.f.spr.toDataURL();
   const nm=s=>`<span class="rs-nm" style="color:${OWNC[s.id]}">${esc(s.f.name)}</span>`;
   const stage=w
@@ -1472,9 +1564,11 @@ function vsResult(A,B,w,why){
      <div class="rs-title">${w?esc(w.f.name)+' の しょうり!':'ひきわけ!'}</div>
      <div class="rs-score">はた <b style="color:${OWNC[1]}">${A.got}</b> ー <b style="color:${OWNC[2]}">${B.got}</b></div>
      <div class="rs-why">${esc(why)}</div>
+     ${pz&&!pz.all?`<div class="rs-pz"><img class="pzimg sm" src="${pzURL(pz.k,96,pz.idx)}" alt=""><div>ピース ゲット!<br><small>${pz.done?'「'+PZ_NAMES[pz.k]+'」が かんせい!':'「？？？」 あと '+pz.left+'まい'}</small></div></div>`:''}
      <div class="sticky"><div class="row2b"><button class="btn sub" id="rTt">タイトルへ</button><button class="btn" id="rAg">もういちど たたかう</button></div></div></div>`);
   setTimeout(()=>{if(document.querySelector('.rs'))(w?sfx.win:sfx.lose)()},200);
   setTimeout(()=>{if(document.querySelector('.rs')){if(w){screenConfetti(60);bgm('victory')}}},450);
+  if(pz&&pz.done)setTimeout(()=>{if(document.querySelector('.rs'))screenConfetti(50)},1300);
   on(App,'#rAg',vsSetup);on(App,'#rTt',title);
 }
 /* ---------- クレジット ---------- */
@@ -1486,6 +1580,7 @@ function credits(){
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。ストーリーでは すこし よわく なり、たいせんでは かたちが ちいさく なります。</p>
    <p>・ストーリー: てきを たおして ランクアップ。ダメージは けっかで きまります（◎ 40 ／ ○ 30 ／ △ 15）。</p>
+   <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
    <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで かきじゅんまで 9わり かけた かんじは ★マスター。かたちは 9わり でも かきじゅんが ちがった かんじは ▲。まだ みていない かんじは ？です。★マスターの かんじは、ほとんど でなくなります。</p>
