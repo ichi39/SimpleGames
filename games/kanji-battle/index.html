@@ -153,7 +153,7 @@ canvas.pad{display:block;width:max(160px,min(100%,380px,calc(100vh - var(--rsv,3
 .res2 .bd{font-size:11px;color:#cdb8d8}
 .res2 .m1{font-size:12px;line-height:1.5}
 .msgw{position:relative}
-.msgw .msg{padding-right:66px;min-height:40px;margin:6px 0}
+.msgw .msg{padding:4px 66px 4px 12px;height:54px;min-height:0;margin:6px 0;overflow:hidden;display:flex;align-items:center;font-size:15px;line-height:1.4}
 .mt{font:inherit;font-size:11px;font-weight:bold;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 .msgw .mt{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
 h2 .mt{float:right;margin-top:2px}
@@ -307,12 +307,32 @@ function makeBattleSong(){
   [60,61,62,63].forEach(i=>{s[i]=1});   // さいごの小節は、スネアのロール
   return{bpm:158,div:4,len:L,lead,bass,arp,k,s,h};
 }
+/* 2曲目: ニ短調（Dm→B♭→C→A）。ギャロップするベース、シンコペのメロディ、16分のハイハット。1曲目よりも速く、せまってくる感じ */
+function makeBattleSong2(){
+  const L=64,z=()=>Array(L).fill(0),lead=z(),bass=z(),arp=z(),k=z(),s=z(),h=z();
+  const bars=[{r:38,t:[62,65,69]},{r:34,t:[58,62,65]},{r:36,t:[60,64,67]},{r:33,t:[57,61,64]}];   // Dm | B♭ | C | A
+  const mel=[[81,0,0,81,0,79,77,0,74,0,77,0,79,0,0,0],[77,0,0,77,0,74,70,0,74,0,77,0,82,0,0,0],
+             [79,0,0,79,0,76,72,0,76,0,79,0,84,0,0,0],[81,0,81,0,79,0,76,0,73,0,76,0,81,0,0,0]];
+  for(let b=0;b<4;b++)for(let st=0;st<16;st++){
+    const i=b*16+st,m=st%4;
+    lead[i]=mel[b][st];
+    if(m===0||m===2||m===3)bass[i]=bars[b].r+(st===8?12:0);                  // ダダ・ダ（ギャロップ）
+    if(st%2===0)arp[i]=bars[b].t[[0,1,2,1,2,1,0,1][(st/2)%8]]+12;
+    k[i]=(st===0||st===6||st===8||st===14)?1:0;
+    s[i]=(st===4||st===12)?1:0;
+    h[i]=st%2===1?.7:.35;
+  }
+  [58,59,60,61,62,63].forEach(i=>{s[i]=1});
+  return{bpm:172,div:4,len:L,lead,bass,arp,k,s,h};
+}
 const SONGS={
   title:{bpm:92,div:2,len:32,
     lead:[72,0,76,0,79,0,76,0, 77,0,81,0,84,0,81,0, 79,0,83,0,86,0,83,0, 84,0,0,0,79,0,0,0],
     bass:[48,0,0,0,48,0,0,0, 53,0,0,0,53,0,0,0, 55,0,0,0,55,0,0,0, 48,0,0,0,43,0,0,0]},
-  battle:makeBattleSong()
+  battle:makeBattleSong(),
+  battle2:makeBattleSong2()
 };
+const BATTLE_TRACKS=['battle','battle2'];
 function bgmTick(){
   const c=SND.ctx;if(!c||!SND.song||SND.muted)return;
   const sg=SONGS[SND.song],sd=60/sg.bpm/sg.div,D=SND.bgmG;
@@ -943,6 +963,7 @@ async function playStory(ch,g){
       const foe={name:def.n,hp:def.hp,max:def.hp,spr:enemySprite(def,boss)};
       hero.hp=Math.min(hero.max,hero.hp<=0?hero.max:hero.hp);hero.combo=0;
       setSide('L',hero);setSide('R',foe);
+      bgm(BATTLE_TRACKS[(i+(boss?1:0))%BATTLE_TRACKS.length]);   // てきが かわるたびに、曲が かわる
       await say((boss?'ボス ':'')+def.n+' が あらわれた!',900);
       while(foe.hp>0&&hero.hp>0){
         await heroTurn(hero,foe,'L','R',ctl,true);
@@ -1061,7 +1082,7 @@ function previewText(card,att){
 /* 盤面キャンバス（マスの表示・演出） */
 function makeBoard(cv){
   const c=cv.getContext('2d'),S=cv.width,CS=S/GN,fx=[],pops={},rev={};
-  let bd=null,sel=-1,alive=true,onTap=null,ghost=[],shakeUntil=0,shakeAmp=0;
+  let bd=null,sel=-1,alive=true,onTap=null,ghost=[],ghostC=-1,ghostLabel='',hintText='',shakeUntil=0,shakeAmp=0;
   const cx=i=>(i%GN)*CS+CS/2,cy=i=>Math.floor(i/GN)*CS+CS/2;
   const NC=['','#2a5bd7','#2e8b3e','#d33a3a','#1a2a8a','#8a1a1a','#1a8a8a','#222','#777'];
   function anim(dur,fn){return new Promise(res=>fx.push({t0:performance.now(),dur,fn,res}))}
@@ -1102,6 +1123,20 @@ function makeBoard(cv){
       else{c.fillStyle='rgba(255,216,74,'+(.35+.15*Math.sin(now/130))+')';c.fillRect(x+3,y+3,CS-6,CS-6);c.strokeStyle='#ffd84a';c.lineWidth=4;c.strokeRect(x+5,y+5,CS-10,CS-10)}
       c.restore();
     });
+    // 決める場所のしるし: 中心の わっかと、「もういちど タップで きまる!」のふきだし
+    if(ghostC>=0&&ghost.length){
+      const gx=(ghostC%GN)*CS+CS/2,gy=Math.floor(ghostC/GN)*CS+CS/2;
+      c.save();c.strokeStyle='#fff';c.lineWidth=4;c.globalAlpha=.6+.4*Math.sin(now/110);c.beginPath();c.arc(gx,gy,CS*.42+Math.sin(now/110)*2,0,7);c.stroke();c.restore();
+      if(ghostLabel){
+        c.save();c.font='bold 13px '+FONT;c.textBaseline='middle';const tw=c.measureText(ghostLabel).width+18,top=gy-CS/2-34,bx=clamp(gx-tw/2,4,S-tw-4),by=top<2?gy+CS/2+8:top;
+        c.fillStyle='#2b1b2e';c.fillRect(bx-2,by-2,tw+4,28);c.fillStyle='#ffd84a';c.fillRect(bx,by,tw,24);
+        c.fillStyle='#ffd84a';c.beginPath();if(top<2){c.moveTo(gx-7,by);c.lineTo(gx+7,by);c.lineTo(gx,by-9)}else{c.moveTo(gx-7,by+24);c.lineTo(gx+7,by+24);c.lineTo(gx,by+33)}c.fill();
+        c.fillStyle='#2b1b2e';c.textAlign='center';c.fillText(ghostLabel,bx+tw/2,by+12.5);c.restore();
+      }
+    }else if(hintText&&!ghost.length){
+      c.save();c.font='bold 16px '+FONT;c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(hintText).width+28;
+      c.globalAlpha=.75+.25*Math.sin(now/200);c.fillStyle='#2b1b2e';c.fillRect(S/2-tw/2-2,S/2-20,tw+4,40);c.fillStyle='#ffd84a';c.fillRect(S/2-tw/2,S/2-18,tw,36);c.fillStyle='#2b1b2e';c.fillText(hintText,S/2,S/2+1);c.restore();
+    }
     for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=clamp((now-f.t0)/f.dur,0,1);c.save();f.fn(c,p);c.restore();if(p>=1){fx.splice(i,1);f.res()}}
     c.restore();
     requestAnimationFrame(frame);
@@ -1113,7 +1148,7 @@ function makeBoard(cv){
     if(x>=0&&x<GN&&y>=0&&y<GN){sel=y*GN+x;onTap(sel)}
   });
   const api={
-    set(b){bd=b},ask(cb){onTap=cb},ghost(l){ghost=l},stop(){alive=false},
+    set(b){bd=b},ask(cb){onTap=cb},ghost(l,ctr,label){ghost=l;ghostC=ctr===undefined?-1:ctr;ghostLabel=label||''},hint(t){hintText=t||''},stop(){alive=false},
     reveal(list,hit,col){
       const now=performance.now();
       list.forEach((i,k)=>{rev[i]=now+k*110;pops[i]=rev[i];setTimeout(()=>sfx.pop(k),k*110);if(hit.has(i))setTimeout(()=>{sfx.flag();api.burst(i,26,[col||'#ff5a4a','#ffd84a','#fff',col||'#ff9a3a'])},k*110+60)});
@@ -1223,7 +1258,7 @@ async function playVs(A,B){
      <p class="small legend">すうじ＝まわり8マスの はたの かず ／ わく・はたの いろ＝ひらいた ひと（<b style="color:${OWNC[1]}">あお</b>・<b style="color:${OWNC[2]}">ピンク</b>）</p></div>
    <div id="vctl"></div>
    <button class="link" id="bQ" style="background:none;border:0;cursor:pointer;font:inherit">× やめて タイトルへ</button>`);
-  bgm('battle');
+  const ti=Math.floor(Math.random()*BATTLE_TRACKS.length);bgm(BATTLE_TRACKS[ti]);
   $('#iA').src=A.f.spr.toDataURL();$('#iB').src=B.f.spr.toDataURL();
   const bd=makeBoard($('#bd')),ctl=$('#vctl'),msg=$('#vmsg'),wrap=$('#bdw');
   bd.set(board);
@@ -1249,17 +1284,23 @@ async function playVs(A,B){
       ov.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{sfx.card();ov.style.display='none';back.style.display='none';ov.innerHTML='';res(+b.dataset.i)});
     });
   }
+  /* 置く操作: マスをタップ → かたちが出る → 「同じ場所を もういちど タップ」で決定（下のボタンでも決められる） */
   function placeUI(s,pat,n){
     return new Promise(res=>{
-      msg.textContent=s.f.name+'：'+patLabel(pat,n)+' を どこに ひろげる? マスを タップ!';
-      ctl.innerHTML='<div class="sticky"><button class="btn big" id="vOK" disabled>マスを えらんでね</button></div>';let center=-1;
+      msg.textContent=s.f.name+'：'+patLabel(pat,n)+' を おく ばしょを タップ!';
+      ctl.innerHTML='<div class="sticky"><button class="btn big" id="vOK" disabled>ばんめんを タップしてね</button></div>';let center=-1;
+      const valid=i=>shapeCells(i,pat,n).some(x=>!board.open[x]);
+      const finish=()=>{bd.ask(null);bd.ghost([]);bd.hint('');ctl.innerHTML='';res(center)};
+      bd.hint('ばしょを タップ!');
       bd.ask(i=>{
+        if(i===center&&valid(i)){finish();return}                  // 同じ場所を もういちど タップ = 決定
         center=i;const cells=shapeCells(i,pat,n),nw=cells.filter(x=>!board.open[x]);
-        bd.ghost(cells);const b=$('#vOK');
-        if(nw.length){b.disabled=false;b.textContent='ここに ひろげる!（あたらしく '+nw.length+'マス）'}
+        bd.hint('');bd.ghost(cells,i,nw.length?'もういちど タップで きまる!':'ここは もう ひらいてるよ');
+        sfx.pop(2);const b=$('#vOK');
+        if(nw.length){b.disabled=false;b.textContent='ここに きめる!（あたらしく '+nw.length+'マス）';msg.textContent=s.f.name+'：おなじ ばしょを もういちど タップで きまる（ほかを タップで うごかせる）'}
         else{b.disabled=true;b.textContent='ここは ぜんぶ ひらいてるよ'}
       });
-      $('#vOK').onclick=()=>{if(center<0)return;bd.ask(null);bd.ghost([]);ctl.innerHTML='';res(center)};
+      $('#vOK').onclick=()=>{if(center<0||!valid(center))return;finish()};
     });
   }
   /* 書き直すと どうなるか（ポップアップ用） */
@@ -1310,6 +1351,7 @@ async function playVs(A,B){
   hud(null,1);msg.textContent='せんこうは ランダムで きまったよ!';sfx.turn();
   await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],1300);
   rounds:for(let r=1;r<=MAXR;r++){
+    bgm(BATTLE_TRACKS[(ti+r-1)%BATTLE_TRACKS.length]);          // ラウンドごとに、曲が かわる
     for(const s of order){
       if(allOpen())break rounds;
       hud(s,r);mini(false);
@@ -1340,7 +1382,7 @@ function credits(){
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。ストーリーでは すこし よわく なり、たいせんでは かたちが ちいさく なります。</p>
    <p>・ストーリー: てきを たおして ランクアップ。ダメージは けっかで きまります（◎ 40 ／ ○ 30 ／ △ 15）。</p>
-   <p>・たいせん（はたさがし）: ひとつの 6×6の ばんめんに、はたが 7ほん かくれています。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。かんじを かくと ひらく「かたち」が きまるので、ばんめんの すきな ところに おきます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
+   <p>・たいせん（はたさがし）: ひとつの 6×6の ばんめんに、はたが 7ほん かくれています。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで かきじゅんまで 9わり かけた かんじは ★マスター。かたちは 9わり でも かきじゅんが ちがった かんじは ▲。まだ みていない かんじは ？です。★マスターの かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
    <p>・キャラクターは 10たいまで。きろくは この ブラウザの なかに ほぞん されます（ブラウザの データを けすと きえます）。</p></div>
