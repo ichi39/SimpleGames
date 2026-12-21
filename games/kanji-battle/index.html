@@ -1052,9 +1052,18 @@ async function playStory(ch,g){
 }
 
 /* ---------- たいせん（はたさがし・ひとつの盤面） ---------- */
-/* 6×6の盤面1つに、旗が7本かくれている。2人が交互にカードを選んで漢字を書き、点で決まる「かたち」を盤面に置いて開く。
-   旗を先に4本こわしたほうの勝ち。広さは書き取りの点とカードの強さ（漢字の画数の多さ）だけで決まり、学年は関係しない。 */
-const GN=6,NFLAG=7,WIN=4,MAXR=6,SWAPS=1;
+/* 盤面1つ（対戦ごとにランダム: 6×6旗7/5×5旗5/7×7旗9/かどなし/いけ）に旗がかくれている。2人が交互にカードを選んで漢字を書き、点で決まる「かたち」を盤面に置いて開く。
+   旗を先に規定数こわしたほうの勝ち。広さは書き取りの点とカードの強さ（漢字の画数の多さ）だけで決まり、学年は関係しない。 */
+let GN=6,NFLAG=7,WIN=4,MAXR=6,HOLES=new Set();const SWAPS=1;
+/* 盤面バリエーション: 対戦ごとに、ひとつ ランダムに きまる。旗の数・ひつような旗・ラウンド数も かわる */
+const corners=n=>[0,n-1,n*(n-1),n*n-1],mid4=n=>{const a=n/2-1;return[a*n+a,a*n+a+1,(a+1)*n+a,(a+1)*n+a+1]};
+const BOARDS=[
+  {id:'normal',name:'ふつうの ばん',gn:6,nf:7,win:4,maxr:6,holes:[]},
+  {id:'small',name:'ちいさな ばん',gn:5,nf:5,win:3,maxr:5,holes:[]},
+  {id:'big',name:'おおきな ばん',gn:7,nf:9,win:5,maxr:7,holes:[]},
+  {id:'corner',name:'かどなしの ばん',gn:6,nf:6,win:4,maxr:6,holes:corners(6)},
+  {id:'pond',name:'いけの ばん',gn:6,nf:7,win:4,maxr:6,holes:mid4(6)}];
+let lastBoardId='';
 const OWNC=['','#4aa8e8','#f07fb0'];                 // プレイヤー1・2の色
 /* カードの強さ = 漢字の画数の多さ（学年の中での上・中・下）。強いほど「せいこうライン」が低く、せいこうしたときの広さが大きい */
 const CARD={1:{n:'かんたん',line:80,k:'すくなめ'},2:{n:'ふつう',line:70,k:'ふつう'},3:{n:'むずかしい',line:60,k:'おおめ'}};
@@ -1124,11 +1133,14 @@ function outcome(str,r,pat){
   }
   return{pat,n:sc>=40?1:0,success:false,why:'fail'};
 }
-const shapeCells=(center,pat,n)=>PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>[center%GN+dx,Math.floor(center/GN)+dy]).filter(([x,y])=>x>=0&&x<GN&&y>=0&&y<GN).map(([x,y])=>y*GN+x);
+const isHole=i=>HOLES.has(i);
+const shapeCells=(center,pat,n)=>PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>[center%GN+dx,Math.floor(center/GN)+dy]).filter(([x,y])=>x>=0&&x<GN&&y>=0&&y<GN).map(([x,y])=>y*GN+x).filter(i=>!isHole(i));
 function newBoard(){
-  const cells=[...Array(GN*GN).keys()],flags=shuf(cells).slice(0,NFLAG);
-  const cnt=cells.map(i=>flags.filter(fl=>fl!==i&&Math.abs(fl%GN-i%GN)<=1&&Math.abs(Math.floor(fl/GN)-Math.floor(i/GN))<=1).length);
-  return{flags,cnt,open:Array(GN*GN).fill(false),owner:Array(GN*GN).fill(0),broken:[]};
+  const pool=BOARDS.filter(b=>b.id!==lastBoardId),B=pool[Math.floor(Math.random()*pool.length)];
+  lastBoardId=B.id;GN=B.gn;NFLAG=B.nf;WIN=B.win;MAXR=B.maxr;HOLES=new Set(B.holes);
+  const cells=[...Array(GN*GN).keys()].filter(i=>!isHole(i)),flags=shuf(cells).slice(0,NFLAG);
+  const cnt=[...Array(GN*GN).keys()].map(i=>flags.filter(fl=>fl!==i&&Math.abs(fl%GN-i%GN)<=1&&Math.abs(Math.floor(fl/GN)-Math.floor(i/GN))<=1).length);
+  return{name:B.name,id:B.id,flags,cnt,open:Array(GN*GN).fill(false),owner:Array(GN*GN).fill(0),broken:[]};
 }
 function icon(pat,n){
   const on=pat?PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>(dy+1)*3+(dx+1)):[4];
@@ -1163,6 +1175,7 @@ function makeBoard(cv){
     const sh=shakeUntil>now?shakeAmp*((shakeUntil-now)/380):0;
     c.save();if(sh)c.translate((Math.random()-.5)*2*sh,(Math.random()-.5)*2*sh);
     for(let i=0;i<GN*GN;i++){
+      if(isHole(i)){const hx=(i%GN)*CS,hy=Math.floor(i/GN)*CS;c.fillStyle='#1e1630';c.fillRect(hx+3,hy+3,CS-6,CS-6);c.fillStyle='#2a2145';c.fillRect(hx+CS*.3,hy+CS*.45,CS*.4,CS*.07);continue}
       const x=(i%GN)*CS,y=Math.floor(i/GN)*CS,open=bd&&bd.open[i]&&(rev[i]===undefined||now>=rev[i]);
       c.save();
       const pp=pops[i]!==undefined?clamp((now-pops[i])/260,0,1):1,sc=open?(.6+.4*Math.sin(pp*Math.PI/2)+(pp<1?.12*Math.sin(pp*Math.PI):0)):1;
@@ -1210,7 +1223,7 @@ function makeBoard(cv){
   cv.addEventListener('pointerdown',e=>{
     if(!onTap||!bd)return;const r=cv.getBoundingClientRect();
     const x=Math.floor((e.clientX-r.left)*GN/r.width),y=Math.floor((e.clientY-r.top)*GN/r.height);
-    if(x>=0&&x<GN&&y>=0&&y<GN){sel=y*GN+x;onTap(sel)}
+    if(x>=0&&x<GN&&y>=0&&y<GN&&!isHole(y*GN+x)){sel=y*GN+x;onTap(sel)}
   });
   const api={
     set(b){bd=b},ask(cb){onTap=cb},ghost(l,ctr,label){ghost=l;ghostC=ctr===undefined?-1:ctr;ghostLabel=label||''},hint(t){hintText=t||''},stop(){alive=false},
@@ -1281,7 +1294,7 @@ function vsSetup(){
   const side=n=>`<div class="panel" style="border-left:8px solid ${OWNC[n]};margin:6px 0"><b>プレイヤー${n}</b><label>だれで あそぶ?</label><select id="p${n}">${opts}<option value="g">ゲスト</option></select>
     <div id="gd${n}" style="display:none"><label>ゲストの なんいど</label><select id="g${n}">${Array.from({length:AVAIL},(_,i)=>`<option value="${i+1}">${GNAME[i+1]}の かんじ</option>`).join('')}</select></div></div>`;
   screen(`<h2>たいせん　はたさがし <button class="mt" data-mute></button></h2>
-   <div class="panel" style="margin:6px 0"><p class="small" style="margin:0">ひとつの 6×6の ばんめんに、はたが 7ほん かくれています。じゅんばんに カードを えらんで、かんじを かこう。うまく かけるほど ひろく ひらけます。<b>はたを 4ほん さきに こわした ほうの かち!</b>　ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かきます。</p></div>
+   <div class="panel" style="margin:6px 0"><p class="small" style="margin:0">ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。じゅんばんに カードを えらんで、かんじを かこう。うまく かけるほど ひろく ひらけます。<b>はたを さきに ひつようなぶん こわした ほうの かち!</b>　ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かきます。</p></div>
    ${side(1)}${side(2)}
    <div class="sticky"><div class="row2b"><button class="btn sub" id="bB">← もどる</button><button class="btn" id="go">バトル かいし!</button></div></div>`);
   const idx=DB.chars.map((c,i)=>c?i:-1).filter(i=>i>=0);
@@ -1333,7 +1346,7 @@ async function playVs(A,B){
     sides.forEach((s,i)=>{const id=i?'B':'A';$('#n'+id).textContent=s.f.name;$('#s'+id).textContent='はた '+s.got+'/'+WIN+' ・いれかえ'+s.swaps;$('#p'+id).classList.toggle('on',s===active)});
     if(r)$('#rd').textContent='ラウンド\n'+r+' / '+MAXR;
   };
-  const allOpen=()=>board.open.every(Boolean);
+  const allOpen=()=>board.open.every((o,i)=>o||isHole(i));
 
   /* カード選択（盤面の上に重ねる）。つかわなかった カードは、つぎの番に のこる。いれかえは 1ゲームに1回（手札ぜんぶ） */
   function pickCardUI(s){
@@ -1419,7 +1432,11 @@ async function playVs(A,B){
 
   /* 先攻はランダム。あとは、ずっと こうたい（ラウンドの さかい目で、おなじ人が2回つづかない） */
   const firstP=Math.random()<.5?A:B,order=firstP===A?[A,B]:[B,A];
-  hud(null,1);msg.textContent='せんこうは ランダムで きまったよ!';sfx.turn();
+  hud(null,1);msg.textContent=board.name+'!  はた '+NFLAG+'ほんの うち '+WIN+'ほん で かち';sfx.turn();
+  await bd.banner(board.name+'!','#ffffff',1100);
+  msg.textContent='はた '+NFLAG+'ほんの うち '+WIN+'ほん とったら かち（'+MAXR+'ラウンド）';
+  await bd.banner('はた '+NFLAG+'ほん / '+WIN+'ほんで かち','#ffd84a',1300);
+  msg.textContent='せんこうは ランダムで きまったよ!';
   await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],1300);
   rounds:for(let r=1;r<=MAXR;r++){
     bgm(BATTLE_TRACKS[(ti+r-1)%BATTLE_TRACKS.length]);          // ラウンドごとに、曲が かわる
@@ -1460,7 +1477,6 @@ function vsResult(A,B,w,why){
   setTimeout(()=>{if(document.querySelector('.rs')){if(w){screenConfetti(60);bgm('victory')}}},450);
   on(App,'#rAg',vsSetup);on(App,'#rTt',title);
 }
-
 /* ---------- クレジット ---------- */
 function credits(){
   screen(`<h2>あそびかた <button class="mt" data-mute></button></h2><div class="panel credit">
@@ -1470,7 +1486,7 @@ function credits(){
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。ストーリーでは すこし よわく なり、たいせんでは かたちが ちいさく なります。</p>
    <p>・ストーリー: てきを たおして ランクアップ。ダメージは けっかで きまります（◎ 40 ／ ○ 30 ／ △ 15）。</p>
-   <p>・たいせん（はたさがし）: ひとつの 6×6の ばんめんに、はたが 7ほん かくれています。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
+   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで かきじゅんまで 9わり かけた かんじは ★マスター。かたちは 9わり でも かきじゅんが ちがった かんじは ▲。まだ みていない かんじは ？です。★マスターの かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
