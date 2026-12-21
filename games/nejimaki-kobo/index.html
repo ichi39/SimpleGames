@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ねじまき工房（仮）</title>
+<style>
+:root{--bg:#2a1d17;--panel:#3b2a20;--line:#7a5a3a;--accent:#ffd84a;--text:#fff6e0;--sub:#cdb8a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:15px}
+#hud b{color:var(--accent)}
+#scene{width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px;background:#000;display:block}
+#status{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:4px 2px}
+#msg{margin-top:4px;min-height:84px;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:10px 12px;font-size:16px;line-height:1.6;white-space:pre-wrap;position:relative}
+#msg .who{color:var(--accent);font-size:13px;display:block;margin-bottom:2px}
+#msg .next{position:absolute;right:10px;bottom:6px;color:var(--accent);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+button{font:inherit;color:var(--text);background:#5a3f2a;border:3px solid var(--line);border-radius:6px;padding:12px 4px;font-size:15px;min-height:48px;box-shadow:0 3px 0 #0006}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45}
+button.sub{background:#34261d;font-size:13px}
+#panel{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#panel.on{display:flex}
+#pbox{width:100%;max-width:480px;max-height:88%;overflow:auto;background:var(--panel);border:3px solid var(--line);border-radius:10px 10px 0 0;padding:12px}
+#pbox h2{margin:0 0 8px;font-size:18px;color:var(--accent)}
+.row{background:#2a1d17;border:2px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+.row p{margin:2px 0 8px;font-size:13px;color:var(--sub);line-height:1.5}
+.row b{font-size:15px}
+.row .need{color:#ff9a7a}
+.row .ok{color:#9aff9a}
+.bar{height:22px;background:#1a110c;border:2px solid var(--line);position:relative;margin:12px 0}
+.zone{position:absolute;top:0;bottom:0;background:#5bbf6a}
+.mark{position:absolute;top:-4px;bottom:-4px;width:6px;background:var(--accent)}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span>📅 <b id="day">1</b>日目</span><span>💰 <b id="money">0</b></span></div>
+  <canvas id="scene" width="160" height="120"></canvas>
+  <div id="status"><span id="st-parts"></span><span id="st-clue"></span></div>
+  <div id="msg"></div>
+  <div id="btns">
+    <button id="b-req">依頼</button>
+    <button id="b-work">作業中</button>
+    <button id="b-train">訓練</button>
+    <button id="b-junk">ジャンク市</button>
+    <button id="b-shop">買い物</button>
+    <button id="b-rest">休む</button>
+    <button class="sub" id="b-reset" style="grid-column:1/4">はじめから</button>
+  </div>
+</div>
+<div id="panel"><div id="pbox"></div></div>
+
+<!-- ゲームテキスト。ここを差し替えると、文章だけを入れ替えられる（企画書 03-text-brief.md の形式）。現在は動作確認用の仮テキスト。 -->
+<script type="application/json" id="game-text">
+{
+  "title": "ねじまき工房",
+  "intro": [
+    "古い町の、ちいさな機械工房。\n店主は部品探しの旅に出ている。",
+    "留守のあいだ、工房をあずかることになった。\nいそがなくていい。ゆっくり、やっていこう。",
+    "作業台のすみに、布をかぶった未完成のロボットがいる。"
+  ],
+  "characters": {
+    "baker": {"name": "パン屋の人（仮）"},
+    "kid":   {"name": "男の子（仮）"},
+    "old":   {"name": "時計屋の人（仮）"}
+  },
+  "requests": [
+    {"id":"baker-01","client":"baker","type":"repair","title":"ぐらつく家事ロボ","needTool":"driver",
+     "intro":["朝のパン焼きを手伝うロボットの、腕がぐらぐらするの。","ねじを締めてもらえる？"],
+     "onSuccess":["ありがとう。これでまた、いっしょに焼けるわ。"],
+     "onGreat":["ぴたっと止まった！さすがね。","焼きたてを少し分けるわね。"],
+     "reward":{"money":60,"bond":1,"clue":false}},
+    {"id":"baker-02","client":"baker","type":"search","title":"歯車をさがして","needPart":"gear",
+     "intro":["ロボットの中の歯車が、すり減ってしまったの。","同じ大きさのものを、ジャンク市でさがしてもらえる？"],
+     "onSuccess":["ぴったり。見つけてくれてありがとう。"],
+     "onGreat":["ぴったり。見つけてくれてありがとう。"],
+     "reward":{"money":80,"bond":1,"clue":false}},
+    {"id":"kid-01","client":"kid","type":"care","title":"ぼくのロボを見てて","needTool":"oiler",
+     "intro":["ぼくのロボット、元気がないんだ。","ちょっとだけ、あずかってほしい。"],
+     "onSuccess":["元気になった！ありがとう。"],
+     "onGreat":["元気になった！ありがとう。"],
+     "reward":{"money":50,"bond":1,"clue":false}},
+    {"id":"kid-02","client":"kid","type":"repair","title":"ちいさな部品","needTool":"pliers",
+     "intro":["ここの小さな部品が、うまくはまらないんだ。","ペンチがいるって、先生が言ってた。"],
+     "onSuccess":["はまった！やっと動いた！"],
+     "onGreat":["はまった！やっと動いた！","これ、あげる。ひろったんだ。"],
+     "reward":{"money":90,"bond":1,"clue":true}},
+    {"id":"old-01","client":"old","type":"repair","title":"古いロボの関節","needTool":"wrench",
+     "intro":["昔から店にいるロボットでね。","関節が固くなってしまった。ゆっくり調整してほしい。"],
+     "onSuccess":["ああ、なめらかだ。ありがとう。"],
+     "onGreat":["ああ、なめらかだ。ありがとう。","これは店主さんに、むかし頼まれていたものだ。"],
+     "reward":{"money":110,"bond":1,"clue":true}},
+    {"id":"old-02","client":"old","type":"mystery","title":"とつぜん止まった","needTool":"tester",
+     "intro":["ロボットが、とつぜん止まってしまってね。","毎日ちゃんと充電していたんだが……。"],
+     "evidence":[
+       {"text":"持ち主の話：毎日、夜に充電していた。","contradict":true},
+       {"text":"動作記録：3日前から、充電の記録がない。","contradict":false},
+       {"text":"部品の状態：電池が空っぽになっている。","contradict":false}],
+     "askAgain":"うーん、どこかがおかしい気がする。もう一度、見てみよう。",
+     "onSuccess":["……そうか。ここしばらく、充電台の場所を変えていたんだ。","気づかなかったよ。ありがとう。"],
+     "onGreat":["……そうか。ここしばらく、充電台の場所を変えていたんだ。","気づかなかったよ。ありがとう。"],
+     "reward":{"money":140,"bond":1,"clue":true}}
+  ],
+  "greetings": {
+    "baker": ["いらっしゃい。今日も来たわ。"],
+    "kid":   ["こんにちは！"],
+    "old":   ["やあ。お邪魔するよ。"]
+  },
+  "diary": [
+    "窓から、あたたかい風がはいってきた。",
+    "ねじの音を聞いていたら、いつのまにか夜になっていた。",
+    "ロボットたちが、静かにねむっている。",
+    "明日は、どんなお客さんが来るだろう。"
+  ],
+  "tools": {
+    "driver": {"name":"ドライバー","desc":"基本の整備に使う。","buy":"手になじむ。"},
+    "oiler":  {"name":"油さし","desc":"関節に油をさす。","buy":"ほんのり、機械油のにおいがする。"},
+    "pliers": {"name":"小さなペンチ","desc":"細かい部品の交換に使う。","buy":"先が細くて、頼もしい。"},
+    "wrench": {"name":"調整レンチ","desc":"関節の調整に使う。","buy":"ずっしり重い。"},
+    "tester": {"name":"配線テスター","desc":"故障の原因を調べる。","buy":"針が、ぴくりと動いた。"},
+    "solder": {"name":"はんだごて","desc":"回路を修理する。","buy":"熱くなるまで、すこし待とう。"}
+  },
+  "expansions": {
+    "bench": {"name":"作業台","desc":"同時にあずかれるロボットが増える。","buy":"作業台が、ひとつ増えた。"},
+    "shelf": {"name":"収納棚","desc":"部品をたくさん持てる。","buy":"棚が、広くなった。"},
+    "rest":  {"name":"休憩スペース","desc":"あずかったロボットが、ゆっくり過ごせる。","buy":"ふかふかのクッションを置いた。"},
+    "sign":  {"name":"看板","desc":"新しいお客さんが来る。","buy":"看板を、きれいにした。"}
+  },
+  "parts": {
+    "gear":"歯車","spring":"バネ","bolt":"ボルト","wire":"配線","plate":"金属板"
+  },
+  "system": {
+    "noRequest":"今日は、新しい依頼はないみたい。",
+    "noTool":"必要な道具が、まだない。",
+    "noBench":"作業台がいっぱいだ。",
+    "noWork":"いま受けている依頼はない。",
+    "shelfFull":"棚がいっぱいで、持てない。",
+    "partMissing":"まだ、必要な部品が見つかっていない。",
+    "cantAfford":"お金が足りない。",
+    "trained":"訓練をした。",
+    "restMsg":"ひと息ついて、休むことにした。",
+    "resetConfirm":"はじめからにしますか？（保存したデータは消えます）"
+  }
+}
+</script>
+
+<script>
+(()=>{
+'use strict';
+const T=JSON.parse(document.getElementById('game-text').textContent);
+const $=id=>document.getElementById(id);
+const KEY='nejimaki-kobo-v1';
+const CLIENT_ORDER=['baker','kid','old'];
+const PRICE={
+  tools:{driver:0,oiler:0,pliers:120,wrench:160,tester:200,solder:260},
+  exp:{bench:[150,300],shelf:[100,200],rest:[180],sign:[120,250]}
+};
+const PART_IDS=Object.keys(T.parts);
+const FEEL={genki:'元気',ottori:'おっとり',kicho:'几帳面'};
+
+function fresh(){return{day:1,money:60,tools:{driver:1,oiler:1},exp:{bench:0,shelf:0,rest:0,sign:0},
+  parts:[],clues:0,req:{},bond:{baker:0,kid:0,old:0},
+  partner:{pow:1,skl:1,cute:1,type:'genki'},introDone:false}}
+let S=load();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.day)return Object.assign(fresh(),j)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- 画面の部品 ---------- */
+let busy=false;
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+  for(const k in attrs||{}){if(k==='onclick')e.onclick=attrs[k];else if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}
+  kids.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c??'')));return e}
+function say(lines,who,done){
+  if(typeof who==='function'){done=who;who=null}
+  lines=[].concat(lines);let i=0;busy=true;
+  const box=$('msg');
+  const show=()=>{box.replaceChildren();if(who)box.append(h('span',{class:'who'},who));
+    box.append(lines[i],h('span',{class:'next'},'▼'))};
+  box.onclick=()=>{i++;if(i>=lines.length){box.onclick=null;busy=false;refresh();done&&done()}else show()};
+  show();
+}
+function note(t){$('msg').replaceChildren(t);$('msg').onclick=null}
+function openPanel(title,...nodes){const b=$('pbox');b.replaceChildren(h('h2',{},title),...nodes,
+  h('button',{class:'sub',style:'width:100%;margin-top:8px',onclick:closePanel},'とじる'));$('panel').classList.add('on')}
+function closePanel(){$('panel').classList.remove('on');stopGame()}
+function refresh(){$('day').textContent=S.day;$('money').textContent=S.money;
+  $('st-parts').textContent='部品 '+S.parts.length+'/'+partCap()+'　作業台 '+accepted().length+'/'+slots();
+  $('st-clue').textContent='未完成ロボの部品 '+S.clues+'/3';
+  const lock=busy;['b-req','b-work','b-train','b-junk','b-shop','b-rest'].forEach(i=>$(i).disabled=lock)}
+
+const slots=()=>1+S.exp.bench, partCap=()=>3+3*S.exp.shelf, visibleClients=()=>CLIENT_ORDER.slice(0,1+S.exp.sign);
+const reqById=id=>T.requests.find(r=>r.id===id);
+const accepted=()=>T.requests.filter(r=>S.req[r.id]==='accepted');
+function available(){return visibleClients().map(c=>T.requests.find(r=>r.client===c&&S.req[r.id]!=='done')).filter(r=>r&&S.req[r.id]!=='accepted')}
+
+/* ---------- 依頼 ---------- */
+function openRequests(){
+  const list=available();
+  if(!list.length){note(T.system.noRequest);return}
+  openPanel('依頼',...list.map(r=>{
+    const tool=r.needTool, has=!tool||S.tools[tool];
+    return h('div',{class:'row'},h('b',{},r.title+'　'),T.characters[r.client].name,
+      h('p',{},tool?['必要な道具：',h('span',{class:has?'ok':'need'},T.tools[tool].name+(has?'':'（未所持）'))]:''),
+      h('button',{onclick:()=>accept(r)},'受ける'))}));
+}
+function accept(r){
+  if(r.needTool&&!S.tools[r.needTool]){closePanel();note(T.system.noTool);return}
+  if(accepted().length>=slots()){closePanel();note(T.system.noBench);return}
+  S.req[r.id]='accepted';save();closePanel();
+  say(r.intro,T.characters[r.client].name,()=>{refresh();draw()});
+}
+function openWork(){
+  const l=accepted();if(!l.length){note(T.system.noWork);return}
+  openPanel('作業中',...l.map(r=>h('div',{class:'row'},h('b',{},r.title),
+    h('p',{},T.characters[r.client].name),h('button',{onclick:()=>startWork(r)},'とりかかる'))));
+}
+function startWork(r){
+  if(r.type==='repair')screwGame(r);
+  else if(r.type==='search'){const i=S.parts.indexOf(r.needPart);
+    if(i<0){closePanel();note(T.system.partMissing);return}
+    S.parts.splice(i,1);finish(r,1)}
+  else if(r.type==='care')careGame(r);
+  else if(r.type==='mystery')mysteryGame(r);
+}
+function finish(r,q){
+  closePanel();const great=q>=0.8&&r.onGreat&&r.onGreat.length;
+  S.req[r.id]='done';
+  const rw=r.reward||{};S.money+=Math.round((rw.money||0)*(great?1.2:1));
+  S.bond[r.client]=(S.bond[r.client]||0)+(rw.bond||0);
+  if(rw.clue&&S.clues<3)S.clues++;
+  save();say(great?r.onGreat:r.onSuccess,T.characters[r.client].name,()=>{
+    if(rw.clue)note('未完成のロボットの部品が、またひとつ手に入った。（'+S.clues+'/3）');draw();refresh()});
+}
+
+/* ---------- ミニゲーム ---------- */
+let raf=0;function stopGame(){cancelAnimationFrame(raf);raf=0}
+function screwGame(r){
+  const rounds=3;let n=0,scores=[];
+  const width=Math.min(46,22+S.partner.skl*3);// 器用さで当たり範囲が広がる
+  const zoneL=30+Math.random()*(40-width/2);
+  const bar=h('div',{class:'bar'}),zone=h('div',{class:'zone',style:`left:${zoneL}%;width:${width}%`}),mark=h('div',{class:'mark'});
+  bar.append(zone,mark);const info=h('p',{class:'center'},'ねじ 1/'+rounds);
+  let x=0,dir=1,speed=0.9;
+  const loop=()=>{x+=dir*speed;if(x>=100){x=100;dir=-1}if(x<=0){x=0;dir=1}mark.style.left=x+'%';raf=requestAnimationFrame(loop)};
+  openPanel(r.title,h('p',{class:'center'},'ゾーンに合わせて「まわす」'),bar,info,
+    h('button',{style:'width:100%',onclick:()=>{
+      const c=zoneL+width/2,d=Math.abs(x-c),q=Math.max(0,1-(d-width/2)/30);
+      scores.push(d<=width/2?1:Math.max(0.2,q));n++;
+      if(n>=rounds){stopGame();finish(r,scores.reduce((a,b)=>a+b,0)/rounds)}else{info.textContent='ねじ '+(n+1)+'/'+rounds;speed+=0.25}}},'まわす'));
+  raf=requestAnimationFrame(loop);
+}
+function careGame(r){
+  const acts=['油をさす','ほこりをはらう','お話しする'];const done=new Set();
+  const info=h('p',{class:'center'},'ロボットのようすを見てあげよう。');
+  const btns=acts.map(a=>h('button',{style:'width:100%;margin:6px 0',onclick:function(){done.add(a);this.disabled=true;
+    info.textContent=a+'。ロボットは、うれしそうだ。';if(done.size===acts.length)finish(r,1)}},a));
+  openPanel(r.title,info,...btns);
+}
+function mysteryGame(r){
+  const info=h('p',{class:'center'},'矛盾している点を選ぼう。');
+  openPanel(r.title,info,...r.evidence.map(e=>h('button',{style:'width:100%;margin:6px 0;text-align:left;padding:10px',onclick:()=>{
+    if(e.contradict)finish(r,1);else info.textContent=r.askAgain}},e.text)));
+}
+
+/* ---------- 訓練・ジャンク市・買い物・休む ---------- */
+function openTrain(){
+  const p=S.partner,bonus={genki:'pow',ottori:'cute',kicho:'skl'}[p.type];
+  const nm={pow:'力',skl:'器用さ',cute:'かわいさ'};
+  openPanel('訓練（相棒：'+FEEL[p.type]+'）',h('p',{},'力 '+p.pow+'　器用さ '+p.skl+'　かわいさ '+p.cute),
+    ...['pow','skl','cute'].map(k=>h('button',{style:'width:100%;margin:6px 0',onclick:()=>{
+      p[k]+=(k===bonus?2:1);save();closePanel();note(T.system.trained+nm[k]+'が、のびた。');draw()}},nm[k]+'をきたえる'+(k===bonus?'（得意）':''))));
+}
+function openJunk(){
+  const info=h('p',{class:'center'},'がらくたの山を、のぞいてみよう。');
+  const holder=h('div',{});
+  const renderParts=()=>{holder.replaceChildren(...S.parts.map((p,i)=>h('div',{class:'row'},T.parts[p]+'　',
+    h('button',{class:'sub',onclick:()=>{S.parts.splice(i,1);save();renderParts();refresh()}},'手放す'))))};
+  renderParts();
+  openPanel('ジャンク市',info,h('button',{style:'width:100%',onclick:()=>{
+    if(S.parts.length>=partCap()){info.textContent=T.system.shelfFull;return}
+    const id=PART_IDS[Math.floor(Math.random()*PART_IDS.length)];S.parts.push(id);save();
+    info.textContent=T.parts[id]+'を見つけた。';renderParts();refresh()}},'さがす'),h('p',{},'持っている部品（'+'棚の上限 '+partCap()+'）'),holder);
+}
+function openShop(){
+  const rows=[];
+  for(const id of Object.keys(PRICE.tools)){if(PRICE.tools[id]===0||S.tools[id])continue;
+    rows.push(shopRow(T.tools[id].name,T.tools[id].desc,PRICE.tools[id],()=>{S.tools[id]=1;return T.tools[id].buy}))}
+  for(const id of Object.keys(PRICE.exp)){const lv=S.exp[id],cost=PRICE.exp[id][lv];if(cost==null)continue;
+    rows.push(shopRow(T.expansions[id].name+'（'+(lv+1)+'）',T.expansions[id].desc,cost,()=>{S.exp[id]++;return T.expansions[id].buy}))}
+  openPanel('買い物',...(rows.length?rows:[h('p',{},'ぜんぶ、そろっている。')]));
+}
+function shopRow(name,desc,cost,apply){
+  return h('div',{class:'row'},h('b',{},name+'　💰'+cost),h('p',{},desc),h('button',{onclick:()=>{
+    if(S.money<cost){closePanel();note(T.system.cantAfford);return}
+    S.money-=cost;const t=apply();save();closePanel();note(t);draw();refresh()}},'買う'))}
+function rest(){
+  S.day++;save();
+  const d=T.diary[Math.floor(Math.random()*T.diary.length)];
+  say([T.system.restMsg,d],()=>{say('朝になった。'+S.day+'日目。',draw)});
+}
+function intro(){say(T.intro,()=>{S.introDone=true;save();draw()})}
+
+/* ---------- ドット絵 ---------- */
+const cv=$('scene'),g=cv.getContext('2d');
+function R(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function robot(x,y,expr,col,small){
+  const s=small?0:1;
+  R('#222',x+3,y+16+s*0,10,2);                       // 影
+  R(col,x+2,y+7,12,9);R('#fff3',x+3,y+8,3,2);         // 体
+  R(col,x+3,y,10,8);R('#0003',x+3,y+7,10,1);          // 頭
+  R('#888',x+7,y-3,2,3);R('#ffd84a',x+7,y-4,2,2);     // アンテナ
+  R('#555',x,y+9,2,5);R('#555',x+14,y+9,2,5);         // 腕
+  R('#555',x+4,y+16,3,2);R('#555',x+9,y+16,3,2);      // 脚
+  const e='#1a110c';
+  if(expr==='happy'){R(e,x+5,y+3,2,2);R(e,x+9,y+3,2,2);R('#e66',x+6,y+6,4,1)}
+  else if(expr==='sleepy'){R(e,x+5,y+4,2,1);R(e,x+9,y+4,2,1);R('#e66',x+7,y+6,2,1)}
+  else if(expr==='broken'){R('#c33',x+5,y+3,2,2);R('#c33',x+9,y+3,2,2);R(e,x+6,y+6,4,1)}
+  else{R(e,x+5,y+3,2,3);R(e,x+9,y+3,2,3);R(e,x+7,y+6,2,1)}
+}
+let tick=0;
+function draw(){
+  R('#a8794a',0,0,160,120);R('#8a5f38',0,0,160,70);                 // 壁
+  for(let i=0;i<160;i+=16)R('#7d5530',i,0,1,70);
+  R('#6b4a2a',0,70,160,50);for(let i=0;i<160;i+=20)R('#5a3e22',i,70,1,50);// 床
+  R('#9ad4ff',112,12,32,26);R('#fff',127,12,2,26);R('#fff',112,24,32,2);R('#5a3e22',110,10,36,2);// 窓
+  const sc=['#c8a050','#e0b868','#ffd84a'][S.exp.sign];                  // 看板
+  R('#5a3e22',54,6,52,16);R(sc,56,8,48,12);R('#5a3e22',60,12,6,4);R('#5a3e22',70,12,6,4);R('#5a3e22',80,12,6,4);R('#5a3e22',90,12,6,4);
+  const sh=3+3*S.exp.shelf;                                              // 棚
+  R('#5a3e22',6,28,44,3);R('#5a3e22',6,44,44,3);
+  S.parts.slice(0,6).forEach((p,i)=>{const col={gear:'#bbb',spring:'#7bd',bolt:'#999',wire:'#e84',plate:'#aab'}[p];R(col,9+i*7,i<3?22:38,5,5)});
+  if(S.exp.shelf>=1){R('#5a3e22',6,60,44,3)}
+  for(let i=0;i<1+S.exp.bench;i++){                                       // 作業台
+    const x=58,y=84-i*22;
+    R('#4a3220',x-2,y+10,52,3);R('#6b4a2a',x,y,48,10);R('#4a3220',x+2,y+10,3,16);R('#4a3220',x+43,y+10,3,16)}
+  const guests=accepted().filter(r=>r.type==='care'||r.type==='repair'||r.type==='mystery');
+  guests.slice(0,1+S.exp.bench).forEach((r,i)=>{
+    const x=62,y=64-i*22;const expr=r.type==='mystery'?'broken':(r.type==='care'&&!S.exp.rest?'sleepy':'normal');
+    robot(x+8,y-8,expr,['#7ab0d8','#d8a07a','#a0c880'][i%3])});
+  if(S.exp.rest){R('#c05a6a',116,94,30,8);R('#e08090',118,92,26,4)}       // 休憩スペース
+  if(S.clues<3){R('#5a4a40',8,70,16,28);R('#7a6a5a',10,72,12,24);R('#a09080',12,66,8,6)}// 布をかぶった未完成ロボ
+  const e=tick%6===5?'sleepy':'happy';
+  robot(S.exp.rest?124:100,S.exp.rest?76:92,e,'#e8c040');                  // 相棒
+}
+setInterval(()=>{tick++;draw()},600);
+
+/* ---------- ボタン ---------- */
+$('b-req').onclick=()=>{if(!busy)openRequests()};
+$('b-work').onclick=()=>{if(!busy)openWork()};
+$('b-train').onclick=()=>{if(!busy)openTrain()};
+$('b-junk').onclick=()=>{if(!busy)openJunk()};
+$('b-shop').onclick=()=>{if(!busy)openShop()};
+$('b-rest').onclick=()=>{if(!busy)rest()};
+$('b-reset').onclick=()=>{if(busy)return;if(confirm(T.system.resetConfirm)){localStorage.removeItem(KEY);S=fresh();refresh();draw();intro()}};
+$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
+
+refresh();draw();
+if(!S.introDone)intro();else note(T.greetings.baker[0]);
+window.__game={get S(){return S},T};
+})();
+</script>
+</body>
+</html>
