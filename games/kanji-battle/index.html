@@ -1362,7 +1362,7 @@ function jobReward(D,tier){
   const coin=coinOn(D)?[0,2,4,7][tier]:0,vp=tier,before=villageLv(D.vp);
   D.coin+=coin;D.vp+=vp;D.jobs++;
   const after=villageLv(D.vp);
-  return{coin,vp,lvUp:villageOn(D)&&after>before?after:0};
+  return{coin,vp,lvUp:villageOn(D)&&after>before?after:0,opened:D.runs===GATE.village};
 }
 function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew){
   const D=digInit(ch);
@@ -1375,11 +1375,12 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew){
     <div class="rs-why" style="opacity:1;animation:none">ベスト ${D.best}m ／ ${D.runs}しゅうめ${goal?' ／ '+goal:''}</div>
     <div class="rstones"><img src="${stoneURL(layerOf(depth),false,0)}" alt=""><b>いし ×${nStones}</b><small>（ふういんの いしは かんじを かくと われる）</small></div>
     ${rew&&(rew.coin||(rew.vp&&villageOn(D)))?`<div class="rrew">${rew.coin?`<span><img src="${coinURL()}" alt="">こいし +${rew.coin}</span>`:''}${rew.vp&&villageOn(D)?`<span>むらの ふっこう +${rew.vp}</span>`:''}${rew.lvUp?`<b>${FAC[rew.lvUp-1][0]}が できた!</b>`:''}</div>`:''}
+    ${rew&&rew.opened?'<div class="rrew"><b>むらが ひらいた! ハブから いけるよ</b></div>':''}
     <div class="rlist">${list}</div>
-    <div class="sticky"><div class="row2b"><button class="btn sub" id="dT">あとで</button><button class="btn" id="dC">いしを わる!</button></div></div></div>`);
+    <div class="sticky">${rew&&(rew.lvUp||rew.opened)?'<button class="btn sub" id="dV">むらを みる</button>':''}<div class="row2b"><button class="btn sub" id="dT">あとで</button><button class="btn" id="dC">いしを わる!</button></div></div></div>`);
   if(newBest||tier>=2){setTimeout(()=>{if(document.querySelector('.rs')){sfx.win();screenConfetti(60);bgm('victory')}},300)}
   else if(tier>=1)setTimeout(()=>{if(document.querySelector('.rs'))sfx.good()},500);
-  on(App,'#dC',()=>crackUI(ch,()=>jobBoard(ch)));on(App,'#dT',()=>digHub(ch));
+  on(App,'#dV',()=>villageScreen(ch));on(App,'#dC',()=>crackUI(ch,()=>jobBoard(ch)));on(App,'#dT',()=>digHub(ch));
 }
 
 /* ---- いしを わる ---- */
@@ -1845,8 +1846,8 @@ async function scribeJob(ch,job){
   if(ok>=3){sfx.win();screenConfetti(50)}else sfx.good();
   screen(`<h2>${ok>=3?'ありがとう!':'おつかれさま'}</h2><div class="panel" style="text-align:center"><p style="font-size:28px"><b>${ok}</b> / ${qs.length}じ</p>
     ${coin?`<p><img src="${coinURL()}" style="width:24px;vertical-align:middle" alt=""> こいし +${coin}</p>`:''}${vp&&villageOn(D)?`<p>むらの ふっこう +${vp}</p>`:''}${lvUp?`<p><b>${FAC[lvUp-1][0]}が できた!</b></p>`:''}</div>
-    <button class="btn big" id="sOK">いらいボードへ</button>`);
-  on(App,'#sOK',()=>jobBoard(ch));
+    ${lvUp?'<button class="btn sub" id="sV">むらを みる</button>':''}<button class="btn big" id="sOK">いらいボードへ</button>`);
+  on(App,'#sV',()=>villageScreen(ch));on(App,'#sOK',()=>jobBoard(ch));
 }
 /* ---- むら ---- */
 function drawVillage(cv,lv,deco){
