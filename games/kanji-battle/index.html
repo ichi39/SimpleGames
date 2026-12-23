@@ -242,6 +242,9 @@ h2 .mt{float:right;margin-top:2px}
 .hubh{display:flex;align-items:center;gap:14px;margin:6px 0 14px;padding:12px;background:#0006;border:3px solid var(--line);border-radius:10px}.hubh>img{width:72px;image-rendering:pixelated}.hn{font-size:22px;font-weight:bold;margin-bottom:4px}.hs{margin:2px 0}
 .hbig{padding:18px;font-size:26px}.hbig small{display:block;font-size:12px;font-weight:normal;opacity:.8}
 .hbtn{display:flex;flex-direction:column;align-items:center;gap:2px}.hbtn img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.hbtn small{font-size:12px;opacity:.8}
+.stile .fu{position:absolute;left:50%;top:14px;width:34px;height:46px;margin-left:-17px;background:#f7ecd0;border:2px solid #b03a2e;border-radius:2px;transform:rotate(-6deg);box-shadow:0 2px 0 #0007;display:flex;align-items:center;justify-content:center}
+.stile .fu b{font-size:24px;color:#2b1b2e;line-height:1}.stile .fu i{position:absolute;top:-9px;right:-9px;width:17px;height:17px;border-radius:50%;background:#c4302b;color:#fff;font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 #0007}
+.stile.sealed>img{animation:sealglow 1.8s ease-in-out infinite}@keyframes sealglow{0%,100%{filter:drop-shadow(0 0 2px #ffd84a66)}50%{filter:drop-shadow(0 0 9px #ffd84a)}}
 .pzimg{display:block;width:100%;max-width:256px;margin:6px auto 0;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px}
 .pzp{text-align:center}
 .rs-pz{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:14px;font-weight:bold;color:#ffe27a;text-align:left;opacity:0;animation:rsfade .35s ease 1s forwards}
@@ -508,20 +511,22 @@ function screenConfetti(n){
     if(p<1)requestAnimationFrame(step);else cv.remove()})(t0);
 }
 /* カットイン（かんぺきの とき） */
-function cutIn(title,sub,sprURL){
+function cutIn(title,sub,sprURL,ms){
+  ms=ms||1500;
   const d=document.createElement('div');d.className='cut';
   d.innerHTML=`<div class="cut-rays"></div><div class="cut-band">${sprURL?'<img alt="" src="'+sprURL+'">':''}<div><b>${esc(title)}</b><small>${esc(sub||'')}</small></div></div>`;
-  document.body.appendChild(d);setTimeout(()=>d.remove(),1600);
+  d.querySelectorAll('.cut-band,.cut-rays').forEach(e=>e.style.animationDuration=ms+'ms');
+  document.body.appendChild(d);setTimeout(()=>d.remove(),ms+100);
 }
 /* 結果の演出を、順番に出す。終わるまで待てる（カットイン → 赤ペンの印 → そのあとで、書き順を見せる） */
 async function gradeFX(grade,o){
   o=o||{};
-  if(grade==='perfect'){sfx.perfect();cutIn(GRADE.perfect.t,GRADE.perfect.sub,o.spr);screenConfetti(55);await sleep(1450)}
+  if(grade==='perfect'){sfx.perfect();cutIn(GRADE.perfect.t,GRADE.perfect.sub,o.spr,o.fast?800:1500);screenConfetti(o.fast?30:55);await sleep(o.fast?520:1450)}
   else if(grade==='good')sfx.good();
   else if(grade==='close')sfx.close();
   else sfx.miss();
-  if(o.mk&&grade!=='miss'){if(grade!=='perfect')await sleep(150);sfx.place();await drawMark(o.mk,grade,grade==='perfect'?800:450)}
-  else await sleep(250);
+  if(o.mk&&grade!=='miss'){if(grade!=='perfect')await sleep(o.fast?60:150);sfx.place();await drawMark(o.mk,grade,grade==='perfect'?(o.fast?450:800):(o.fast?300:450))}
+  else await sleep(o.fast?120:250);
 }
 
 /* 書いた字（0〜360の座標のストローク）を、光らせて描く。prog=0〜1 で、1画ずつ描かれていく */
@@ -872,6 +877,7 @@ function promptHTML(k){return esc(KD[k].t).replace(/【([^】]+)】/,'<em>$1</em
    opts: chart(早見表HTML) goLabel preview(att) last(最後の結果を採用) noRwMult(書き直しで点数を下げない)
          judge(att)→'perfect'|'good'|'close'|'miss'  spr(カットインの絵)  reserve(書く枠より上下に使う高さ)  onPhase('write'|'result')
          live({tries,knew,used,hint})→{text,low} 書いている あいだ ずっと ひょうじする ひとこと（いまの ふかさの みこみ） hintLabel
+         fastFX(はんていの えんしゅつを みじかく) autoGo(grade,canImprove)→true で じどうで つぎへ
          hideWatch(「かきじゅんを みる」ボタンを かくす)
          okLabel(「かけた!」の ことば) skipLabel(「てほんを みる」ボタン。かけなくても おせる) weakNote label(att)→{mark,t,sub}(はんてい ひょうじの ことば)
          hintOn(はじめから ヒント ひょうじ) autoGo(grade)→true で、はんていの えんしゅつの あと じどうで つぎへ
@@ -998,13 +1004,14 @@ function writeKanji(host,k,f,opts){
         <div class="bd">${skipped?'てほんの うごきを みてね':'かたち '+Math.round(j.acc*100)+'% ／ かきじゅん '+Math.round(j.order*100)+'%'+(used?' ／ ヒントを つかった':'')}</div>
         <div class="m1">${esc(j.msgs[0])}</div>${better?'':'<div class="m1">まえに かいた ほうが よかったので、そちらを つかうよ</div>'}</div>`;
       $h('#wBR').innerHTML=`<button class="btn sub" id="wPl">もういちど みる</button><button class="btn big" id="wGo">${canImprove?'つぎへ ▶':(opts.goLabel||'こうげき!')}</button>`;
+      const auto=!!(opts.autoGo&&opts.autoGo(now.grade,canImprove));if(auto)hide('#wBR',1);   // じどうで すすむ ときは、ボタンを みせない
       /* 順番に見せる: ①判定の演出（カットイン・赤ペンの印）→ ②「ここを見てね」→ ③書き順のアニメ */
       const my=++rs;
       boxM.classList.add('dim');drawModel(cM.getContext('2d'),0);
       (async()=>{
-        if(skipped)await sleep(200);else await gradeFX(now.grade,{spr:opts.spr,mk:$h('#mkC')});
+        if(skipped)await sleep(200);else await gradeFX(now.grade,{spr:opts.spr,mk:$h('#mkC'),fast:!!opts.fastFX});
         if(my!==rs)return;
-        if(opts.autoGo&&opts.autoGo(now.grade)){await sleep(300);if(my===rs)$h('#wGo').click();return}   // せいこうのときは、タップなしで つぎへ すすむ
+        if(auto){await sleep(300);if(my===rs)$h('#wGo').click();return}   // せいこうのときは、タップなしで つぎへ すすむ
         boxM.classList.remove('dim');boxM.classList.add('look');capM.textContent='▶ ただしい かきじゅん を みてね';
         await sleep(350);if(my!==rs)return;
         await play(cM,SPEED.auto(n));
@@ -1198,9 +1205,12 @@ function stoneURL(L,sealed,q){
   c.fillStyle=dark;c.beginPath();c.moveTo(70,48);c.lineTo(52,58);c.lineTo(24,58);c.lineTo(40,44);c.closePath();c.fill();
   blob();c.strokeStyle='#2b1b2e';c.lineWidth=3;c.stroke();
   if(sealed){
-    const col=['#ffd84a','#ffe9a0','#ffffff'][q];c.shadowColor=col;c.shadowBlur=4+q*6;c.strokeStyle=col;c.lineWidth=2+q*.7;
-    c.beginPath();c.moveTo(24,18);c.lineTo(34,32);c.lineTo(28,42);c.lineTo(42,54);c.moveTo(34,32);c.lineTo(52,30);c.lineTo(60,42);c.stroke();c.shadowBlur=0;
-    c.fillStyle='#2b1b2e';c.fillRect(8,36,64,6);c.fillStyle=col;c.fillRect(8,37,64,2);
+    const col=['#ffd84a','#ffe9a0','#ffffff'][q];
+    // しめなわ（2ほん）と、むすびめ
+    const rope=(x0,y0,x1,y1)=>{c.lineCap='round';c.strokeStyle='#2b1b2e';c.lineWidth=9;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle='#d8bd7a';c.lineWidth=6;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle='#8a6a30';c.lineWidth=6;c.setLineDash([3,5]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.setLineDash([])};
+    rope(8,22,72,50);rope(10,52,70,18);
+    c.fillStyle='#2b1b2e';c.beginPath();c.arc(40,36,9,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(40,36,6,0,7);c.fill();
+    c.shadowColor=col;c.shadowBlur=4+q*6;c.strokeStyle=col;c.lineWidth=2+q*.7;c.beginPath();c.moveTo(22,14);c.lineTo(28,24);c.moveTo(60,12);c.lineTo(54,22);c.moveTo(34,58);c.lineTo(38,48);c.stroke();c.shadowBlur=0;
   }
   return SPR_CACHE[key]=cv.toDataURL();
 }
@@ -1403,7 +1413,7 @@ async function digRun(ch,job){
     const t=card.t,k=card.k;
     const r=await writeKanji(ctl,k,ch,{reserve:'325px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ほる!',
       last:true,noRwMult:true,judge:digJudge(t),choice:digChoice(t),label:digLabel,
-      okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,live:digLive(t),
+      okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,fastFX:true,autoGo:(g,can)=>!can,live:digLive(t),
       preview:att=>'→ '+digOutcome(t,att).m+'m すすむ',
       hintNote:'わからないときは「てほんを みる」。うすい てほんを なぞって かこう',hintUsedNote:'うすい てほんを なぞって かこう。てほんを みたので '+DIG_S+'m すすむよ',
       retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんを みて おぼえよう。かけたら '+DIG_S+'m すすむよ'});
@@ -1494,7 +1504,7 @@ function crackUI(ch,after){
   const D=digInit(ch),got=[];let note=null,busy=false;
   const render=()=>{
     const box=D.box,nNormal=box.filter(s=>!s.sealed).length;
-    const tile=(s,i)=>`<button class="stile${s.sealed?' sealed':''}" data-i="${i}"><img src="${stoneURL(s.L,s.sealed,s.q)}" alt="">${s.sealed?`<div class="kz">${s.k}</div>`:''}<small>${s.sealed?'ふういん ★'+starOf(s.k):'ふつう'}・${QN[s.q]}</small></button>`;
+    const tile=(s,i)=>`<button class="stile${s.sealed?' sealed':''}" data-i="${i}"><img src="${stoneURL(s.L,s.sealed,s.q)}" alt="">${s.sealed?`<div class="fu"><b>${s.k}</b><i>封</i></div>`:''}<small>${s.sealed?'ふういん ★'+starOf(s.k):'ふつう'}・${QN[s.q]}</small></button>`;
     const order=box.map((s,i)=>i).sort((a,b)=>(box[b].sealed?1:0)-(box[a].sealed?1:0));
     screen(`<h2>いしを わろう</h2>
       <div class="gotrow">${got.map(g=>`<div class="got${g.fresh?' gpop':''}"><img src="${g.img}" alt=""><small>${g.label}</small></div>`).join('')||'<span class="small">わると、ここに でてくるよ</span>'}</div>
@@ -1534,10 +1544,10 @@ function crackUI(ch,after){
       screen('<div id="sf"></div>');const host=$('#sf');
       if(mode==='study'){bgmDuck(true);await studyUI(host,k)}
       const trace=mode==='trace';
-      const r=await writeKanji(host,k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ひらく!',okLabel:'これで ひらく!',hintLabel:'てほんを みる',hintOn:trace,
+      const r=await writeKanji(host,k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ひらく!',okLabel:'これで ひらく!',hintLabel:'てほんを みる',fastFX:true,hintOn:trace,
         hintNote:trace?'うすい てほんを なぞって かこう':'ヒントを つかっても だいじょうぶ。おぼえて かこう',retryNote:'もういちど おぼえてから かこう',
         judge:a=>a.acc>=(trace?.6:.7)?((!a.rw&&!a.used&&a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss',
-        autoGo:g=>g==='perfect'||g==='good'});
+        autoGo:()=>true});
       recordFull(ch.m,k,r);save();
       if(r.grade==='perfect'||r.grade==='good'){
         screen(`<h2>ふういんが とけた!</h2><canvas id="ck" width="260" height="170" style="display:block;margin:10px auto"></canvas>`);
