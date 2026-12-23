@@ -3,7 +3,7 @@
 ブラウザで遊べるミニゲーム集です。GitHub Pages で公開します。
 
 ## ゲームを追加する
-1. `games/<ゲーム名>/index.html` を置く（1ファイル完結が前提）
+1. `games/<ゲーム名>/index.html` を置く（サーバー不要で、フォルダごと置けば動くことが前提。大きなデータは `data/` に分けてよい）
 2. ルートの `index.html` にカードを1つ追加する（大人向けのゲームは `adults/index.html`、試作中のゲームは `prototypes/index.html` に追加する）
 
 ## 収録ゲーム
