@@ -310,8 +310,11 @@ const COLORS=[['#e04a4a','#3d6fd9'],['#f2a33a','#2f9e6a'],['#e8d24a','#8a4ad6'],
 
 /* ---------- 保存 ---------- */
 const KEY='kanjiBattle.v1';
-let DB=(()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.chars)){while(o.chars.length<10)o.chars.push(null);return o}}catch(e){}return{chars:Array(10).fill(null)}})();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+const DB_VER=2;                 // 1: ストーリーの じだい（cleared あり）／ 2: ほりびと（kn, v, gs）
+let RAWDB=null,DB_LOCKED=false;
+let DB=(()=>{try{RAWDB=localStorage.getItem(KEY);const o=JSON.parse(RAWDB);if(o&&Array.isArray(o.chars)){o.chars=o.chars.map(c=>c&&typeof c==='object'?c:null);while(o.chars.length<10)o.chars.push(null);if(!o.ver)o.ver=1;return o}}catch(e){}if(RAWDB){try{localStorage.setItem(KEY+'.broken',RAWDB)}catch(e){}}return{chars:Array(10).fill(null),ver:DB_VER}})();
+if(DB.ver>DB_VER)DB_LOCKED=true;   // もっと あたらしい ばんの きろく: うわがきしない
+function save(){if(DB_LOCKED)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 
 /* ---------- おと（WebAudio。音声ファイルは使わない） ---------- */
 const SND={ctx:null,master:null,bgmG:null,muted:false,song:null,timer:null,step:0,next:0};
@@ -599,6 +602,19 @@ const forget=(ch,k)=>{if(isKnown(ch,k))setKnown(ch,[k],false)};
 function setProgress(ch,g,f){const l=BYG[g]||[],n=Math.round(l.length*f);const s=new Set(knSet(ch));l.forEach((k,i)=>i<n?s.add(k):s.delete(k));ch.kn=allKanji().filter(k=>s.has(k)).join('');save()}
 /* ならった かんじだけ。すくなすぎる ときは、ぜんぶ つかう */
 function knownIn(ch,list,min){const a=list.filter(k=>isKnown(ch,k));return a.length>=(min||1)?a:list}
+/* ほぞん形式の いこう（v1 → v2）。まえの きろくを KEY.bak1 に のこしてから、ランクは そのまま、あたらしい ふりわけを うめる */
+function migrateDB(){
+  if(DB_LOCKED||DB.ver>=DB_VER)return;
+  if(RAWDB){try{localStorage.setItem(KEY+'.bak1',RAWDB)}catch(e){}}
+  DB.chars.forEach(ch=>{
+    if(!ch)return;
+    ch.rank=Math.max(1,Math.min(AVAIL,ch.rank|0||1));ch.m=ch.m&&typeof ch.m==='object'?ch.m:{};delete ch.cleared;
+    knSet(ch);
+    for(const k in ch.m){const e=ch.m[k];if(!e||typeof e!=='object'){delete ch.m[k];continue}if(e.v===undefined)e.v=lvOf(e);if(e.gs===undefined)e.gs=goldOf(e);if(e.d===undefined)e.d=0}
+  });
+  DB.ver=DB_VER;save();
+}
+migrateDB();
 /* ---------- 採点 ---------- */
 const NP=16;
 const svgw=$('#svgwork');
