@@ -628,7 +628,11 @@ function judge(k,user){
   const order=as.length?idx.length/as.length:0;
   // 書き順がずれた画があると、まず15%減り、ずれた画の割合に応じてさらに減る
   const mis=as.length-idx.length,misFrac=mis/Math.max(nu,nr);
-  const raw=100*acc*(mis>0?clamp(.85-.55*misFrac,.25,.85):1);
+  // かくすうが ちがうと、つよく へらす。ぶぶん（へん や つくり）だけ かいても、せいこうに ならないように する
+  //   1かく ちがい … 足りないとき ×.8、おおいとき ×.9 ／ 2かく いじょう ちがい … 45 てんより うえには ならない
+  const dn=nu-nr;
+  let raw=100*acc*(mis>0?clamp(.85-.55*misFrac,.25,.85):1);
+  raw=Math.abs(dn)>=2?Math.min(raw,45):raw*(dn===-1?.8:dn===1?.9:1);
   const msgs=[];
   if(nu<nr)msgs.push('かくすうが たりないよ（あなた '+nu+'かく／せいかい '+nr+'かく）');
   else if(nu>nr)msgs.push('かくすうが おおいよ（あなた '+nu+'かく／せいかい '+nr+'かく）');
