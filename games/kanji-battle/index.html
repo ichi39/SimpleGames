@@ -877,7 +877,7 @@ function promptHTML(k){return esc(KD[k].t).replace(/【([^】]+)】/,'<em>$1</em
    opts: chart(早見表HTML) goLabel preview(att) last(最後の結果を採用) noRwMult(書き直しで点数を下げない)
          judge(att)→'perfect'|'good'|'close'|'miss'  spr(カットインの絵)  reserve(書く枠より上下に使う高さ)  onPhase('write'|'result')
          live({tries,knew,used,hint})→{text,low} 書いている あいだ ずっと ひょうじする ひとこと（いまの ふかさの みこみ） hintLabel
-         fastFX(はんていの えんしゅつを みじかく) autoGo(grade,canImprove)→true で じどうで つぎへ
+         fastFX(はんていの えんしゅつを みじかく) autoGo(grade,canImprove,left)→true で じどうで つぎへ
          hideWatch(「かきじゅんを みる」ボタンを かくす)
          okLabel(「かけた!」の ことば) skipLabel(「てほんを みる」ボタン。かけなくても おせる) weakNote label(att)→{mark,t,sub}(はんてい ひょうじの ことば)
          hintOn(はじめから ヒント ひょうじ) autoGo(grade)→true で、はんていの えんしゅつの あと じどうで つぎへ
@@ -1004,7 +1004,7 @@ function writeKanji(host,k,f,opts){
         <div class="bd">${skipped?'てほんの うごきを みてね':'かたち '+Math.round(j.acc*100)+'% ／ かきじゅん '+Math.round(j.order*100)+'%'+(used?' ／ ヒントを つかった':'')}</div>
         <div class="m1">${esc(j.msgs[0])}</div>${better?'':'<div class="m1">まえに かいた ほうが よかったので、そちらを つかうよ</div>'}</div>`;
       $h('#wBR').innerHTML=`<button class="btn sub" id="wPl">もういちど みる</button><button class="btn big" id="wGo">${canImprove?'つぎへ ▶':(opts.goLabel||'こうげき!')}</button>`;
-      const auto=!!(opts.autoGo&&opts.autoGo(now.grade,canImprove));if(auto)hide('#wBR',1);   // じどうで すすむ ときは、ボタンを みせない
+      const auto=!!(opts.autoGo&&opts.autoGo(now.grade,canImprove,left));if(auto)hide('#wBR',1);   // じどうで すすむ ときは、ボタンを みせない
       /* 順番に見せる: ①判定の演出（カットイン・赤ペンの印）→ ②「ここを見てね」→ ③書き順のアニメ */
       const my=++rs;
       boxM.classList.add('dim');drawModel(cM.getContext('2d'),0);
@@ -1146,8 +1146,11 @@ const digLive=t=>st=>{const F=DIG_F[t],S=DIG_S;
 const digLabel=now=>now.skipped?{mark:'？',t:'てほんを みてみよう'}:((now.used||now.weak)&&now.acc>=.7&&now.grade==='good'?{t:'おぼえたね!'}:now.grade==='miss'?{t:'もうすこし!'}:null);
 const digChoice=t=>(att,ctx)=>{
   const o=digOutcome(t,att),b=digOutcome(t,{sc:100,raw:100,used:false,weak:!ctx.knew,orderOK:true,rw:true});
-  return{canImprove:b.m>o.m,title:'つぎは どうする?',reLabel:'もういちど ちょうせん!',now:o.m+'m すすむ',
-    better:(ctx.knew?'じょうずに かけたら ':'てほんを みて おぼえて かけたら ')+b.m+'m すすむ',risk:'さいごに かいた けっかで きまるよ',leftText:'（あと'+ctx.left+'かい ためせるよ）'};
+  const ok=o.success||((att.used||att.weak)&&att.acc>=.7&&!att.skipped);          // せいこう、または てほんを みて かけた
+  const more=b.m>o.m;                                                          // かきなおすと ふかさが ふえる
+  return{canImprove:more||!ok,title:'つぎは どうする?',reLabel:'もういちど ちょうせん!',now:o.m+'m すすむ',
+    better:more?(ctx.knew?'じょうずに かけたら ':'てほんを みて おぼえて かけたら ')+b.m+'m すすむ':'もういちど ていねいに かいて、おぼえよう（'+o.m+'m すすむ）',
+    risk:'さいごに かいた けっかで きまるよ',leftText:'（あと'+ctx.left+'かい ためせるよ）'};
 };
 const STAR_CUT=[5,8];                       // ★1: 5かくまで、★2: 6〜8かく、★3: 9かく いじょう（240じを 3つに わけた ところ）
 const starOf=k=>{const n=KD[k].d.length;return n<=STAR_CUT[0]?1:n<=STAR_CUT[1]?2:3};
@@ -1413,7 +1416,7 @@ async function digRun(ch,job){
     const t=card.t,k=card.k;
     const r=await writeKanji(ctl,k,ch,{reserve:'325px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ほる!',
       last:true,noRwMult:true,judge:digJudge(t),choice:digChoice(t),label:digLabel,
-      okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,fastFX:true,autoGo:(g,can)=>!can,live:digLive(t),
+      okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,fastFX:true,autoGo:(g,can,left)=>!can&&(g==='perfect'||g==='good'||left<=0),live:digLive(t),
       preview:att=>'→ '+digOutcome(t,att).m+'m すすむ',
       hintNote:'わからないときは「てほんを みる」。うすい てほんを なぞって かこう',hintUsedNote:'うすい てほんを なぞって かこう。てほんを みたので '+DIG_S+'m すすむよ',
       retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんを みて おぼえよう。かけたら '+DIG_S+'m すすむよ'});
