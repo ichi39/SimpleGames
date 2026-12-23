@@ -1077,7 +1077,7 @@ const WHO=[['パンやさん','かまどの ねんりょうが ほしいの。�
   ['しおやさん','しおの もとに なる いしを さがして おくれ。'],['おんなのこ','きれいな いしを ひろって きてね!'],
   ['とうだいもり','あかりが たりないんだ。ふかい ところの いしを おねがい。'],['やきものやさん','いい つちが ほしいんだ。ほって きて くれる?']];
 const gemOf=id=>GEMS.find(g=>g.id===id);
-function digInit(ch){const d=ch.dig||(ch.dig={});d.best=d.best||0;d.total=d.total||0;d.runs=d.runs||0;d.lamp=d.lamp||1;d.box=d.box||[];d.gems=d.gems||{};d.coin=d.coin||0;d.vp=d.vp||0;d.fr=d.fr||0;d.seen=d.seen||{};d.jobs=d.jobs||0;d.deco=d.deco||{};d.gear=d.gear||{pick:1,bag:1,helm:1};d.pc=d.pc||{};['lamp','pick','bag','helm'].forEach(s=>{if(!d.pc[s])d.pc[s]=[0,0,0,0]});return d}
+function digInit(ch){const d=ch.dig||(ch.dig={});d.best=d.best||0;d.total=d.total||0;d.runs=d.runs||0;d.lamp=d.lamp||1;d.box=d.box||[];d.gems=d.gems||{};d.coin=d.coin||0;d.vp=d.vp||0;d.ord=d.ord||[];d.fr=d.fr||0;d.seen=d.seen||{};d.jobs=d.jobs||0;d.deco=d.deco||{};d.gear=d.gear||{pick:1,bag:1,helm:1};d.pc=d.pc||{};['lamp','pick','bag','helm'].forEach(s=>{if(!d.pc[s])d.pc[s]=[0,0,0,0]});return d}
 const stoneQ=(tier,grade)=>tier===1?(grade==='perfect'?2:grade==='good'?1:0):tier===2?(grade==='perfect'?1:0):0;
 const kanjiGrade=k=>{for(let g=1;g<=AVAIL;g++)if(BYG[g].includes(k))return g;return 0};
 
@@ -2057,18 +2057,42 @@ function assembleGear(ch,slot){
   on(App,'#bB',()=>guildWindow(ch));
 }
 const gemPrice=(m,q)=>(m.L+1)*2*(q+1);
-function guildWindow(ch){
-  const D=digInit(ch),gOn=D.runs>=GATE.lamp;
+/* ---- のうひん（ごちゅうもん）: いつでも まどぐちで、ざいこの ほうせきを わたして こいしに かえる ---- */
+const NEEDS={sekitan:['パンやさん',0,'かまどの ねんりょうが ほしいの。'],randou:['えかきさん',1,'あおい えのぐに したいんだ。'],kujaku:['えかきさん',1,'みどりの えのぐに したいんだ。'],
+  satetsu:['かじやさん',2,'てつを つくる ざいりょうが ほしい。'],ganen:['しおやさん',4,'しおづくりに ひつよう なんだ。'],nendo:['やきものやさん',7,'いい つちが ほしいんだ。'],
+  suisho:['せんせい',3,'じゅぎょうの ひょうほんに ほしいな。'],kaseki:['せんせい',3,'じゅぎょうで みせる ひょうほんが ほしい。'],kohaku:['おんなのこ',5,'ペンダントに したいの。'],sekitek:['かんばんやさん',8,'あかい えのぐに したいんだ。']};
+const NEED_POL=['ほうせきやさん',9,'みがいた ほうせきを、おみせに ならべたいの。'];
+const haveOf=(D,o)=>{const e=D.gems[o.id];return e?(o.pol?e.p:e.k||[0,0,0]).reduce((a,b)=>a+b,0):0};
+function newOrder(D,ch,taken){
+  if(workshopOn(D)&&Math.random()<.25){const c=Object.keys(POL).filter(id=>!taken.has('p'+id)&&gemOf(id).L<=ch.rank+1);if(c.length){const id=c[Math.floor(Math.random()*c.length)];return{id,n:1,pol:true}}}
+  const c=Object.keys(NEEDS).filter(id=>!taken.has(id)&&gemOf(id).L<=ch.rank+1);if(!c.length)return null;
+  const id=c[Math.floor(Math.random()*c.length)],L=gemOf(id).L;return{id,n:L<=1?2+Math.floor(Math.random()*2):L<=3?1+Math.floor(Math.random()*2):1,pol:false};
+}
+function fillOrders(D,ch){
+  D.ord=D.ord.filter(o=>gemOf(o.id));
+  while(D.ord.length<3){const taken=new Set(D.ord.map(o=>(o.pol?'p':'')+o.id)),o=newOrder(D,ch,taken);if(!o)break;D.ord.push(o)}
+}
+function deliver(D,o){
+  const e=D.gems[o.id],arr=o.pol?e.p:e.k;let need=o.n;for(let q=0;q<3&&need>0;q++){const x=Math.min(arr[q],need);arr[q]-=x;need-=x}
+  const coin=Math.max(3,Math.round(gemPrice(gemOf(o.id),0)*(o.pol?3:1)*o.n*1.6)),before=villageLv(D.vp);D.coin+=coin;D.vp+=1;
+  return{coin,lvUp:villageOn(D)&&villageLv(D.vp)>before?villageLv(D.vp):0};
+}
+function guildWindow(ch,msg){
+  const D=digInit(ch),gOn=D.runs>=GATE.lamp;if(coinOn(D))fillOrders(D,ch);
   const stock=[];GEMS.forEach(m=>{const e=D.gems[m.id];if(e&&e.k)e.k.forEach((n,q)=>{if(n>0)stock.push({m,q,n})});if(e&&e.p)e.p.forEach((n,q)=>{if(n>0)stock.push({m,q,n,pol:1})})});
-  screen(`<h2>ギルドの まどぐち</h2>${coinOn(D)?`<div class="panel" style="text-align:center"><img src="${coinURL()}" style="width:36px;vertical-align:middle" alt=""> <b style="font-size:22px">こいし ${D.coin}</b></div>`:''}
+  screen(`<h2>ギルドの まどぐち</h2>${msg?`<div class="panel" style="text-align:center;background:#3a3a1a"><b>${msg}</b></div>`:''}${coinOn(D)?`<div class="panel" style="text-align:center"><img src="${coinURL()}" style="width:36px;vertical-align:middle" alt=""> <b style="font-size:22px">こいし ${D.coin}</b></div>`:''}
    ${gOn?`<h3 class="sh">ほりぐ</h3>`+SLOTS.filter(s=>slotOn(D,s.id)).map(s=>{const g=GRADE_OF(D,s.id),ok=g<GEAR_MAX[s.id],pc=D.pc[s.id],n=pc.filter(v=>v).length,capped=g>=gearMax(D,s.id);
      const eff={lamp:(()=>{const [x,y]=LAMP[g];return x===y?`${x}かい ほれる`:`${x}〜${y}かい ほれる`})(),pick:g>1?`せいこうで +${g-1}m`:'まだ ふつう',bag:`いし ${10+3*(g-1)}こ まで`,helm:Math.floor(g/2)?`1しゅうに ${Math.floor(g/2)}かい まもる`:'まだ ふつう'}[s.id];
      return `<div class="gr"><img src="${partURL(s.id,g)}" alt=""><div><b>${s.n} Lv${g}</b><small>${eff}</small>${ok?`<span class="pcs">${pc.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`:''}</div>${!ok?'<span class="small">さいこう</span>':n===4?`<button class="btn up" data-s="${s.id}">くみたてる</button>`:`<span class="small">${capped?'もっと ふかく ほると でるよ':'カケラ '+n+' / 4'}</span>`}</div>`}).join('')
      :'<p class="small">ほりぐの カケラは、もっと ほると でてくるよ</p>'}
-   ${coinOn(D)?`<h3 class="sh">ほうせきを こいしに かえる</h3>`:''}
+   ${coinOn(D)?`<h3 class="sh">のうひん（ごちゅうもん）</h3>`+D.ord.map((o,i)=>{const g=gemOf(o.id),nd=o.pol?NEED_POL:NEEDS[o.id],have=haveOf(D,o),ok=have>=o.n;
+     return `<div class="gr"><img src="${npcURL(nd[1])}" alt=""><div><b>${nd[0]}</b><small>${nd[2]}</small><small><img src="${o.pol?polishedURL(g.c,(D.gems[o.id]&&D.gems[o.id].cut)||FAM_CUTS[POL[o.id]][0]):gemURL(g.c,0)}" style="width:22px;vertical-align:middle" alt=""> ${o.pol?'みがいた ':''}${g.n} ×${o.n}（もっている ${have}）</small></div><button class="btn${ok?'':' sub'} dl" data-i="${i}"${ok?'':' disabled'}>わたす</button><button class="btn sub rl" data-i="${i}">かえる</button></div>`}).join('')+`<h3 class="sh">ほうせきを こいしに かえる</h3>`:''}
    ${!coinOn(D)?'':stock.length?stock.map((x,i)=>`<div class="gr"><img src="${x.pol?polishedURL(x.m.c,D.gems[x.m.id].cut):gemURL(x.m.c,x.q)}" alt=""><div><b>${x.pol?'みがいた ':''}${x.m.n}${x.q?'・'+QN[x.q]:''} ×${x.n}</b><small>1こ ${gemPrice(x.m,x.q)*(x.pol?3:1)}こいし</small></div><button class="btn sub sl" data-i="${i}">1こ</button><button class="btn sub sl" data-i="${i}" data-a="1">ぜんぶ</button></div>`).join(''):'<p class="small">うれる ほうせきは まだ ないよ</p>'}
    <button class="btn" id="bB">← もどる</button>`);
   App.querySelectorAll('.up').forEach(b=>b.onclick=()=>assembleGear(ch,b.dataset.s));
+  App.querySelectorAll('.dl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o=D.ord[i];if(!o||haveOf(D,o)<o.n)return;const r=deliver(D,o);D.ord.splice(i,1);save();sfx.win();
+    guildWindow(ch,`ありがとう! こいし +${r.coin}`+(villageOn(D)?'　むらの ふっこう +1':'')+(r.lvUp?`　${FAC[r.lvUp-1][0]}が できた! （ハブの むらで みられるよ）`:''))});
+  App.querySelectorAll('.rl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,taken=new Set(D.ord.filter((x,j)=>j!==i).map(o=>(o.pol?'p':'')+o.id));taken.add((D.ord[i].pol?'p':'')+D.ord[i].id);const n=newOrder(D,ch,taken);if(n){D.ord[i]=n;save();sfx.tap();guildWindow(ch)}});
   App.querySelectorAll('.sl').forEach(b=>b.onclick=()=>{const x=stock[+b.dataset.i],n=b.dataset.a?x.n:1;(x.pol?D.gems[x.m.id].p:D.gems[x.m.id].k)[x.q]-=n;D.coin+=n*gemPrice(x.m,x.q)*(x.pol?3:1);save();sfx.good();guildWindow(ch)});
   on(App,'#bB',()=>digHub(ch));
 }
