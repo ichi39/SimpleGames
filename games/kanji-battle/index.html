@@ -1122,9 +1122,12 @@ const PX_M=4,ROW_M=5;
      かきじゅんまで ただしい 1かいめ … F m ／ かきなおして ただしい … F-3 m ／ かきじゅんが ちがう … F-6 m（さいてい3m）
    せいこうに とどかないとき: かたちが 4わり いじょうなら 3m、それ いかは 0m（ヒントや おもいだせなかった ときも、すこしは ほれる） */
 const DIG_F={1:9,2:15,3:21},DIG_S=3,DIG_LINE={1:80,2:70,3:60};
+const digWeakM=(t,orderOK)=>orderOK===false?Math.max(DIG_S,DIG_F[t]-3*DIG_S):Math.max(DIG_S+2,DIG_F[t]-2*DIG_S);   // 1かいめで おもいだせなかった あと、てほんを みて かきなおして せいこう（★1:5m ★2:9m ★3:15m）
 function digOutcome(t,r){
   const F=DIG_F[t],S=DIG_S,sc=r.sc!==undefined?r.sc:r.final;
-  if(!r.used&&!r.weak&&sc>=DIG_LINE[t]){
+  const val=r.weak&&r.raw!==undefined?r.raw:sc;                  // おもいだせなかった あとの かきなおしは、てんすうを ×0.4 に しない
+  if(!r.used&&val>=DIG_LINE[t]){
+    if(r.weak)return{m:digWeakM(t,r.orderOK),success:true,why:'weak'};
     const m=r.orderOK?(r.rw?F-S:F):Math.max(S,F-2*S);
     return{m,success:true,why:r.orderOK?(r.rw?'rw':'perfect'):'order'};
   }
@@ -1140,7 +1143,7 @@ const digJudge=t=>att=>{
 const digLive=t=>st=>{const F=DIG_F[t],S=DIG_S;
   if(st.used)return{text:'てほんを みたので '+S+'m すすむ',low:true};
   if(!st.tries)return{text:'せいこうすると '+F+'m すすむ'};
-  if(!st.knew)return{text:'てほんを みたので '+S+'m すすむ',low:true};
+  if(!st.knew)return{text:'かきなおして せいこうすると '+digWeakM(t,true)+'m すすむ'};
   return{text:'かきなおして せいこうすると '+(F-S)+'m すすむ'};
 };
 const digLabel=now=>now.skipped?{mark:'？',t:'てほんを みてみよう'}:((now.used||now.weak)&&now.acc>=.7&&now.grade==='good'?{t:'おぼえたね!'}:now.grade==='miss'?{t:'もうすこし!'}:null);
@@ -1419,7 +1422,7 @@ async function digRun(ch,job){
       okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,fastFX:true,autoGo:(g,can,left)=>!can&&(g==='perfect'||g==='good'||left<=0),live:digLive(t),
       preview:att=>'→ '+digOutcome(t,att).m+'m すすむ',
       hintNote:'わからないときは「てほんを みる」。うすい てほんを なぞって かこう',hintUsedNote:'うすい てほんを なぞって かこう。てほんを みたので '+DIG_S+'m すすむよ',
-      retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんを みて おぼえよう。かけたら '+DIG_S+'m すすむよ'});
+      retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんの うごきを おもいだして、もういちど かいてみよう。かけたら '+digWeakM(t,true)+'m すすむよ'});
     $('#sc').style.display='';ctl.innerHTML='';
     recordFull(ch.m,k,r);
     const oc=digOutcome(t,r),gain=oc.m;cur={t,grade:oc.success?r.grade:'close'};
