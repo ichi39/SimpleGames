@@ -218,6 +218,30 @@ h2 .mt{float:right;margin-top:2px}
 .bnr{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:30px;font-weight:bold;pointer-events:none;z-index:999;text-shadow:0 0 4px #000,0 0 10px #000,0 3px 0 #000;animation:bnr 1.5s ease forwards}
 @keyframes bnr{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.2);opacity:1}28%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 .live{text-align:center;font-weight:bold;font-size:15px;padding:5px 8px;margin:4px 0;background:#000a;border:2px solid #ffd84a88;border-radius:6px;color:#ffe9a0}.live.low{color:#ffb08a;border-color:#ff8a6a88}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;margin:2px 4px 2px 0;border:2px solid var(--line);border-radius:14px;background:#0008;font-size:13px;color:#e9dff0}.chip b{font-size:15px;color:#fff}.chip .ci{width:16px;height:16px;image-rendering:pixelated}
+.bhead{margin:2px 0 4px}.bq{font-size:18px;font-weight:bold;margin:2px 0 6px}
+.bc{display:grid;grid-template-columns:44px 1fr auto;grid-template-areas:'n s g' 'n w g' 'c c c';align-items:center;column-gap:8px;width:100%;margin:6px 0;padding:8px 12px;background:var(--card);color:var(--text);border:3px solid var(--c);border-radius:10px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 #0006}
+.bc:active{transform:scale(.98)}.bc .bn{grid-area:n;font-size:34px;font-weight:bold;color:var(--c);text-align:center}
+.bc .bstar{grid-area:s;font-size:18px;color:#ffd84a;letter-spacing:2px}.bc .bstar s{text-decoration:none;color:#ffd84a55}.bc .bwhere{grid-area:w;font-size:13px;color:#cdb8d8}
+.bc .bgo{grid-area:g;font-size:14px;color:#cdb8d8;text-align:right}.bc .bgo b{font-size:30px;color:#fff}
+.bc .bchips{grid-area:c;display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bc .bchips i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;background:#ffffff1c;color:#e9dff0}.bc .bchips i.g{background:#bff4ff33;color:#bff4ff}.bc .bchips i.t{background:#ffd84a33;color:#ffd84a;font-weight:bold}
+.jhead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.jhead img{width:48px;image-rendering:pixelated}.jt{font-size:22px;font-weight:bold}
+.jb{padding:14px 10px 8px;border:4px solid #2b1b2e;border-radius:10px;background:repeating-linear-gradient(90deg,#6a4528 0 36px,#5a3a22 36px 38px);box-shadow:inset 0 0 30px #000a}
+.jcard{position:relative;display:block;width:100%;text-align:left;margin:12px 0 14px;padding:10px 10px 8px 66px;background:#f4e6c4;color:#2b1b2e;border:0;border-radius:3px;font:inherit;cursor:pointer;box-shadow:0 4px 0 #0007,0 10px 14px #0006;transform:rotate(var(--r,0deg));transition:transform .12s}
+.jcard:active{transform:scale(.97)}.jcard::before{content:'';position:absolute;left:50%;top:-7px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#e8453a;box-shadow:0 2px 0 #0007,inset -2px -2px 0 #0003}
+.jcard .who{position:absolute;left:8px;top:10px;width:52px;text-align:center}.jcard .who img{display:block;width:44px;margin:0 auto 2px;image-rendering:pixelated}.jcard .who small{font-size:10px;line-height:1.1;display:block}
+.jcard .say{display:block;font-size:14px;font-weight:bold;line-height:1.35}
+.jcard .jr{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.jcard .lamps img{width:20px;height:20px;image-rendering:pixelated}.jcard .jn{font-size:12px}.jcard .mys{margin-left:auto;font-size:12px;color:#8a5a00;display:flex;align-items:center;gap:2px}.jcard .mys img{width:20px;height:20px}
+.md{display:inline-flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:6px;border:2px solid var(--c);background:#2b1b2e;color:#fff;font-size:12px;line-height:1.2}.md b{color:var(--c)}.md em{font-style:normal;font-size:10px;color:#bff4ff}
+.rdep{font-size:56px;font-weight:bold;line-height:1.1}.rdep small{font-size:22px}
+.rmed{display:flex;justify-content:center;gap:10px;margin:10px 0}.md2{width:76px;padding:8px 4px;border:3px dashed #ffffff44;border-radius:10px;color:#ffffff66;opacity:.6}.md2 b{display:block;font-size:16px}.md2 small{font-size:11px}
+.md2.on{border:3px solid var(--c);color:#fff;opacity:1;background:#ffffff14;animation:mdpop .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s);box-shadow:0 0 14px var(--c)}.md2.on b{color:var(--c)}
+@keyframes mdpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.rstones{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;flex-wrap:wrap}.rstones img{width:44px;image-rendering:pixelated}.rstones b{font-size:18px}.rstones small{flex-basis:100%;font-size:11px;color:#cdb8d8;text-align:center}
+.rlist{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}.rk{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:#0008;border:2px solid var(--line);border-radius:8px}.rk b{font-size:22px}.rk i{font-style:normal}.rk small{color:#cdb8d8}
+.hubh{display:flex;align-items:center;gap:14px;margin:6px 0 14px;padding:12px;background:#0006;border:3px solid var(--line);border-radius:10px}.hubh>img{width:72px;image-rendering:pixelated}.hn{font-size:22px;font-weight:bold;margin-bottom:4px}.hs{margin:2px 0}
+.hbig{padding:18px;font-size:26px}.hbig small{display:block;font-size:12px;font-weight:normal;opacity:.8}
+.hbtn{display:flex;flex-direction:column;align-items:center;gap:2px}.hbtn img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.hbtn small{font-size:12px;opacity:.8}
 .pzimg{display:block;width:100%;max-width:256px;margin:6px auto 0;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px}
 .pzp{text-align:center}
 .rs-pz{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:14px;font-weight:bold;color:#ffe27a;text-align:left;opacity:0;animation:rsfade .35s ease 1s forwards}
@@ -848,6 +872,7 @@ function promptHTML(k){return esc(KD[k].t).replace(/【([^】]+)】/,'<em>$1</em
    opts: chart(早見表HTML) goLabel preview(att) last(最後の結果を採用) noRwMult(書き直しで点数を下げない)
          judge(att)→'perfect'|'good'|'close'|'miss'  spr(カットインの絵)  reserve(書く枠より上下に使う高さ)  onPhase('write'|'result')
          live({tries,knew,used,hint})→{text,low} 書いている あいだ ずっと ひょうじする ひとこと（いまの ふかさの みこみ） hintLabel
+         hideWatch(「かきじゅんを みる」ボタンを かくす)
          okLabel(「かけた!」の ことば) skipLabel(「てほんを みる」ボタン。かけなくても おせる) weakNote label(att)→{mark,t,sub}(はんてい ひょうじの ことば)
          hintOn(はじめから ヒント ひょうじ) autoGo(grade)→true で、はんていの えんしゅつの あと じどうで つぎへ
          choice(att,ctx)→{canImprove,now,better,risk}  書き直すと どうなるかを、ポップアップで見せる
@@ -888,7 +913,7 @@ function writeKanji(host,k,f,opts){
          <div class="live" id="wLive" style="display:none"></div>
          <div class="small wn" id="wN"></div>
          <div class="row3" id="wTools"><button class="btn sub" id="wH">${opts.hintLabel||'ヒント'}</button><button class="btn sub" id="wU">1かく もどす</button><button class="btn sub" id="wC">ぜんぶ けす</button></div>
-         <div class="row2" id="wX"><button class="btn sub" id="wV">かきじゅんを みる</button></div>
+         <div class="row2" id="wX" style="${opts.hideWatch?'display:none':''}"><button class="btn sub" id="wV">かきじゅんを みる</button></div>
          <button class="btn big" id="wOK">${opts.okLabel||'かけた!'}</button>
          <button class="btn sub" id="wSkip" style="${opts.skipLabel?'':'display:none'}">${opts.skipLabel||''}</button>
        </div>
@@ -1106,16 +1131,16 @@ const digJudge=t=>att=>{
   return o.m?'close':'miss';
 };
 const digLive=t=>st=>{const F=DIG_F[t],S=DIG_S;
-  if(st.used)return{text:'ヒントを つかったので、ふかさは さいだい +'+S+'m',low:true};
-  if(!st.tries)return{text:'いま せいこうなら ふかさ +'+F+'m'};
-  if(!st.knew)return{text:'てほんを みたので、ふかさは さいだい +'+S+'m',low:true};
-  return{text:'かきなおして せいこうなら ふかさ +'+(F-S)+'m'};
+  if(st.used)return{text:'てほんを みたので '+S+'m すすむ',low:true};
+  if(!st.tries)return{text:'せいこうすると '+F+'m すすむ'};
+  if(!st.knew)return{text:'てほんを みたので '+S+'m すすむ',low:true};
+  return{text:'かきなおして せいこうすると '+(F-S)+'m すすむ'};
 };
 const digLabel=now=>now.skipped?{mark:'？',t:'てほんを みてみよう'}:((now.used||now.weak)&&now.acc>=.7&&now.grade==='good'?{t:'おぼえたね!'}:now.grade==='miss'?{t:'もうすこし!'}:null);
 const digChoice=t=>(att,ctx)=>{
   const o=digOutcome(t,att),b=digOutcome(t,{sc:100,raw:100,used:false,weak:!ctx.knew,orderOK:true,rw:true});
-  return{canImprove:b.m>o.m,title:'つぎは どうする?',reLabel:'もういちど ちょうせん!',now:'ふかさ +'+o.m+'m',
-    better:(ctx.knew?'じょうずに かけたら ':'てほんを みて おぼえて かけたら ')+'ふかさ +'+b.m+'m',risk:'さいごに かいた けっかで きまるよ',leftText:'（あと'+ctx.left+'かい ためせるよ）'};
+  return{canImprove:b.m>o.m,title:'つぎは どうする?',reLabel:'もういちど ちょうせん!',now:o.m+'m すすむ',
+    better:(ctx.knew?'じょうずに かけたら ':'てほんを みて おぼえて かけたら ')+b.m+'m すすむ',risk:'さいごに かいた けっかで きまるよ',leftText:'（あと'+ctx.left+'かい ためせるよ）'};
 };
 const STAR_CUT=[5,8];                       // ★1: 5かくまで、★2: 6〜8かく、★3: 9かく いじょう（240じを 3つに わけた ところ）
 const starOf=k=>{const n=KD[k].d.length;return n<=STAR_CUT[0]?1:n<=STAR_CUT[1]?2:3};
@@ -1282,19 +1307,23 @@ function makeShaft(cv,spr,best,targets){
 }
 
 /* ---- いらいボード ---- */
+const TC3=['#cd7f32','#d8d8e0','#ffd84a'],TN3=['どう','ぎん','きん'];
+const npcURL=ci=>{const k='npc'+ci;return SPR_CACHE[k]||(SPR_CACHE[k]=heroSprite(ci,4).toDataURL())};
 function digJobs(ch){
   const D=digInit(ch),[a,b]=LAMP[D.lamp],ns=[];
   for(let i=0;i<3;i++){let n=a+Math.floor(Math.random()*(b-a+1));if(b>a&&i===2&&ns.every(x=>x===ns[0])&&ns[0]===n)n=n<b?n+1:n-1;ns.push(n)}
-  const who=[...WHO].sort(()=>Math.random()-.5);
-  return ns.map((N,i)=>({N,who:who[i][0],line:who[i][1],tg:[N*8,N*11,N*14]}));
+  const idx=[...WHO.keys()].sort(()=>Math.random()-.5);
+  return ns.map((N,i)=>({N,ci:idx[i],who:WHO[idx[i]][0],line:WHO[idx[i]][1],tg:[N*8,N*11,N*14]}));
 }
 function jobBoard(ch){
-  const D=digInit(ch),jobs=digJobs(ch),[a,b]=LAMP[D.lamp];
-  screen(`<h2>いらいボード</h2><p class="small">${esc(ch.name)}　ランプ Lv${D.lamp}（${a===b?a+'かい':a+'〜'+b+'かい'}）／ ベスト ${D.best}m</p>`+jobs.map((j,i)=>
-    `<button class="card" data-i="${i}"><div class="q">${j.who}の おねがい　<small>ほる かいすう ${j.N}かい</small></div><div class="m">${j.line}</div>
-     <div class="m">もくひょう: どう ${j.tg[0]}m ／ ぎん ${j.tg[1]}m ／ きん ${j.tg[2]}m　<b style="color:#ffe9a0">ごほうび: いし ？</b></div></button>`).join('')+
-    `<button class="btn sub" id="bB">← もどる</button>`);
-  App.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sfx.card();digRun(ch,jobs[+b.dataset.i])});
+  const D=digInit(ch),jobs=digJobs(ch);
+  screen(`<div class="jhead"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><div><div class="jt">いらいボード</div><div class="small">${esc(ch.name)} ／ ベスト ${D.best}m ／ ランプ Lv${D.lamp}</div></div></div>
+   <div class="jb">`+jobs.map((j,i)=>`<button class="jcard" data-i="${i}" style="--r:${i%2?'.9deg':'-1deg'}">
+      <span class="who"><img src="${npcURL(j.ci)}" alt=""><small>${j.who}</small></span>
+      <span class="say">${j.line}</span>
+      <span class="jr"><span class="lamps">${Array.from({length:j.N},()=>`<img src="${lampURL()}" alt="">`).join('')}</span><span class="jn">${j.N}かい ほれる</span><span class="mys"><img src="${gemURL('#ffd84a',2,true)}" alt="">ごほうび ？</span></span>
+      <span class="jr medals">${[0,1,2].map(m=>`<span class="md" style="--c:${TC3[m]}"><b>${TN3[m]}</b>${j.tg[m]}m<em>いし×${m+1}</em></span>`).join('')}</span></button>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
+  App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{sfx.card();digRun(ch,jobs[+b.dataset.i])});
   on(App,'#bB',()=>digHub(ch));
 }
 
@@ -1319,21 +1348,21 @@ function digCards(ch,used){
   for(let t=0;t<10&&cards.length>=2&&cards.every(c=>c.t===cards[0].t);t++)cards=gen();   // 3つとも おなじ ★ には しない
   return cards.sort((a,b)=>a.t-b.t);
 }
-const QTXT={1:'◎で かんぺきな いし ／ ○で きれいな いし',2:'◎で きれいな いし',3:'いしは ふつうの しつ'};
+const QSHORT={1:'◎で かんぺきな いし',2:'◎で きれいな いし',3:''};
 const LANE=['#4aa8e8','#6fd16f','#ff9a3a'],LNUM=['①','②','③'];
 function pickBoard(ctl,cards,i,N,depth,job,shaft){
   return new Promise(res=>{
-    const tg=job.tg,TN=['どう','ぎん','きん'];
-    const nextS=STONE_EVERY-(depth%STONE_EVERY);
-    const goal=TN.map((n,j)=>depth>=tg[j]?n+' たっせい':n+' あと '+(tg[j]-depth)+'m').join(' ／ ');
-    const pred=(m)=>{const nd=depth+m,st=Math.floor(nd/STONE_EVERY)-Math.floor(depth/STONE_EVERY);let tr='';for(let j=2;j>=0;j--){if(nd>=tg[j]&&depth<tg[j]){tr=TN[j]+'に とどく!';break}}
-      return depth+'→'+nd+'m'+(st?'　いし +'+st:'')+(tr?'　'+tr:'')};
+    const tg=job.tg,nextS=STONE_EVERY-(depth%STONE_EVERY);
+    const nt=[0,1,2].find(j=>depth<tg[j]);
+    const pred=m=>{const nd=depth+m,st=Math.floor(nd/STONE_EVERY)-Math.floor(depth/STONE_EVERY);let tr='';for(let j=2;j>=0;j--){if(nd>=tg[j]&&depth<tg[j]){tr=TN3[j]+'に とどく!';break}}return{nd,st,tr}};
     if(shaft)shaft.preview(cards.map((c,j)=>({d:depth+DIG_F[c.t],col:LANE[j],n:j+1})));
-    ctl.innerHTML=`<p class="small" style="margin:2px 0 4px"><b>${i+1} / ${N}かいめ。どの ほりばを ほる?</b>　かんじは ほってからの おたのしみ!<br>いま ${depth}m ／ つぎの いしまで あと ${nextS}m<br>${goal}<br>あなの なかの ①②③ は、せいこうしたときに とどく ふかさ</p>`+cards.map((c,j)=>{
-      const F=DIG_F[c.t];
-      return `<button class="card" data-j="${j}" style="border-color:${LANE[j]}"><div class="q"><span style="color:${LANE[j]}">${LNUM[j]}</span> ほりば　<span style="color:#ffd84a">${'★'.repeat(c.t)}${'☆'.repeat(3-c.t)}</span>　<small>${TIER_NAME[c.t]}（せいこうライン ${DIG_LINE[c.t]}点）</small></div>
-        <div class="m">せいこう +${F}m ／ かきなおし +${F-DIG_S}m ／ しっぱい +${DIG_S}m</div><div class="m" style="color:#ffe9a0">せいこうなら ${pred(F)}</div><div class="m">${QTXT[c.t]}</div></button>`}).join('');
-    ctl.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sfx.card();if(shaft)shaft.preview([]);res(cards[+b.dataset.j])});
+    ctl.innerHTML=`<div class="bhead"><span class="chip">${i+1} / ${N}</span><span class="chip">いま <b>${depth}m</b></span><span class="chip">いしまで <b>${nextS}m</b></span>${nt!==undefined?`<span class="chip" style="border-color:${TC3[nt]};color:${TC3[nt]}">${TN3[nt]}まで <b>${tg[nt]-depth}m</b></span>`:'<span class="chip" style="border-color:#ffd84a;color:#ffd84a">ぜんぶ たっせい!</span>'}</div>
+      <div class="bq">どこを ほる?</div>`+cards.map((c,j)=>{
+      const F=DIG_F[c.t],p=pred(F);
+      return `<button class="bc" data-j="${j}" style="--c:${LANE[j]}"><span class="bn">${LNUM[j]}</span><span class="bstar">${'★'.repeat(c.t)}<s>${'☆'.repeat(3-c.t)}</s></span>
+        <span class="bgo"><b>+${F}</b>m</span><span class="bwhere">${depth} → ${p.nd}m</span>
+        <span class="bchips">${p.st?`<i class="g">いし +${p.st}</i>`:''}${p.tr?`<i class="t">${p.tr}</i>`:''}${QSHORT[c.t]?`<i>${QSHORT[c.t]}</i>`:''}</span></button>`}).join('');
+    ctl.querySelectorAll('.bc').forEach(b=>b.onclick=()=>{sfx.card();if(shaft)shaft.preview([]);res(cards[+b.dataset.j])});
   });
 }
 
@@ -1368,23 +1397,22 @@ async function digRun(ch,job){
   await say(`${job.who}の おねがい。${N}かい ほるよ!`+(prevBest?'　ベストは '+prevBest+'m':''),1500);
   for(let i=0;i<N;i++){
     const cards=digCards(ch,used);if(!cards.length)break;
-    $('#sc').style.display='';
-    await say(`${i+1} / ${N}かいめ。いま ${depth}m`,0);
-    const card=await pickBoard(ctl,cards,i,N,depth,job,shaft);used.add(card.k);
+    $('#sc').style.display='';$('.msgw').style.display='none';
+    const card=await pickBoard(ctl,cards,i,N,depth,job,shaft);used.add(card.k);$('.msgw').style.display='';
     $('#sc').style.display='none';
     const t=card.t,k=card.k;
     const r=await writeKanji(ctl,k,ch,{reserve:'325px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ほる!',
       last:true,noRwMult:true,judge:digJudge(t),choice:digChoice(t),label:digLabel,
-      okLabel:'これで みる!',skipLabel:'おしえて! てほんを みる（さいだい +'+DIG_S+'m）',hintLabel:'ヒント（さいだい +'+DIG_S+'m）',live:digLive(t),
-      preview:att=>'→ ふかさ +'+digOutcome(t,att).m+'m',
-      hintNote:'ヒントも つかえるよ（つかうと ふかさは すこしだけ）',hintUsedNote:'ヒントを つかったよ。うすい てほんを なぞると おぼえやすいよ',
-      retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんを みて おぼえよう。かけたら ふかさが すこし ふえるよ'});
+      okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,live:digLive(t),
+      preview:att=>'→ '+digOutcome(t,att).m+'m すすむ',
+      hintNote:'わからないときは「てほんを みる」。うすい てほんを なぞって かこう',hintUsedNote:'うすい てほんを なぞって かこう。てほんを みたので '+DIG_S+'m すすむよ',
+      retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんを みて おぼえよう。かけたら '+DIG_S+'m すすむよ'});
     $('#sc').style.display='';ctl.innerHTML='';
     recordFull(ch.m,k,r);
     const oc=digOutcome(t,r),gain=oc.m;cur={t,grade:oc.success?r.grade:'close'};
     rows.push({k,t,grade:r.grade,gain,rw:!!r.rw});
     ({perfect:sfx.perfect,good:sfx.good,close:sfx.close,miss:sfx.miss})[r.grade]();
-    $('#msg').textContent=`「${k}」 ${GRADE[r.grade].mark}  ★${t}  +${gain}m`+(r.rw?'（かきなおし）':'');
+    $('#msg').textContent=`「${k}」 ${GRADE[r.grade].mark}  ${gain}m すすんだ!`+(r.rw?'（かきなおし）':'');
     await sleep(500);
     if(gain>0){depth+=gain;await shaft.dig(depth);await sleep(300)}else{await sleep(700)}
     D.total+=gain;save();
@@ -1402,18 +1430,19 @@ async function digRun(ch,job){
 }
 
 function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones){
-  const D=digInit(ch),list=rows.map(r=>`<div class="dr"><span class="dk">${r.k}</span><span class="dm">${GRADE[r.grade].mark}</span><span class="dv">${r.gain}m</span><small>★${r.t}</small></div>`).join('');
-  const tn=['','どうの もくひょう たっせい!','ぎんの もくひょう たっせい!','きんの もくひょう たっせい!'][tier];
+  const D=digInit(ch);
+  const list=rows.map(r=>`<span class="rk"><b>${r.k}</b><i>${GRADE[r.grade].mark}</i><small>${r.gain}m</small></span>`).join('');
   const goal=newBest?'':`ベストまで あと ${prevBest-depth+1}m`;
   screen(`<div class="rs"><div class="rs-top">ほりおわり</div>
-    <div class="rs-title" style="margin-top:14px">${newBest?(prevBest?'ベストこうしん!':'はじめての きろく!'):''}</div>
-    <div style="font-size:42px;font-weight:bold;color:${newBest?'#ffd84a':'#fff'}">${depth}m</div>
-    <div class="rs-why" style="opacity:1;animation:none">${tn||'もくひょうまで あと '+(job.tg[0]-depth)+'m'}　／　ベスト ${D.best}m ／ ${D.runs}しゅうめ</div>
-    ${goal?`<div class="rs-why" style="opacity:1;animation:none;color:#ffd84a">${goal}</div>`:''}
-    <div class="panel dl" style="text-align:left;margin-top:12px">${list}</div>
-    <p class="small">ふくろの いし ${nStones}こ（ふういんの いしは かんじを かくと われるよ）</p>
+    <div class="rs-title" style="margin-top:10px">${newBest?(prevBest?'ベストこうしん!':'はじめての きろく!'):''}</div>
+    <div class="rdep" style="color:${newBest?'#ffd84a':'#fff'}">${depth}<small>m</small></div>
+    <div class="rmed">${[0,1,2].map(m=>`<div class="md2${tier>m?' on':''}" style="--c:${TC3[m]};--d:${.25+m*.25}s"><b>${TN3[m]}</b><small>${job.tg[m]}m</small></div>`).join('')}</div>
+    <div class="rs-why" style="opacity:1;animation:none">ベスト ${D.best}m ／ ${D.runs}しゅうめ${goal?' ／ '+goal:''}</div>
+    <div class="rstones"><img src="${stoneURL(layerOf(depth),false,0)}" alt=""><b>いし ×${nStones}</b><small>（ふういんの いしは かんじを かくと われる）</small></div>
+    <div class="rlist">${list}</div>
     <div class="sticky"><div class="row2b"><button class="btn sub" id="dT">あとで</button><button class="btn" id="dC">いしを わる!</button></div></div></div>`);
   if(newBest||tier>=2){setTimeout(()=>{if(document.querySelector('.rs')){sfx.win();screenConfetti(60);bgm('victory')}},300)}
+  else if(tier>=1)setTimeout(()=>{if(document.querySelector('.rs'))sfx.good()},500);
   on(App,'#dC',()=>crackUI(ch,()=>jobBoard(ch)));on(App,'#dT',()=>digHub(ch));
 }
 
@@ -1505,7 +1534,7 @@ function crackUI(ch,after){
       screen('<div id="sf"></div>');const host=$('#sf');
       if(mode==='study'){bgmDuck(true);await studyUI(host,k)}
       const trace=mode==='trace';
-      const r=await writeKanji(host,k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ひらく!',okLabel:'これで ひらく!',hintOn:trace,
+      const r=await writeKanji(host,k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ひらく!',okLabel:'これで ひらく!',hintLabel:'てほんを みる',hintOn:trace,
         hintNote:trace?'うすい てほんを なぞって かこう':'ヒントを つかっても だいじょうぶ。おぼえて かこう',retryNote:'もういちど おぼえてから かこう',
         judge:a=>a.acc>=(trace?.6:.7)?((!a.rw&&!a.used&&a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss',
         autoGo:g=>g==='perfect'||g==='good'});
@@ -1563,13 +1592,14 @@ function gemDex(ch,sel){
   on(App,'#bB',()=>digHub(ch));
 }
 function digHub(ch){
-  const D=digInit(ch),[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length;
-  screen(`<h2>${esc(ch.name)} の ほりびと</h2>
-    <div class="panel"><div>ベスト <b>${D.best}m</b> ／ るいけい ${D.total}m ／ ${D.runs}しゅう</div>
-    <div class="small">ランプ Lv${D.lamp}：1しゅうで ${a===b?a+'かい':a+'〜'+b+'かい'} ほれる</div></div>
-    <button class="btn big" id="hD">ほる!（いらいボード）</button>
-    <button class="btn${D.box.length?'':' sub'}" id="hC">いしを わる（ほかんばこ ${D.box.length}こ）</button>
-    <button class="btn sub" id="hG">いしの ずかん（${found} / ${GEMS.length}）</button>
+  const D=digInit(ch),[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
+  screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
+      <div class="hs"><span class="chip">ベスト <b>${D.best}m</b></span><span class="chip">${D.runs}しゅう</span></div>
+      <div class="hs"><span class="chip"><img src="${lampURL()}" alt="" class="ci">ランプ Lv${D.lamp}</span><span class="chip">${a===b?a+'かい':a+'〜'+b+'かい'} ほれる</span></div></div></div>
+    <button class="btn big hbig" id="hD">ほる!<small>いらいボードへ</small></button>
+    <div class="row2b">
+      <button class="btn${D.box.length?'':' sub'} hbtn" id="hC"><img src="${stoneURL(D.box[0]?D.box[0].L:0,nSeal>0,1)}" alt="">いしを わる<small>${D.box.length?D.box.length+'こ':'なし'}</small></button>
+      <button class="btn sub hbtn" id="hG"><img src="${gemURL('#9a5ad0',1,false)}" alt="">ずかん<small>${found} / ${GEMS.length}</small></button></div>
     <button class="btn sub" id="hB">← キャラを かえる</button>`);
   on(App,'#hD',()=>jobBoard(ch));on(App,'#hC',()=>crackUI(ch,()=>digHub(ch)));on(App,'#hG',()=>gemDex(ch));on(App,'#hB',()=>charList('dig'));
 }
