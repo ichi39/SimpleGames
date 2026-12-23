@@ -1693,14 +1693,15 @@ function newCard(s,hand){
      1回目から かきじゅんまで正しい … P マス（かたちぜんぶ）
      かきなおして かきじゅんまで正しい … P-1 マス
      かきじゅんが ちがう（1回目でも かきなおしでも） … P-2 マス（さいてい1マス）
-   せいこうに届かない（40てんいじょう）は 1マス。 点は、この「せいこうか どうか」の はんていだけに つかう */
+   せいこうに届かない（かたちの点が 40てんいじょう）は 1マス。ヒントを つかった・おもいだせなかった ときも、もとの点が 40てんいじょうなら 1マス（点を ×0.4 には しない）。
+   点は、この「せいこうか どうか」の はんていだけに つかう */
 function outcome(str,r,pat){
   const C=CARD[str],P=PAT[pat].c.length,sc=r.sc!==undefined?r.sc:r.final;
   if(!r.used&&!r.weak&&sc>=C.line){
     const n=r.orderOK?(r.rw?P-1:P):Math.max(1,P-2);
     return{pat,n,success:true,why:r.orderOK?(r.rw?'rw':'perfect'):'order'};
   }
-  return{pat,n:sc>=40?1:0,success:false,why:'fail'};
+  return{pat,n:(r.raw!==undefined?r.raw:sc)>=40?1:0,success:false,why:'fail'};   // ヒント・おもいだせなかった ぶんの ×0.4 を かけない、もとの かたちの 点で くらべる
 }
 const isHole=i=>HOLES.has(i);
 const shapeCells=(center,pat,n)=>PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>[center%GN+dx,Math.floor(center/GN)+dy]).filter(([x,y])=>x>=0&&x<GN&&y>=0&&y<GN).map(([x,y])=>y*GN+x).filter(i=>!isHole(i));
