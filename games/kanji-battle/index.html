@@ -877,7 +877,7 @@ function promptHTML(k){return esc(KD[k].t).replace(/【([^】]+)】/,'<em>$1</em
    opts: chart(早見表HTML) goLabel preview(att) last(最後の結果を採用) noRwMult(書き直しで点数を下げない)
          judge(att)→'perfect'|'good'|'close'|'miss'  spr(カットインの絵)  reserve(書く枠より上下に使う高さ)  onPhase('write'|'result')
          live({tries,knew,used,hint})→{text,low} 書いている あいだ ずっと ひょうじする ひとこと（いまの ふかさの みこみ） hintLabel
-         fastFX(はんていの えんしゅつを みじかく) autoGo(grade,canImprove,left)→true で じどうで つぎへ
+         fastFX(はんていの えんしゅつを みじかく) autoGo(grade,canImprove,left)→true で、かきじゅんの さいせいの あと(autoWait ms)、じどうで つぎへ
          hideWatch(「かきじゅんを みる」ボタンを かくす)
          okLabel(「かけた!」の ことば) skipLabel(「てほんを みる」ボタン。かけなくても おせる) weakNote label(att)→{mark,t,sub}(はんてい ひょうじの ことば)
          hintOn(はじめから ヒント ひょうじ) autoGo(grade)→true で、はんていの えんしゅつの あと じどうで つぎへ
@@ -1011,11 +1011,11 @@ function writeKanji(host,k,f,opts){
       (async()=>{
         if(skipped)await sleep(200);else await gradeFX(now.grade,{spr:opts.spr,mk:$h('#mkC'),fast:!!opts.fastFX});
         if(my!==rs)return;
-        if(auto){await sleep(300);if(my===rs)$h('#wGo').click();return}   // せいこうのときは、タップなしで つぎへ すすむ
         boxM.classList.remove('dim');boxM.classList.add('look');capM.textContent='▶ ただしい かきじゅん を みてね';
-        await sleep(350);if(my!==rs)return;
+        await sleep(auto?150:350);if(my!==rs)return;
         await play(cM,SPEED.auto(n));
         if(my===rs)lookOff();
+        if(auto&&my===rs){await sleep(opts.autoWait||650);if(my===rs)$h('#wGo').click()}   // かきじゅんを みせてから、すこし まって、タップなしで つぎへ すすむ
       })();
       on($h('#wBR'),'#wPl',()=>{rs++;lookOff();play(cM,SPEED.replay(n))});
       on($h('#wBR'),'#wGo',async()=>{
