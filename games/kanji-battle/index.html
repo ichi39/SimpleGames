@@ -885,6 +885,7 @@ function writeKanji(host,k,f,opts){
       $h('#wN').textContent=!tries?(opts.hintNote||'ヒントを つかうと せいこうに なりにくいよ')
         :knew?(opts.retryNote||'かきなおし! かきじゅんを みなおして かこう')
         :(opts.weakNote||'おもいだせなかったので、かきなおしは せいこうに ならないよ（ヒントと おなじ）');
+      if(opts.noHint)$h('#wH').style.display='none';
       $h('#wUnk').style.display=(opts.unknownLabel&&!tries)?'':'none';
       $h('#wR').innerHTML='';phase('write');redraw();updLive();
     }
@@ -1470,13 +1471,50 @@ function gemDex(ch,sel){
   App.querySelectorAll('.stile[data-id]').forEach(b=>b.onclick=()=>gemDex(ch,b.dataset.id));
   on(App,'#bB',()=>digHub(ch));
 }
-/* ---- ランク（かんじを かけるように なると あがる） ---- */
-const RANK_RATE=.6;   // そのがくねんの かんじの 6わりが ▲か★に なると、つぎの ランク
-function rankInfo(ch){const l=BYG[ch.rank]||[],done=l.filter(k=>kstat(ch.m,k)>=2).length,need=Math.ceil(l.length*RANK_RATE);return{done,need,left:Math.max(0,need-done),max:ch.rank>=AVAIL}}
-function checkRank(ch){
-  let up=0;
-  while(ch.rank<AVAIL&&rankInfo(ch).left<=0){setKnown(ch,BYG[ch.rank],true);ch.rank++;up++}
-  if(up)save();return up?ch.rank:0;
+/* ---- ほりば（ランクの なかの だんかい）と ぬしの へや（しょうきゅうせん） ----
+   ★ = かたちで せいこうした かんじ（▲か★）。ほりば1〜4 = そのがくねんの ★が 20・45・70・85%。ほりば4は、したの がくねんが 70% のとき */
+const STAR_AT=[.2,.45,.7,.85],EXAM_N=10,EXAM_PASS=7;
+const starCnt=(ch,l)=>l.filter(k=>kstat(ch.m,k)>=2).length;
+function rankInfo(ch){
+  const R=ch.rank,l=BYG[R]||[],low=[];for(let g=1;g<R;g++)low.push(...BYG[g]);
+  const c=starCnt(ch,l),lc=starCnt(ch,low),rate=l.length?c/l.length:0,lrate=low.length?lc/low.length:1;
+  let st=0;STAR_AT.forEach((v,i)=>{if(rate>=v&&(i<3||lrate>=.7))st=i+1});
+  return{c,total:l.length,st,next:st<4?Math.max(0,Math.ceil(l.length*STAR_AT[st])-c):0,lowLeft:Math.max(0,Math.ceil(low.length*.7)-lc),qual:st>=4};
+}
+function examQs(ch,R){
+  const cur=BYG[R],low=[];for(let g=1;g<R;g++)low.push(...BYG[g]);
+  const up=R<AVAIL?BYG[R+1]:cur,lowNS=low.filter(k=>kstat(ch.m,k)<2);
+  const qs=[],take=(pool,n)=>{shuf(pool).filter(k=>!qs.includes(k)).slice(0,n).forEach(k=>qs.push(k))};
+  take(cur,6);take(lowNS.length>=3?lowNS:low.length?low:cur,3);take(up,1);take(cur,EXAM_N-qs.length);
+  return shuf(qs);
+}
+async function nushiRoom(ch,R){
+  const D=digInit(ch),qs=examQs(ch,R);let ok=0;
+  const go=await new Promise(res=>{screen(`<h2>ぬしの へや</h2><div class="panel" style="text-align:center"><p style="font-size:20px">${GNAME[R]}の ぬし</p>
+    <p>${EXAM_N}もん。${EXAM_PASS}もん かたちが あっていれば ごうかく!</p><p class="small">てほんは つかえません。かきじゅんが ちがっても、かたちが あっていれば できたことに なります。しっぱいしても ばつは ないよ</p></div>
+    <button class="btn big" id="nGo">はじめる</button><button class="btn sub" id="nB">やめる</button>`);on(App,'#nGo',()=>res(1));on(App,'#nB',()=>res(0))});
+  if(!go)return digHub(ch);
+  for(let i=0;i<qs.length;i++){
+    screen('<div id="sf"></div>');const k=qs[i];
+    const r=await writeKanji($('#sf'),k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'つぎへ',okLabel:'かけた!',noHint:true,fastFX:true,autoGo:()=>true,
+      chart:`<div class="chart small" style="text-align:center">${i+1} / ${EXAM_N}もん　できた ${ok}</div>`,hintNote:'',
+      judge:a=>a.acc>=.7&&!a.used?((a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss'});
+    recordFull(ch.m,k,r);save();if(r.grade==='perfect'||r.grade==='good')ok++;
+  }
+  const pass=ok>=EXAM_PASS;
+  if(pass){const was=ch.rank;for(let g=1;g<=R;g++)setKnown(ch,BYG[g],true);ch.rank=Math.max(ch.rank,Math.min(R+1,AVAIL));if(R>=AVAIL)ch.sho=true;save()}
+  else{D.examAt=D.runs;save()}
+  sfx[pass?'win':'miss']();if(pass)screenConfetti(70);
+  screen(`<h2>${pass?'ごうかく!!':'おしかった!'}</h2><div class="panel" style="text-align:center"><p style="font-size:28px"><b>${ok}</b> / ${EXAM_N}もん</p>
+    <p>${pass?(R>=AVAIL?'しょうがっこうの かんじを ぜんぶ のりこえた!':GNAME[ch.rank]+'の かんじに ちょうせん!'):'また ちょうせんしよう。すこし ほってから どうぞ'}</p></div><button class="btn big" id="nOK">もどる</button>`);
+  on(App,'#nOK',()=>digHub(ch));
+}
+function jumpExam(ch){
+  const D=digInit(ch);
+  screen(`<h2>とびきゅうしけん</h2><p class="small">じょうけんを みたして いなくても、うえの ランクの ぬしに ちょうせんできます。ごうかくすると、そのうえの ランクへ すすみます</p>
+   ${Array.from({length:AVAIL},(_,i)=>i+1).filter(g=>g>ch.rank).map(g=>`<button class="btn sub jx" data-g="${g}">${GNAME[g]}の ぬし</button>`).join('')||'<p class="small">もう うえの ランクは ありません</p>'}
+   <button class="btn sub" id="bB">← もどる</button>`);
+  App.querySelectorAll('.jx').forEach(b=>b.onclick=()=>nushiRoom(ch,+b.dataset.g));on(App,'#bB',()=>digHub(ch));
 }
 /* ---- ならった はんい ---- */
 function rangeSettings(ch,back,g){
@@ -1501,23 +1539,26 @@ function askLearned(ch,cands,next){
 }
 function digHub(ch){
   const D0=digInit(ch);
-  {const nr=checkRank(ch);if(nr){sfx.win();screenConfetti(60);screen(`<h2>ランクアップ!!</h2><div class="panel" style="text-align:center"><p style="font-size:22px">${GNAME[nr]}の かんじに ちょうせん!</p><p class="small">あたらしい かんじが ふういんの いしに でるよ</p></div><button class="btn big" id="bU">つづける</button>`);return on(App,'#bU',()=>digHub(ch))}}
   if(D0.runs>0&&D0.runs%3===0&&D0.ask!==D0.runs){
     const u=[];for(let g=1;g<=Math.min(ch.rank,AVAIL);g++)BYG[g].forEach(k=>{if(!isKnown(ch,k))u.push(k)});
     D0.ask=D0.runs;save();
     if(u.length){const c=[];while(c.length<3&&u.length)c.push(u.splice(Math.floor(Math.random()*u.length),1)[0]);return askLearned(ch,c,()=>digHub(ch))}
   }
-  const D=D0,[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
+  const D=D0,RI=rankInfo(ch),wait=D0.examAt===undefined?0:Math.max(0,D0.examAt+2-D0.runs),[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
   screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
       <div class="hs"><span class="chip">ベスト <b>${D.best}m</b></span><span class="chip">${D.runs}しゅう</span></div>
-      <div class="hs"><span class="chip">ランク <b>${GNAME[ch.rank].replace('せい','')}</b></span><span class="chip">${(()=>{const r=rankInfo(ch);return r.max&&r.left<=0?'さいこうランク':'つぎまで あと <b>'+r.left+'</b>じ'})()}</span></div>
+      <div class="hs"><span class="chip">ランク <b>${GNAME[ch.rank].replace('せい','')}</b></span><span class="chip">ほりば <b>${RI.st}</b></span>${ch.sho?'<span class="chip">せいは!</span>':''}</div>
+      <div class="hs"><span class="chip">${RI.st<4?(RI.next>0?'つぎの ほりばまで あと <b>'+RI.next+'</b>じ':'したの がくねんも あと <b>'+RI.lowLeft+'</b>じ'):'ぬしの へやに ちょうせん できる!'}</span></div>
       <div class="hs"><span class="chip"><img src="${lampURL()}" alt="" class="ci">ランプ Lv${D.lamp}</span><span class="chip">${a===b?a+'かい':a+'〜'+b+'かい'} ほれる</span></div></div></div>
     <button class="btn big hbig" id="hD">ほる!<small>いらいボードへ</small></button>
     <div class="row2b">
       <button class="btn${D.box.length?'':' sub'} hbtn" id="hC"><img src="${stoneURL(D.box[0]?D.box[0].L:0,nSeal>0,1)}" alt="">いしを わる<small>${D.box.length?D.box.length+'こ':'なし'}</small></button>
       <button class="btn sub hbtn" id="hG"><img src="${gemURL('#9a5ad0',1,false)}" alt="">ずかん<small>${found} / ${GEMS.length}</small></button></div>
+    ${RI.qual&&!(ch.sho&&ch.rank>=AVAIL)?`<button class="btn${wait?' sub':' big'}" id="hN"${wait?' disabled':''}>ぬしの へや（${GNAME[ch.rank]}）<small>${wait?'あと '+wait+'しゅう ほってから':'しょうきゅうせん'}</small></button>`:''}
+    <button class="btn sub" id="hJ">とびきゅうしけん</button>
     <button class="btn sub" id="hR">ならった かんじを かえる</button>
     <button class="btn sub" id="hB">← キャラを かえる</button>`);
+  on(App,'#hN',()=>nushiRoom(ch,ch.rank));on(App,'#hJ',()=>jumpExam(ch));
   on(App,'#hR',()=>rangeSettings(ch,()=>digHub(ch)));
   on(App,'#hD',()=>jobBoard(ch));on(App,'#hC',()=>crackUI(ch,()=>digHub(ch)));on(App,'#hG',()=>gemDex(ch));on(App,'#hB',()=>charList('dig'));
 }
