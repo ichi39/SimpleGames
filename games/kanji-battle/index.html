@@ -38,6 +38,10 @@ p{line-height:1.7}
 .link{display:inline-block;color:#cdb8d8;font-size:13px;text-decoration:none;margin:4px 0}
 .link:hover{color:var(--accent)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.kt{padding:8px 0;font:bold 22px sans-serif;border:2px solid #cdb98f;border-radius:10px;background:#fffaf0;color:#bbb;cursor:pointer}.kt.on{background:#ffe9a0;color:#2b1b2e;border-color:#e0a030}
+.kt.big{font-size:40px;padding:14px 0}
+.gt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.gt .btn{flex:1 0 auto;padding:8px 10px;min-width:48px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 /* キャラ一覧 */
 .slot{background:var(--card);border:3px solid var(--line);border-radius:8px;padding:8px;text-align:center;cursor:pointer;color:var(--text);font:inherit;min-height:104px}
@@ -562,6 +566,21 @@ function recordFull(m,k,r){
 }
 function collect(ch,list){const c=[0,0,0,0];list.forEach(k=>c[kstat(ch.m,k)]++);return c}
 const allKanji=()=>{const a=[];for(let g=1;g<=AVAIL;g++)a.push(...BYG[g]);return a};
+/* ---------- ならった はんい（ch.kn = ならった かんじを ならべた もじれつ） ---------- */
+const KN_CACHE=new WeakMap();
+const PROG=[['まだ',0],['はじめ',.25],['はんぶん',.5],['おわりちかく',.8],['ぜんぶ',1]];
+function knSet(ch){
+  if(typeof ch.kn!=='string'){let s='';for(let g=1;g<=Math.min(ch.rank||1,AVAIL);g++)s+=BYG[g].join('');ch.kn=s}   // はじめて: ランクいかは ぜんぶ ならった
+  let c=KN_CACHE.get(ch);if(!c||c.s!==ch.kn){c={s:ch.kn,set:new Set(ch.kn)};KN_CACHE.set(ch,c)}
+  return c.set;
+}
+const isKnown=(ch,k)=>!ch||knSet(ch).has(k);
+function setKnown(ch,list,on){const s=new Set(knSet(ch));list.forEach(k=>on?s.add(k):s.delete(k));ch.kn=allKanji().filter(k=>s.has(k)).join('');save()}
+const learn=(ch,k)=>{if(!isKnown(ch,k))setKnown(ch,[k],true)};
+const forget=(ch,k)=>{if(isKnown(ch,k))setKnown(ch,[k],false)};
+function setProgress(ch,g,f){const l=BYG[g]||[],n=Math.round(l.length*f);const s=new Set(knSet(ch));l.forEach((k,i)=>i<n?s.add(k):s.delete(k));ch.kn=allKanji().filter(k=>s.has(k)).join('');save()}
+/* ならった かんじだけ。すくなすぎる ときは、ぜんぶ つかう */
+function knownIn(ch,list,min){const a=list.filter(k=>isKnown(ch,k));return a.length>=(min||1)?a:list}
 function drawHand(f){
   const pool=BYG[f.grade].filter(k=>!f.recent.includes(k));
   const hand=[];
@@ -794,17 +813,23 @@ function charList(mode,cb){
   on(App,'#bB',title);
 }
 function createChar(i,back){
-  let color=0,rank=1;
+  let color=0,rank=1,prog=2;
   screen(`<h2>あたらしい キャラ</h2>
    <label>なまえ（6もじまで）</label><input type="text" id="nm" maxlength="6" value="ゆうしゃ">
    <label>いろ</label><div class="swatches">${COLORS.map((c,n)=>`<button class="sw${n?'':' on'}" data-n="${n}" style="background:linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)" aria-label="いろ${n+1}"></button>`).join('')}</div>
    <label>どの がくねんから はじめる?</label>
    <div class="grid2">${Array.from({length:AVAIL},(_,i)=>i+1).map(g=>`<button class="btn sub rk${g==1?' on':''}" data-g="${g}">${GNAME[g]}の かんじ</button>`).join('')}</div>
+   <label>その がくねんは どれくらい ならった?</label>
+   <div class="grid2" id="pg">${PROG.slice(1).map((p,n)=>`<button class="btn sub pr${n+1==2?' on':''}" data-n="${n+1}">${p[0]}</button>`).join('')}</div>
+   <p class="small">したの がくねんは ぜんぶ ならった ことに なります。あとで せっていで かえられます。</p>
    <p class="small">あとから ストーリーを すすめると ランクが あがります。ランクごとに でてくる かんじが かわります。</p>
    <button class="btn" id="bOK">これで けってい!</button><button class="btn sub" id="bB">← やめる</button>`);
   App.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=+b.dataset.n;App.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b))});
   App.querySelectorAll('.rk').forEach(b=>b.onclick=()=>{rank=+b.dataset.g;App.querySelectorAll('.rk').forEach(x=>x.classList.toggle('on',x===b))});
-  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ゆうしゃ';DB.chars[i]={name,color,rank,cleared:[],m:{}};save();back()});
+  App.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{prog=+b.dataset.n;App.querySelectorAll('.pr').forEach(x=>x.classList.toggle('on',x===b))});
+  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ゆうしゃ';const c={name,color,rank,cleared:[],m:{}};
+    let s='';for(let g=1;g<rank;g++)s+=BYG[g].join('');s+=BYG[rank].slice(0,Math.round(BYG[rank].length*PROG[prog][1])).join('');c.kn=s;
+    DB.chars[i]=c;save();back()});
   on(App,'#bB',back);
 }
 function charDetail(i){
@@ -933,6 +958,7 @@ function writeKanji(host,k,f,opts){
          <div class="row2" id="wX" style="${opts.hideWatch?'display:none':''}"><button class="btn sub" id="wV">かきじゅんを みる</button></div>
          <button class="btn big" id="wOK">${opts.okLabel||'かけた!'}</button>
          <button class="btn sub" id="wSkip" style="${opts.skipLabel?'':'display:none'}">${opts.skipLabel||''}</button>
+         <button class="btn sub" id="wUnk" style="display:none">${opts.unknownLabel||''}</button>
        </div>
        <div id="wBR" style="display:none"></div>
      </div>`;
@@ -981,6 +1007,7 @@ function writeKanji(host,k,f,opts){
       $h('#wN').textContent=!tries?(opts.hintNote||'ヒントを つかうと せいこうに なりにくいよ')
         :knew?(opts.retryNote||'かきなおし! かきじゅんを みなおして かこう')
         :(opts.weakNote||'おもいだせなかったので、かきなおしは せいこうに ならないよ（ヒントと おなじ）');
+      $h('#wUnk').style.display=(opts.unknownLabel&&!tries)?'':'none';
       $h('#wR').innerHTML='';phase('write');redraw();updLive();
     }
     const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
@@ -1040,6 +1067,7 @@ function writeKanji(host,k,f,opts){
       });
     };
     on(host,'#wOK',()=>submit(false));
+    on(host,'#wUnk',()=>{if(done||playing||tries)return;done=true;rs++;tok++;bgmDuck(false);res({unknown:true})});
     if(opts.skipLabel)on(host,'#wSkip',()=>{if(!done&&!playing)submit(true)});
     reset();
   });
@@ -1117,7 +1145,7 @@ async function playStory(ch,g){
   if(!ch.cleared.includes(g))ch.cleared.push(g);
   let msg='ステージ クリア!';
   const next=g+1;
-  if(STAGES[next]&&ch.rank<next){ch.rank=next;msg='ランクアップ!!  '+GNAME[next]+' の かんじに ちょうせんできるよ!'}
+  if(STAGES[next]&&ch.rank<next){ch.rank=next;setKnown(ch,BYG[g]||[],true);msg='ランクアップ!!  '+GNAME[next]+' の かんじに ちょうせんできるよ!'}
   else if(!STAGES[next])msg='ここまでの ステージは ぜんぶ クリア!  つづきの ステージは じゅんびちゅうだよ'
   save();sfx.win();await say(msg,0);
   await choose(ctl,[{t:'ステージえらびへ',v:1}]);storySelect(ch);
@@ -1354,8 +1382,13 @@ function jobBoard(ch){
 }
 
 /* ---- ほりば（かんじは ひみつ。★だけ みえる） ---- */
+function digPools(ch){
+  const all=[];for(let g=1;g<=ch.rank;g++)all.push(...BYG[g]);
+  const K=knownIn(ch,all,12);
+  return{main:K.filter(k=>KD[k].g===ch.rank),low:K.filter(k=>KD[k].g<ch.rank)};
+}
 function digCards(ch,used){
-  const main=BYG[ch.rank]||[],low=[];for(let g=1;g<ch.rank;g++)low.push(...BYG[g]);
+  const {main,low}=digPools(ch);
   const wpick=pool=>{const ws=pool.map(k=>drawWeight(ch.m,k));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<pool.length-1&&r>=ws[i]){r-=ws[i];i++}return pool[i]};
   const gen=()=>{
     const taken=new Set(),cards=[];
@@ -1394,10 +1427,10 @@ function pickBoard(ctl,cards,i,N,depth,job,shaft){
 
 /* ---- ふういんの かんじ（ほったときに きまる） ---- */
 function pickSeal(ch,exclude){
-  const main=BYG[ch.rank]||[],low=[];for(let g=1;g<ch.rank;g++)low.push(...BYG[g]);
-  const up=ch.rank<AVAIL?BYG[ch.rank+1]:[];
+  const {main,low}=digPools(ch);
+  const up=[];for(let g=1;g<=Math.min(ch.rank+1,AVAIL);g++)BYG[g].forEach(k=>{if(!isKnown(ch,k))up.push(k)});   // まだ ならっていない かんじ（ちょうせん）
   const wpick=pool=>{const c=pool.filter(k=>!exclude.has(k));if(!c.length)return null;const ws=c.map(k=>drawWeight(ch.m,k));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<c.length-1&&r>=ws[i]){r-=ws[i];i++}return c[i]};
-  const pools=[];if(up.length&&Math.random()<.1)pools.push(up);pools.push(Math.random()<.3&&low.length?low:main,main,low,up);
+  const pools=[];if(up.length&&Math.random()<.2)pools.push(up);pools.push(Math.random()<.3&&low.length?low:main,main,low,up);
   for(const p of pools){const k=wpick(p);if(k)return k}
   return null;
 }
@@ -1426,13 +1459,20 @@ async function digRun(ch,job){
     $('#sc').style.display='';$('.msgw').style.display='none';
     const card=await pickBoard(ctl,cards,i,N,depth,job,shaft);used.add(card.k);$('.msgw').style.display='';
     $('#sc').style.display='none';
-    const t=card.t,k=card.k;
-    const r=await writeKanji(ctl,k,ch,{reserve:'325px',spr:heroSprite(ch.color).toDataURL(),goLabel:'ほる!',
+    const t=card.t;let k=card.k;
+    const wr=k=>writeKanji(ctl,k,ch,{reserve:'325px',unknownLabel:'まだ ならっていない',spr:heroSprite(ch.color).toDataURL(),goLabel:'ほる!',
       last:true,noRwMult:true,judge:digJudge(t),choice:digChoice(t),label:digLabel,
       okLabel:'これで みる!',hintLabel:'てほんを みる（'+DIG_S+'m すすむ）',hideWatch:true,fastFX:true,autoGo:(g,can,left)=>!can&&(g==='perfect'||g==='good'||left<=0),live:digLive(t),
       preview:att=>'→ '+digOutcome(t,att).m+'m すすむ',
       hintNote:'わからないときは「てほんを みる」。うすい てほんを なぞって かこう',hintUsedNote:'うすい てほんを なぞって かこう。てほんを みたので '+DIG_S+'m すすむよ',
       retryNote:'もういちど ていねいに かいてみよう。「かきじゅんを みる」で てほんが みられるよ',weakNote:'てほんの うごきを おもいだして、もういちど かいてみよう。かけたら '+digWeakM(t,true)+'m すすむよ'});
+    let r=await wr(k);
+    while(r.unknown){   // まだ ならっていない: はんいから はずして、おなじ ★の べつの かんじに かえる
+      forget(ch,k);const cs=digCards(ch,used),alt=cs.find(c=>c.t===t)||cs[0];
+      if(!alt){r=null;break}
+      k=alt.k;used.add(k);r=await wr(k);
+    }
+    if(!r){$('#sc').style.display='';ctl.innerHTML='';continue}
     $('#sc').style.display='';ctl.innerHTML='';
     recordFull(ch.m,k,r);
     const oc=digOutcome(t,r),gain=oc.m;cur={t,grade:oc.success?r.grade:'close'};
@@ -1568,7 +1608,7 @@ function crackUI(ch,after){
       if(r.grade==='perfect'||r.grade==='good'){
         screen(`<h2>ふういんが とけた!</h2><canvas id="ck" width="260" height="170" style="display:block;margin:10px auto"></canvas>`);
         const cv=$('#ck');for(let n=0;n<=3;n++){drawCrack(cv,st,n,n>0);sfx.hit();await sleep(240)}
-        sfx.impact(6);await sleep(250);finish(st);return render();
+        sfx.impact(6);await sleep(250);learn(ch,k);finish(st);return render();
       }
       const v=await (async()=>{screen('<h2>おしい!</h2><p class="small">しっぱいしても いしは そのまま。れんしゅうして また ひらこう</p><div id="cc"></div>');return choose($('#cc'),[{t:'もういちど おぼえてから かく',v:'study'},{t:'なぞって れんしゅう（うすい てほんを なぞる）',v:'trace'},{t:'あとで（いしは のこるよ）',v:0,cls:'sub'}])})();
       if(!v)return render();mode=v;
@@ -1617,8 +1657,35 @@ function gemDex(ch,sel){
   App.querySelectorAll('.stile[data-id]').forEach(b=>b.onclick=()=>gemDex(ch,b.dataset.id));
   on(App,'#bB',()=>digHub(ch));
 }
+/* ---- ならった はんい ---- */
+function rangeSettings(ch,back,g){
+  g=g||Math.min(ch.rank,AVAIL);const l=BYG[g],ks=knSet(ch),n=l.filter(k=>ks.has(k)).length;
+  screen(`<h2>ならった かんじ</h2><div class="gt">${Array.from({length:AVAIL},(_,i)=>i+1).map(x=>`<button class="btn${x===g?'':' sub'} gb" data-g="${x}">${x}ねん</button>`).join('')}</div>
+   <p class="small">${GNAME[g]}: ${n} / ${l.length}じ ならった。タップで ならった・まだ を かえられます</p>
+   <div class="gt">${PROG.map((p,i)=>`<button class="btn sub pb" data-f="${p[1]}">${p[0]}</button>`).join('')}</div>
+   <div class="kg">${l.map(k=>`<button class="kt${ks.has(k)?' on':''}" data-k="${k}">${k}</button>`).join('')}</div>
+   <button class="btn" id="bB">もどる</button>`);
+  App.querySelectorAll('.gb').forEach(b=>b.onclick=()=>rangeSettings(ch,back,+b.dataset.g));
+  App.querySelectorAll('.pb').forEach(b=>b.onclick=()=>{setProgress(ch,g,+b.dataset.f);rangeSettings(ch,back,g)});
+  App.querySelectorAll('.kt').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=!isKnown(ch,k);setKnown(ch,[k],on);b.classList.toggle('on',on)});
+  on(App,'#bB',back);
+}
+function askLearned(ch,cands,next){
+  const sel=new Set();
+  screen(`<h2>これ、もう ならった?</h2><p class="small">ならった かんじを タップ</p>
+   <div class="kg" style="grid-template-columns:repeat(3,1fr)">${cands.map(k=>`<button class="kt big" data-k="${k}">${k}</button>`).join('')}</div>
+   <button class="btn" id="bY">えらんだ かんじは ならった!</button><button class="btn sub" id="bN">まだ ならっていない</button>`);
+  App.querySelectorAll('.kt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k))});
+  on(App,'#bY',()=>{setKnown(ch,[...sel],true);next()});on(App,'#bN',next);
+}
 function digHub(ch){
-  const D=digInit(ch),[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
+  const D0=digInit(ch);
+  if(D0.runs>0&&D0.runs%3===0&&D0.ask!==D0.runs){
+    const u=[];for(let g=1;g<=Math.min(ch.rank,AVAIL);g++)BYG[g].forEach(k=>{if(!isKnown(ch,k))u.push(k)});
+    D0.ask=D0.runs;save();
+    if(u.length){const c=[];while(c.length<3&&u.length)c.push(u.splice(Math.floor(Math.random()*u.length),1)[0]);return askLearned(ch,c,()=>digHub(ch))}
+  }
+  const D=D0,[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
   screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
       <div class="hs"><span class="chip">ベスト <b>${D.best}m</b></span><span class="chip">${D.runs}しゅう</span></div>
       <div class="hs"><span class="chip"><img src="${lampURL()}" alt="" class="ci">ランプ Lv${D.lamp}</span><span class="chip">${a===b?a+'かい':a+'〜'+b+'かい'} ほれる</span></div></div></div>
@@ -1626,7 +1693,9 @@ function digHub(ch){
     <div class="row2b">
       <button class="btn${D.box.length?'':' sub'} hbtn" id="hC"><img src="${stoneURL(D.box[0]?D.box[0].L:0,nSeal>0,1)}" alt="">いしを わる<small>${D.box.length?D.box.length+'こ':'なし'}</small></button>
       <button class="btn sub hbtn" id="hG"><img src="${gemURL('#9a5ad0',1,false)}" alt="">ずかん<small>${found} / ${GEMS.length}</small></button></div>
+    <button class="btn sub" id="hR">ならった かんじを かえる</button>
     <button class="btn sub" id="hB">← キャラを かえる</button>`);
+  on(App,'#hR',()=>rangeSettings(ch,()=>digHub(ch)));
   on(App,'#hD',()=>jobBoard(ch));on(App,'#hC',()=>crackUI(ch,()=>digHub(ch)));on(App,'#hG',()=>gemDex(ch));on(App,'#hB',()=>charList('dig'));
 }
 
@@ -1759,7 +1828,7 @@ function strInfo(g){
 const strOf=k=>{const g=KD[k].g,t=strInfo(g),c=KD[k].d.length;return c<=t.t1?1:c>t.t2?3:2};
 /* 出す漢字を、重みつきでランダムに選ぶ。完璧に書けた字（マスター）はほとんど出ず、まだ見ていない字が出やすい */
 function pickKanji(s,str,exclude){
-  const all=strInfo(s.f.grade).by[str];
+  const all0=strInfo(s.f.grade).by[str],kn=s.f.ch?all0.filter(k=>isKnown(s.f.ch,k)):all0,all=kn.length>=3?kn:all0;
   let list=all.filter(k=>!exclude.includes(k)&&!s.f.recent.includes(k));
   if(!list.length)list=all.filter(k=>!exclude.includes(k));
   const ws=list.map(k=>drawWeight(s.f.m,k));
