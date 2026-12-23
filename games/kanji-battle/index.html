@@ -38,6 +38,7 @@ p{line-height:1.7}
 .link{display:inline-block;color:#cdb8d8;font-size:13px;text-decoration:none;margin:4px 0}
 .link:hover{color:var(--accent)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rk u{display:inline-block;margin-left:3px;padding:0 4px;border-radius:6px;background:#ff9a3a;color:#2b1b2e;font-size:10px;font-style:normal;text-decoration:none;font-weight:bold}.rk u.gd{background:#ffd84a}
 .nlab{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 2px;font-weight:bold;font-size:14px}.nlab small{font-weight:normal;font-size:11px;opacity:.8}
 .nb{display:flex;gap:4px}.nb i{flex:1;height:16px;border-radius:4px;background:linear-gradient(#ffd84a,#e0a020);border:2px solid #2b1b2e;transition:background .3s,transform .3s}.nb i.off{background:#3a2a40;transform:scaleY(.6)}
 .np{display:flex;gap:5px;justify-content:center;margin:8px 0}.np b{width:16px;height:16px;border-radius:50%;background:#3a2a40;border:2px solid #2b1b2e}.np b.cur{border-color:#ffd84a;box-shadow:0 0 6px #ffd84a}.np b.ok{background:#ffd84a}.np b.ng{background:#7a8294}
@@ -134,8 +135,8 @@ canvas.board{display:block;width:100%;aspect-ratio:1;border:4px solid var(--ink)
 .zt{aspect-ratio:1;font:inherit;font-size:20px;font-weight:bold;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;position:relative;padding:0}
 .zt.z0{background:#150c1c;color:#5a3a6a;border-style:dashed}
 .zt.z2{border-color:#ff9a3a;background:#3a2a1c}.zt.z3{border-color:var(--accent);background:#4a3a14;color:var(--accent)}
-.zt.z3:after{content:'★';position:absolute;right:1px;top:-3px;font-size:11px;color:var(--accent)}
-.zt.z2:after{content:'▲';position:absolute;right:1px;top:-3px;font-size:10px;color:#ff9a3a}
+.zt[data-lv]:after{content:attr(data-lv);position:absolute;right:1px;top:-3px;font-size:11px;color:#ff9a3a}.zt.z3:after{color:var(--accent)}
+.zt.gs{box-shadow:0 0 0 2px #ffd84a,0 0 8px #ffd84a88}
 .zt.sel{outline:3px solid #fff}
 .zdp{display:flex;gap:10px;align-items:flex-start}
 .zdp canvas{width:120px;height:120px;border-radius:6px;border:3px solid var(--ink);flex:none}
@@ -562,11 +563,24 @@ function drawInk(g,strokes,cx,cy,size,o){
 /* ---------- 図鑑のための記録 ----------
    m[k] = {n:かいた回数, g:ヒントなし・1かいめで、かきじゅんまで9わり書けた回数, a:かたちは9わり、でもかきじゅんが違った回数} */
 function record(m,k){const r=m[k]||(m[k]={n:0});r.n=(r.n||0)+1}
-function kstat(m,k){const e=m[k];if(!e||!e.n)return 0;if(e.g>0)return 3;if(e.a>0)return 2;return 1}   // 0:みてない 1:れんしゅう 2:かきじゅん違い 3:マスター
-function drawWeight(m,k){const st=kstat(m,k);return st===0?2:st===3?.06:st===2?1.8:1.2}
+/* カードの れべる: ヒントなし・1かいめで、かたちが 8わり あっていたら せいこう。Lv1=はじめての せいこう、Lv2=1にち いじょう あけて もういちど、Lv3=3にち いじょう あけて もういちど。
+   かきじゅんまで あっていたら「きんの しるし」。ランクには かんけいしない */
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const lvOf=e=>!e?0:e.v!==undefined?e.v:(e.g>0?2:e.a>0?1:0);        // まえの きろく: ★は Lv2、▲は Lv1 として つかう
+const goldOf=e=>!e?0:e.gs!==undefined?e.gs:(e.g>0?1:0);
+function kstat(m,k){const e=m[k];if(!e||!e.n)return 0;const v=lvOf(e);return v>=2?3:v===1?2:1}   // 0:みてない 1:れんしゅう 2:Lv1 3:Lv2いじょう(おぼえた)
+function drawWeight(m,k){const e=m[k];if(!e||!e.n)return 2;const v=lvOf(e);return v>=3?.06:v===2?.35:v===1?1.2:1.6}
 function recordFull(m,k,r){
-  record(m,k);const e=m[k],f=r.first;
-  if(f&&!f.used){if(f.raw>=90)e.g=(e.g||0)+1;else if(f.acc>=.9&&f.order<1)e.a=(e.a||0)+1}
+  record(m,k);const e=m[k],f=r.first,out={up:0,gold:0};
+  if(f&&!f.used){
+    if(f.raw>=90)e.g=(e.g||0)+1;else if(f.acc>=.9&&f.order<1)e.a=(e.a||0)+1;
+    if(f.acc>=.8){
+      const lv=lvOf(e),d=dayNo();
+      if(lv===0||(lv===1&&d-(e.d||0)>=1)||(lv===2&&d-(e.d||0)>=3)){e.v=lv+1;e.d=d;out.up=e.v}else e.v=lv;
+      if(f.order>=1&&!goldOf(e)){e.gs=1;out.gold=1}else if(e.gs===undefined)e.gs=goldOf(e);
+    }
+  }
+  return out;
 }
 function collect(ch,list){const c=[0,0,0,0];list.forEach(k=>c[kstat(ch.m,k)]++);return c}
 const allKanji=()=>{const a=[];for(let g=1;g<=AVAIL;g++)a.push(...BYG[g]);return a};
@@ -708,7 +722,7 @@ function charList(mode,cb){
   let h=`<h2>${ttl}</h2><div class="grid2">`;
   DB.chars.forEach((ch,i)=>{
     if(!ch)h+=`<button class="slot empty" data-i="${i}">＋ あたらしく つくる</button>`;
-    else{const ak=allKanji(),c=collect(ch,ak);h+=`<button class="slot" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}</b><span>ランク ${GNAME[ch.rank]}</span>${mode==='dig'?`<span>ベスト ${(ch.dig&&ch.dig.best)||0}m</span>`:''}<span>★マスター ${c[3]}/${ak.length}（${Math.floor(c[3]*100/ak.length)}%）</span></button>`}
+    else{const ak=allKanji(),c=collect(ch,ak);h+=`<button class="slot" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}</b><span>ランク ${GNAME[ch.rank]}</span>${mode==='dig'?`<span>ベスト ${(ch.dig&&ch.dig.best)||0}m</span>`:''}<span>おぼえた ${c[3]}/${ak.length}（${Math.floor(c[3]*100/ak.length)}%）</span></button>`}
   });
   h+=`</div><button class="btn sub" id="bB">← もどる</button>`;
   screen(h);
@@ -742,7 +756,7 @@ function createChar(i,back){
 function charDetail(i){
   const ch=DB.chars[i],s=collect(ch,BYG[ch.rank]||[]);
   screen(`<h2>${esc(ch.name)}</h2><div class="panel" style="text-align:center"><img src="${heroThumb(ch.color)}" style="width:64px;image-rendering:pixelated" alt=""><p>ランク: ${GNAME[ch.rank]}の かんじ</p>
-   <p class="small">${GNAME[ch.rank]}の かんじ（${(BYG[ch.rank]||[]).length}じ）<br>★マスター ${s[3]} ／ ▲かきじゅんちがい ${s[2]} ／ れんしゅうちゅう ${s[1]} ／ ？ ${s[0]}</p></div>
+   <p class="small">${GNAME[ch.rank]}の かんじ（${(BYG[ch.rank]||[]).length}じ）<br>Lv2いじょう ${s[3]} ／ Lv1 ${s[2]} ／ れんしゅうちゅう ${s[1]} ／ ？ ${s[0]}</p></div>
    <button class="btn" id="bZ">ずかんを みる</button><button class="btn red" id="bD">このキャラを けす</button><button class="btn sub" id="bB">← もどる</button>`);
   on(App,'#bZ',()=>zukan(ch));
   on(App,'#bD',()=>{if(confirm(ch.name+' を けしますか?\n（きろくも ぜんぶ きえます）')){DB.chars[i]=null;save();charList('manage')}});
@@ -764,12 +778,13 @@ function zukan(ch,grade,sel){
   const tabs=[[0,'ぜんぶ'],...Array.from({length:AVAIL},(_,i)=>[i+1,GNAME[i+1]])];
   screen(`<h2>${esc(ch.name)} の ずかん</h2>
    <div class="panel"><b>ぜんぶの かんじ（${ak.length}じ）</b>
-    <div class="zl">★ マスター <b>${ca[3]}</b> / ${ak.length}　<b>${pct(ca[3],ak.length)}%</b></div>${bar(ca[3],ak.length,'m')}
+    <div class="zl">おぼえた（Lv2いじょう） <b>${ca[3]}</b> / ${ak.length}　<b>${pct(ca[3],ak.length)}%</b></div>${bar(ca[3],ak.length,'m')}
+    <div class="zl">きんの しるし <b>${ak.filter(k=>goldOf(ch.m[k])).length}</b> / ${ak.length}</div>
     <div class="zl">みつけた <b>${seen(ca)}</b> / ${ak.length}　<b>${pct(seen(ca),ak.length)}%</b></div>${bar(seen(ca),ak.length,'s')}
-    <p class="small" style="margin:6px 0 0"><b style="color:var(--accent)">★ マスター</b> ＝ かきじゅんまで 9わり（ヒントなし・1かいめ）で かけた　<b style="color:#ff9a3a">▲</b> ＝ かたちは 9わり OK でも かきじゅんが ちがった　<b>？</b> ＝ まだ みていない かんじ</p></div>
+    <p class="small" style="margin:6px 0 0"><b style="color:#ff9a3a">Lv1</b> ＝ ヒントなし・1かいめで、かたちが 8わり あっていた　<b style="color:var(--accent)">Lv2</b> ＝ 1にち いじょう あけて、もういちど かけた　<b style="color:var(--accent)">Lv3</b> ＝ さらに 3にち いじょう あけて かけた（ほとんど でなくなる）　<b style="color:#ffd84a">金</b> ＝ きんの しるし（かきじゅんまで あっていた）　<b>？</b> ＝ まだ みていない かんじ</p></div>
    <div class="ztabs">${tabs.map(([g,n])=>`<button class="btn sub${g===grade?' on':''}" data-g="${g}">${n}</button>`).join('')}</div>
-   <p class="small" style="margin:4px 0">この ページ: ★${cl[3]}　▲${cl[2]}　れんしゅうちゅう ${cl[1]}　？${cl[0]}（ぜんぶで ${list.length}じ）</p>
-   <div class="zg">${list.map(k=>{const st=kstat(ch.m,k);return `<button class="zt z${st}${k===sel?' sel':''}" data-k="${k}">${st?k:'？'}</button>`}).join('')}</div>
+   <p class="small" style="margin:4px 0">この ページ: Lv2いじょう ${cl[3]}　Lv1 ${cl[2]}　れんしゅうちゅう ${cl[1]}　？${cl[0]}（ぜんぶで ${list.length}じ）</p>
+   <div class="zg">${list.map(k=>{const st=kstat(ch.m,k);const e=ch.m[k],lv=lvOf(e);return `<button class="zt z${st}${goldOf(e)?' gs':''}${k===sel?' sel':''}" data-k="${k}"${lv?` data-lv="${['','①','②','③'][lv]}"`:''}>${st?k:'？'}</button>`}).join('')}</div>
    <div id="zd"></div>
    <button class="btn sub" id="bB">← もどる</button>`);
   App.querySelectorAll('.ztabs .btn').forEach(b=>b.onclick=()=>zukan(ch,+b.dataset.g));
@@ -778,9 +793,9 @@ function zukan(ch,grade,sel){
     const e=ch.m[k]||{},st=kstat(ch.m,k),zd=$('#zd');
     if(!st){zd.innerHTML='<div class="panel"><b>？</b>　まだ みていない かんじ。バトルで かくと ずかんに のるよ。</div>';return}
     zd.innerHTML=`<div class="panel zdp"><canvas id="zc" width="240" height="240"></canvas><div>
-      <div class="zk">${k}</div><div class="zst z${st}">${['','れんしゅうちゅう','▲ かたちは OK・かきじゅんが ちがった','★ マスター'][st]}</div>
+      <div class="zk">${k}</div><div class="zst z${st}">${['','れんしゅうちゅう','Lv1','Lv'+Math.max(2,lvOf(e))][st]+(goldOf(e)?'　金の しるし':'')}</div>
       <p class="small" style="margin:2px 0">${promptHTML(k)}　（${KD[k].d.length}かく）</p>
-      <ul class="zl2"><li>かいた かいすう：<b>${e.n||0}</b>かい</li><li>かきじゅんまで 9わり かけた かいすう：<b>${e.g||0}</b>かい</li><li>かたちOKで かきじゅんが ちがった：<b>${e.a||0}</b>かい</li></ul></div></div>`;
+      <ul class="zl2"><li>かいた かいすう：<b>${e.n||0}</b>かい</li><li>れべる：<b>Lv${lvOf(e)}</b>　きんの しるし：<b>${goldOf(e)?'あり':'まだ'}</b></li><li>かきじゅんが ちがった ことが ある：<b>${e.a||0}</b>かい</li></ul></div></div>`;
     zukanThumb($('#zc'),k);zd.scrollIntoView({block:'nearest'});
   };
   App.querySelectorAll('.zt').forEach(t=>t.onclick=()=>show(t.dataset.k));
@@ -958,7 +973,7 @@ function writeKanji(host,k,f,opts){
 /* ---------- ひとりぶんの「わざを だす」ターン ----------
    ダメージは、書いた結果（◎○△×）だけで決まる。てんすうや れんぞく、とくい・にがては つかわない */
 const DMG={perfect:40,good:30,close:15,miss:0};
-const KLABEL=['はじめて','れんしゅうちゅう','かきじゅん ちがい','マスター'];
+const KLABEL=['はじめて','れんしゅうちゅう','Lv1','Lv2いじょう'];
 function pickCard(ctl,f,hand){
   return new Promise(res=>{
     ctl.innerHTML=`<p class="small" style="margin:2px 0 4px">どの わざを だす? よみに あう かんじを かこう　<b>◎ ${DMG.perfect} ／ ○ ${DMG.good} ／ △ ${DMG.close} ダメージ</b></p>`+hand.map(k=>{const st=kstat(f.m,k);
@@ -1292,11 +1307,11 @@ async function digRun(ch,job){
     }
     if(!r){$('#sc').style.display='';ctl.innerHTML='';continue}
     $('#sc').style.display='';ctl.innerHTML='';
-    recordFull(ch.m,k,r);
+    const lvr=recordFull(ch.m,k,r);
     const oc=digOutcome(t,r),gain=oc.m;cur={t,grade:oc.success?r.grade:'close'};
-    rows.push({k,t,grade:r.grade,gain,rw:!!r.rw});
+    rows.push({k,t,grade:r.grade,gain,rw:!!r.rw,up:lvr.up,gold:lvr.gold});
     ({perfect:sfx.perfect,good:sfx.good,close:sfx.close,miss:sfx.miss})[r.grade]();
-    $('#msg').textContent=`「${k}」 ${GRADE[r.grade].mark}  ${gain}m すすんだ!`+(r.rw?'（かきなおし）':'');
+    $('#msg').textContent=`「${k}」 ${GRADE[r.grade].mark}  ${gain}m すすんだ!`+(r.rw?'（かきなおし）':'')+(lvr.gold?'　きんの しるし!':lvr.up?'　Lv'+lvr.up+'!':'');
     await sleep(500);
     if(gain>0){depth+=gain;await shaft.dig(depth);await sleep(300)}else{await sleep(700)}
     D.total+=gain;save();
@@ -1315,7 +1330,7 @@ async function digRun(ch,job){
 
 function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones){
   const D=digInit(ch);
-  const list=rows.map(r=>`<span class="rk"><b>${r.k}</b><i>${GRADE[r.grade].mark}</i><small>${r.gain}m</small></span>`).join('');
+  const list=rows.map(r=>`<span class="rk"><b>${r.k}</b><i>${GRADE[r.grade].mark}</i><small>${r.gain}m</small>${r.gold?'<u class="gd">金</u>':''}${r.up?'<u>Lv'+r.up+'</u>':''}</span>`).join('');
   const goal=newBest?'':`ベストまで あと ${prevBest-depth+1}m`;
   screen(`<div class="rs"><div class="rs-top">ほりおわり</div>
     <div class="rs-title" style="margin-top:10px">${newBest?(prevBest?'ベストこうしん!':'はじめての きろく!'):''}</div>
@@ -2269,7 +2284,7 @@ function credits(){
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
    <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
-   <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで かきじゅんまで 9わり かけた かんじは ★マスター。かたちは 9わり でも かきじゅんが ちがった かんじは ▲。まだ みていない かんじは ？です。★マスターの かんじは、ほとんど でなくなります。</p>
+   <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで、かたちが 8わり あっていたら Lv1。1にち いじょう あけて もういちど かけたら Lv2、さらに 3にち いじょう あけて かけたら Lv3 です。かきじゅんまで あっていたら「きんの しるし」。まだ みていない かんじは ？です。Lv3の かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
    <p>・キャラクターは 10たいまで。きろくは この ブラウザの なかに ほぞん されます（ブラウザの データを けすと きえます）。</p></div>
    <h2>クレジット</h2><div class="panel credit">
