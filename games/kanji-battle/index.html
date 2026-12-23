@@ -2290,7 +2290,9 @@ function pzGallery(){
 /* ---------- たいせん（はたさがし・ひとつの盤面） ---------- */
 /* 盤面1つ（対戦ごとにランダム: 6×6旗7/5×5旗5/7×7旗9/かどなし/いけ）に旗がかくれている。2人が交互にカードを選んで漢字を書き、点で決まる「かたち」を盤面に置いて開く。
    旗を先に規定数こわしたほうの勝ち。広さは書き取りの点とカードの強さ（漢字の画数の多さ）だけで決まり、学年は関係しない。 */
-let GN=6,NFLAG=7,WIN=4,MAXR=6,HOLES=new Set();const SWAPS=1;
+let GN=6,NFLAG=7,WIN=4,MAXR=6,HOLES=new Set();
+/* せんこうが すこし ゆうりなので、せんこうの さいしょの 番だけ カードは ★FIRST_MAX まで。こうこうは いれかえが 1回 おおい */
+const SWAPS=1,SWAPS_2ND=SWAPS+1,FIRST_MAX=2;
 /* 盤面バリエーション: 対戦ごとに、ひとつ ランダムに きまる。旗の数・ひつような旗・ラウンド数も かわる */
 const corners=n=>[0,n-1,n*(n-1),n*n-1],mid4=n=>{const a=n/2-1;return[a*n+a,a*n+a+1,(a+1)*n+a,(a+1)*n+a+1]};
 const BOARDS=[
@@ -2339,9 +2341,11 @@ function pickKanji(s,str,exclude){
   while(i<list.length-1&&r>=ws[i]){r-=ws[i];i++}
   return list[i];
 }
-/* 毎回ランダムに3枚（強さがぜんぶ同じにならないようにする）。漢字は伏せたまま。かたちも毎回ランダム */
+/* 毎回ランダムに3枚（強さがぜんぶ同じにならないようにする）。漢字は伏せたまま。かたちも毎回ランダム。せんこうの さいしょの 番は ★2まで（いれかえても おなじ） */
+const firstTurn=s=>!!s.first&&!s.writes;
 function dealHand(s){
-  let st;do{st=[0,1,2].map(()=>1+Math.floor(Math.random()*3))}while(st[0]===st[1]&&st[1]===st[2]);
+  const mx=firstTurn(s)?FIRST_MAX:3;
+  let st;do{st=[0,1,2].map(()=>1+Math.floor(Math.random()*mx))}while(st[0]===st[1]&&st[1]===st[2]);
   const used=[],pats=[];
   return st.sort().map(str=>{
     const k=pickKanji(s,str,used);used.push(k);
@@ -2388,8 +2392,8 @@ function previewText(card,att){
   const o=outcome(card.str,att,card.pat);
   let t='→ '+(o.n?patLabel(o.pat,o.n)+' ひらく':'ひらけない…');
   if(o.success)t+={perfect:'',rw:'（かきなおしで −1マス）',order:'（かきじゅんが ちがうので −2マス）'}[o.why];
-  if(att.used)t+='（ヒントを つかうと せいこうには ならないよ）';
-  else if(att.weak)t+='（おもいだせなかったので せいこうには ならないよ）';
+  else if(o.n&&att.used)t+='（ヒントを つかったので 1マス）';
+  else if(o.n&&att.weak)t+='（1かいめに おもいだせなかったので 1マス）';
   return t;
 }
 
@@ -2576,7 +2580,7 @@ async function playVs(A,B){
   const ti=Math.floor(Math.random()*BATTLE_TRACKS.length);bgm(BATTLE_TRACKS[ti]);
   $('#iA').src=A.f.spr.toDataURL();$('#iB').src=B.f.spr.toDataURL();
   const bd=makeBoard($('#bd')),ctl=$('#vctl'),msg=$('#vmsg'),wrap=$('#bdw');
-  bd.set(board);A.hand=dealHand(A);B.hand=dealHand(B);
+  bd.set(board);
   on(App,'#bQ',()=>{if(confirm('バトルを やめますか?'))location.reload()});
   const mini=on_=>wrap.classList.toggle('mini',on_);
   const hud=(active,r)=>{
@@ -2591,7 +2595,7 @@ async function playVs(A,B){
     return new Promise(res=>{
       const render=()=>{
         const hand=s.hand;
-        ov.innerHTML=`<div class="ov-h"><span class="small"><b>つかわない カードは のこせるよ!</b> かんじは ひみつ</span><div class="ov-b"><button class="ovbtn" id="ovSw"${s.swaps>0?'':' disabled'}>${s.swaps>0?'ぜんぶ いれかえ（のこり'+s.swaps+'）':'いれかえ ずみ'}</button><button class="ovbtn" id="ovPeek">ばんめん</button></div></div>`+hand.map((c,i)=>{const C=CARD[c.str],tag=c.age>0?'<span class="vc-tag keep">のこした</span>':c.fresh?'<span class="vc-tag new">NEW</span>':'';
+        ov.innerHTML=`<div class="ov-h"><span class="small">${firstTurn(s)?'<b>せんこうの さいしょは ★1・★2だけ</b>':'<b>つかわない カードは のこせるよ!</b> かんじは ひみつ'}</span><div class="ov-b"><button class="ovbtn" id="ovSw"${s.swaps>0?'':' disabled'}>${s.swaps>0?'ぜんぶ いれかえ（のこり'+s.swaps+'）':'いれかえ ずみ'}</button><button class="ovbtn" id="ovPeek">ばんめん</button></div></div>`+hand.map((c,i)=>{const C=CARD[c.str],tag=c.age>0?'<span class="vc-tag keep">のこした</span>':c.fresh?'<span class="vc-tag new">NEW</span>':'';
           return `<button class="vcard s${c.str}" data-i="${i}">
             <div class="vc-h"><span class="vc-st s${c.str}">${'★'.repeat(c.str)}</span><b>${C.n}</b><small>かくすう ${C.k}${tag}</small></div>
             <div class="vc-r ok"><div class="t">せいこう <b>${C.line}てん〜</b></div>${icon(c.pat)}<div class="n">${patLabel(c.pat)}<br><small>かきなおし ${PAT[c.pat].c.length-1}／かきじゅんちがい ${Math.max(1,PAT[c.pat].c.length-2)}</small></div></div>
@@ -2630,7 +2634,10 @@ async function playVs(A,B){
     return{canImprove:b.n>o.n,now:(o.n?icon(o.pat,o.n)+' '+patLabel(o.pat,o.n):'ひらけない…'),
       better:(ctx.knew?'かきじゅんまで ただしく かけたら ':'おもいだせなかったので、うまく かいても ')+(b.n?icon(b.pat,b.n)+' '+patLabel(b.pat,b.n):'1マス'),risk:'まえより わるいと、マスが へるよ'};
   };
-  const judgeFor=card=>att=>{const o=outcome(card.str,att,card.pat);return(o.success&&!att.rw&&att.orderOK&&att.raw>=90)?'perfect':o.success?'good':o.n?'close':'miss'};
+  /* ヒントや、おもいだせなかった あとの かきなおしでも、もとの点が ラインいじょうなら「かけた」と みせる（ひらくのは 1マスの まま） */
+  const learned=(card,att)=>(att.used||att.weak)&&!att.skipped&&att.raw>=CARD[card.str].line;
+  const judgeFor=card=>att=>{const o=outcome(card.str,att,card.pat);return(o.success&&!att.rw&&att.orderOK&&att.raw>=90)?'perfect':(o.success||learned(card,att))?'good':o.n?'close':'miss'};
+  const labelFor=card=>att=>learned(card,att)?{t:'かけたね!'}:null;
 
   async function turn(s){
     hud(s);mini(false);bd.ghost([]);
@@ -2643,7 +2650,8 @@ async function playVs(A,B){
     msg.textContent=s.f.name+'：かんじを かこう!（'+CARD[card.str].n+' カード）';
     {
       r=await writeKanji(ctl,k,s.f,{goLabel:'ひろげる!',chart:chartHTML(card),last:true,noRwMult:true,reserve:'370px',spr:s.f.spr.toDataURL(),
-        judge:judgeFor(card),choice:choiceFor(card),preview:att=>previewText(card,att),retryNote:'まえより わるいと、マスが へるよ',hintNote:'ヒントを つかうと せいこうには ならないよ（1マス）',
+        judge:judgeFor(card),label:labelFor(card),choice:choiceFor(card),preview:att=>previewText(card,att),retryNote:'まえより わるいと、マスが へるよ',weakNote:'てほんを おもいだして かこう。かけたら 1マス ひらくよ',
+        hintNote:'ヒントを つかうと、かけても 1マスだよ',hintUsedNote:'うすい てほんを みて かこう。ヒントを つかったので 1マスだよ',
         onPhase:p=>{wrap.style.display=p==='result'?'none':'';$('.msgw').style.display='none';$('.vh').style.display='none'}});
     }
     ctl.innerHTML='';wrap.style.display='';$('.msgw').style.display='';$('.vh').style.display='';mini(false);
@@ -2673,8 +2681,9 @@ async function playVs(A,B){
   await bd.banner(board.name+'!','#ffffff',1100);
   msg.textContent='はた '+NFLAG+'ほんの うち '+WIN+'ほん とったら かち（'+MAXR+'ラウンド）';
   await bd.banner('はた '+NFLAG+'ほん / '+WIN+'ほんで かち','#ffd84a',1300);
-  msg.textContent='せんこうは ランダムで きまったよ!';
-  await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],1300);
+  firstP.first=true;order[1].swaps=SWAPS_2ND;order.forEach(s=>{s.hand=dealHand(s)});hud(null,1);
+  msg.textContent='せんこうの さいしょは ★1・★2だけ。こうこうは いれかえ '+SWAPS_2ND+'かい!';
+  await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],2000);
   rounds:for(let r=1;r<=MAXR;r++){
     bgm(BATTLE_TRACKS[(ti+r-1)%BATTLE_TRACKS.length]);          // ラウンドごとに、曲が かわる
     for(const s of order){
@@ -2726,7 +2735,7 @@ function credits(){
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
    <p>・ほりびと: かんじを かいて、あなを ほりすすむ あそびです。いらいボードで 1つ えらぶと、ランプの かずだけ ほれます（さいしょは 2かい）。ほりばは ★ だけ みえて、かんじは ほってから わかります。ふかくなると いしが でて、しゅうかいの あとで わります。ふういんの いしは、かんじを かくと われます。みつけた いしは ずかんに のります。しさくひんなので、これから かわります。</p>
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
-   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
+   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かい（こうこうは 2かい）、ぜんぶ いれかえできます。せんこうの さいしょの ばんは、★1と ★2の カードだけが でます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかったときや、1かいめに おもいだせなかったときは、うまく かけても 1マスです。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで、かたちが 8わり あっていたら Lv1。1にち いじょう あけて もういちど かけたら Lv2、さらに 3にち いじょう あけて かけたら Lv3 です。かきじゅんまで あっていたら「きんの しるし」。まだ みていない かんじは ？です。Lv3の かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
