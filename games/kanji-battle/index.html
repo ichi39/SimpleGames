@@ -581,17 +581,6 @@ const forget=(ch,k)=>{if(isKnown(ch,k))setKnown(ch,[k],false)};
 function setProgress(ch,g,f){const l=BYG[g]||[],n=Math.round(l.length*f);const s=new Set(knSet(ch));l.forEach((k,i)=>i<n?s.add(k):s.delete(k));ch.kn=allKanji().filter(k=>s.has(k)).join('');save()}
 /* ならった かんじだけ。すくなすぎる ときは、ぜんぶ つかう */
 function knownIn(ch,list,min){const a=list.filter(k=>isKnown(ch,k));return a.length>=(min||1)?a:list}
-function drawHand(f){
-  const pool=BYG[f.grade].filter(k=>!f.recent.includes(k));
-  const hand=[];
-  while(hand.length<3&&pool.length){
-    const ws=pool.map(k=>drawWeight(f.m,k));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;
-    while(i<pool.length-1&&r>=ws[i]){r-=ws[i];i++}
-    hand.push(pool.splice(i,1)[0]);
-  }
-  return hand;
-}
-
 /* ---------- 採点 ---------- */
 const NP=16;
 const svgw=$('#svgwork');
@@ -686,92 +675,7 @@ function heroSprite(ci,sc){const [h,b]=COLORS[ci%COLORS.length];return mkSprite(
 function enemySprite(e,boss){return mkSprite(T_ENEMY[e.t],{B:e.c,K:'#2b1b2e',W:'#fff6e0',R:'#ff4a4a'},boss?7:5)}
 function heroThumb(ci){return heroSprite(ci,4).toDataURL()}
 
-/* ---------- ステージ(ストーリー) ---------- */
-const STAGES={
- 1:{title:'はじまりの もり',sky:['#7ec8ff','#d7f0ff'],ground:'#5fae5a',
-    enemies:[{n:'スライム',t:'slime',c:'#6fd16f',hp:70,atk:[6,10]},{n:'ゴースト',t:'ghost',c:'#c9c2ff',hp:80,atk:[7,11]},{n:'ゴブリン',t:'goblin',c:'#8fbf4a',hp:90,atk:[8,12]},{n:'あかスライム',t:'slime',c:'#e8645a',hp:100,atk:[8,12]}],
-    boss:{n:'ふでおに',t:'boss',c:'#7a4ad6',hp:140,atk:[10,15]}},
- 2:{title:'ひろがる そうげん',sky:['#ffc78a','#fff0cf'],ground:'#c7a85a',
-    enemies:[{n:'きいろスライム',t:'slime',c:'#f0d24a',hp:80,atk:[7,11]},{n:'ゴブリンライダー',t:'goblin',c:'#d9893a',hp:95,atk:[8,12]},{n:'あおゴースト',t:'ghost',c:'#7fbfff',hp:105,atk:[9,13]},{n:'ゴブリンぐんそう',t:'goblin',c:'#b04a4a',hp:115,atk:[9,13]}],
-    boss:{n:'かんじまおう',t:'boss',c:'#d94a7a',hp:160,atk:[11,16]}}
-};
-const ARENA={sky:['#46306a','#a07ad0'],ground:'#3a2a52'};
-
-/* ---------- 戦闘シーン ---------- */
-function makeScene(cv,theme){
-  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;const W=cv.width,H=cv.height,GY=190;
-  const bg=document.createElement('canvas');bg.width=W;bg.height=H;{const b=bg.getContext('2d');
-    const g=b.createLinearGradient(0,0,0,GY);g.addColorStop(0,theme.sky[0]);g.addColorStop(1,theme.sky[1]);b.fillStyle=g;b.fillRect(0,0,W,GY);
-    b.fillStyle='#ffffff55';[[40,30,60],[200,50,80],[360,25,70]].forEach(([x,y,w])=>{b.fillRect(x,y,w,12);b.fillRect(x+10,y-8,w-24,10)});
-    b.fillStyle=theme.ground;b.fillRect(0,GY,W,H-GY);b.fillStyle='#0003';b.fillRect(0,GY,W,4);}
-  const E={L:null,R:null},fx=[];let alive=true,shakeUntil=0,shakeAmp=0;
-  function ent(side,spr,name){E[side]={spr,x:side==='L'?120:360,y:GY+8,flip:side==='R',ph:Math.random()*6,shake:0,hit:0,ko:0,lunge:0,name}}
-  function anim(dur,fn){return new Promise(res=>fx.push({t0:performance.now(),dur,fn,res}))}
-  function frame(now){
-    if(!alive)return;
-    ctx.clearRect(0,0,W,H);
-    const sh=shakeUntil>now?shakeAmp*((shakeUntil-now)/380):0;ctx.save();if(sh)ctx.translate((Math.random()-.5)*2*sh,(Math.random()-.5)*2*sh);
-    ctx.drawImage(bg,0,0);
-    ['L','R'].forEach(s=>{const e=E[s];if(!e)return;
-      let a=1,dy=Math.sin(now/300+e.ph)*3,dx=e.lunge*(s==='L'?1:-1),sink=0;
-      if(e.shake>now)dx+=Math.sin(now*.07)*6;
-      if(e.hit>now&&Math.floor(now/70)%2)a=.3;
-      if(e.ko){const p=clamp((now-e.ko)/700,0,1);a=1-p;sink=p*20}
-      ctx.save();ctx.globalAlpha=a;ctx.translate(e.x+dx,e.y+dy+sink);if(e.flip)ctx.scale(-1,1);
-      ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,e.spr.width*.45,6,0,0,7);ctx.fill();
-      ctx.drawImage(e.spr,-e.spr.width/2,-e.spr.height);ctx.restore()});
-    for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=clamp((now-f.t0)/f.dur,0,1);ctx.save();f.fn(ctx,p);ctx.restore();if(p>=1){fx.splice(i,1);f.res()}}
-    ctx.restore();
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  const api={ent,anim,E,stop(){alive=false},
-    float(side,text,col,size){const e=E[side];anim(1000,(c,p)=>{const sz=(size||30)*(p<.15?.5+p/.15*.7:1.2-Math.min(1,(p-.15)/.85)*.2);c.font='bold '+sz+'px '+FONT;c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#000';c.fillStyle=col||'#fff';const x=e.x,y=e.y-e.spr.height-8-p*34;c.globalAlpha=p>.7?1-(p-.7)/.3:1;c.strokeText(text,x,y);c.fillText(text,x,y)})},
-    /* ①書いた字が、1画ずつ光って あつまる（ため）→ ②加速して まわりながら飛ぶ → ③しょうげき */
-    async attack(from,to,glyph,dmg,col,strokes,grade){
-      const a=E[from],d=E[to],dir=from==='L'?1:-1,perfect=grade==='perfect',big=dmg>=40?3:dmg>=30?2:1;
-      const sx=a.x+dir*86,sy=a.y-a.spr.height*.95,ex=d.x,ey=d.y-d.spr.height*.5,ink=perfect?'#ffe27a':col,sp=[];
-      const hasInk=strokes&&strokes.length;
-      const put=(c,x,y,size,o)=>{if(hasInk)drawInk(c,strokes,x,y,size,o);else{c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);c.globalAlpha=o.alpha===undefined?1:o.alpha;c.font='bold '+size*.8+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle=ink;c.fillStyle='#fff';c.strokeText(glyph,0,0);c.fillText(glyph,0,0);c.restore()}};
-      sfx.charge();
-      await anim(560,(c,p)=>{
-        const size=40+125*Math.sqrt(p);
-        const ag=c.createRadialGradient(sx,sy,6,sx,sy,size*.85);ag.addColorStop(0,ink+'bb');ag.addColorStop(1,ink+'00');c.fillStyle=ag;c.fillRect(sx-size,sy-size,size*2,size*2);
-        if(Math.random()<.9){const an=Math.random()*6.28;sp.push({x:sx+Math.cos(an)*120,y:sy+Math.sin(an)*120,t:p})}
-        sp.forEach(q=>{const k=clamp((p-q.t)/.4,0,1);if(k>=1)return;c.globalAlpha=1-k*.6;c.fillStyle='#fff';c.beginPath();c.arc(q.x+(sx-q.x)*k,q.y+(sy-q.y)*k,2+(1-k)*3,0,7);c.fill()});c.globalAlpha=1;
-        put(c,sx,sy,size,{col:ink,prog:clamp(p*1.15,0,1)});
-        a.lunge=Math.sin(p*Math.PI)*8;
-      });a.lunge=0;
-      sfx.launch();
-      const pos=e=>[sx+(ex-sx)*e,sy+(ey-sy)*e-Math.sin(e*Math.PI)*34];
-      await anim(380,(c,p)=>{
-        const e=p*p*(.3+.7*p);
-        for(let j=6;j>=1;j--){const ee=Math.max(0,e-j*.06),[x,y]=pos(ee);put(c,x,y,165+(34-165)*ee,{col:ink,alpha:.1+.035*(6-j),blur:0,rot:ee*12})}
-        const [x,y]=pos(e);put(c,x,y,165+(34-165)*e,{col:ink,blur:24,rot:e*12});
-      });
-      const now=performance.now();
-      sfx.impact(dmg>0?big*2:1);
-      if(dmg>0){
-        d.hit=now+500;d.shake=now+380;shakeAmp=3+big*2.5;shakeUntil=now+380;
-        api.float(to,'-'+dmg,perfect?'#ffe27a':'#ffd84a',big===3?46:big===2?38:30);
-        anim(300,(c,p)=>{c.globalAlpha=(1-p)*.85;const gr=c.createRadialGradient(ex,ey,0,ex,ey,70+big*20);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#fff0');c.fillStyle=gr;c.fillRect(0,0,W,H)});
-        [0,90,180].forEach((dl,k)=>setTimeout(()=>anim(520,(c,p)=>{c.globalAlpha=1-p;c.strokeStyle=k?(perfect?'#ffe27a':col):'#fff';c.lineWidth=(k?6:11)*(1-p)+2;c.beginPath();c.arc(ex,ey,(40+big*26)*Math.sqrt(p),0,7);c.stroke()}),dl));
-        const ps=Array.from({length:14+big*6},()=>{const an=Math.random()*6.28,v=60+Math.random()*170;return{vx:Math.cos(an)*v,vy:Math.sin(an)*v-40,col:[ink,'#fff','#ffd84a'][Math.floor(Math.random()*3)],r:2+Math.random()*4}});
-        anim(800,(c,p)=>{ps.forEach(q=>{c.globalAlpha=1-p;c.fillStyle=q.col;c.beginPath();c.arc(ex+q.vx*p*.8,ey+q.vy*p*.8+240*p*p,q.r,0,7);c.fill()})});
-      }
-      else api.float(to,'ミス!','#cdb8d8');
-      await sleep(perfect?700:480);
-    },
-    async strike(from,to,dmg){ // 敵の通常こうげき
-      const a=E[from],d=E[to],dir=from==='L'?1:-1;
-      await anim(220,(c,p)=>{a.lunge=Math.sin(p*Math.PI)*60});a.lunge=0;
-      const now=performance.now();d.hit=now+450;d.shake=now+350;api.float(to,'-'+dmg,'#ff8a7a');await sleep(450);
-    },
-    async ko(side){const e=E[side];e.ko=performance.now();await sleep(750)}
-  };
-  return api;
-}
-
+const TITLE_FOE={n:'スライム',t:'slime',c:'#6fd16f'};
 /* ---------- 画面の骨組み ---------- */
 const App=$('#app');
 function screen(h){App.innerHTML=h;window.scrollTo(0,0);bgm('title');refreshMute()}
@@ -782,8 +686,7 @@ function on(root,s,fn){const el=root.querySelector(s);if(el)el.onclick=fn;return
 function title(){
   screen(`<h1>かんじバトル</h1><p class="sub">かいて たたかえ! かんじが わざになる</p>
    <div class="panel" style="text-align:center"><canvas id="tt" width="200" height="90" style="width:200px;image-rendering:pixelated"></canvas></div>
-   <button class="btn big" id="bS">ストーリー</button>
-   <button class="btn big" id="bD">ほりびと（しさくひん）</button>
+   <button class="btn big" id="bD">ほりびと</button>
    <button class="btn big" id="bV">たいせん</button>
    <button class="btn sub" id="bZ">ずかん（かんじ コレクション）</button>
    <button class="btn sub" id="bP">ギャラリー（ピース ${pzTotal()} / ${PZ_N*PZ_N*PZ_PICS}）</button>
@@ -791,13 +694,13 @@ function title(){
    <button class="btn sub" id="bR">あそびかた・クレジット</button>
    <div style="display:flex;justify-content:space-between;align-items:center"><a class="link" href="../../prototypes/">← 試作品コーナーへ</a><button class="mt mt-inline" data-mute></button></div>`);
   const c=$('#tt').getContext('2d');c.imageSmoothingEnabled=false;
-  c.drawImage(heroSprite(1,5),20,15);c.drawImage(enemySprite(STAGES[1].enemies[0]),120,28);
-  bind({'#bS':()=>charList('story'),'#bD':()=>charList('dig'),'#bV':vsSetup,'#bZ':()=>charList('zukan'),'#bP':pzGallery,'#bC':()=>charList('manage'),'#bR':credits});
+  c.drawImage(heroSprite(1,5),20,15);c.drawImage(enemySprite(TITLE_FOE),120,28);
+  bind({'#bD':()=>charList('dig'),'#bV':vsSetup,'#bZ':()=>charList('zukan'),'#bP':pzGallery,'#bC':()=>charList('manage'),'#bR':credits});
 }
 
 /* ---------- キャラクター ---------- */
 function charList(mode,cb){
-  const ttl={story:'ストーリーで あそぶキャラを えらぶ',manage:'キャラクター（10たいまで）',pick:'キャラを えらぶ',zukan:'ずかんを みる キャラを えらぶ',dig:'ほりに いくキャラを えらぶ'}[mode];
+  const ttl={manage:'キャラクター（10たいまで）',pick:'キャラを えらぶ',zukan:'ずかんを みる キャラを えらぶ',dig:'ほりに いくキャラを えらぶ'}[mode];
   let h=`<h2>${ttl}</h2><div class="grid2">`;
   DB.chars.forEach((ch,i)=>{
     if(!ch)h+=`<button class="slot empty" data-i="${i}">＋ あたらしく つくる</button>`;
@@ -808,7 +711,7 @@ function charList(mode,cb){
   App.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.i,ch=DB.chars[i];
     if(!ch)return createChar(i,()=>charList(mode,cb));
-    if(mode==='story')storySelect(ch);else if(mode==='dig')digHub(ch);else if(mode==='pick')cb(ch);else if(mode==='zukan')zukan(ch);else charDetail(i);
+    if(mode==='dig')digHub(ch);else if(mode==='pick')cb(ch);else if(mode==='zukan')zukan(ch);else charDetail(i);
   });
   on(App,'#bB',title);
 }
@@ -822,19 +725,19 @@ function createChar(i,back){
    <label>その がくねんは どれくらい ならった?</label>
    <div class="grid2" id="pg">${PROG.slice(1).map((p,n)=>`<button class="btn sub pr${n+1==2?' on':''}" data-n="${n+1}">${p[0]}</button>`).join('')}</div>
    <p class="small">したの がくねんは ぜんぶ ならった ことに なります。あとで せっていで かえられます。</p>
-   <p class="small">あとから ストーリーを すすめると ランクが あがります。ランクごとに でてくる かんじが かわります。</p>
+   <p class="small">ほりで かんじを かけるように なると、ランクが あがります。ランクごとに でてくる かんじが かわります。</p>
    <button class="btn" id="bOK">これで けってい!</button><button class="btn sub" id="bB">← やめる</button>`);
   App.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=+b.dataset.n;App.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b))});
   App.querySelectorAll('.rk').forEach(b=>b.onclick=()=>{rank=+b.dataset.g;App.querySelectorAll('.rk').forEach(x=>x.classList.toggle('on',x===b))});
   App.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{prog=+b.dataset.n;App.querySelectorAll('.pr').forEach(x=>x.classList.toggle('on',x===b))});
-  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ゆうしゃ';const c={name,color,rank,cleared:[],m:{}};
+  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ゆうしゃ';const c={name,color,rank,m:{}};
     let s='';for(let g=1;g<rank;g++)s+=BYG[g].join('');s+=BYG[rank].slice(0,Math.round(BYG[rank].length*PROG[prog][1])).join('');c.kn=s;
     DB.chars[i]=c;save();back()});
   on(App,'#bB',back);
 }
 function charDetail(i){
   const ch=DB.chars[i],s=collect(ch,BYG[ch.rank]||[]);
-  screen(`<h2>${esc(ch.name)}</h2><div class="panel" style="text-align:center"><img src="${heroThumb(ch.color)}" style="width:64px;image-rendering:pixelated" alt=""><p>ランク: ${GNAME[ch.rank]}の かんじ<br>クリアした ステージ: ${ch.cleared.length?ch.cleared.map(g=>GNAME[g]).join('・'):'まだない'}</p>
+  screen(`<h2>${esc(ch.name)}</h2><div class="panel" style="text-align:center"><img src="${heroThumb(ch.color)}" style="width:64px;image-rendering:pixelated" alt=""><p>ランク: ${GNAME[ch.rank]}の かんじ</p>
    <p class="small">${GNAME[ch.rank]}の かんじ（${(BYG[ch.rank]||[]).length}じ）<br>★マスター ${s[3]} ／ ▲かきじゅんちがい ${s[2]} ／ れんしゅうちゅう ${s[1]} ／ ？ ${s[0]}</p></div>
    <button class="btn" id="bZ">ずかんを みる</button><button class="btn red" id="bD">このキャラを けす</button><button class="btn sub" id="bB">← もどる</button>`);
   on(App,'#bZ',()=>zukan(ch));
@@ -881,32 +784,7 @@ function zukan(ch,grade,sel){
   on(App,'#bB',()=>charList('zukan'));
 }
 
-/* ---------- ストーリー選択 ---------- */
-function storySelect(ch){
-  let h=`<h2>${esc(ch.name)} の ぼうけん</h2><p class="small">ランク: ${GNAME[ch.rank]}。ボスを たおすと つぎの がくねんの かんじに すすめます。</p>`;
-  for(let g=1;g<=MAXG;g++){
-    const st=STAGES[g],ok=st&&g<=ch.rank,done=ch.cleared.includes(g);
-    h+=ok?`<button class="btn stage" data-g="${g}"><span class="no">${g}年</span><span>${st.title}${done?' ★':''}<small>${GNAME[g]}の かんじ ${BYG[g].length}じ</small></span></button>`
-         :`<button class="btn sub stage" disabled><span class="no">${g}年</span><span>${st?'まだ いけない':'じゅんびちゅう'}<small>${st?'まえの ステージの ボスを たおそう':'ちかいうちに ふえるよ'}</small></span></button>`;
-  }
-  h+=`<button class="btn sub" id="bB">← キャラを かえる</button>`;
-  screen(h);
-  App.querySelectorAll('.stage[data-g]').forEach(b=>b.onclick=()=>playStory(ch,+b.dataset.g));
-  on(App,'#bB',()=>charList('story'));
-}
-
-/* ---------- 戦闘の共通部品 ---------- */
-let SC=null;
-function battleUI(theme){
-  screen(`<div class="hud"><div class="hp L"><b id="nL"></b><div class="bar"><i id="bL"></i></div><small id="tL"></small></div><div class="hp R"><b id="nR"></b><div class="bar"><i id="bR"></i></div><small id="tR"></small></div></div>
-   <canvas class="scene" id="sc" width="480" height="220"></canvas><div class="msgw"><div class="msg" id="msg"></div><button class="mt" data-mute></button></div><div id="ctl"></div>
-   <button class="link" id="bQ" style="background:none;border:0;cursor:pointer;font:inherit">× やめて タイトルへ</button>`);
-  if(SC)SC.stop();SC=makeScene($('#sc'),theme);bgm('battle');
-  on(App,'#bQ',()=>{if(confirm('バトルを やめますか?'))location.reload()});
-}
 const say=async(t,ms)=>{$('#msg').textContent=t;await sleep(ms===undefined?700:ms)};
-function setSide(side,f){SC.ent(side,f.spr,f.name);$('#n'+side).textContent=f.name+(f.label?'  '+f.label:'');updHP(side,f)}
-function updHP(side,f){const p=clamp(f.hp/f.max,0,1)*100,b=$('#b'+side);b.style.width=p+'%';b.classList.toggle('low',p<30);$('#t'+side).textContent='HP '+Math.max(0,f.hp)+' / '+f.max}
 function choose(ctl,opts){return new Promise(res=>{ctl.innerHTML=opts.map((o,i)=>`<button class="btn${o.cls?' '+o.cls:''}" data-i="${i}">${o.t}</button>`).join('');ctl.querySelectorAll('button').forEach(b=>b.onclick=()=>{ctl.innerHTML='';res(opts[+b.dataset.i].v)})})}
 function promptHTML(k){return esc(KD[k].t).replace(/【([^】]+)】/,'<em>$1</em>')}
 /* ---------- かきとり画面 ----------
@@ -1072,7 +950,7 @@ function writeKanji(host,k,f,opts){
     reset();
   });
 }
-/* ---------- ひとりぶんの「わざを だす」ターン（ストーリー） ----------
+/* ---------- ひとりぶんの「わざを だす」ターン ----------
    ダメージは、書いた結果（◎○△×）だけで決まる。てんすうや れんぞく、とくい・にがては つかわない */
 const DMG={perfect:40,good:30,close:15,miss:0};
 const KLABEL=['はじめて','れんしゅうちゅう','かきじゅん ちがい','マスター'];
@@ -1083,73 +961,8 @@ function pickCard(ctl,f,hand){
     ctl.querySelectorAll('.card').forEach(b=>b.onclick=()=>{sfx.card();res(b.dataset.k)});
   });
 }
-async function heroTurn(f,foe,side,foeSide,ctl,persist){
-  const hand=drawHand(f);
-  await say(f.name+' の ばん!  どの わざを だす?',0);
-  const k=await pickCard(ctl,f,hand);
-  $('#sc').style.display='none';
-  const r=await writeKanji(ctl,k,f,{reserve:'325px',spr:f.spr.toDataURL(),goLabel:'こうげき!',
-    preview:att=>'→ ダメージ '+DMG[att.grade]+(att.grade==='perfect'?'（だいせいこう!）':''),
-    hintNote:'ヒントを つかうと ダメージが ちいさくなるよ',retryNote:'かきなおすと、ちょっと よわくなるよ',
-    /* 書き直すと どうなるか（ポップアップ用）。書き直しは ×0.9→×0.8 で、◎には ならない。わるくなっても、いまの けっかが のこる */
-    choice:(att,ctx)=>{
-      const fin=Math.round(100*(ctx.knew?RETRY[ctx.tries]:HINT_RATE)),g=defaultJudge({rw:true,used:false,orderOK:true,raw:100,final:fin});
-      return{canImprove:DMG[g]>DMG[att.grade],now:'ダメージ '+DMG[att.grade]+'（'+GRADE[att.grade].mark+'）',better:(ctx.knew?'うまく かけたら ':'おもいだせなかったので、うまく かいても ')+'ダメージ '+DMG[g]+'（'+GRADE[g].mark+'。◎には ならないよ）',risk:'わるく なっても、いまの けっかが のこるよ'};
-    }});
-  $('#sc').style.display='';ctl.innerHTML='';
-  recordFull(f.m,k,r);if(persist)save();
-  f.recent.push(k);if(f.recent.length>6)f.recent.shift();
-  const dmg=DMG[r.grade];
-  await say('「'+k+'」の わざ!',300);
-  await SC.attack(side,foeSide,k,dmg,COLORS[(k.codePointAt(0)%COLORS.length)][0],r.strokes,r.grade);
-  foe.hp=Math.max(0,foe.hp-dmg);updHP(foeSide,foe);
-  await say(dmg>0?foe.name+' に '+dmg+' ダメージ!':'こうげきは はずれた…',600);
-}
-
 function mkHero(ch,grade){return{name:ch.name,hp:HP_MAX,max:HP_MAX,spr:heroSprite(ch.color),m:ch.m,grade,combo:0,recent:[],ch,label:GNAME[grade]}}
 function mkGuest(n,grade){return{name:'ゲスト'+n,hp:HP_MAX,max:HP_MAX,spr:heroSprite(n===1?4:6),m:{},grade,combo:0,recent:[],ch:null,label:GNAME[grade]}}
-
-/* ---------- ストーリー ---------- */
-async function playStory(ch,g){
-  const st=STAGES[g],hero=mkHero(ch,g),foes=[...st.enemies,st.boss];
-  battleUI(st);const ctl=$('#ctl');
-  await say(st.title+' に やってきた!',900);
-  for(let i=0;i<foes.length;i++){
-    const boss=i===foes.length-1,def=foes[i];
-    let again=true;
-    while(again){
-      again=false;
-      const foe={name:def.n,hp:def.hp,max:def.hp,spr:enemySprite(def,boss)};
-      hero.hp=Math.min(hero.max,hero.hp<=0?hero.max:hero.hp);hero.combo=0;
-      setSide('L',hero);setSide('R',foe);
-      bgm(BATTLE_TRACKS[(i+(boss?1:0))%BATTLE_TRACKS.length]);   // てきが かわるたびに、曲が かわる
-      await say((boss?'ボス ':'')+def.n+' が あらわれた!',900);
-      while(foe.hp>0&&hero.hp>0){
-        await heroTurn(hero,foe,'L','R',ctl,true);
-        if(foe.hp<=0)break;
-        await say(foe.name+' の こうげき!',500);
-        const d=rnd(def.atk[0],def.atk[1]);sfx.hurt();await SC.strike('R','L',d);hero.hp=Math.max(0,hero.hp-d);updHP('L',hero);
-        await sleep(200);
-      }
-      if(hero.hp<=0){
-        await SC.ko('L');await say(hero.name+' は たおれてしまった…',800);
-        const v=await choose(ctl,[{t:'もういちど ちょうせん',v:1},{t:'やめる',v:0,cls:'sub'}]);
-        if(!v)return storySelect(ch);
-        hero.hp=hero.max;again=true;
-      }
-    }
-    await SC.ko('R');
-    if(!boss){const heal=Math.min(35,hero.max-hero.hp);hero.hp+=heal;updHP('L',hero);await say(def.n+' を たおした!'+(heal?' HPが '+heal+' かいふく!':''),1000)}
-  }
-  // ボス撃破
-  if(!ch.cleared.includes(g))ch.cleared.push(g);
-  let msg='ステージ クリア!';
-  const next=g+1;
-  if(STAGES[next]&&ch.rank<next){ch.rank=next;setKnown(ch,BYG[g]||[],true);msg='ランクアップ!!  '+GNAME[next]+' の かんじに ちょうせんできるよ!'}
-  else if(!STAGES[next])msg='ここまでの ステージは ぜんぶ クリア!  つづきの ステージは じゅんびちゅうだよ'
-  save();sfx.win();await say(msg,0);
-  await choose(ctl,[{t:'ステージえらびへ',v:1}]);storySelect(ch);
-}
 
 /* ---------- ほり（試作v2）: ほりば えらび・いし・いらい ----------
    1しゅう = いらいボードで 1つ えらぶ。かいすう（ランプ）は さいしょ 2かい。ほりばは ★ だけ みえて、かんじは ほるまで ひみつ。
@@ -1657,6 +1470,14 @@ function gemDex(ch,sel){
   App.querySelectorAll('.stile[data-id]').forEach(b=>b.onclick=()=>gemDex(ch,b.dataset.id));
   on(App,'#bB',()=>digHub(ch));
 }
+/* ---- ランク（かんじを かけるように なると あがる） ---- */
+const RANK_RATE=.6;   // そのがくねんの かんじの 6わりが ▲か★に なると、つぎの ランク
+function rankInfo(ch){const l=BYG[ch.rank]||[],done=l.filter(k=>kstat(ch.m,k)>=2).length,need=Math.ceil(l.length*RANK_RATE);return{done,need,left:Math.max(0,need-done),max:ch.rank>=AVAIL}}
+function checkRank(ch){
+  let up=0;
+  while(ch.rank<AVAIL&&rankInfo(ch).left<=0){setKnown(ch,BYG[ch.rank],true);ch.rank++;up++}
+  if(up)save();return up?ch.rank:0;
+}
 /* ---- ならった はんい ---- */
 function rangeSettings(ch,back,g){
   g=g||Math.min(ch.rank,AVAIL);const l=BYG[g],ks=knSet(ch),n=l.filter(k=>ks.has(k)).length;
@@ -1680,6 +1501,7 @@ function askLearned(ch,cands,next){
 }
 function digHub(ch){
   const D0=digInit(ch);
+  {const nr=checkRank(ch);if(nr){sfx.win();screenConfetti(60);screen(`<h2>ランクアップ!!</h2><div class="panel" style="text-align:center"><p style="font-size:22px">${GNAME[nr]}の かんじに ちょうせん!</p><p class="small">あたらしい かんじが ふういんの いしに でるよ</p></div><button class="btn big" id="bU">つづける</button>`);return on(App,'#bU',()=>digHub(ch))}}
   if(D0.runs>0&&D0.runs%3===0&&D0.ask!==D0.runs){
     const u=[];for(let g=1;g<=Math.min(ch.rank,AVAIL);g++)BYG[g].forEach(k=>{if(!isKnown(ch,k))u.push(k)});
     D0.ask=D0.runs;save();
@@ -1688,6 +1510,7 @@ function digHub(ch){
   const D=D0,[a,b]=LAMP[D.lamp],found=GEMS.filter(g=>D.gems[g.id]).length,nSeal=D.box.filter(s=>s.sealed).length;
   screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
       <div class="hs"><span class="chip">ベスト <b>${D.best}m</b></span><span class="chip">${D.runs}しゅう</span></div>
+      <div class="hs"><span class="chip">ランク <b>${GNAME[ch.rank].replace('せい','')}</b></span><span class="chip">${(()=>{const r=rankInfo(ch);return r.max&&r.left<=0?'さいこうランク':'つぎまで あと <b>'+r.left+'</b>じ'})()}</span></div>
       <div class="hs"><span class="chip"><img src="${lampURL()}" alt="" class="ci">ランプ Lv${D.lamp}</span><span class="chip">${a===b?a+'かい':a+'〜'+b+'かい'} ほれる</span></div></div></div>
     <button class="btn big hbig" id="hD">ほる!<small>いらいボードへ</small></button>
     <div class="row2b">
@@ -2220,9 +2043,8 @@ function credits(){
    <p>・かいた あとは、まず ◎○△ の はんてい（あかい ペンの しるし）が でて、そのあとで、じぶんの かきじゅんと ただしい かきじゅんが ならんで でます。ただしい ほうが、書き順どおりに うごくので、そこを みてね。「もういちど みる」で、もういちど みられます。</p>
    <p>・けっかは 4つ。<b>◎ かんぺき</b>（1かいめ・ヒントなしで かきじゅんまで ばっちり。はなまる と カットイン!）／<b>○ せいこう</b>／<b>△ おしい</b>／<b>× もういちど</b>。てんすうは、せいこうか どうかを きめるのに つかうだけで、がめんには でません。</p>
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
-   <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。ストーリーでは すこし よわく なり、たいせんでは かたちが ちいさく なります。</p>
-   <p>・ストーリー: てきを たおして ランクアップ。ダメージは けっかで きまります（◎ 40 ／ ○ 30 ／ △ 15）。</p>
-   <p>・ほりびと（しさくひん）: かんじを かいて、あなを ほりすすむ あそびです。いらいボードで 1つ えらぶと、ランプの かずだけ ほれます（さいしょは 2かい）。ほりばは ★ だけ みえて、かんじは ほってから わかります。ふかくなると いしが でて、しゅうかいの あとで わります。ふういんの いしは、かんじを かくと われます。みつけた いしは ずかんに のります。しさくひんなので、これから かわります。</p>
+   <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
+   <p>・ほりびと: かんじを かいて、あなを ほりすすむ あそびです。いらいボードで 1つ えらぶと、ランプの かずだけ ほれます（さいしょは 2かい）。ほりばは ★ だけ みえて、かんじは ほってから わかります。ふかくなると いしが でて、しゅうかいの あとで わります。ふういんの いしは、かんじを かくと われます。みつけた いしは ずかんに のります。しさくひんなので、これから かわります。</p>
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
    <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かいだけ ぜんぶ いれかえできます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかうと せいこうには なりません。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
