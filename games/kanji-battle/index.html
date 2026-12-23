@@ -42,6 +42,8 @@ p{line-height:1.7}
 .asm{position:relative;width:min(70vw,280px);aspect-ratio:1;margin:8px auto;background:#150c1c;border:3px solid var(--line);border-radius:8px}.asm .bk{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.35}.asm .sp{position:absolute;width:50%;height:50%;border:2px dashed #ffd84a99;background:transparent;padding:0;cursor:pointer}.asm .sp.ok{border:0}.asm .sp canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .tray{display:flex;gap:8px;justify-content:center;margin:8px 0}.pp{width:22%;aspect-ratio:1;padding:0;border:3px solid var(--line);border-radius:8px;background:#150c1c;cursor:pointer}.pp canvas{width:100%;height:100%;image-rendering:pixelated;display:block}.pp.sel{border-color:#ffd84a;box-shadow:0 0 8px #ffd84a}.pp.used{opacity:.2;pointer-events:none}.shk{animation:stshake .24s linear}
 .pcs{display:flex;gap:3px;margin-top:3px}.pcs i{width:14px;height:14px;border-radius:3px;border:2px solid #2b1b2e;background:#3a2a40}.pcs i.on{background:#ffd84a}
+.kb{display:inline-block;padding:1px 8px;border-radius:10px;background:#4a8ad8;color:#fff;font-size:11px;font-weight:bold}.kb.seal{background:#a07af0}
+.rrew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0;font-size:13px}.rrew img{width:18px;vertical-align:middle}.rrew b{width:100%;text-align:center;color:#ffd84a}
 .sh{margin:14px 0 4px;font-size:15px}.gr{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px;background:#0004;border:2px solid var(--line);border-radius:8px}.gr img{width:40px;height:40px;image-rendering:pixelated}.gr>div{flex:1}.gr small{display:block;font-size:11px;opacity:.85}.gr .btn{width:auto;padding:6px 10px;font-size:13px}
 .nlab{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 2px;font-weight:bold;font-size:14px}.nlab small{font-weight:normal;font-size:11px;opacity:.8}
 .nb{display:flex;gap:4px}.nb i{flex:1;height:16px;border-radius:4px;background:linear-gradient(#ffd84a,#e0a020);border:2px solid #2b1b2e;transition:background .3s,transform .3s}.nb i.off{background:#3a2a40;transform:scaleY(.6)}
@@ -1071,7 +1073,7 @@ const WHO=[['パンやさん','かまどの ねんりょうが ほしいの。�
   ['しおやさん','しおの もとに なる いしを さがして おくれ。'],['おんなのこ','きれいな いしを ひろって きてね!'],
   ['とうだいもり','あかりが たりないんだ。ふかい ところの いしを おねがい。'],['やきものやさん','いい つちが ほしいんだ。ほって きて くれる?']];
 const gemOf=id=>GEMS.find(g=>g.id===id);
-function digInit(ch){const d=ch.dig||(ch.dig={});d.best=d.best||0;d.total=d.total||0;d.runs=d.runs||0;d.lamp=d.lamp||1;d.box=d.box||[];d.gems=d.gems||{};d.coin=d.coin||0;d.gear=d.gear||{pick:1,bag:1,helm:1};d.pc=d.pc||{};['lamp','pick','bag','helm'].forEach(s=>{if(!d.pc[s])d.pc[s]=[0,0,0,0]});return d}
+function digInit(ch){const d=ch.dig||(ch.dig={});d.best=d.best||0;d.total=d.total||0;d.runs=d.runs||0;d.lamp=d.lamp||1;d.box=d.box||[];d.gems=d.gems||{};d.coin=d.coin||0;d.vp=d.vp||0;d.jobs=d.jobs||0;d.deco=d.deco||{};d.gear=d.gear||{pick:1,bag:1,helm:1};d.pc=d.pc||{};['lamp','pick','bag','helm'].forEach(s=>{if(!d.pc[s])d.pc[s]=[0,0,0,0]});return d}
 const stoneQ=(tier,grade)=>tier===1?(grade==='perfect'?2:grade==='good'?1:0):tier===2?(grade==='perfect'?1:0):0;
 const kanjiGrade=k=>{for(let g=1;g<=AVAIL;g++)if(BYG[g].includes(k))return g;return 0};
 
@@ -1204,17 +1206,25 @@ function digJobs(ch){
   const D=digInit(ch),[a,b]=LAMP[D.lamp],ns=[];
   for(let i=0;i<3;i++){let n=a+Math.floor(Math.random()*(b-a+1));if(b>a&&i===2&&ns.every(x=>x===ns[0])&&ns[0]===n)n=n<b?n+1:n-1;ns.push(n)}
   const idx=[...WHO.keys()].sort(()=>Math.random()-.5);
-  return ns.map((N,i)=>({N,ci:idx[i],who:WHO[idx[i]][0],line:WHO[idx[i]][1],tg:[N*8,N*11,N*14]}));
+  const jobs=ns.map((N,i)=>({N,ci:idx[i],who:WHO[idx[i]][0],line:WHO[idx[i]][1],tg:[N*8,N*11,N*14],kind:'otsukai'}));
+  let seal=false,scr=false;
+  jobs.forEach(j=>{
+    if(!seal&&D.runs>=GATE.seal&&Math.random()<.3){j.kind='seal';seal=true;j.line='ふういんの いしが たくさん ねむる ところが あるよ。ほって きて!'}
+    else if(!scr&&D.runs>=GATE.scribe&&scribePool(ch).length>=4&&Math.random()<.22){j.kind='scribe';scr=true;j.N=4;j.line='この じを かいて ほしいの。かける ひとは、すくないから。'}
+  });
+  return jobs;
 }
+const scribePool=ch=>allKanji().filter(k=>isKnown(ch,k)&&kstat(ch.m,k)>=2);
 function jobBoard(ch){
   const D=digInit(ch),jobs=digJobs(ch);
   screen(`<div class="jhead"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><div><div class="jt">いらいボード</div><div class="small">${esc(ch.name)} ／ ベスト ${D.best}m ／ ランプ Lv${D.lamp}</div></div></div>
    <div class="jb">`+jobs.map((j,i)=>`<button class="jcard" data-i="${i}" style="--r:${i%2?'.9deg':'-1deg'}">
       <span class="who"><img src="${npcURL(j.ci)}" alt=""><small>${j.who}</small></span>
       <span class="say">${j.line}</span>
-      <span class="jr"><span class="lamps">${Array.from({length:j.N},()=>`<img src="${lampURL()}" alt="">`).join('')}</span><span class="jn">${j.N}かい ほれる</span><span class="mys"><img src="${gemURL('#ffd84a',2,true)}" alt="">ごほうび ？</span></span>
-      <span class="jr medals">${[0,1,2].map(m=>`<span class="md" style="--c:${TC3[m]}"><b>${TN3[m]}</b>${j.tg[m]}m<em>いし×${m+1}</em></span>`).join('')}</span></button>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
-  App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{sfx.card();digRun(ch,jobs[+b.dataset.i])});
+      ${j.kind==='scribe'?`<span class="jr"><span class="kb">じの だいひつ</span><span class="jn">${j.N}じ かく</span><span class="mys"><img src="${coinURL()}" alt="">ごほうび ？</span></span><span class="jr small">ほりには いかない。ならった じを かくだけ</span>`
+      :`${j.kind==='seal'?'<span class="kb seal">ふういんの ほりば</span>':''}<span class="jr"><span class="lamps">${Array.from({length:j.N},()=>`<img src="${lampURL(1)}" alt="">`).join('')}</span><span class="jn">${j.N}かい ほれる</span><span class="mys"><img src="${gemURL('#ffd84a',2,true)}" alt="">ごほうび ？</span></span>
+      <span class="jr medals">${[0,1,2].map(m=>`<span class="md" style="--c:${TC3[m]}"><b>${TN3[m]}</b>${j.tg[m]}m<em>いし×${m+1}</em></span>`).join('')}</span>`}</button>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
+  App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{sfx.card();const j=jobs[+b.dataset.i];j.kind==='scribe'?scribeJob(ch,j):digRun(ch,j)});
   on(App,'#bB',()=>digHub(ch));
 }
 
@@ -1284,7 +1294,7 @@ async function digRun(ch,job){
   shaft.onCross(()=>{sfx.perfect();screenConfetti(40);shaft.banner('ベストを こえた!','#ffd84a',1300)});
   let depth=0,cur=null,fullShown=false,helm=helmUses(D);
   shaft.onStone(d=>{
-    const sealed=Math.random()<.22;
+    const sealed=Math.random()<(job.kind==='seal'?.55:.22);
     const ex=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]);
     const k=sealed?pickSeal(ch,ex):null,q=cur?stoneQ(cur.t,cur.grade):0;
     if(bag.length>=bagCap(D)){
@@ -1335,11 +1345,26 @@ async function digRun(ch,job){
     const ex=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]),k=pickSeal(ch,ex);
     if(k){const pl=bag.filter(s=>!s.sealed);if(pl.length&&Math.random()<.7){const s=pl[Math.floor(Math.random()*pl.length)];s.sealed=true;s.k=k}else bag.push({L,q:0,sealed:true,k})}
   }
-  D.runs++;const newBest=depth>D.best;if(newBest)D.best=depth;D.box.push(...bag);save();
-  digResult(ch,job,rows,depth,prevBest,newBest,tier,bag.length);
+  if(job.kind==='seal'&&tier>0){for(let n=0;n<tier+1;n++){const ex2=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]),k2=pickSeal(ch,ex2);if(k2)bag.push({L,q:0,sealed:true,k:k2})}}
+  D.runs++;const newBest=depth>D.best;if(newBest)D.best=depth;D.box.push(...bag);
+  const rew=jobReward(D,tier);save();
+  digResult(ch,job,rows,depth,prevBest,newBest,tier,bag.length,rew);
 }
 
-function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones){
+/* ---- むらの ふっこう ---- */
+const VP_TH=[0,4,10,20,34,52,75,104,140,185];
+const villageLv=vp=>VP_TH.filter(v=>vp>=v).length;
+const villageOn=D=>D.runs>=GATE.village;
+const FAC=[['ひろば','いどの まわりに ひとが もどってきた'],['いえ','ひとが すむ いえが たった'],['パンやさん','かまどに ひが はいった'],['いちば','ものを こうかんする いちばが ひらいた'],['かじやさん','てつを うつ おとが ひびく'],
+  ['としょかん','かんじが きえた あとの ほんが あつまる'],['こうぼう','ほうせきを みがく こうぼうが できた'],['がっこう','こどもたちが あつまる がっこうが ひらいた'],['とうだい','とおくまで あかりが とどく'],['おおきな もん','むらの もんが ひらいた']];
+const DECO=[{id:'flower',n:'はな',p:10},{id:'bench',n:'ベンチ',p:15},{id:'flag',n:'のぼり',p:20},{id:'lantern',n:'ランタン',p:30},{id:'tree',n:'き',p:40},{id:'fountain',n:'ふんすい',p:60}];
+function jobReward(D,tier){
+  const coin=coinOn(D)?[0,2,4,7][tier]:0,vp=tier,before=villageLv(D.vp);
+  D.coin+=coin;D.vp+=vp;D.jobs++;
+  const after=villageLv(D.vp);
+  return{coin,vp,lvUp:villageOn(D)&&after>before?after:0};
+}
+function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew){
   const D=digInit(ch);
   const list=rows.map(r=>`<span class="rk"><b>${r.k}</b><i>${GRADE[r.grade].mark}</i><small>${r.gain}m</small>${r.gold?'<u class="gd">金</u>':''}${r.up?'<u>Lv'+r.up+'</u>':''}</span>`).join('');
   const goal=newBest?'':`ベストまで あと ${prevBest-depth+1}m`;
@@ -1349,6 +1374,7 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones){
     <div class="rmed">${[0,1,2].map(m=>`<div class="md2${tier>m?' on':''}" style="--c:${TC3[m]};--d:${.25+m*.25}s"><b>${TN3[m]}</b><small>${job.tg[m]}m</small></div>`).join('')}</div>
     <div class="rs-why" style="opacity:1;animation:none">ベスト ${D.best}m ／ ${D.runs}しゅうめ${goal?' ／ '+goal:''}</div>
     <div class="rstones"><img src="${stoneURL(layerOf(depth),false,0)}" alt=""><b>いし ×${nStones}</b><small>（ふういんの いしは かんじを かくと われる）</small></div>
+    ${rew&&(rew.coin||(rew.vp&&villageOn(D)))?`<div class="rrew">${rew.coin?`<span><img src="${coinURL()}" alt="">こいし +${rew.coin}</span>`:''}${rew.vp&&villageOn(D)?`<span>むらの ふっこう +${rew.vp}</span>`:''}${rew.lvUp?`<b>${FAC[rew.lvUp-1][0]}が できた!</b>`:''}</div>`:''}
     <div class="rlist">${list}</div>
     <div class="sticky"><div class="row2b"><button class="btn sub" id="dT">あとで</button><button class="btn" id="dC">いしを わる!</button></div></div></div>`);
   if(newBest||tier>=2){setTimeout(()=>{if(document.querySelector('.rs')){sfx.win();screenConfetti(60);bgm('victory')}},300)}
@@ -1358,7 +1384,7 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones){
 
 /* ---- いしを わる ---- */
 /* ---- こいし・ほりぐの パーツ（しゅうかい数で ひらく） ---- */
-const GATE={coin:20,gear:55,lamp:5};
+const GATE={coin:20,gear:55,lamp:5,village:40,seal:12,scribe:20};
 const SLOTS=[{id:'lamp',n:'ランプ'},{id:'pick',n:'つるはし'},{id:'bag',n:'ふくろ'},{id:'helm',n:'ヘルメット'}],GEAR_MAX={lamp:7,pick:5,bag:5,helm:5};
 const GRADE_OF=(D,id)=>id==='lamp'?D.lamp:D.gear[id],SET_GRADE=(D,id,v)=>{if(id==='lamp')D.lamp=v;else D.gear[id]=v};
 const coinOn=D=>D.runs>=GATE.coin,gearOn=D=>D.runs>=GATE.gear;
@@ -1801,6 +1827,72 @@ function jumpExam(ch){
    <button class="btn sub" id="bB">← もどる</button>`);
   App.querySelectorAll('.jx').forEach(b=>b.onclick=()=>nushiRoom(ch,+b.dataset.g));on(App,'#bB',()=>digHub(ch));
 }
+
+/* ---- じの だいひつ（ならった じを かいて わたす いらい） ---- */
+async function scribeJob(ch,job){
+  const D=digInit(ch),qs=shuf(scribePool(ch)).slice(0,4);let ok=0;
+  const go=await new Promise(res=>{screen(`<h2>じの だいひつ</h2><div class="panel" style="text-align:center"><img src="${npcURL(job.ci)}" style="width:56px;image-rendering:pixelated" alt=""><p>${job.who}:「${job.line}」</p><p>${qs.length}じ。ならった じを おもいだして かこう</p><p class="small">てほんは つかえません。しっぱいしても ばつは ないよ</p></div>
+    <button class="btn big" id="sGo">かく</button><button class="btn sub" id="sB">やめる</button>`);on(App,'#sGo',()=>res(1));on(App,'#sB',()=>res(0))});
+  if(!go)return jobBoard(ch);
+  for(let i=0;i<qs.length;i++){
+    screen('<div id="sf"></div>');const k=qs[i];
+    const r=await writeKanji($('#sf'),k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'つぎへ',okLabel:'かけた!',noHint:true,fastFX:true,autoGo:()=>true,hintNote:'',
+      chart:`<div class="chart small" style="text-align:center">${job.who}　${i+1} / ${qs.length}じ　かけた ${ok}</div>`,
+      judge:a=>a.acc>=.7&&!a.used?((a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss'});
+    recordFull(ch.m,k,r);if(r.grade==='perfect'||r.grade==='good')ok++;save();
+  }
+  const coin=coinOn(D)?ok*3:0,vp=ok>=3?2:ok>=1?1:0,before=villageLv(D.vp);D.coin+=coin;D.vp+=vp;D.jobs++;const lvUp=villageOn(D)&&villageLv(D.vp)>before?villageLv(D.vp):0;save();
+  if(ok>=3){sfx.win();screenConfetti(50)}else sfx.good();
+  screen(`<h2>${ok>=3?'ありがとう!':'おつかれさま'}</h2><div class="panel" style="text-align:center"><p style="font-size:28px"><b>${ok}</b> / ${qs.length}じ</p>
+    ${coin?`<p><img src="${coinURL()}" style="width:24px;vertical-align:middle" alt=""> こいし +${coin}</p>`:''}${vp&&villageOn(D)?`<p>むらの ふっこう +${vp}</p>`:''}${lvUp?`<p><b>${FAC[lvUp-1][0]}が できた!</b></p>`:''}</div>
+    <button class="btn big" id="sOK">いらいボードへ</button>`);
+  on(App,'#sOK',()=>jobBoard(ch));
+}
+/* ---- むら ---- */
+function drawVillage(cv,lv,deco){
+  const c=cv.getContext('2d'),W=cv.width,H=cv.height,GY=104;c.imageSmoothingEnabled=false;
+  const sk=c.createLinearGradient(0,0,0,GY);sk.addColorStop(0,'#7ec8ff');sk.addColorStop(1,'#d7f0ff');c.fillStyle=sk;c.fillRect(0,0,W,GY);
+  c.fillStyle='#ffe9a0';c.beginPath();c.arc(276,22,11,0,7);c.fill();
+  c.fillStyle='#9cc8a0';c.beginPath();c.moveTo(0,GY);c.quadraticCurveTo(70,52,150,GY);c.fill();c.beginPath();c.moveTo(120,GY);c.quadraticCurveTo(230,40,W,GY);c.fill();
+  c.fillStyle='#5fae5a';c.fillRect(0,GY,W,H-GY);c.fillStyle='#8a6a3a55';c.fillRect(0,GY+14,W,6);
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const roof=(x,y,w,h,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-2,y);c.lineTo(x+w/2,y-h);c.lineTo(x+w+2,y);c.closePath();c.fill()};
+  const draw=[
+    (x,y)=>{R(x+6,y-10,16,10,'#8a8a8a');R(x+7,y-10,14,3,'#2a3a5a');R(x+8,y-22,2,12,'#6a4a2a');R(x+18,y-22,2,12,'#6a4a2a');R(x+5,y-26,18,4,'#a8402e')},
+    (x,y)=>{R(x+3,y-14,22,14,'#d8c39a');roof(x+3,y-14,22,10,'#a8402e');R(x+11,y-8,6,8,'#6a4a2a');R(x+5,y-10,4,4,'#9ad8ff')},
+    (x,y)=>{R(x+3,y-14,22,14,'#e0a070');roof(x+3,y-14,22,10,'#7a4a2a');R(x+19,y-26,4,10,'#8a8a8a');R(x+20,y-32,3,3,'#ffffffaa');R(x+11,y-8,6,8,'#6a4a2a');R(x+5,y-10,5,3,'#f0d090')},
+    (x,y)=>{R(x+3,y-12,2,12,'#6a4a2a');R(x+23,y-12,2,12,'#6a4a2a');for(let i=0;i<6;i++)R(x+2+i*4,y-18,4,6,i%2?'#fff':'#d84a4a');R(x+3,y-6,22,6,'#8a6a3a');R(x+6,y-9,4,3,'#e8a03a');R(x+13,y-9,4,3,'#6fd16f');R(x+19,y-9,3,3,'#d84a4a')},
+    (x,y)=>{R(x+3,y-14,22,14,'#7a7a8a');roof(x+3,y-14,22,10,'#3a3a4a');R(x+11,y-8,6,8,'#2a2a2a');R(x+21,y-4,7,4,'#333');R(x+22,y-6,5,2,'#555');c.fillStyle='#ff9a3a88';c.beginPath();c.arc(x+8,y-6,4,0,7);c.fill()},
+    (x,y)=>{R(x+3,y-26,22,26,'#a07a9a');roof(x+3,y-26,22,8,'#5a3a5a');for(let i=0;i<3;i++)R(x+6,y-22+i*7,16,3,['#d84a4a','#4a8ad8','#e8c43a'][i]);R(x+11,y-8,6,8,'#3a2a3a')},
+    (x,y)=>{R(x+2,y-14,24,14,'#7aa08a');roof(x+2,y-14,24,8,'#3a5a4a');c.fillStyle='#ffd84a';c.beginPath();c.arc(x+14,y-20,4,0,7);c.fill();R(x+12,y-8,6,8,'#3a2a3a');R(x+5,y-10,4,4,'#9ad8ff')},
+    (x,y)=>{R(x,y-16,28,16,'#d85a4a');R(x+11,y-24,6,8,'#e8c0a0');roof(x+10,y-24,8,5,'#5a3a2a');R(x+13,y-22,2,4,'#ffd84a');R(x+12,y-9,5,9,'#6a4a2a');R(x+3,y-12,5,5,'#9ad8ff');R(x+20,y-12,5,5,'#9ad8ff')},
+    (x,y)=>{c.fillStyle='#f4f0e8';c.beginPath();c.moveTo(x+8,y);c.lineTo(x+20,y);c.lineTo(x+17,y-30);c.lineTo(x+11,y-30);c.closePath();c.fill();R(x+10,y-20,8,4,'#d84a4a');R(x+9,y-12,10,4,'#d84a4a');R(x+9,y-36,10,6,'#ffd84a');c.fillStyle='#ffe9a044';c.beginPath();c.arc(x+14,y-33,10,0,7);c.fill()},
+    (x,y)=>{R(x,y-34,6,34,'#8a6a3a');R(x+22,y-34,6,34,'#8a6a3a');R(x-2,y-38,32,6,'#6a4a2a');R(x+6,y-30,16,3,'#ffd84a');R(x+11,y-32,6,3,'#d84a4a')}];
+  for(let i=0;i<10;i++){
+    const x=4+i*31;
+    if(i<lv)draw[i](x,GY);
+    else{c.save();c.strokeStyle='#ffffff55';c.setLineDash([3,3]);c.lineWidth=1.5;c.strokeRect(x+4,GY-24,20,24);c.restore();R(x+13,GY-14,2,2,'#ffffff77')}
+  }
+  const dec={flower:x=>{[[0,0,'#ff6a8a'],[5,2,'#ffd84a'],[10,0,'#ff9aca']].forEach(([dx,dy,col])=>{R(x+dx+1,GY+16+dy,1,5,'#3a8a3a');R(x+dx-1,GY+13+dy,5,4,col)})},
+    bench:x=>{R(x,GY+16,16,3,'#8a6a3a');R(x+1,GY+19,2,4,'#5a3a24');R(x+13,GY+19,2,4,'#5a3a24');R(x,GY+12,16,2,'#a8804a')},
+    flag:x=>{R(x+4,GY+6,2,18,'#6a4a2a');R(x+6,GY+6,10,7,'#d84a4a');R(x+8,GY+8,4,3,'#fff')},
+    lantern:x=>{R(x+5,GY+10,2,14,'#4a4a4a');R(x+2,GY+5,8,7,'#ffd84a');R(x+3,GY+6,6,5,'#fff6c0');c.fillStyle='#ffe9a044';c.beginPath();c.arc(x+6,GY+9,9,0,7);c.fill()},
+    tree:x=>{R(x+5,GY+10,4,14,'#6a4a2a');c.fillStyle='#2f8f3a';c.beginPath();c.arc(x+7,GY+7,9,0,7);c.fill();c.fillStyle='#4fb04a';c.beginPath();c.arc(x+5,GY+4,5,0,7);c.fill()},
+    fountain:x=>{c.fillStyle='#9a9aa4';c.fillRect(x,GY+18,20,5);c.fillStyle='#4aa8e8';c.fillRect(x+2,GY+16,16,3);R(x+9,GY+8,2,10,'#9ad8ff');c.fillStyle='#bfe8ff';c.beginPath();c.arc(x+10,GY+8,4,3.2,6.3);c.fill()}};
+  DECO.forEach((d,i)=>{if(deco[d.id])dec[d.id](14+i*50+(i%2?8:0))});
+}
+function villageScreen(ch){
+  const D=digInit(ch),lv=villageLv(D.vp),nxt=lv<10?VP_TH[lv]-D.vp:0;
+  screen(`<h2>むら</h2><canvas id="vc" width="320" height="140" style="display:block;width:100%;image-rendering:pixelated;border:3px solid var(--line);border-radius:8px"></canvas>
+   <div class="panel" style="text-align:center"><b>ふっこう Lv${lv} / 10</b>　${lv<10?`<small>つぎの しせつまで あと ${nxt}</small>`:'<small>ぜんぶ もどった!</small>'}<br><small>${FAC[lv-1][0]}: ${FAC[lv-1][1]}</small></div>
+   <h3 class="sh">かざり（こいしと こうかん）</h3>
+   ${coinOn(D)||D.coin?'':'<p class="small">こいしは、もっと ほると でてくるよ</p>'}
+   ${DECO.map(d=>`<div class="gr"><div><b>${d.n}</b></div>${D.deco[d.id]?'<span class="small">かざった</span>':`<button class="btn${D.coin>=d.p?'':' sub'} dc" data-id="${d.id}"${D.coin>=d.p?'':' disabled'}>こいし ${d.p}</button>`}</div>`).join('')}
+   <div class="small" style="text-align:right">こいし ${D.coin}</div><button class="btn" id="bB">← もどる</button>`);
+  drawVillage($('#vc'),lv,D.deco);
+  App.querySelectorAll('.dc').forEach(b=>b.onclick=()=>{const d=DECO.find(x=>x.id===b.dataset.id);if(D.coin>=d.p&&!D.deco[d.id]){D.coin-=d.p;D.deco[d.id]=1;save();sfx.good();villageScreen(ch)}});
+  on(App,'#bB',()=>digHub(ch));
+}
 /* ---- ギルドの まどぐち（こいし・ほりぐ） ---- */
 /* くみたて: いまの ほりぐ（うすく）に、4つの カケラを タップで はめる */
 function assembleGear(ch,slot){
@@ -1881,11 +1973,12 @@ function digHub(ch){
       <button class="btn${D.box.length?'':' sub'} hbtn" id="hC"><img src="${stoneURL(D.box[0]?D.box[0].L:0,nSeal>0,1)}" alt="">いしを わる<small>${D.box.length?D.box.length+'こ':'なし'}</small></button>
       <button class="btn sub hbtn" id="hG"><img src="${gemURL('#9a5ad0',1,false)}" alt="">ずかん<small>${found} / ${GEMS.length}</small></button></div>
     ${RI.qual&&!(ch.sho&&ch.rank>=AVAIL)?`<button class="btn${wait?' sub':' big'}" id="hN"${wait?' disabled':''}>ぬしの へや（${GNAME[ch.rank]}）<small>${wait?'あと '+wait+'しゅう ほってから':'しょうきゅうせん'}</small></button>`:''}
+    ${villageOn(D)?`<button class="btn sub" id="hV">むら（ふっこう Lv${villageLv(D.vp)}）</button>`:''}
     ${D.runs>=GATE.lamp?'<button class="btn sub" id="hW">ギルドの まどぐち</button>':''}
     <button class="btn sub" id="hJ">とびきゅうしけん</button>
     <button class="btn sub" id="hR">ならった かんじを かえる</button>
     <button class="btn sub" id="hB">← キャラを かえる</button>`);
-  on(App,'#hN',()=>nushiRoom(ch,ch.rank));on(App,'#hJ',()=>jumpExam(ch));on(App,'#hW',()=>guildWindow(ch));
+  on(App,'#hN',()=>nushiRoom(ch,ch.rank));on(App,'#hJ',()=>jumpExam(ch));on(App,'#hW',()=>guildWindow(ch));on(App,'#hV',()=>villageScreen(ch));
   on(App,'#hR',()=>rangeSettings(ch,()=>digHub(ch)));
   on(App,'#hD',()=>jobBoard(ch));on(App,'#hC',()=>crackUI(ch,()=>digHub(ch)));on(App,'#hG',()=>gemDex(ch));on(App,'#hB',()=>charList('dig'));
 }
