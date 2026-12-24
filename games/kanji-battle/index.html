@@ -808,8 +808,8 @@ function charList(mode,cb){
 function createChar(i,back){
   let color=0,rank=1,prog=2;
   screen(`<h2>あたらしい キャラ</h2>
-   <label>なまえ（6もじまで）</label><input type="text" id="nm" maxlength="6" value="ゆうしゃ">
-   <label>すがた</label><div class="cprev"><div class="cbig"><img id="cI" src="${heroURL(0)}" alt="えらんだ すがた"><b id="cN">ゆうしゃ</b></div><div class="swatches">${COLORS.map((c,n)=>`<button class="sw${n?'':' on'}" data-n="${n}" aria-label="すがた${n+1}"><img src="${heroThumb(n)}" alt=""></button>`).join('')}</div></div>
+   <label>なまえ（6もじまで）</label><input type="text" id="nm" maxlength="6" value="ホリ">
+   <label>すがた</label><div class="cprev"><div class="cbig"><img id="cI" src="${heroURL(0)}" alt="えらんだ すがた"><b id="cN">ホリ</b></div><div class="swatches">${COLORS.map((c,n)=>`<button class="sw${n?'':' on'}" data-n="${n}" aria-label="すがた${n+1}"><img src="${heroThumb(n)}" alt=""></button>`).join('')}</div></div>
    <label>どの がくねんから はじめる?</label>
    <div class="grid2">${Array.from({length:AVAIL},(_,i)=>i+1).map(g=>`<button class="btn sub rk${g==1?' on':''}" data-g="${g}">${GNAME[g]}の かんじ</button>`).join('')}</div>
    <label>その がくねんは どれくらい ならった?</label>
@@ -818,10 +818,10 @@ function createChar(i,back){
    <p class="small">ほりで かんじを かけるように なると、ランクが あがります。ランクごとに でてくる かんじが かわります。</p>
    <button class="btn" id="bOK">これで けってい!</button><button class="btn sub" id="bB">← やめる</button>`);
   App.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{color=+b.dataset.n;App.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));$('#cI').src=heroURL(color);sfx.tap()});
-  $('#nm').oninput=()=>{$('#cN').textContent=$('#nm').value.trim()||'ゆうしゃ'};
+  $('#nm').oninput=()=>{$('#cN').textContent=$('#nm').value.trim()||'ホリ'};
   App.querySelectorAll('.rk').forEach(b=>b.onclick=()=>{rank=+b.dataset.g;App.querySelectorAll('.rk').forEach(x=>x.classList.toggle('on',x===b))});
   App.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{prog=+b.dataset.n;App.querySelectorAll('.pr').forEach(x=>x.classList.toggle('on',x===b))});
-  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ゆうしゃ';const c={name,color,rank,m:{},layer:0};
+  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ホリ';const c={name,color,rank,m:{},layer:0};
     let s='';for(let g=1;g<rank;g++)s+=BYG[g].join('');s+=BYG[rank].slice(0,Math.round(BYG[rank].length*PROG[prog][1])).join('');c.kn=s;
     DB.chars[i]=c;save();back()});
   on(App,'#bB',back);
@@ -2107,7 +2107,7 @@ function makeBossScene(cv,R,heroSpr){
     if(S.pieces)drawPieces();else drawBody();
     if(S.orb>0){const ox=BX+BS/2,oy=FL-40-S.orb*40,rg3=g.createRadialGradient(ox,oy,2,ox,oy,60*S.orb);rg3.addColorStop(0,'#fff');rg3.addColorStop(.3,cfg.cry);rg3.addColorStop(1,'#0000');g.fillStyle=rg3;g.fillRect(ox-80,oy-80,160,160);
       g.save();g.translate(ox,oy);g.rotate(S.t);g.fillStyle='#fff';g.beginPath();g.moveTo(0,-12);g.lineTo(9,0);g.lineTo(0,12);g.lineTo(-9,0);g.fill();g.restore()}
-    // ゆうしゃ
+    // ホリ
     {const hx=H0+S.hx,hy=FL-HH+2+S.hy+Math.sin(S.t*3)*1;
       if(S.chg>0){g.fillStyle=`rgba(255,230,120,${.3*S.chg})`;g.beginPath();g.arc(hx+HW/2,hy+HH/2,30+S.chg*20+Math.sin(S.t*20)*3,0,7);g.fill()}
       g.drawImage(heroSpr,hx,hy);
