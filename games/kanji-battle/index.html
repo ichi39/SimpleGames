@@ -175,7 +175,7 @@ canvas.board{display:block;width:100%;aspect-ratio:1;border:4px solid var(--ink)
 .zk{font-size:40px;font-weight:bold;line-height:1.1}
 .zst{font-size:12px;font-weight:bold;margin:2px 0}.zst.z3{color:var(--accent)}.zst.z2{color:#ff9a3a}.zst.z1{color:#cdb8d8}
 .zl2{padding-left:16px;margin:6px 0 0;font-size:12px;line-height:1.7}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .cmp canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:6px;background:#fffaf0}
 .cmp canvas.mk{border:0;background:transparent;position:absolute;width:56%;aspect-ratio:1;box-shadow:none}
 .cmp .cap{font-size:12px;text-align:center;color:#cdb8d8;margin-bottom:2px}
@@ -195,6 +195,8 @@ canvas.pad{display:block;width:max(160px,min(100%,380px,calc(100vh - var(--rsv,3
 .cmp{max-width:calc(2*max(130px,100dvh - var(--rsv,300px) - 130px));margin:4px auto}
 .cbox{position:relative}
 .mk{position:absolute;right:-4px;top:12px;width:56%;pointer-events:none}
+.cmp canvas.mk.soft{opacity:.25;transition:opacity .4s}
+.gosub{display:block;font-size:12px;line-height:1.2}
 .res2{text-align:center;margin:2px 0}
 .gl{font-size:28px;font-weight:bold;line-height:1.2}
 .g-perfect{color:#ff5a6a;text-shadow:0 2px 0 #0008}.g-good{color:var(--accent)}.g-close{color:#ff9a3a}.g-miss{color:#cdb8d8}
@@ -1040,15 +1042,16 @@ function writeKanji(host,k,f,opts){
       $h('#wR').innerHTML=`<div class="res2"><div class="gl g-${now.grade}">${G.mark} ${G.t}</div>${pv?'<div class="pv">'+esc(pv)+'</div>':''}
         <div class="bd">${skipped?'てほんの うごきを みてね':'かたち '+Math.round(j.acc*100)+'% ／ かきじゅん '+Math.round(j.order*100)+'%'+(used?' ／ ヒントを つかった':'')}</div>
         <div class="m1">${esc(j.msgs[0])}</div>${better?'':'<div class="m1">まえに かいた ほうが よかったので、そちらを つかうよ</div>'}</div>`;
-      $h('#wBR').innerHTML=`<button class="btn sub" id="wPl">もういちど みる</button><button class="btn big" id="wGo">${canImprove?'つぎへ ▶':(opts.goLabel||'こうげき!')}</button>`;
+      $h('#wBR').innerHTML=`<button class="btn sub" id="wPl">おてほんを みる</button><button class="btn big" id="wGo">${canImprove?'つぎへ ▶<small class="gosub">かきなおしも できるよ</small>':(opts.goLabel||'こうげき!')}</button>`;
       const auto=!!(opts.autoGo&&opts.autoGo(now.grade,canImprove,left)&&!(opts.stayBad&&j.msgs[0]!=='かたちも かきじゅんも ばっちり!'));if(auto)hide('#wBR',1);   // じどうで すすむ ときは、ボタンを みせない
       /* 順番に見せる: ①判定の演出（カットイン・赤ペンの印）→ ②「ここを見てね」→ ③書き順のアニメ */
-      const my=++rs;
+      const my=++rs,mk=$h('#mkC');mk.classList.remove('soft');mk.getContext('2d').clearRect(0,0,mk.width,mk.height);   // まえの しるしを けす
       boxM.classList.add('dim');drawModel(cM.getContext('2d'),0);
       (async()=>{
         if(skipped)await sleep(200);else await gradeFX(now.grade,{spr:opts.spr,mk:$h('#mkC'),fast:!!opts.fastFX});
+        $h('#mkC').classList.add('soft');            // かいた じと ばんごうが よめるように、しるしを うすくする
         if(my!==rs)return;
-        boxM.classList.remove('dim');boxM.classList.add('look');capM.textContent='▶ ただしい かきじゅん を みてね';
+        boxM.classList.remove('dim');boxM.classList.add('look');capM.textContent='▶ ここを みてね';
         await sleep(auto?150:350);if(my!==rs)return;
         await play(cM,SPEED.auto(n));
         if(my===rs)lookOff();
@@ -2911,8 +2914,8 @@ function icon(pat,n){
   return '<span class="ic">'+Array.from({length:9},(_,i)=>'<i'+(on.includes(i)?' class="on"':'')+'></i>').join('')+'</span>';
 }
 const chartHTML=(card,s)=>{const C=CARD[card.str];return `<div class="chart" style="border-color:${OWNC[s.id]}"><b style="color:${OWNC[s.id]}">${esc(s.f.name)}</b> <span class="vc-st s${card.str}">${'★'.repeat(card.str)}</span> ${C.line}てん〜で せいこう ${icon(card.pat)}<b>${patLabel(card.pat)}</b></div>`};
-/* けっかの ひとこと: なんマス ひらくか と、その わけ。more=まだ かきなおせる（ボタンは「つぎへ」なので、かきなおせる ことを ここで つたえる） */
-function previewText(card,att,more){
+/* けっかの ひとこと: なんマス ひらくか と、その わけ */
+function previewText(card,att){
   const o=outcome(card.str,att,card.pat),line=CARD[card.str].line;
   let t='→ '+(o.n?patLabel(o.pat,o.n)+' ひらく':'ひらけない…');
   if(o.success)t+={perfect:'',rw:'（かきなおしで −1マス）',order:'（かきじゅんが ちがうので −2マス）'}[o.why];
@@ -2920,7 +2923,7 @@ function previewText(card,att,more){
   else if(o.n&&att.weak)t+='（1かいめに おもいだせなかったので 1マス）';
   else if(att.wrong)t+='（じが ただしくないので、せいこうに ならない）';
   else t+='（'+(att.orderOK?'':'かきじゅんが ちがって ')+Math.round(att.raw)+'てん。'+line+'てんから せいこう）';
-  return t+(more?'　「つぎへ」で かきなおせるよ':'');
+  return t;
 }
 
 /* 盤面キャンバス（マスの表示・演出） */
@@ -3160,11 +3163,11 @@ async function playVs(A,B){
     const idx=await pickCardUI(s),card=s.hand.splice(idx,1)[0];       // えらんだ 1まいだけ つかう。のこりは つぎの番に のこる
     s.hand.forEach(c=>{c.age=(c.age||0)+1;c.fresh=false});
     mini(true);
-    let r,tries=0;const k=card.k,P=PAT[card.pat].c.length;
+    let r;const k=card.k,P=PAT[card.pat].c.length;
     msg.textContent=s.f.name+'：かんじを かこう!（'+CARD[card.str].n+' カード）';
     {
       r=await writeKanji(ctl,k,s.f,{goLabel:'すすむ',chart:chartHTML(card,s),last:true,noRwMult:true,reserve:'370px',spr:s.f.spr.toDataURL(),
-        judge:judgeFor(card),label:labelFor(card),choice:choiceFor(card),preview:att=>previewText(card,att,++tries<RETRY.length&&choiceFor(card)(att,{knew:tries===1?att.acc>=.6:!att.weak}).canImprove),retryNote:'かきなおし! かきじゅんまで ただしく かけたら '+(P-1)+'マス',weakNote:'てほんを おもいだして かこう。かけたら 1マス ひらくよ',
+        judge:judgeFor(card),label:labelFor(card),choice:choiceFor(card),preview:att=>previewText(card,att),retryNote:'かきなおし! かきじゅんまで ただしく かけたら '+(P-1)+'マス',weakNote:'てほんを おもいだして かこう。かけたら 1マス ひらくよ',
         hintNote:'ヒントを つかうと 1マス（そのあと かきなおせば ふえるよ）',hintUsedNote:'うすい てほんを みて かこう。ヒントを つかったので 1マスだよ',
         onPhase:p=>{wrap.style.display=p==='result'?'none':'';$('.msgw').style.display='none';$('.vh').style.display='none'}});
     }
@@ -3240,7 +3243,7 @@ function vsResult(A,B,w,why,pz){
 function credits(){
   screen(`<h2>あそびかた <button class="mt" data-mute></button></h2><div class="panel credit">
    <p>・「わざ」や「カード」を えらぶと、いろの ついた ところの よみに あう かんじを ゆびや マウスで かきます。かけたら「かけた!」。</p>
-   <p>・かいた あとは、まず ◎○△ の はんてい（あかい ペンの しるし）が でて、そのあとで、じぶんの かきじゅんと ただしい かきじゅんが ならんで でます。ただしい ほうが、書き順どおりに うごくので、そこを みてね。「もういちど みる」で、もういちど みられます。</p>
+   <p>・かいた あとは、まず ◎○△ の はんてい（あかい ペンの しるし）が でて、そのあとで、じぶんの かきじゅんと ただしい かきじゅんが ならんで でます。ただしい ほうが、書き順どおりに うごくので、そこを みてね。「おてほんを みる」で、もういちど みられます。</p>
    <p>・けっかは 4つ。<b>◎ かんぺき</b>（1かいめ・ヒントなしで かきじゅんまで ばっちり。はなまる と カットイン!）／<b>○ せいこう</b>／<b>△ おしい</b>／<b>× もういちど</b>。かたちと かきじゅんが どれくらい あっていたかも でます。</p>
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
