@@ -2332,7 +2332,7 @@ function gradeQuota(ch){
    まだ ならって いる とちゅうなら「この そうに きてから、ならった じを なんしゅるい かけたか」で きまる（まえに おぼえた じの ふくしゅうでも すすむ）。
    そのときは ぬしに かっても、がくねんは あがらず、ものがたりだけが すすむ */
 const learnedAll=ch=>{const l=BYG[ch.rank]||[];return l.filter(k=>isKnown(ch,k)).length>=l.length*.8};
-const layK=ch=>{const L=layerOf2(ch);if(!ch.lay||ch.lay.L!==L)ch.lay={L,k:''};return ch.lay};
+const layK=ch=>{const L=layerOf2(ch);if(!ch.lay)ch.lay={L,k:L?'':Object.keys(ch.m).filter(k=>lvOf(ch.m[k])>=1).join('')};else if(ch.lay.L!==L)ch.lay={L,k:''};return ch.lay};   // まえから あそんで いる キャラは、1そうめなら おぼえた じを ひきつぐ
 function layPool(ch){const p=digPools(ch);return p.main.concat(p.low)}
 function nushiInfo(ch){
   const q=gradeQuota(ch),R=ch.rank,l=BYG[R]||[],low=[];for(let g=1;g<R;g++)low.push(...BYG[g]);
