@@ -56,7 +56,12 @@ p{line-height:1.7}
 .gt .btn{width:auto;margin:0;font-size:14px}.jr.small{color:#6a5230}.bossimg{width:128px;image-rendering:pixelated;animation:acbob .9s ease-in-out infinite alternate}.jx{display:flex;align-items:center;justify-content:center;gap:12px}.jx img{width:40px;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.rays.on,.rvi,.ac,.ac.talk,.cbig img,.bossimg,.rq.yes .rqw img,.rq.yes .rqst,.stg #sO.on,.emo.on{animation:none!important}}
 .cuts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.cutb{padding:8px 4px;background:#150c1c;border:3px solid var(--line);border-radius:10px;color:var(--fg,#fff);cursor:pointer;font:inherit}.cutb img{width:100%;image-rendering:auto}.cutb small{display:block;font-size:11px}
-.dn{margin:8px 0;padding:10px 12px;background:#f3e6c4;color:#3a2a1a;border-radius:6px;box-shadow:0 2px 0 #00000055}.dn small{color:#8a6a3a;font-weight:bold}.dn p{margin:3px 0;line-height:1.5}.dn .mg{font-size:13px;margin-top:6px;padding-top:4px;border-top:1px dashed #a8905a}.dn .mg.t{color:#2a6a9a}
+.nbk{padding:10px 10px 14px;background:#7a2a34;border:3px solid #2b1b2e;border-radius:8px 14px 14px 8px;box-shadow:0 5px 0 #0007}.nbt{margin:0 0 8px;text-align:center;color:#ffe9a0;font-weight:bold;font-size:16px}
+.nbp{position:relative;padding:12px 14px 8px 34px;background:#fffaf0;color:#3a2a1a;border-radius:3px 8px 8px 3px;box-shadow:3px 3px 0 #e8dcc0,6px 6px 0 #d0c0a0;touch-action:pan-y;transform-origin:left}.nbp .ring{position:absolute;left:9px;top:12px;bottom:12px;width:11px;background:radial-gradient(circle at 50% 11px,#7a2a34 0 4.5px,#0000 5px) 0 0/11px 26px}
+.nbp.fw{animation:nfw .3s ease-out}.nbp.bk{animation:nbk .3s ease-out}@keyframes nfw{from{transform:perspective(900px) rotateY(-50deg);opacity:.3}}@keyframes nbk{from{transform:perspective(900px) rotateY(40deg);opacity:.3}}
+.nbd{margin-bottom:8px;padding-bottom:3px;border-bottom:2px solid #d84a4a88;font-size:14px}.nbd b{font-size:19px}.nbd span{color:#8a6a3a}#dC{display:block;width:100%;border:3px solid #6a4a2a;border-radius:3px;image-rendering:pixelated}
+.nbl{min-height:210px;margin-top:8px;font-size:16px;line-height:30px;background:repeating-linear-gradient(#0000 0 28px,#8ab4d8aa 28px 29px,#0000 29px 30px);word-break:keep-all;overflow-wrap:anywhere}.nbl p{margin:0;line-height:30px}.nbl .tm{color:#2a5ab0;font-size:14px;font-weight:bold;text-align:right;transform:rotate(-1.5deg)}.nbl .tm small{margin-left:4px}.nbn{text-align:center;font-size:12px;color:#8a6a3a;margin-top:4px}
+.so{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0;padding:9px 12px;background:var(--card);color:var(--text);border:3px solid var(--line);border-radius:8px;font:inherit;font-weight:bold;text-align:left;cursor:pointer}.so b{flex:none;width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;background:#f3e6c4;color:#3a2a1a}.so span{flex:1}.so i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--accent);color:var(--ink)}.so.new{border-color:var(--accent)}
 .kb{display:inline-block;padding:1px 8px;border-radius:10px;background:#4a8ad8;color:#fff;font-size:11px;font-weight:bold}.kb.seal{background:#a07af0}.kb.rv{background:#2a7ab0}
 .rrew{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0;font-size:13px}.rrew img{width:18px;vertical-align:middle}.rrew b{width:100%;text-align:center;color:#ffd84a}
 .sh{margin:14px 0 4px;font-size:15px}.gr{display:flex;align-items:center;gap:8px;margin:6px 0;padding:6px;background:#0004;border:2px solid var(--line);border-radius:8px}.gr img{width:40px;height:40px;image-rendering:pixelated}.gr>div{flex:1}.gr small{display:block;font-size:11px;opacity:.85}.gr .btn{width:auto;padding:6px 10px;font-size:13px}
@@ -191,7 +196,7 @@ canvas.pad{display:block;width:max(160px,min(100%,380px,calc(100vh - var(--rsv,3
 .res2 .bd{font-size:11px;color:#cdb8d8}
 .res2 .m1{font-size:12px;line-height:1.5}
 .msgw{position:relative}
-.dn p,#gd{word-break:keep-all;overflow-wrap:anywhere}
+#gd{word-break:keep-all;overflow-wrap:anywhere}
 .rq.ask{margin:10px 0 6px;min-height:0}
 .msgw .msg{padding:4px 66px 4px 12px;min-height:54px;margin:6px 0;display:flex;align-items:center;font-size:15px;line-height:1.4}
 .mt{font:inherit;font-size:11px;font-weight:bold;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
@@ -1635,24 +1640,41 @@ function diaryLines(e){
     case 'start':return['きょうから ほりびとに なった。','ランプを もって、あなに おりた。'];
     case 'best':return[`ふかさ ${a.d}m まで ほれた。`,'これまでで いちばん ふかい。'];
     case 'rank':return a.L?[`${NUSHI[Math.min(a.L,7)].n}の しけんに ごうかくした。`,a.L===STORY_L?'いちばん ふかい ところへの みちが、ひらいた。':`${LAYERS[Math.min(a.L+1,7)]}への みちが ひらいた。`].concat(a.up?['ランクも あがった。']:[]):[`${GNAME[a.R]}の しけんに ごうかくした。`,'ランクが あがった。'];
-    case 'hori':return[`${GNAME[a.rank]}の かんじが ${[20,45,70,85][a.st-1]}% を こえた。`,`ほりば${a.st}に ついた。`];
+    case 'hori':return['かける じが、また ふえた。',`${GNAME[a.rank]}の かんじの ${[20,45,70,85][a.st-1]}% を こえた。`];
     case 'gem':{const g=gemOf(a.id);return[`はじめて「${g.n}」を みつけた。`,g.d]}
     case 'village':return[`むらに ${FAC[a.lv-1][0]}が できた。`,FAC[a.lv-1][1]+'。'];
     case 'rival':return[`${RIVAL.n}に しょうぶで かった。`,`「${gemOf(a.g).n}」を もらった。`];
-    case 'gear':return[`${SLOTS.find(s=>s.id===a.slot).n}が Lv${a.g} に なった。`];
-    case 'polish':return[`はじめて「${gemOf(a.id).n}」を みがいた。`];
+    case 'gear':return[`${SLOTS.find(s=>s.id===a.slot).n}を くみたてた。`,`Lv${a.g} に なった。はやく つかって みたい。`];
+    case 'polish':return[`はじめて「${gemOf(a.id).n}」を みがいた。`,'ぴかぴかに なって、うれしかった。'];
   }
   return[];
 }
+/* えにっき: 1ページに、おなじ ひの できごとを 3つまで。ふるい ページから じゅんに ならび、ひらくと いちばん あたらしい ページが でる */
+function diaryPages(D){
+  const P=[];let key='';D.diary.forEach(e=>{const d=new Date(e.t),k=d.toDateString();if(k!==key||P[P.length-1].l.length>=3){P.push({d,l:[]});key=k}P[P.length-1].l.push(e)});return P;
+}
+function diaryPic(cv,ch,l){
+  const g=cv.getContext('2d'),W=cv.width,H=cv.height,has=k=>l.find(e=>e.k===k),R=has('rank');g.imageSmoothingEnabled=false;
+  drawBG(g,W,H,has('village')?'village':'cave');
+  const im=(u,x,y,h)=>{const i=new Image();i.onload=()=>{const w=h*i.width/i.height;g.imageSmoothingEnabled=i.width>100;g.drawImage(i,x-w/2,y-h,w,h)};i.src=u};
+  const F=H-14;im(heroURL(ch.color),54,F,76);
+  const it=[];l.forEach(e=>{const a=e.a;if(e.k==='gem')it.push(gemURL(gemOf(a.id).c,1));else if(e.k==='polish')it.push(polishedURL(gemOf(a.id).c,(ch.dig.gems[a.id]||{}).cut||FAM_CUTS[POL[a.id]][0]));else if(e.k==='gear')it.push(partURL(a.slot,a.g));else if(e.k==='rival')it.push(rivalURL());else if(e.k==='start'||e.k==='best')it.push(lampURL(ch.dig.lamp));else if(e.k==='rank'&&a.L)it.push(bossURL(Math.min(a.L,7)))});
+  const n=it.length;it.forEach((u,i)=>im(u,W/2+30+(i-(n-1)/2)*(n>2?72:88),F-(i%2)*8,n>2?62:R?96:72));
+}
 function diaryScreen(ch,pg){
-  const D=digInit(ch),list=D.diary.slice().reverse(),PER=8,pages=Math.max(1,Math.ceil(list.length/PER));pg=Math.min(pg||0,pages-1);
-  const fmt=t=>{const d=new Date(t);return `${d.getMonth()+1}がつ ${d.getDate()}にち`};
-  screen(`<h2>ほりびとの にっき</h2>
-   ${list.length?list.slice(pg*PER,pg*PER+PER).map(e=>`<div class="dn"><small>${fmt(e.t)}</small>${diaryLines(e).map(l=>`<p>${esc(l)}</p>`).join('')}${e.sp==='t'?`<p class="mg t">${RIVAL.n}:「${MARGIN[e.k][e.m]}」</p>`:''}</div>`).join(''):'<p class="small">まだ なにも かかれていないよ。ほって いると、じどうで かかれるよ</p>'}
-   ${pages>1?`<div class="row2b"><button class="btn sub" id="dP"${pg?'':' disabled'}>← まえ</button><button class="btn sub" id="dN"${pg<pages-1?'':' disabled'}>つぎ →</button></div><p class="small" style="text-align:center">${pg+1} / ${pages}</p>`:''}
+  const D=digInit(ch),P=diaryPages(D),n=P.length;pg=pg===undefined?n-1:clamp(pg,0,Math.max(0,n-1));const p=P[pg];
+  const wd=['にち','げつ','か','すい','もく','きん','ど'];
+  screen(`<div class="nbk"><div class="nbt">${esc(ch.name)}の にっき</div><div class="nbp" id="nP"><i class="ring"></i>
+     ${p?`<div class="nbd"><b>${p.d.getMonth()+1}</b>がつ <b>${p.d.getDate()}</b>にち <span>（${wd[p.d.getDay()]}）</span></div><canvas id="dC" width="320" height="140"></canvas>
+     <div class="nbl">${p.l.map(e=>`<p>${diaryLines(e).map(esc).join('<br>')}</p>${e.sp==='t'?`<p class="tm">「${MARGIN[e.k][e.m]}」<small>${RIVAL.n}</small></p>`:''}`).join('')}</div><div class="nbn">${pg+1} ページ${pg===n-1?'（いちばん あたらしい）':''}</div>`
+     :'<div class="nbl"><p>まだ なにも かいて いない。<br>ほりに いったら、かこう。</p></div>'}</div></div>
+   ${n>1?`<div class="row2b"><button class="btn sub" id="dP"${pg>0?'':' disabled'}>◀ まえの ページ</button><button class="btn sub" id="dN"${pg<n-1?'':' disabled'}>つぎの ページ ▶</button></div>`:''}
    ${STORY.some(x=>D.seen[x.id])?'<button class="btn sub" id="dS">ものがたりを よみかえす</button>':''}
    <button class="btn" id="bB">← もどる</button>`);
-  on(App,'#dS',()=>storyList(ch));on(App,'#dP',()=>diaryScreen(ch,pg-1));on(App,'#dN',()=>diaryScreen(ch,pg+1));on(App,'#bB',()=>digHub(ch));
+  if(p)diaryPic($('#dC'),ch,p.l);
+  const go=v=>{if(v<0||v>=n||v===pg)return;sfx.tap();diaryScreen(ch,v);$('#nP').classList.add(v>pg?'fw':'bk')};
+  {let x=null;const e=$('#nP');e.onpointerdown=v=>x=v.clientX;e.onpointerup=v=>{if(x===null)return;const d=v.clientX-x;x=null;if(Math.abs(d)>50)go(pg+(d<0?1:-1))};e.onpointercancel=()=>x=null}   // よこに はらっても めくれる
+  on(App,'#dS',()=>storyList(ch));on(App,'#dP',()=>go(pg-1));on(App,'#dN',()=>go(pg+1));on(App,'#bB',()=>digHub(ch));
 }
 /* ---- ライバル（いしマニア）。なまえと せりふは かりのもの ---- */
 const RIVAL={n:'テツ'};
@@ -1851,13 +1873,14 @@ async function playStory(ch,sc,re){
       if(n>=cs.length)fin()},38);
     skip=await new Promise(res=>{const go=()=>{if(!done)fin();else{sfx.tap();res(false)}};on(App,'#sNx',go);on(App,'#sT',go);on(App,'#sG',go);on(App,'#sSk',()=>{clearInterval(tm);res(true)})});
   }
-  if(!re){if(sc.id)D.seen[sc.id]=1;D.scr=D.runs;save()}
+  if(!re){if(sc.id)D.seen[sc.id]=1+Math.max(0,...STORY.map(x=>+D.seen[x.id]||0));D.scr=D.runs;save()}
 }
+/* みた じゅんに ばんごうを つける（seen には みた じゅんばんが はいる）。うえが ふるく、したが あたらしい */
 function storyList(ch){
-  const D=digInit(ch),l=STORY.filter(s=>D.seen[s.id]);
-  screen(`<h2>ものがたり</h2><p class="small">みた ばめんを、よみかえせるよ</p>${l.map(s=>`<button class="btn sub so" data-i="${s.id}">${s.n}</button>`).join('')||'<p class="small">まだ ないよ</p>'}<button class="btn" id="bB">← もどる</button>`);
+  const D=digInit(ch),l=STORY.map((s,i)=>({s,i,v:D.seen[s.id]})).filter(x=>x.v).sort((a,b)=>a.v-b.v||a.i-b.i);let L=0;
+  screen(`<h2>ものがたり</h2><p class="small">みた ばめんを よみかえせるよ。1から じゅんばんに すすんで、したに いくほど あたらしい おはなし</p>${l.map((x,n)=>`${x.s.L!==L?(L=x.s.L,`<h3 class="sh">${LAYERS[L]}</h3>`):''}<button class="so${n===l.length-1?' new':''}" data-i="${x.s.id}"><b>${n+1}</b><span>${x.s.n}</span>${n===l.length-1?'<i>いちばん あたらしい</i>':''}</button>`).join('')||'<p class="small">まだ ないよ</p>'}<button class="btn" id="bB">← もどる</button>`);
   App.querySelectorAll('.so').forEach(b=>b.onclick=async()=>{await playStory(ch,STORY.find(s=>s.id===b.dataset.i),true);storyList(ch)});
-  on(App,'#bB',()=>diaryScreen(ch));
+  on(App,'#bB',()=>diaryScreen(ch));const e=App.querySelector('.so.new');if(e)e.scrollIntoView({block:'nearest'});
 }
 /* ハブの ひとこと。ばめんが でた しゅうには ださない。まだ みていない ものから えらぶ */
 function hubLine(ch){
