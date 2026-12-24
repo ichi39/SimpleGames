@@ -110,7 +110,7 @@ canvas.scene{display:block;width:min(100%,calc(24dvh*2.18));margin:0 auto;image-
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:bold;margin-right:6px;color:var(--ink)}
 .tag.l0{background:#cdb8d8}.tag.l1{background:#ff9a8a}.tag.l2{background:#9ad8ff}.tag.l3{background:var(--accent)}
 .prm{font-size:22px;font-weight:bold;text-align:center;margin:4px 0 8px}
-.prm em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent)}
+.prm em,.slh em{font-style:normal;color:var(--accent);border-bottom:3px solid var(--accent)}
 .vh{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;margin-bottom:4px}
 .pl{display:flex;gap:6px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:8px;padding:4px 6px;min-width:0}
 .pl.on{border-color:var(--accent)}
@@ -258,6 +258,11 @@ h2 .mt{float:right;margin-top:2px}
 .stile{background:var(--card);border:3px solid var(--line);border-radius:8px;padding:6px 2px;color:var(--text);font:inherit;cursor:pointer;text-align:center}
 .stile img{display:block;margin:0 auto;width:64px;height:auto;image-rendering:pixelated}.stile small{display:block;font-size:11px;color:#cdb8d8}.stile.on{border-color:var(--accent)}
 .gr img{object-fit:contain;image-rendering:auto!important}.gr small img{height:22px!important}.gdx img{height:44px;object-fit:contain;image-rendering:auto!important}.jgo img,.gbar img,.rqi{image-rendering:auto!important}
+.rrew .big{font-size:20px;font-weight:bold}.rrew .big img{width:34px;height:34px}.rstn{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 10px;padding:6px 10px;border:2px dashed var(--line);border-radius:8px;font-size:15px}.rstn img{width:34px}.rstn b{font-size:19px}.rstn small{color:#cdb8d8;font-size:12px}.canb{display:block;color:#ffd84a}
+.stile.rare,.got2.rare{border-color:#ffd84a;background:linear-gradient(150deg,#5a4214,#2e1f3c 60%)}.rs1{position:absolute;right:-5px;top:-7px;width:20px;height:20px;line-height:20px;border-radius:50%;background:#d8342e;color:#fff;font-size:11px;font-style:normal;font-weight:bold}.rtx{color:#ffd84a;font-weight:bold;font-size:14px}
+.rvs.pre{background:#0a0610}.rvs .orb{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 30px 14px #ffd84a,0 0 90px 40px #ff9a3a88;animation:orb .86s ease-in both}@keyframes orb{0%{transform:scale(.1)}45%{transform:scale(1)}55%{transform:scale(.6)}100%{transform:scale(2.6)}}
+.rvs.rare{border-color:#ffd84a;box-shadow:0 0 22px #ffd84a88;background:radial-gradient(circle,#fff0b0 0,#c8842a 38%,#2a1030 78%)}.rvs.rare .rays{background:repeating-conic-gradient(#fff6 0 8deg,#ffd84a44 8deg 16deg,transparent 16deg 30deg);animation-duration:7s}.rlab{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:bold;font-size:16px;color:#fff;text-shadow:0 2px 0 #2b1b2e,0 0 6px #2b1b2e}
+.slh{margin:2px 0 6px;text-align:center;font-size:20px;font-weight:bold}canvas.pad.seal{border-color:#ffd84a}.pad.seal.shake{animation:stshake .2s linear}.pad.seal.open{animation:slo .48s ease-in both}@keyframes slo{30%{filter:brightness(1.8);transform:scale(1.04)}100%{filter:brightness(4);transform:scale(1.25);opacity:0}}
 .gotg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.got2{padding:8px 4px;background:#0006;border:2px solid var(--line);border-radius:8px;text-align:center;font-size:13px;line-height:1.35}.got2 img{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 4px}.got2 b{display:block;word-break:keep-all}.got2 small{color:#cdb8d8}.got2 em,.stile em{font-style:normal;color:#ffd84a}.got2.gpop{animation:gotpop .5s cubic-bezier(.2,1.5,.4,1)}
 .rvs{position:relative;height:250px;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 50%,var(--g,#3a2a50) 0,#1a1026 68%)}.rvi{position:relative;width:168px;height:168px;object-fit:contain;animation:rvpop .6s cubic-bezier(.2,1.5,.4,1) both;filter:drop-shadow(0 6px 0 #0006)}.rvi.px{width:128px;height:128px;image-rendering:pixelated}@keyframes rvpop{0%{transform:scale(.05) rotate(-40deg);filter:brightness(4)}65%{transform:scale(1.18) rotate(5deg);filter:brightness(1.8)}100%{transform:none}}
 .rays{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px;opacity:0;background:repeating-conic-gradient(#ffffff2e 0 10deg,transparent 10deg 30deg)}.rays.on{opacity:1;animation:rvspin 14s linear infinite}@keyframes rvspin{to{transform:rotate(360deg)}}.rib{position:absolute;left:0;top:14px;padding:4px 18px 4px 12px;background:#d8342e;color:#fff;font-weight:bold;font-size:16px;border-radius:0 14px 14px 0;box-shadow:0 3px 0 #0006}
@@ -1021,12 +1026,8 @@ function writeKanji(host,k,f,opts){
       if(playing)return;
       if(!user.length&&!skipped){$h('#wN').textContent='まず かんじを かいてみよう';return}
       done=true;skipped=!!skipped;const u109=user.map(s=>s.map(([x,y])=>[x*109/SZ,y*109/SZ]));
-      const j=skipped?{raw:0,acc:0,order:0,msgs:['てほんを よく みて、おぼえよう'],bad:[]}:judge(k,u109);
-      const extra=!skipped&&u109.length>n;let wrong=!skipped&&u109.length<n;   // かくが たりない／べつの かんじに よく にている → せいこうに しない。かくが おおい → せいこうでも きんいろには しない
-      if(!skipped&&(u109.length!==n||j.acc<.9)){const o=allKanji().find(x=>x!==k&&KD[x].d.length===u109.length&&KD[x].g<=Math.max(2,KD[k].g)&&judge(x,u109).acc>Math.max(.8,j.acc+.05));
-        if(o){wrong=true;j.msgs.unshift('べつの かんじに なって いるみたい。みぎの おてほんと くらべてみてね')}}
-      if(wrong){j.acc=Math.min(j.acc,.69);j.raw=Math.min(j.raw,55)}else if(extra){j.acc=Math.min(j.acc,.89);j.raw=Math.min(j.raw,85)}
-      if(tries===0){knew=j.acc>=.6;first={raw:j.raw,acc:j.acc,order:extra?Math.min(j.order,.99):j.order,used}}                       // 1回目で漢字を思い出せたか
+      const j=skipped?{raw:0,acc:0,order:0,msgs:['てほんを よく みて、おぼえよう'],bad:[]}:judgeStrict(k,u109),extra=!!j.extra,wrong=!!j.wrong;
+      if(tries===0){knew=j.acc>=.6;first={raw:j.raw,acc:j.acc,order:j.order,used}}                       // 1回目で漢字を思い出せたか
       const pen=tries===0?1:(knew?(opts.noRwMult?1:RETRY[tries]):HINT_RATE); // 思い出せなかったなら、書き直しはヒントと同じ扱い
       const mult=Math.min(pen,used?HINT_RATE:1),final=Math.round(j.raw*mult);
       const weak=tries>0&&!knew,now={final,raw:j.raw,used,acc:j.acc,order:j.order,rw:tries>0,weak,orderOK:j.bad.length===0&&!extra,wrong,skipped,sc:Math.round(j.raw*((used||weak)?HINT_RATE:1)),strokes:user.map(s=>s.map(p=>p.slice()))};
@@ -1137,12 +1138,13 @@ const digChoice=t=>(att,ctx)=>{
     risk:'さいごに かいた けっかで きまるよ',leftText:'（あと'+ctx.left+'かい ためせるよ）'};
 };
 const LAMP=[null,[2,2],[2,3],[3,4],[3,5],[4,6],[4,7],[4,8]];
-const STONE_EVERY=15,TIER_NAME=['','やさしい','ふつう','むずかしい'];
+const STONE_EVERY=12,TIER_NAME=['','やさしい','ふつう','むずかしい'];
 /* はじめての しゅうかいだけ、うけつけの ひとが がめんの うえで つぎに やることを いう */
 const coach1=t=>`<div class="hln" style="text-align:left"><img src="${charURL('u')}" alt=""><span><b>${CHR.u.n}</b><br>「${t}」</span></div>`,coach=(ch,t)=>digInit(ch).runs?'':coach1(t);
 const DLAYER=['こけの そう','つちの そう','すなの そう','いわの そう','あおみどりの そう','ひかりごけの そう','ふかい ところ'];
 const layerOf=d=>Math.min(6,Math.floor(d/50));
-/* f: ずかんの せつめい  t: テツの ことば  u: うけつけの ひとの ことば（テツに あうまえに でる いしだけ）  d: にっき（じぶんの かんそう） */
+/* r: ふういんの いしからしか でない、とくべつな いし
+   f: ずかんの せつめい  t: テツの ことば  u: うけつけの ひとの ことば（テツに あうまえに でる いしだけ）  d: にっき（じぶんの かんそう） */
 const GEMS=[
   {id:'oudo',n:'おうど',L:0,c:'#d8b24a',f:'きいろい つち。むかしから、えのぐに つかわれて きた。',
    t:'おうどだ。ただの つちに みえるだろ? ぬると、いい きいろに なるんだ。',d:'さわったら、ゆびが きいろく なった。',u:'おうどだね。きいろい えのぐの もとに なる つちだよ。'},
@@ -1150,6 +1152,8 @@ const GEMS=[
    t:'せきてっこう。こすると、あかい こなが でる。これでも てつの いしなんだぜ。',d:'こすったら、あかい こなが ついた。ちょっと びっくりした。',u:'せきてっこうだよ。あかいのは、なかに てつが はいって いるからなんだ。'},
   {id:'nendo',n:'ねんど',L:0,c:'#b98d6a',f:'つぶの こまかい つち。みずを ふくむと こねられる。やきものの ざいりょうに なる。',
    t:'ねんどか。まえに いぬを つくったら、いもだって いわれた。',d:'つめたくて、ぐにぐに していた。すこし こねて あそんだ。',u:'ねんどだね。こねて やけば、おちゃわんにも なるんだよ。'},
+  {id:'kokuyo',n:'こくようせき',L:0,r:1,c:'#2c2836',f:'かざんの ねつで できた、ガラスの ような いし。むかしの ひとは、ナイフや やじりに した。',
+   t:'こくようせきだ! わると、はものみたいに するどいんだ。むかしの ひとの ナイフだぞ。',d:'じぶんの かおが うつって、びっくりした。',u:'こくようせきだね。むかしの ひとは、これで ナイフを つくったんだよ。'},
   {id:'sekitan',n:'せきたん',L:1,c:'#2b2b33',f:'おおむかしの しょくぶつが つちに うもれ、ながい じかんを かけて できた いし。よく もえる。',
    t:'せきたんだ。くろいけど、もとは きなんだぞ。もえると、すごく あつい。',d:'てが まっくろに なった。かおにも ついて いたらしい。',u:'せきたんだよ。もとは、おおむかしの きや くさ なんだ。ふしぎだねえ。'},
   {id:'kohaku',n:'こはく',L:1,c:'#e0a53a',f:'きの じゅえきが、ながい じかんで かたまった もの。いしでは ない。むしが はいって いる ことも ある。',
@@ -1158,6 +1162,8 @@ const GEMS=[
    t:'かせきだ! これ、いきてたんだぜ。おれたちより、ずっと ずっと まえに。',d:'うずまきを、ゆびで なぞって みた。むかしは どんな すがただったのかな。',u:'かせきだよ。とおい むかしの いきものが、かたちを のこして くれたんだね。'},
   {id:'ganen',n:'がんえん',L:1,c:'#eaeaf2',f:'しおが かたまって できた いし。むかしの うみの みずが、ひあがって できた。',
    t:'がんえん。しおの かたまりだ。…なめるなよ。…おれは なめたけど。',d:'どんな あじか、きになった。でも、なめるのは がまんした。',u:'がんえんだね。しおの いしだよ。ここも、むかしは うみだったのかも しれないね。'},
+  {id:'ammo',n:'アンモライト',L:1,r:1,c:'#c85a3a',f:'アンモナイトの かせきが、にじいろに ひかる ように なった ほうせき。',
+   t:'アンモライト…! かせきが ほうせきに なったんだ。いしなのに、にじいろだぞ!',d:'かたむけると、あかや みどりに ひかった。むねが どきどきした。',u:'おや、アンモライトだ。むかしの いきものが、にじいろに なったんだねえ。'},
   {id:'sakin',n:'さきん',L:2,c:'#f0c93a',f:'すなに まじって みつかる、ちいさな きんの つぶ。かわの そこなどに ある。',
    t:'さきんだ。ちいさくても、ほんものの きんだぞ。くしゃみ するなよ。とぶから。',d:'すなの なかで、きらっと ひかった。いきを とめて ひろった。'},
   {id:'satetsu',n:'さてつ',L:2,c:'#3a3a48',f:'じしゃくに くっつく、くろい すな。むかしは、これから てつを つくった。',
@@ -1166,6 +1172,8 @@ const GEMS=[
    t:'めのう。この しま、すこしずつ ふえたんだ。きの ねんりんみたいだろ。',d:'しましまを かぞえて いたら、とちゅうで わからなくなった。'},
   {id:'hekigyoku',n:'へきぎょく',L:2,c:'#a8503a',f:'あか、みどり、きいろなど、いろいろな いろが ある、すきとおらない いし。',
    t:'へきぎょく。おなじ もようの やつが、なかなか ないんだ。だから あつめたくなる。',d:'いろが まざって、ちいさな えみたいだった。'},
+  {id:'rose',n:'さばくの バラ',L:2,r:1,c:'#d9b48a',f:'すなの なかで、いしが はなびらの かたちに そだった もの。',
+   t:'さばくの バラだ。だれも けずってないのに、はなの かたちなんだ。…しんじられるか?',d:'はなびらが こわれそうで、そっと もった。'},
   {id:'suisho',n:'すいしょう',L:3,c:'#dff4ff',f:'すきとおった いし。せきえいという いしの なかまで、さきの とがった はしらの かたちに なる。',
    t:'すいしょうだ。みがいて ないのに、さいしょから この かたちなんだぜ。すごいだろ。',d:'のぞいたら、むこうの けしきが すこし ゆがんで みえた。'},
   {id:'ame',n:'アメジスト',L:3,c:'#9a5ad0',f:'むらさきいろの すいしょう。「むらさきすいしょう」とも よばれる。',
@@ -1174,18 +1182,24 @@ const GEMS=[
    t:'ほたるいし。ひかりを あてると、じぶんで ひかる やつが あるんだ。…こいつは どうかな。',d:'くらい ところで、しばらく じっと みて いた。'},
   {id:'outek',n:'おうてっこう',L:3,c:'#d8b84a',f:'きんいろに ひかる いし。きんに にて いるが、てつと いおうで できて いる。',
    t:'きんだと おもったか? ざんねん、おうてっこうだ。…でも、おれは こっちも すきだ。',d:'きんだと おもって、おおごえを だして しまった。ちがった。'},
+  {id:'topaz',n:'トパーズ',L:3,r:1,c:'#f0b860',f:'かたくて すきとおった ほうせき。きいろや みずいろなど、いろいろな いろが ある。',
+   t:'トパーズだ! にほんの やまでも みつかるんだぜ。…おれは まだ、じぶんで みつけた こと ない。',d:'ゆうやけを とじこめた みたいだった。'},
   {id:'kujaku',n:'くじゃくいし',L:4,c:'#2f9e6a',f:'みどりの しまもようが ある いし。「ろくしょう」という みどりの えのぐに なる。',
    t:'くじゃくいし。もようが、くじゃくの はねに にてるんだ。…ほんものの くじゃくは、みた こと ないけど。',d:'みどりの もようが、きれいだった。ずっと みて いた。'},
   {id:'randou',n:'らんどうこう',L:4,c:'#2f5fc0',f:'こい あおいろの いし。「ぐんじょう」という あおい えのぐに なる。',
    t:'らんどうこう。くじゃくいしの ちかくで よく みつかるんだ。なかが いいんだろうな。',d:'いままで みた あおの なかで、いちばん あおかった。'},
   {id:'shinsha',n:'しんしゃ',L:4,c:'#d03a2e',f:'まっかな いし。「しゅ」という あかい えのぐに なる。すいぎんを ふくみ、どくが あるので、さわっては いけない。',
    t:'しんしゃだ。…さわるなよ。きれいだけど、どくが ある。みるだけだ。',d:'まっかで きれいだった。どくが あるので、みるだけに した。'},
+  {id:'turq',n:'トルコいし',L:4,r:1,c:'#3fc0c0',f:'そらの ような みずいろの いし。おおむかしから、おまもりや かざりに つかわれて きた。',
+   t:'トルコいし。この あみめみたいな もよう、ひとつずつ ぜんぶ ちがうんだ。',d:'はれた そらの かけらみたいだった。'},
   {id:'zakuro',n:'ざくろいし',L:5,c:'#a0202e',f:'あかい つぶの ほうせき。ざくろの みに にて いるので、この なまえが ついた。',
    t:'ざくろいし。ざくろの つぶに そっくりだろ。…くうなよ。はが かける。',d:'みて いたら、おなかが すいて きた。'},
   {id:'hisui',n:'ひすい',L:5,c:'#3ab07a',f:'とても われにくい、みどりの いし。にほんの「こくせき」に えらばれて いる。',
    t:'ひすいだ。たたいても、なかなか われない。おとなしい かおして、がんこな いしだ。',d:'つるつるで、ひんやり して いた。ずっと さわって いたかった。'},
   {id:'lapis',n:'ラピスラズリ',L:5,c:'#2a3aa8',f:'こい あおいろの いし。むかしは、とても たかい あおい えのぐに なった。',
    t:'ラピスラズリ。きんいろの つぶが みえるか? おうてっこうが まざってるんだ。',d:'よぞらに、ほしが ちらばって いる みたいだった。'},
+  {id:'alex',n:'アレキサンドライト',L:5,r:1,c:'#3f9a7a',f:'ひかりに よって いろが かわる、めずらしい ほうせき。ひるは みどり、ろうそくの ひでは あかく みえる。',
+   t:'アレキサンドライト! …ランプを ちかづけて みろ。みどりが、あかに なるぞ。',d:'ランプに ちかづけたら、あかく なった。なんども ためして しまった。'},
   {id:'tourm',n:'トルマリン',L:6,c:'#e060a0',f:'いろの しゅるいが とても おおい いし。1つの いしに、2つの いろが はいる ことも ある。',
    t:'トルマリン。あたためると、ちいさな ほこりが くっつくんだ。へんな やつだろ。',d:'なにいろか きかれても、ひとことでは いえない いろだった。'},
   {id:'opal',n:'オパール',L:6,c:'#b8e0ff',f:'みる むきで、いろが かわって みえる いし。なかに みずを ふくんで いる。',
@@ -1196,7 +1210,7 @@ const GEMS=[
    t:'ルビーだ! …サファイアと おなじ いしだって、しってたか? いろが ちがうだけなんだ。',d:'ちいさいのに、ひが ついて いる みたいに あかかった。'},
   {id:'sapph',n:'サファイア',L:6,c:'#2a4ac8',f:'「コランダム」という いしの なかま。あおい ものが ゆうめい。',
    t:'サファイア。ルビーの きょうだいだ。ならべて みたいよな。',d:'ふかい みずの そこみたいな いろだった。'},
-  {id:'diamond',n:'ダイヤモンド',L:6,c:'#e8f8ff',f:'しぜんに できた いしの なかで、いちばん かたい。すみと おなじ「たんそ」で できて いる。',
+  {id:'diamond',n:'ダイヤモンド',L:6,r:1,c:'#e8f8ff',f:'しぜんに できた いしの なかで、いちばん かたい。すみと おなじ「たんそ」で できて いる。',
    t:'…ダイヤモンド。ほんものだ。…おれも、はじめて みた。',d:'てが ふるえた。おとしたら どうしようと おもった。'}];
 const WHO=[['パンやさん','かまどの ねんりょうが ほしいの。ふかく ほって きてね!'],['えかきさん','あたらしい えのぐの もとを さがして いるよ。'],
   ['かじやさん','てつの もとに なる いしを たのむ!'],['はかせ','しらべる ための ひょうほんが ほしいな。'],
@@ -1298,6 +1312,12 @@ function drawGemShape(c,id,col){
     case'lapis':P(LUMP,col);clip(LUMP,()=>{c.strokeStyle='#dfe6f8';c.lineWidth=2.5;c.beginPath();c.moveTo(4,44);c.lineTo(26,38);c.lineTo(62,46);c.stroke();E(24,20,12,6,L(.2));for(let i=0;i<16;i++){c.fillStyle=i%3?'#ffd84a':'#fff6c0';c.fillRect(10+rnd()*42,13+rnd()*38,2.5,2.5)}});outline(LUMP);break;
     case'opal':E(32,34,25,20,col,0);c.save();c.beginPath();c.ellipse(32,34,24,19,0,0,7);c.clip();const R=['#ff8a9a','#ffd84a','#7ae0a0','#6fb6ff','#c090ff','#ffb070'];for(let i=0;i<26;i++){c.globalAlpha=.75;E(10+rnd()*44,16+rnd()*36,3+rnd()*4,2+rnd()*3,R[i%6])}c.restore();E(23,24,9,4,'#ffffffcc');c.beginPath();c.ellipse(32,34,25,20,0,0,7);c.strokeStyle=O;c.lineWidth=2.5;c.stroke();break;
     case'diamond':{const D=[[16,12],[48,12],[61,27],[32,59],[3,27]];P(D,col);P([[16,12],[24,27],[3,27]],'#bfe6fa',0);P([[16,12],[32,12],[24,27]],'#ffffff',0);P([[32,12],[48,12],[40,27]],'#d0f0ff',0);P([[32,12],[40,27],[24,27]],'#a8d8f4',0);P([[48,12],[61,27],[40,27]],'#8ac4e8',0);P([[3,27],[24,27],[32,59]],'#d8f4ff',0);P([[24,27],[40,27],[32,59]],'#ffffff',0);P([[40,27],[61,27],[32,59]],'#9ad0f0',0);outline(D);break}
+    case'kokuyo':{const D=[[10,44],[16,20],[34,6],[52,16],[57,36],[44,56],[22,57]];P(D,col);P([[16,20],[34,6],[30,30],[14,34]],'#5a5470',0);P([[34,6],[52,16],[44,32],[30,30]],'#3c3850',0);P([[30,30],[44,32],[44,56],[22,57]],'#15121c',0);c.strokeStyle='#8a84a8';c.lineWidth=1.5;[[30,44,9],[30,44,14],[46,40,8]].forEach(([x,y,q])=>{c.beginPath();c.arc(x,y,q,3.6,5.4);c.stroke()});P([[20,20],[31,11],[29,17],[21,25]],'#eef0ff',0);outline(D);break}
+    case'ammo':{E(32,33,27,25,'#6a4a30',2.5);const R=['#ff5a4a','#ffb03a','#7ae05a','#3ad0a0','#5a9aff','#ff7a5a'];c.save();c.beginPath();c.ellipse(32,33,25,23,0,0,7);c.clip();for(let a=0;a<17;a+=.42){const q=1+a*1.42;c.globalAlpha=.9;E(32+Math.cos(a)*q,33+Math.sin(a)*q*.94,2.4+a*.24,2+a*.2,R[Math.floor(a*1.7)%6])}c.globalAlpha=1;c.restore();c.strokeStyle='#4a2c1a';c.lineWidth=2;c.beginPath();for(let a=0;a<17.5;a+=.15){const q=1+a*1.42+2.6;const X=32+Math.cos(a)*q,Y=33+Math.sin(a)*q*.94;a?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();E(22,20,5,2.5,'#ffffffaa');break}
+    case'rose':[[14,42,-.9],[50,42,.9],[18,28,-.5],[46,28,.5],[32,20,0],[24,46,-.35],[40,46,.35],[32,36,.1],[28,30,-.7],[38,33,.8]].forEach(([x,y,a],i)=>{c.save();c.translate(x,y);c.rotate(a);E(0,0,9+(i<5?4:0),15-(i>7?5:0),i%2?col:L(.25),2);c.strokeStyle=K(.25);c.lineWidth=1.2;c.beginPath();c.moveTo(0,-9);c.lineTo(0,9);c.stroke();E(-4,-3,2,6,L(.6));c.restore()});break;
+    case'topaz':{const D=[[18,56],[14,24],[24,8],[42,6],[51,22],[47,55]];P(D,col);P([[14,24],[24,8],[29,24],[27,56],[18,56]],L(.45),0);P([[24,8],[42,6],[38,23],[29,24]],L(.75),0);P([[42,6],[51,22],[47,55],[38,56],[38,23]],K(.18),0);c.fillStyle='#ffffffaa';c.fillRect(21,28,3,20);outline(D);break}
+    case'turq':P(LUMP,col);clip(LUMP,()=>{E(24,22,14,7,L(.35));c.strokeStyle='#5a3a24';c.lineWidth=2;[[[6,30],[20,32],[28,24],[42,28],[60,20]],[[20,32],[24,46],[18,60]],[[42,28],[44,42],[58,48]],[[24,46],[44,42]],[[28,24],[26,8]]].forEach(l=>{c.beginPath();l.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()})});outline(LUMP);break;
+    case'alex':{const D=[];for(let i=0;i<10;i++){const a=i/10*6.283+.31;D.push([32+Math.cos(a)*27,33+Math.sin(a)*22])}clip(D,()=>{const q=c.createLinearGradient(8,10,56,54);q.addColorStop(0,'#5ad0a0');q.addColorStop(.45,'#2f8a6a');q.addColorStop(.55,'#8a3a7a');q.addColorStop(1,'#d8487a');c.fillStyle=q;c.fillRect(0,0,64,64);const I=D.map(([x,y])=>[32+(x-32)*.52,33+(y-33)*.52]);P(I,'#ffffff33',0);c.strokeStyle='#ffffff66';c.lineWidth=1.4;D.forEach((d,i)=>{const n=I[(i+1)%10];c.beginPath();c.moveTo(...d);c.lineTo(...I[i]);c.lineTo(...n);c.stroke()})});E(23,22,6,3,'#ffffffcc');outline(D);break}
     default:return false;
   }
   return true;
@@ -1418,7 +1438,7 @@ function makeShaft(cv,spr,best,goal){
 /* 1つの いらいに、もくひょうは 1つだけ。
    さがす: たのまれた いしの ある いろの ところまで ほれば みつかる
    つくる・とどける: きまった ふかさまで ほる ／ しょうぶ: テツの ふかさを こえる ／ ふういん: ふういんの いしが ねむる そう
-   lv: 1 やさしい 2 ふつう 3 むずかしい（おれいの いしの かずも おなじ） */
+   lv: 1 やさしい 2 ふつう 3 むずかしい（おれいの こいしも ふえる） */
 const stoneGap=()=>STONE_EVERY*(.55+Math.random()*.9);
 const LVC=['','#3a9a5a','#c88a1a','#c8403a'],DEEP_MAKE=[0,7,11.5,14.5];
 /* [いし, だれ, ちそう, おねがい, おれい] */
@@ -1441,8 +1461,7 @@ const FIND=[
  ['zakuro',9,'あかく ひかる ところ','ざくろいしの くびかざりを つくりたいの。まっかで きれいなのよ。','まあ、まっか! すてきな くびかざりに なるわ!'],
  ['hisui',5,'わかばいろの ところ','おばあちゃんに、みどりの ひすいを プレゼントしたいの!','つるつる! おばあちゃん、よろこぶね!'],
  ['lapis',1,'こい あおの ところ','よぞらを ぬりたいの〜。こい あおの ラピスラズリ、みつけて くれる?','よぞらの いろだ〜! ありがとう!'],
- ['opal',9,'にじいろの ところ','みる むきで いろが かわる オパールを、おみせに かざりたいの。','ほんとうに いろが かわるわ! きれいねえ!'],
- ['diamond',9,'まっくらな ところ','ダイヤモンドを いちどで いいから みてみたいの。さがして くれる?','ほんものの ダイヤモンド…! ゆめみたい!']];
+ ['opal',9,'にじいろの ところ','みる むきで いろが かわる オパールを、おみせに かざりたいの。','ほんとうに いろが かわるわ! きれいねえ!']];
 /* [なまえ, だれ, おねがい, おれい, いろ, なにを する, できたとき] */
 const MAKE=[
  ['いど','g','みずを くみに いくのが とおくてのう。ここに いどが ほしいんじゃ。','みずが でた! これで らくに なるわい!','#2f7ac0','いどを ほる','いどが できた!'],
@@ -1497,7 +1516,7 @@ function jobBoard(ch){
       <span class="who"><img src="${j.kind==='rival'?rivalURL():npcURL(j.ci)}" alt=""><small>${j.who.replace(/さん$/,'<wbr>さん')}</small></span>
       <span class="say">${j.line}</span>
       ${j.kind==='scribe'?`<span class="jgo"><i style="--c:#4a8ad8">字</i><b>ならった じを 4じ かく</b></span><span class="jr"><span class="kb">じの だいひつ</span><span class="jn">ほりには いかない</span></span>`
-      :`<span class="jgo">${goalIcon(j)}<b>${goalText(j)}</b></span><span class="jr"><span class="kb" style="background:${LVC[j.lv]}">${TIER_NAME[j.lv]}</span><span class="jn"><img src="${lampURL(1)}" alt="ランプ" style="width:18px;vertical-align:-3px;image-rendering:pixelated"> ${j.N}かい</span><span class="mys">おれい <img src="${stoneURL(0,j.kind==='seal',0)}" alt="いし">×${j.lv+(j.kind==='seal'?1:0)}</span></span>`}</button>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
+      :`<span class="jgo">${goalIcon(j)}<b>${goalText(j)}</b></span><span class="jr"><span class="kb" style="background:${LVC[j.lv]}">${TIER_NAME[j.lv]}</span><span class="jn"><img src="${lampURL(1)}" alt="ランプ" style="width:18px;vertical-align:-3px;image-rendering:pixelated"> ${j.N}かい</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> ${[0,3,5,8][j.lv]}</span></span>`}</button>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
   App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{sfx.card();const j=jobs[+b.dataset.i];j.kind==='scribe'?scribeJob(ch,j):digRun(ch,j)});
   on(App,'#bB',()=>digHub(ch));
 }
@@ -1571,7 +1590,7 @@ async function digRun(ch,job){
       const j=k?bag.findIndex(s=>!s.sealed):-1;if(j<0)return;bag.splice(j,1);
     }
     bag.push({L:layerOf(d),sealed:!!k,k});
-    shaft.show({u:stoneURL(layerOf(d),!!k,0),t:k?'ふういんの いしを ひろった!':'いしを ひろった!',col:k?'#ffd84a':'#ffffff',ms:k?1300:1000,fly:1,n:bag.length,on:k?sfx.good:sfx.place});
+    shaft.show({u:stoneURL(layerOf(d),!!k,0),t:k?'ふういんの いしを ひろった!':'いしを ひろった!',sub:k?'とくべつな いしが はいって いるかも':'',col:k?'#ffd84a':'#ffffff',ms:k?1300:1000,fly:1,n:bag.length,on:k?sfx.good:sfx.place});
   });
   $('.msgw').style.display='none';
   await new Promise(res=>{ctl.innerHTML=`<div class="rq ask"><div class="rqw"><img src="${job.kind==='rival'?rivalURL():npcURL(job.ci)}" alt=""><small>${job.who}</small></div><div class="rqs">${job.line}</div></div>
@@ -1613,7 +1632,6 @@ async function digRun(ch,job){
   const tier=depth>=job.goal.at?job.lv:0;let found=null;
   if(tier&&job.goal.id){const m=gemOf(job.goal.id),e=D.gems[m.id]||(D.gems[m.id]={n:0,k:0,p:0});found={m,fresh:e.n===0};e.n++;if(found.fresh)addDiary(D,'gem',{id:m.id})}   // たのまれた いしは わたすので、もちものには はいらない（ずかんには のる）
   const L=layerOf(depth);
-  for(let n=0;n<tier;n++)bag.push({L,sealed:false,k:null});
   if(!bag.some(s=>s.sealed)){
     const ex=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]),k=pickSeal(ch,ex);
     if(k){const pl=bag.filter(s=>!s.sealed);if(pl.length&&Math.random()<.7){const s=pl[Math.floor(Math.random()*pl.length)];s.sealed=true;s.k=k}else bag.push({L,sealed:true,k})}
@@ -1623,7 +1641,7 @@ async function digRun(ch,job){
   const rew=jobReward(D,tier);rew.found=found;
   if(job.kind==='rival'){
     const win=tier>0;rew.rival={rd:job.rd,win,need:job.rd-depth+1};
-    if(win){D.fr++;const base=Math.min(6,ch.rank),pool=GEMS.filter(g=>g.L>=base-1&&g.L<=base+1),g=pool[Math.floor(Math.random()*pool.length)]||GEMS[0];addGem(D,g);rew.rival.gem=g}
+    if(win){D.fr++;const base=Math.min(6,ch.rank),pool=GEMS.filter(g=>!g.r&&g.L>=base-1&&g.L<=base+1),g=pool[Math.floor(Math.random()*pool.length)]||GEMS[0];addGem(D,g);rew.rival.gem=g}
   }
   if(D.runs===1)addDiary(D,'start');
   if(newBest&&prevBest>0)addDiary(D,'best',{d:depth});
@@ -1943,9 +1961,9 @@ const villageLv=vp=>VP_TH.filter(v=>vp>=v).length;
 const villageOn=D=>D.runs>=GATE.village;
 const FAC=[['ひろば','いどの まわりに ひとが もどってきた'],['いえ','ひとが すむ いえが たった'],['パンやさん','かまどに ひが はいった'],['いちば','ものを こうかんする いちばが ひらいた'],['かじやさん','てつを うつ おとが ひびく'],
   ['としょかん','かんじが きえた あとの ほんが あつまる'],['こうぼう','ほうせきを みがく こうぼうが できた'],['がっこう','こどもたちが あつまる がっこうが ひらいた'],['とうだい','とおくまで あかりが とどく'],['むらの アーチ','むらの いりぐちに アーチが たった']];
-const DECO=[{id:'flower',n:'はな',p:10},{id:'bench',n:'ベンチ',p:15},{id:'flag',n:'のぼり',p:20},{id:'lantern',n:'ランタン',p:30},{id:'tree',n:'き',p:40},{id:'fountain',n:'ふんすい',p:60}];
+const DECO=[{id:'flower',n:'はな',p:5},{id:'bench',n:'ベンチ',p:12},{id:'flag',n:'のぼり',p:20},{id:'lantern',n:'ランタン',p:35},{id:'tree',n:'き',p:55},{id:'fountain',n:'ふんすい',p:90}];
 function jobReward(D,tier){
-  const coin=coinOn(D)?[0,2,4,7][tier]:0,vp=tier,before=villageLv(D.vp);
+  const coin=[0,3,5,8][tier],vp=tier,before=villageLv(D.vp);
   D.coin+=coin;D.vp+=vp;D.jobs++;
   const after=villageLv(D.vp);
   return{coin,vp,lvUp:villageOn(D)&&after>before?after:0,opened:D.runs===GATE.village};
@@ -1958,11 +1976,12 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew){
   const learned=(rows.some(r=>r.gold)?'<div class="rln"><b class="gkj">きんいろの じ</b>は、かきじゅんも ばっちり!</div>':'')+(nw.length?`<div class="rln">あたらしく おぼえた じ <b>${nw.length}</b>こ${left?`<br>ぬしに あえるまで あと <b>${left}</b>じ`:''}</div>`:'');
   screen(`<div class="rs"><div class="rq${ok?' yes':''}"><div class="rqw"><img src="${npcURL(job.ci)}" alt=""><small>${job.who}</small></div><div class="rqs">${ok?job.ty:miss}</div>${ok&&job.kind!=='rival'?`<img class="rqi" src="${goalImg(job)}" alt="">`:''}<div class="rqst">${ok?'たっせい!':'また こんど'}</div></div>
     <div class="rqg">${near}</div>
-    ${ok?`<div class="rrew"><b>おれい</b><span><img src="${stoneURL(0,job.kind==='seal',0)}" alt="">いし ×${job.lv+(job.kind==='seal'?1:0)}</span>${rew.coin?`<span><img src="${coinURL()}" alt="">こいし +${rew.coin}</span>`:''}${rew.vp&&villageOn(D)?`<span>むらの ふっこう +${rew.vp}</span>`:''}${rew.rival&&rew.rival.gem?`<span><img src="${gemURL(rew.rival.gem.c,1)}" alt="">${rew.rival.gem.n}</span>`:''}${rew.lvUp?`<b>${FAC[rew.lvUp-1][0]}が できた!</b>`:''}</div>`:''}
+    ${ok?`<div class="rrew"><b>おれい</b><span class="big"><img src="${coinURL()}" alt="">こいし +${rew.coin}</span>${rew.vp&&villageOn(D)?`<span>むらの ふっこう +${rew.vp}</span>`:''}${rew.rival&&rew.rival.gem?`<span><img src="${gemURL(rew.rival.gem.c,1)}" alt="">${rew.rival.gem.n}</span>`:''}${rew.lvUp?`<b>${FAC[rew.lvUp-1][0]}が できた!</b>`:''}</div>`:''}
     ${rew.found&&rew.found.fresh&&(D.runs>1||D.seen.meet)?`<div class="hln" style="text-align:left"><img src="${guide(D).u}" alt=""><span><b>${guide(D).n}</b><br>「${gemSay(D,rew.found.m,true)}」</span></div>`:''}
-    ${D.runs===1?coach1((rew.found&&rew.found.fresh&&!D.seen.meet?gemSay(D,rew.found.m,true)+'<br>':'')+(ok?'よく がんばったね。ひろった いしの なかには、なにかが はいって いるんだ。わって ごらん。':'とどかなくても いいんだよ。ひろった いしは、ちゃんと もって かえれるからね。わって ごらん。')):''}
-    ${rew.opened?'<div class="rrew"><b>むらが ひらいた! ハブから いけるよ</b></div>':''}
-    <div class="rsub"><span>ふかさ <b>${depth}m</b></span>${newBest?`<span class="nb">${prevBest?'ベストこうしん!':'はじめての きろく!'}</span>`:`<span>ベスト ${D.best}m</span>`}<span>もちかえる いし <b>${nStones}</b>こ</span></div>
+    ${D.runs===1?coach1((rew.coin?'おれいの 『こいし』は、むらの おかねだよ。ためると、かざりと こうかん できるからね。<br>':'')+(ok?'ひろった いしの なかには、なにかが はいって いるんだ。わって ごらん。':'とどかなくても いいんだよ。ひろった いしは、ちゃんと もって かえれるからね。わって ごらん。')):''}
+    ${rew.opened?coach1('むらへも いって ごらん。こいしで、すきな かざりを おけるよ。ひとが もどれば、むらも にぎやかに なるからね。'):''}
+    <div class="rsub"><span>ふかさ <b>${depth}m</b></span>${newBest?`<span class="nb">${prevBest?'ベストこうしん!':'はじめての きろく!'}</span>`:`<span>ベスト ${D.best}m</span>`}</div>
+    <div class="rstn"><img src="${stoneURL(0,false,0)}" alt="">ひろった いし <b>${nStones}</b>こ<small>わると なかみが でるよ</small></div>
     <div class="rlist">${list}</div>${learned}
     <div class="sticky">${rew.lvUp||rew.opened?'<button class="btn sub" id="dV">むらを みる</button>':''}<div class="row2b"><button class="btn sub" id="dT">あとで</button><button class="btn" id="dC">いしを わる!</button></div></div></div>`);
   if(ok){setTimeout(()=>{if(document.querySelector('.rs')){sfx.win();screenConfetti(60);bgm('victory')}},300)}
@@ -1971,10 +1990,10 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew){
 
 /* ---- いしを わる ---- */
 /* ---- こいし・ほりぐの パーツ（しゅうかい数で ひらく） ---- */
-const GATE={coin:20,gear:55,lamp:5,village:40,seal:12,scribe:20,rival:30};
+const GATE={order:20,gear:55,lamp:5,village:2,seal:12,scribe:20,rival:30};
 const SLOTS=[{id:'lamp',n:'ランプ'},{id:'pick',n:'つるはし'},{id:'bag',n:'ふくろ'},{id:'helm',n:'ヘルメット'}],GEAR_MAX={lamp:7,pick:5,bag:5,helm:5};
 const GRADE_OF=(D,id)=>id==='lamp'?D.lamp:D.gear[id],SET_GRADE=(D,id,v)=>{if(id==='lamp')D.lamp=v;else D.gear[id]=v};
-const coinOn=D=>D.runs>=GATE.coin,gearOn=D=>D.runs>=GATE.gear;
+const orderOn=D=>D.runs>=GATE.order,gearOn=D=>D.runs>=GATE.gear;
 const bagCap=D=>gearOn(D)?10+3*(D.gear.bag-1):10;                                   // もちかえれる いしの かず
 const pickBonus=D=>gearOn(D)?D.gear.pick-1:0;                                       // せいこうの たびに すすむ ふえる m
 const helmUses=D=>gearOn(D)?Math.floor(D.gear.helm/2):0;                            // 1しゅうで まもってくれる かいすう
@@ -2040,12 +2059,12 @@ function pieceURL(slot,g,i){      // 32x32 の canvas
 }
 function coinURL(){
   const key='coin';if(SPR_CACHE[key])return SPR_CACHE[key];
-  const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');
-  c.fillStyle='#8d6b45';c.beginPath();c.arc(32,34,20,0,7);c.fill();c.fillStyle='#c9b37b';c.beginPath();c.arc(32,32,18,0,7);c.fill();c.fillStyle='#e8d9a8';c.beginPath();c.arc(27,27,7,0,7);c.fill();
-  c.strokeStyle='#2b1b2e';c.lineWidth=3;c.beginPath();c.arc(32,33,19,0,7);c.stroke();
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),C=(r,f)=>{c.fillStyle=f;c.beginPath();c.arc(32,32,r,0,7);c.fill()};
+  C(28,'#2b1b2e');C(25,'#e0a53a');C(21,'#ffd86a');c.strokeStyle='#b8802a';c.lineWidth=2;c.beginPath();c.arc(32,32,19,0,7);c.stroke();
+  c.strokeStyle='#fff6c8';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(32,32,15,3.4,4.5);c.stroke();
+  c.fillStyle='#2b1b2e';c.fillRect(24,24,16,16);c.globalCompositeOperation='destination-out';c.fillRect(27,27,10,10);
   return SPR_CACHE[key]=cv.toDataURL();
 }
-function rollCoin(D,st){if(!coinOn(D))return 0;if(!st.sealed&&Math.random()>.3)return 0;return Math.max(1,Math.round((1+st.L)*(st.sealed?3:1)*(.7+Math.random()*.6)))}
 /* ほりぐの カケラ: ふういんの いしから ときどき でる。4つ そろうと、いまの ほりぐに くみたてて グレードアップ。グレードの うえげんは ベストの ふかさで きまる（50mごとに 1） */
 const gearMax=(D,id)=>id==='lamp'?Math.min(7,2+Math.floor(D.best/30)):Math.min(GEAR_MAX[id],1+Math.floor(D.best/50));
 const slotOn=(D,id)=>id==='lamp'?D.runs>=GATE.lamp:gearOn(D);
@@ -2057,8 +2076,8 @@ function rollPiece(D,st){
 }
 function rollContent(D,st){
   const part=rollPiece(D,st);if(part)return part;
-  const L=st.sealed?Math.min(6,st.L+(Math.random()<.6?1:0)):Math.max(0,st.L-(Math.random()<.25?1:0));
-  const pool=GEMS.filter(m=>m.L===L),m=pool[Math.floor(Math.random()*pool.length)];
+  const rare=st.sealed&&Math.random()<.3,L=rare?st.L:st.sealed?Math.min(6,st.L+(Math.random()<.6?1:0)):Math.max(0,st.L-(Math.random()<.25?1:0));   // とくべつな いしは、ふういんの いしからだけ
+  const pool=GEMS.filter(m=>m.L===L&&!!m.r===rare),m=pool[Math.floor(Math.random()*pool.length)];
   return{type:'gem',m};
 }
 function addGem(D,m){const e=D.gems[m.id]||(D.gems[m.id]={n:0,k:0,p:0}),first=e.n===0;e.n++;e.k++;return first}
@@ -2096,33 +2115,35 @@ async function crackReveal(D,st,it,cracked,left){
   const gem=it.type==='gem',col=gem?it.m.c:'#ffd84a';
   screen(`<div class="rv"><div class="rvs" id="rvS"><canvas id="ck" width="260" height="170"></canvas></div><div id="rvB"></div></div>`);
   if(!cracked){const cv=$('#ck');for(let n=0;n<=3;n++){drawCrack(cv,st,n,n>0);if(n)sfx.hit();await sleep(n?150:180)}}
-  sfx.impact(gem?3:6);
-  const img=gem?gemURL(it.m.c,1):pieceURL(it.slot,it.g,it.i).toDataURL(),lv=gem?(it.first?2:1):3,S=$('#rvS');
+  const rare=gem&&it.m.r;
+  if(rare){   // とくべつな いし: いちど くらく なって、ひかりが もれてから でる
+    $('#rvS').classList.add('pre');$('#rvS').innerHTML='<i class="orb"></i>';sfx.hit();await sleep(430);sfx.hit();await sleep(430);$('#rvS').classList.remove('pre');$('#rvS').classList.add('rare')}
+  sfx.impact(gem&&!rare?3:6);
+  const img=gem?gemURL(it.m.c,1):pieceURL(it.slot,it.g,it.i).toDataURL(),lv=rare?4:gem?(it.first?2:1):3,S=$('#rvS');
   S.style.setProperty('--g',mixC(col,'#ffffff',.35));
-  S.innerHTML=`<div class="rays${lv?' on':''}"></div><img class="rvi${gem?'':' px'}" src="${img}" alt="">${gem?(it.first?'<span class="rib">はじめて!</span>':''):'<span class="rib">ほりぐの カケラ!</span>'}`;
-  const r=S.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,lv,[col,'#ffffff','#ffd84a']);if(lv>=2)screenConfetti(30);
+  S.innerHTML=`<div class="rays${lv?' on':''}"></div><img class="rvi${gem?'':' px'}" src="${img}" alt="">${gem?(it.first?'<span class="rib">はじめて!</span>':'')+(rare?'<span class="rlab">✦ ふういんの いしだけ ✦</span>':''):'<span class="rib">ほりぐの カケラ!</span>'}`;
+  const r=S.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,lv,[col,'#ffffff','#ffd84a']);if(lv>=2)screenConfetti(rare?80:30);
   if(gem)(it.first?sfx.perfect:sfx.good)();else sfx.win();
-  const coin=it.coin?`<span class="rvc"><img src="${coinURL()}" alt="">こいし +${it.coin}</span>`:'';
   if(gem){const e=D.gems[it.m.id];
-    $('#rvB').innerHTML=`<h2 class="rvn">${it.m.n}</h2>
-      <div class="hln"><img src="${guide(D).u}" alt=""><span><b>${guide(D).n}</b><br>「${gemSay(D,it.m,it.first)}」</span></div><p class="small" style="text-align:center">${it.first?'ずかんに のったよ!':'これで '+e.n+'こめ'}　${coin}</p>`;
+    $('#rvB').innerHTML=`<h2 class="rvn">${it.m.n}</h2>${rare?'<p class="rtx" style="text-align:center;margin:0 0 8px">ここからしか でない、とくべつな いし!</p>':''}${it.note?`<p class="small" style="text-align:center;margin:0 0 6px">${it.note}</p>`:''}
+      <div class="hln"><img src="${guide(D).u}" alt=""><span><b>${guide(D).n}</b><br>「${gemSay(D,it.m,it.first)}」</span></div><p class="small" style="text-align:center">${it.first?'ずかんに のったよ!':'これで '+e.n+'こめ'}</p>`;
   }else{const sl=SLOTS.find(s=>s.id===it.slot),n=D.pc[it.slot].filter(v=>v).length;
     $('#rvB').innerHTML=`<h2 class="rvn">${sl.n}の カケラ</h2><div class="rvp"><img src="${partURL(it.slot,it.g)}" alt=""><div><b>${n>=4?'4つ そろった!':'あと '+(4-n)+'つで かんせい'}</b><span class="pcs">${D.pc[it.slot].map((v,i)=>`<i class="${v?'on':''}${i===it.i?' nw':''}"></i>`).join('')}</span><small>${sl.n} Lv${it.g}: ${PIECE_EFF[it.slot]}</small></div></div>
-      ${n>=4?'<p class="small" style="text-align:center;color:#ffd84a">ギルドの まどぐちで くみたてよう!</p>':''}<p class="small" style="text-align:center">${coin}</p>`;
+      ${n>=4?'<p class="small" style="text-align:center;color:#ffd84a">ギルドの まどぐちで くみたてよう!</p>':''}`;
   }
-  $('#rvB').insertAdjacentHTML('beforeend',`<button class="btn big" id="rvN">${left?'つぎへ（のこり '+left+'こ）':'つぎへ'}</button>`);
-  await new Promise(res=>{on(App,'#rvN',res);setTimeout(()=>on(App,'#rvS',res),500)});sfx.tap();
+  $('#rvB').insertAdjacentHTML('beforeend',`<button class="btn big" id="rvN">${D.box.some(s=>s.sealed)&&cracked?'つぎの ふういんを とく ▶':left?'つぎへ（のこり '+left+'こ）':'つぎへ'}</button>${D.box.length&&cracked?'<button class="btn sub" id="rvL">いしの いちらんへ</button>':''}`);
+  const v=await new Promise(res=>{on(App,'#rvN',()=>res(1));on(App,'#rvL',()=>res(0));setTimeout(()=>on(App,'#rvS',()=>res(1)),500)});sfx.tap();return v;
 }
 function crackUI(ch,after){
   const D=digInit(ch),got=[];let busy=false;
   const put=(key,img,label,n)=>{const g=got.find(x=>x.key===key);got.forEach(x=>x.fresh=0);if(g){g.n+=n;g.fresh=1}else got.push({key,img,label,n,fresh:1})};
   const render=()=>{
     const box=D.box,nNormal=box.filter(s=>!s.sealed).length;
-    const tile=(s,i)=>`<button class="stile${s.sealed?' sealed':''}" data-i="${i}"><img src="${stoneURL(s.L,s.sealed,0)}" alt="${s.sealed?'ふういんの いし':'いし'}">${s.sealed?`<div class="fu"><b>${s.k}</b><i>封</i></div>`:''}${s.sealed?'<small>かんじで ひらく</small>':''}</button>`;
+    const tile=(s,i)=>`<button class="stile${s.sealed?' sealed':''}" data-i="${i}"><img src="${stoneURL(s.L,s.sealed,0)}" alt="${s.sealed?'ふういんの いし':'いし'}">${s.sealed?`<div class="fu"><b>${s.k}</b><i>封</i></div>`:''}${s.sealed?'<small>とくべつな いし?</small>':''}</button>`;
     const order=box.map((s,i)=>i).sort((a,b)=>(box[b].sealed?1:0)-(box[a].sealed?1:0));
     screen(`<h2>${box.length?'いしを わろう':got.length?'ぜんぶ われた!':'いしは まだ ないよ'}</h2>${!box.length&&!got.length?'<p class="small">ほりに いくと、いしを ひろえるよ</p>':''}${D.runs===1&&box.length?coach1('でてきた いしは、『ずかん』に のるよ。だいじに とって おくと、あとで やくに たつからね。'):''}
-      ${box.length?`<p class="small">すきな いしを タップしてね${box.some(s=>s.sealed)?'。しろい ふだの いしは、かいてある じを かけると あくよ（さきに れんしゅう できる）':''}</p><div class="stg">${order.map(i=>tile(box[i],i)).join('')}</div>`:''}
-      ${got.length?`<h3 class="sh">でてきた もの</h3><div class="gotg">${got.map(g=>`<div class="got2${g.fresh?' gpop':''}"><img src="${g.img}" alt=""><b>${g.label}</b><small>×${g.n}</small></div>`).join('')}</div>`:''}
+      ${box.length?`<p class="small">すきな いしを タップしてね${box.some(s=>s.sealed)?'。ふだの いしは、じを かくと あくよ。ここからしか でない、とくべつな いしが ねむって いるかも!':''}</p><div class="stg">${order.map(i=>tile(box[i],i)).join('')}</div>`:''}
+      ${got.length?`<h3 class="sh">でてきた もの</h3><div class="gotg">${got.map(g=>`<div class="got2${g.fresh?' gpop':''}${g.rare?' rare':''}"><img src="${g.img}" alt=""><b>${g.label}</b><small>×${g.n}</small></div>`).join('')}</div>`:''}
       <div class="sticky"><div class="${nNormal>1?'row2b':''}"><button class="btn${box.length?' sub':''}" id="cD">${box.length?'あとで わる':'もどる'}</button>${nNormal>1?'<button class="btn" id="cAll">まとめて わる</button>':''}</div></div>`);
     App.querySelectorAll('.stile').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;D.box[i]&&(D.box[i].sealed?openSealed(i):crackNormal(i))});
     on(App,'#cAll',crackAll);on(App,'#cD',()=>{if(busy)return;save();after()});
@@ -2130,10 +2151,9 @@ function crackUI(ch,after){
   };
   /* なかみを きめて きろくする */
   const finish=st=>{
-    D.box.splice(D.box.indexOf(st),1);const res=rollContent(D,st),coin=rollCoin(D,st);let it;
-    if(res.type==='gem'){const first=addGem(D,res.m);it={type:'gem',m:res.m,first,coin};put(res.m.id,gemURL(res.m.c,1),res.m.n,1);if(first)addDiary(D,'gem',{id:res.m.id})}
-    else{const g=GRADE_OF(D,res.slot)+1;D.pc[res.slot][res.i]=1;it={type:'piece',slot:res.slot,i:res.i,g,coin};put('p'+res.slot+res.i+g,pieceURL(res.slot,g,res.i).toDataURL(),SLOTS.find(s=>s.id===res.slot).n+'の カケラ',1)}
-    if(coin){D.coin+=coin;put('coin',coinURL(),'こいし',coin);got.push(got.splice(got.findIndex(x=>x.key==='coin'),1)[0])}
+    D.box.splice(D.box.indexOf(st),1);const res=rollContent(D,st);let it;
+    if(res.type==='gem'){const first=addGem(D,res.m);it={type:'gem',m:res.m,first};put(res.m.id,gemURL(res.m.c,1),res.m.n,1);got.find(x=>x.key===res.m.id).rare=res.m.r;if(first)addDiary(D,'gem',{id:res.m.id})}
+    else{const g=GRADE_OF(D,res.slot)+1;D.pc[res.slot][res.i]=1;it={type:'piece',slot:res.slot,i:res.i,g};put('p'+res.slot+res.i+g,pieceURL(res.slot,g,res.i).toDataURL(),SLOTS.find(s=>s.id===res.slot).n+'の カケラ',1)}
     save();return it;
   };
   const crackNormal=async i=>{
@@ -2149,51 +2169,61 @@ function crackUI(ch,after){
     busy=false;render();
   };
   const openSealed=async i=>{
-    if(busy)return;const st=D.box[i];if(!st)return;const k=st.k;let mode='study';
-    for(;;){
-      screen('<div id="sf"></div>');const host=$('#sf');
-      if(mode==='study'){bgmDuck(true);await studyUI(host,k)}
-      const trace=mode==='trace';
-      const r=await writeKanji(host,k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'つぎへ ▶',okLabel:'これで ひらく!',hintLabel:'てほんを みる',fastFX:true,hintOn:trace,
-        hintNote:trace?'うすい てほんを なぞって かこう':'ヒントを つかっても だいじょうぶ。おぼえて かこう',retryNote:'もういちど おぼえてから かこう',
-        judge:a=>a.acc>=(trace?.6:.7)&&!a.wrong?((!a.rw&&!a.used&&a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss',
-        autoGo:()=>true,stayBad:true});
-      recordFull(ch.m,k,r);save();
-      if(r.grade==='perfect'||r.grade==='good'){
-        screen(`<h2>ふういんが とけた!</h2><canvas id="ck" width="260" height="170" style="display:block;margin:10px auto"></canvas>`);
-        const cv=$('#ck');for(let n=0;n<=3;n++){drawCrack(cv,st,n,n>0);sfx.hit();await sleep(240)}
-        learn(ch,k);busy=true;const it=finish(st);await crackReveal(D,st,it,true,D.box.length);busy=false;return render();
-      }
-      const v=await (async()=>{screen('<h2>まだ ひらかないみたい</h2><p class="small">いしは そのまま のこるよ。れんしゅうして また ひらこう</p><div id="cc"></div>');return choose($('#cc'),[{t:'もういちど おぼえてから かく',v:'study'},{t:'なぞって れんしゅう（うすい てほんを なぞる）',v:'trace'},{t:'あとで（いしは のこるよ）',v:0,cls:'sub'}])})();
-      if(!v)return render();mode=v;
+    if(busy)return;busy=true;let st=D.box[i];
+    while(st){
+      const ok=await sealWrite(ch,st);if(!ok)break;
+      learn(ch,st.k);const it=finish(st);it.note=ok.note;const go=await crackReveal(D,st,it,true,D.box.length);
+      st=go?D.box.find(s=>s.sealed):null;
     }
+    busy=false;render();
   };
   render();
 }
 
-/* おぼえる（てほんを うごかして みる→なぞる） */
-function studyUI(host,k){
+/* ふういんを とく: 1つの がめんで おわる。
+   ふだに てほんが かかれていく → きえたら（または かきはじめたら）そのまま かく → 1かくごとに いわに ひび → さいごの かくで じどうで はんてい。
+   ちがったら、うすい てほんが でて すぐ かきなおせる（なんどでも） */
+function sealWrite(ch,st){
   return new Promise(res=>{
-    host.innerHTML=`<div class="wtop"><div class="prm">${promptHTML(k)}</div></div><div class="padwrap"><canvas id="stC" class="pad" width="360" height="360"></canvas></div>
-      <div class="small" style="text-align:center">てほんの うごきを みて、ゆびで なぞって おぼえよう</div>
-      <div class="sticky"><div class="row2b"><button class="btn sub" id="stR">もういちど みる</button><button class="btn big" id="stGo">おぼえた! かいてみる ▶</button></div></div>`;
-    const cv=host.querySelector('#stC'),c=cv.getContext('2d'),S=cv.width/109,R=refPts(k);let mine=[],cur=null,tok=0;
-    const base=()=>{c.setTransform(1,0,0,1,0,0);c.fillStyle='#fffaf0';c.fillRect(0,0,360,360);c.strokeStyle='#e9d3a8';c.lineWidth=2;c.setLineDash([8,8]);c.strokeRect(3,3,354,354);c.beginPath();c.moveTo(180,0);c.lineTo(180,360);c.moveTo(0,180);c.lineTo(360,180);c.stroke();c.setLineDash([])};
-    const model=(t)=>{c.save();c.scale(S,S);c.lineCap='round';c.lineJoin='round';c.lineWidth=5;
-      R.forEach((st,i)=>{const f=Math.max(0,Math.min(1,t-i));if(f<=0)return;const m=Math.max(2,Math.round(st.length*f));c.strokeStyle='#2b1b2e';c.beginPath();st.slice(0,m).forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke()});
-      c.restore();c.font='bold 18px '+FONT;c.textAlign='center';c.textBaseline='middle';
-      R.forEach((st,i)=>{if(t>i){const [x,y]=st[0];c.fillStyle='#2f9e5a';c.beginPath();c.arc(x*S,y*S,10,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x*S,y*S+1)}})};
-    const mineDraw=()=>{c.save();c.lineCap='round';c.lineJoin='round';c.lineWidth=9;c.strokeStyle='#e8453a99';mine.forEach(s=>{c.beginPath();s.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke()});c.restore()};
-    const redraw=t=>{base();model(t);mineDraw()};
-    const play=async()=>{const my=++tok,n=R.length,t0=performance.now(),dur=n*750;await new Promise(r=>{(function f(now){if(my!==tok)return r();const t=Math.min(n,(now-t0)/dur*n);redraw(t);if(t<n)requestAnimationFrame(f);else r()})(t0)});if(my===tok)redraw(n)};
-    const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*360/r.height]};
-    cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pt(e)];mine.push(cur);redraw(R.length)};
-    cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));redraw(R.length)};
-    cv.onpointerup=cv.onpointercancel=()=>{cur=null};
-    host.querySelector('#stR').onclick=()=>{mine=[];play()};
-    host.querySelector('#stGo').onclick=()=>{tok++;bgmDuck(false);res()};
-    play();
+    const k=st.k,R=refPts(k),n=R.length,SZ=360,M=34,S=(SZ-M*2)/109;let user=[],cur=null,mode='show',trace=false,tok=0,lock=false,alpha=1;
+    screen(`<div class="slh">${promptHTML(k)}</div><div class="padwrap"><canvas id="slP" class="pad seal" width="${SZ}" height="${SZ}"></canvas></div><div class="nmsg" id="slM"></div>
+      <div class="row2b" id="slB"><button class="btn sub" id="slR">てほんを みる</button><button class="btn sub" id="slL">あとで</button></div>`);
+    const cv=$('#slP'),c=cv.getContext('2d'),say=t=>{$('#slM').textContent=t},rk=document.createElement('canvas');rk.width=rk.height=SZ;
+    cv.style.width=Math.max(200,Math.min(380,$('.padwrap').clientWidth,innerHeight-cv.getBoundingClientRect().top-scrollY-$('#slB').offsetHeight-60))+'px';
+    {const g=rk.getContext('2d'),cl=[['#587a36','#6a9142'],['#7a5a38','#8d6b45'],['#c9b37b','#d8c58f'],['#6b6b78','#7e7e8c'],['#3a8a80','#4aa095'],['#4f7f68','#62987f'],['#4a3a6a','#5c4a80']][st.L];let q=k.charCodeAt(0);const rnd=()=>(q=(q*1103515245+12345)&0x7fffffff)/0x7fffffff;
+      for(let y=0;y<SZ;y+=20)for(let x=0;x<SZ;x+=20){g.fillStyle=cl[rnd()<.5?0:1];g.fillRect(x,y,20,20);g.fillStyle='#0000001c';g.fillRect(x,y+15,20,5)}
+      g.fillStyle='#8a6238';[8,SZ-20].forEach(y=>{g.fillRect(0,y,SZ,12);g.fillStyle='#d9c594';for(let x=0;x<SZ;x+=16)g.fillRect(x,y+2,8,8);g.fillStyle='#8a6238'});
+      g.fillStyle='#00000055';g.fillRect(M-4,M,SZ-M*2+12,SZ-M*2+10);g.fillStyle='#b03a2e';g.fillRect(M-6,M-6,SZ-M*2+12,SZ-M*2+12);g.fillStyle='#fffaf0';g.fillRect(M,M,SZ-M*2,SZ-M*2);g.strokeStyle='#e9d3a8';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.moveTo(SZ/2,M);g.lineTo(SZ/2,SZ-M);g.moveTo(M,SZ/2);g.lineTo(SZ-M,SZ/2);g.stroke()}
+    let sd=n*7+1;const rr=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff,CR=Array.from({length:Math.max(n,5)},(_,i)=>{let a=i*2.4,x=SZ/2+Math.cos(a)*SZ*.7,y=SZ/2+Math.sin(a)*SZ*.7;x=clamp(x,0,SZ);y=clamp(y,0,SZ);const l=[[x,y]];for(let t=0;t<4;t++){x+=(SZ/2-x)*.16+(rr()-.5)*34;y+=(SZ/2-y)*.16+(rr()-.5)*34;l.push([x,y])}return l});
+    const line=(ps,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();ps.forEach(([x,y],i)=>i?c.lineTo(M+x*S,M+y*S):c.moveTo(M+x*S,M+y*S));if(ps.length===1)c.lineTo(M+ps[0][0]*S+.1,M+ps[0][1]*S);c.stroke()};
+    const draw=(t,ga)=>{c.globalAlpha=1;c.drawImage(rk,0,0);
+      const h=Math.ceil(user.filter(u=>u!==cur).length/n*CR.length);for(let i=0;i<h;i++){c.strokeStyle='#120a18';c.lineWidth=6;c.lineJoin='round';c.beginPath();CR[i].forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.strokeStyle='#ffe27a';c.lineWidth=2;c.stroke()}
+      if(t>0){c.globalAlpha=ga;R.forEach((q,i)=>{const f=clamp(t-i,0,1);if(!f)return;line(q.slice(0,Math.max(2,Math.round(q.length*f))),trace?'#e8843a':'#2f9e5a',11);if(f>0){const [x,y]=q[0];c.fillStyle='#2f7a4a';c.beginPath();c.arc(M+x*S,M+y*S,11,0,7);c.fill();c.fillStyle='#fff';c.font='bold 15px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,M+x*S,M+y*S+1)}});c.globalAlpha=1}
+      user.forEach(u=>line(u,'#2b1b2e',11))};
+    const base=()=>trace?draw(n,.38):draw(0,0);
+    const show=()=>{const my=++tok,t0=performance.now(),ms=Math.max(230,Math.min(420,2600/n));user=[];cur=null;lock=false;mode='show';say('てほんを みて おぼえよう');
+      (function f(now){if(my!==tok||!cv.isConnected)return;const t=(now-t0)/ms;if(t<n+1.6){draw(Math.min(n,t),clamp((n+1.6-t)/.8,0,1));requestAnimationFrame(f)}else{mode='write';say('かいて ふういんを とこう!');base()}})(t0)};
+    const pt=e=>{const q=cv.getBoundingClientRect(),z=SZ/q.width;return[((e.clientX-q.left)*z-M)/S,((e.clientY-q.top)*z-M)/S]};
+    cv.onpointerdown=e=>{if(lock)return;e.preventDefault();cv.setPointerCapture(e.pointerId);if(mode==='show'){tok++;mode='write';say('かいて ふういんを とこう!')}cur=[pt(e)];user.push(cur);base()};
+    cv.onpointermove=e=>{if(!cur)return;const q=pt(e),l=cur[cur.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.5)return;cur.push(q);base()};
+    cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;cur=null;sfx.hit();cv.classList.remove('shake');void cv.offsetWidth;cv.classList.add('shake');base();if(user.length>=n){lock=true;setTimeout(done,180)}};
+    const done=()=>{if(!cv.isConnected)return;
+      const j=judgeStrict(k,user),used=trace,ok=j.acc>=(trace?.6:.7)&&!j.wrong;
+      recordFull(ch.m,k,{first:{raw:j.raw,acc:j.acc,order:j.order,used}});inkAdd(ch,k,user.map(u=>u.map(([x,y])=>[clamp(x,0,109)*360/109,clamp(y,0,109)*360/109])),ok,used);save();
+      if(ok){$('#slB').style.visibility='hidden';say('ふういんが とけた!');cv.classList.add('open');sfx.impact(5);const q=cv.getBoundingClientRect();fxBurst(q.left+q.width/2,q.top+q.height/2,2,['#ffd84a','#ffffff','#8d6b45']);
+        bgmDuck(false);setTimeout(()=>res({note:j.bad.length?'かきじゅんが すこし ちがったよ。つぎは てほんを よく みてね':''}),480);return}
+      sfx.miss();trace=true;mode='write';user=[];lock=false;base();say((j.other?'べつの じに なって いるみたい。':'おしい! ')+'うすい てほんを なぞって みよう')};
+    on(App,'#slR',()=>{if(!lock){trace=false;show()}});on(App,'#slL',()=>{if(lock)return;tok++;bgmDuck(false);res(null)});
+    bgmDuck(true);scrollTo(0,0);show();
   });
+}
+/* はんてい: かくが たりない／べつの かんじに よく にている → せいこうに しない（wrong）。かくが おおい → せいこうでも きんいろには しない（extra） */
+function judgeStrict(k,u109){
+  const j=judge(k,u109),n=KD[k].d.length;j.extra=u109.length>n;j.wrong=u109.length<n;j.other=false;
+  if(u109.length!==n||j.acc<.9){const o=allKanji().find(x=>x!==k&&KD[x].d.length===u109.length&&KD[x].g<=Math.max(2,KD[k].g)&&judge(x,u109).acc>Math.max(.8,j.acc+.05));
+    if(o){j.wrong=j.other=true;j.msgs.unshift('べつの かんじに なって いるみたい。みぎの おてほんと くらべてみてね')}}
+  if(j.wrong){j.acc=Math.min(j.acc,.69);j.raw=Math.min(j.raw,55)}else if(j.extra){j.acc=Math.min(j.acc,.89);j.raw=Math.min(j.raw,85);j.order=Math.min(j.order,.99)}
+  return j;
 }
 
 /* ---- ずかん・ほかんばこ・ハブ ---- */
@@ -2202,10 +2232,10 @@ const dexL=ch=>Math.max(layerOf(digInit(ch).best),Math.min(6,layerOf2(ch)));
 const dexCount=ch=>GEMS.filter(g=>ch.dig.gems[g.id]).length;
 function gemDex(ch,sel){
   const D=digInit(ch),mx=dexL(ch);
-  const cell=g=>{const e=D.gems[g.id];return `<button data-id="${g.id}" class="stile${sel===g.id?' on':''}"><img src="${gemURL(g.c,0,!e)}" alt="" style="width:44px"><small>${e?g.n+(e.cut?' ✦':''):'？？？'}</small></button>`};
+  const cell=g=>{const e=D.gems[g.id];return `<button data-id="${g.id}" class="stile${g.r?' rare':''}${sel===g.id?' on':''}"><img src="${gemURL(g.c,0,!e)}" alt="" style="width:44px"><small>${e?g.n+(e.cut?' ✦':''):'？？？'}</small>${g.r?'<i class="rs1">封</i>':''}</button>`};
   const sec=(t,l)=>`<div class="small" style="margin:8px 0 2px"><b>${t}</b></div><div class="gdx">${l.map(cell).join('')}</div>`;
   const g=sel&&gemOf(sel),e=g&&D.gems[sel];
-  let h=`<h2>いしの ずかん</h2><p class="small">みつけた いし ${dexCount(ch)}しゅるい</p><div class="panel" id="gd" style="min-height:76px;position:sticky;top:0;z-index:5">${e?`<b>${g.n}</b>　もっている ${e.k}こ<br>${g.f}${e.cut?`<br><img src="${polishedURL(g.c,e.cut)}" style="width:36px;vertical-align:middle" alt=""> みがいた（${CUTN[e.cut]}）${e.p?' ×'+e.p:''}`:''}`:'いしを タップすると せつめいが でるよ'}</div>`;
+  let h=`<h2>いしの ずかん</h2><p class="small">みつけた いし ${dexCount(ch)}しゅるい</p><div class="panel" id="gd" style="min-height:76px;position:sticky;top:0;z-index:5">${e?`<b>${g.n}</b>　もっている ${e.k}こ<br>${g.r?'<span class="rtx">ふういんの いしからしか でない、とくべつな いし</span><br>':''}${g.f}${e.cut?`<br><img src="${polishedURL(g.c,e.cut)}" style="width:36px;vertical-align:middle" alt=""> みがいた（${CUTN[e.cut]}）${e.p?' ×'+e.p:''}`:''}`:g&&g.r?'<span class="rtx">？？？</span><br>ふういんの いしの なかに、ねむって いるらしい':g?'？？？<br>まだ みつけて いない':'いしを タップすると せつめいが でるよ'}</div>`;
   for(let L=0;L<=mx;L++)h+=sec(DLAYER[L],GEMS.filter(g=>g.L===L));
   const far=GEMS.filter(g=>g.L>mx&&D.gems[g.id]);if(far.length)h+=sec('どこの そうの いし?',far);
   if(mx<6)h+='<p class="small">もっと ふかく ほると、ページが ふえるよ</p>';
@@ -2486,7 +2516,7 @@ async function scribeJob(ch,job){
       judge:a=>a.acc>=.7&&!a.used?((a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss'});
     recordFull(ch.m,k,r);if(r.grade==='perfect'||r.grade==='good')ok++;save();
   }
-  const coin=coinOn(D)?ok*3:0,vp=ok>=3?2:ok>=1?1:0,before=villageLv(D.vp);D.coin+=coin;D.vp+=vp;D.jobs++;const lvUp=villageOn(D)&&villageLv(D.vp)>before?villageLv(D.vp):0;if(lvUp)addDiary(D,'village',{lv:lvUp});save();
+  const coin=ok*3,vp=ok>=3?2:ok>=1?1:0,before=villageLv(D.vp);D.coin+=coin;D.vp+=vp;D.jobs++;const lvUp=villageOn(D)&&villageLv(D.vp)>before?villageLv(D.vp):0;if(lvUp)addDiary(D,'village',{lv:lvUp});save();
   if(ok>=3){sfx.win();screenConfetti(50)}else sfx.good();
   screen(`<h2>${ok>=3?'ありがとう!':'おつかれさま'}</h2><div class="panel" style="text-align:center"><p style="font-size:28px"><b>${ok}</b> / ${qs.length}じ</p>
     ${coin?`<p><img src="${coinURL()}" style="width:24px;vertical-align:middle" alt=""> こいし +${coin}</p>`:''}${vp&&villageOn(D)?`<p>むらの ふっこう +${vp}</p>`:''}${lvUp?`<p><b>${FAC[lvUp-1][0]}が できた!</b></p>`:''}</div>
@@ -2532,7 +2562,7 @@ function villageScreen(ch){
   screen(`<h2>むら</h2><canvas id="vc" width="320" height="140" style="display:block;width:100%;image-rendering:pixelated;border:3px solid var(--line);border-radius:8px"></canvas>
    <div class="panel" style="text-align:center"><b>ふっこう Lv${lv} / 10</b>　${lv<10?`<small>つぎの しせつまで あと ${nxt}</small>`:'<small>ぜんぶ もどった!</small>'}<br><small>${FAC[lv-1][0]}: ${FAC[lv-1][1]}</small></div>
    <h3 class="sh">かざり（こいしと こうかん）</h3>
-   ${coinOn(D)||D.coin?'':'<p class="small">こいしは、もっと ほると でてくるよ</p>'}
+   <p class="small">こいしは、むらの おかね。おねがいを かなえると もらえるよ</p>
    ${DECO.map(d=>`<div class="gr"><img src="${decoURL(d.id)}" alt=""><div><b>${d.n}</b></div>${D.deco[d.id]?'<span class="small">かざった</span>':`<button class="btn${D.coin>=d.p?'':' sub'} dc" data-id="${d.id}"${D.coin>=d.p?'':' disabled'}>こいし ${d.p}</button>`}</div>`).join('')}
    <div class="small" style="text-align:right">こいし ${D.coin}</div><button class="btn" id="bB">← もどる</button>`);
   drawVillage($('#vc'),lv,D.deco);
@@ -2662,7 +2692,7 @@ function assembleGear(ch,slot){
   });
   on(App,'#bB',()=>guildWindow(ch));
 }
-const gemPrice=m=>(m.L+1)*2;
+const gemPrice=m=>(m.L+1)*2*(m.r?4:1);
 /* ---- のうひん（ごちゅうもん）: いつでも まどぐちで、ざいこの ほうせきを わたして こいしに かえる ---- */
 const NEEDS={sekitan:['パンやさん',0,'パンを やく せきたんが、もっと ほしいんだ。'],randou:['えかきさん',1,'うみを ぬる、あおい えのぐを つくりたいの〜。'],kujaku:['えかきさん',1,'くさはらを ぬる、みどりの えのぐを つくりたいの〜。'],
   satetsu:['かじやさん',2,'くわも つくりたいんだ。てつが たりねえ!'],ganen:['しおやさん',4,'つけものに つかう しおが ほしいんだ。'],nendo:['やきものやさん',7,'おおきな さらを つくりたいんだ。'],
@@ -2670,7 +2700,7 @@ const NEEDS={sekitan:['パンやさん',0,'パンを やく せきたんが、�
 const NEED_POL=['ほうせきやさん',9,'おみせに かざる、ぴかぴかの ほうせきが ほしいの。'];
 const haveOf=(D,o)=>{const e=D.gems[o.id];return e?(o.pol?e.p:e.k):0};
 function newOrder(D,ch,taken){
-  if(workshopOn(D)&&Math.random()<.25){const c=Object.keys(POL).filter(id=>!taken.has('p'+id)&&gemOf(id).L<=ch.rank+1);if(c.length){const id=c[Math.floor(Math.random()*c.length)];return{id,n:1,pol:true}}}
+  if(workshopOn(D)&&Math.random()<.25){const c=Object.keys(POL).filter(id=>!taken.has('p'+id)&&!gemOf(id).r&&gemOf(id).L<=ch.rank+1);if(c.length){const id=c[Math.floor(Math.random()*c.length)];return{id,n:1,pol:true}}}
   const c=Object.keys(NEEDS).filter(id=>!taken.has(id)&&gemOf(id).L<=ch.rank+1);if(!c.length)return null;
   const id=c[Math.floor(Math.random()*c.length)],L=gemOf(id).L;return{id,n:L<=1?2+Math.floor(Math.random()*2):L<=3?1+Math.floor(Math.random()*2):1,pol:false};
 }
@@ -2684,16 +2714,16 @@ function deliver(D,o){
   return{coin,lvUp:villageOn(D)&&villageLv(D.vp)>before?villageLv(D.vp):0};
 }
 function guildWindow(ch,msg){
-  const D=digInit(ch),gOn=D.runs>=GATE.lamp;if(coinOn(D))fillOrders(D,ch);
+  const D=digInit(ch),gOn=D.runs>=GATE.lamp;if(orderOn(D))fillOrders(D,ch);
   const stock=[];GEMS.forEach(m=>{const e=D.gems[m.id];if(e&&e.k>0)stock.push({m,n:e.k});if(e&&e.p>0)stock.push({m,n:e.p,pol:1})});
-  screen(`<h2>ギルドの まどぐち</h2>${Object.keys(inkOf(ch).w).length?'<canvas id="gW" width="480" height="130" style="width:100%;border:3px solid var(--line);border-radius:8px"></canvas>':''}${msg?`<div class="panel" style="text-align:center;background:#3a3a1a"><b>${msg}</b></div>`:''}${coinOn(D)?`<div class="panel" style="text-align:center"><img src="${coinURL()}" style="width:36px;vertical-align:middle" alt=""> <b style="font-size:22px">こいし ${D.coin}</b></div>`:''}
+  screen(`<h2>ギルドの まどぐち</h2>${Object.keys(inkOf(ch).w).length?'<canvas id="gW" width="480" height="130" style="width:100%;border:3px solid var(--line);border-radius:8px"></canvas>':''}${msg?`<div class="panel" style="text-align:center;background:#3a3a1a"><b>${msg}</b></div>`:''}<div class="panel" style="text-align:center"><img src="${coinURL()}" style="width:36px;vertical-align:middle" alt=""> <b style="font-size:22px">こいし ${D.coin}</b></div>
    ${gOn?`<h3 class="sh">ほりぐ</h3>`+SLOTS.filter(s=>slotOn(D,s.id)).map(s=>{const g=GRADE_OF(D,s.id),ok=g<GEAR_MAX[s.id],pc=D.pc[s.id],n=pc.filter(v=>v).length,capped=g>=gearMax(D,s.id);
      const eff={lamp:(()=>{const [x,y]=LAMP[g];return x===y?`${x}かい ほれる`:`${x}〜${y}かい ほれる`})(),pick:g>1?`せいこうで +${g-1}m`:'まだ ふつう',bag:`いし ${10+3*(g-1)}こ まで`,helm:Math.floor(g/2)?`1しゅうに ${Math.floor(g/2)}かい まもる`:'まだ ふつう'}[s.id];
      return `<div class="gr"><img src="${partURL(s.id,g)}" alt=""><div><b>${s.n} Lv${g}</b><small>${eff}</small>${ok?`<span class="pcs">${pc.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`:''}</div>${!ok?'<span class="small">さいこう</span>':n===4?`<button class="btn up" data-s="${s.id}">くみたてる</button>`:`<span class="small">${capped?'もっと ふかく ほると でるよ':'カケラ '+n+' / 4'}</span>`}</div>`}).join('')
      :'<p class="small">ほりぐの カケラは、もっと ほると でてくるよ</p>'}
-   ${coinOn(D)?`<h3 class="sh">のうひん（ごちゅうもん）</h3>`+D.ord.map((o,i)=>{const g=gemOf(o.id),nd=o.pol?NEED_POL:NEEDS[o.id],have=haveOf(D,o),ok=have>=o.n;
-     return `<div class="gr"><img src="${npcURL(nd[1])}" alt=""><div><b>${nd[0]}</b><small>${nd[2]}</small><small><img src="${o.pol?polishedURL(g.c,(D.gems[o.id]&&D.gems[o.id].cut)||FAM_CUTS[POL[o.id]][0]):gemURL(g.c,0)}" style="width:22px;vertical-align:middle" alt=""> ${o.pol?'みがいた ':''}${g.n} ×${o.n}（もっている ${have}）</small></div><button class="btn${ok?'':' sub'} dl" data-i="${i}"${ok?'':' disabled'}>わたす</button><button class="btn sub rl" data-i="${i}">かえる</button></div>`}).join('')+`<h3 class="sh">ほうせきを こいしに かえる</h3>`:''}
-   ${!coinOn(D)?'':stock.length?stock.map((x,i)=>`<div class="gr"><img src="${x.pol?polishedURL(x.m.c,D.gems[x.m.id].cut):gemURL(x.m.c,0)}" alt=""><div><b>${x.pol?'みがいた ':''}${x.m.n} ×${x.n}</b><small>1こ ${gemPrice(x.m)*(x.pol?3:1)}こいし</small></div><button class="btn sub sl" data-i="${i}">1こ</button><button class="btn sub sl" data-i="${i}" data-a="1">ぜんぶ</button></div>`).join(''):'<p class="small">うれる ほうせきは まだ ないよ</p>'}
+   ${orderOn(D)?`<h3 class="sh">のうひん（ごちゅうもん）</h3>`+D.ord.map((o,i)=>{const g=gemOf(o.id),nd=o.pol?NEED_POL:NEEDS[o.id],have=haveOf(D,o),ok=have>=o.n;
+     return `<div class="gr"><img src="${npcURL(nd[1])}" alt=""><div><b>${nd[0]}</b><small>${nd[2]}</small><small><img src="${o.pol?polishedURL(g.c,(D.gems[o.id]&&D.gems[o.id].cut)||FAM_CUTS[POL[o.id]][0]):gemURL(g.c,0)}" style="width:22px;vertical-align:middle" alt=""> ${o.pol?'みがいた ':''}${g.n} ×${o.n}（もっている ${have}）</small></div><button class="btn${ok?'':' sub'} dl" data-i="${i}"${ok?'':' disabled'}>わたす</button><button class="btn sub rl" data-i="${i}">かえる</button></div>`}).join(''):''}<h3 class="sh">いしを うる（こいしに かえる）</h3>
+   ${stock.length?stock.map((x,i)=>`<div class="gr"><img src="${x.pol?polishedURL(x.m.c,D.gems[x.m.id].cut):gemURL(x.m.c,0)}" alt=""><div><b>${x.pol?'みがいた ':''}${x.m.n} ×${x.n}</b><small>1こ ${gemPrice(x.m)*(x.pol?3:1)}こいし</small></div><button class="btn sub sl" data-i="${i}">1こ</button><button class="btn sub sl" data-i="${i}" data-a="1">ぜんぶ</button></div>`).join(''):'<p class="small">うれる ほうせきは まだ ないよ</p>'}
    <button class="btn" id="bB">← もどる</button>`);
   if($('#gW'))drawWall($('#gW'),ch);
   App.querySelectorAll('.up').forEach(b=>b.onclick=()=>assembleGear(ch,b.dataset.s));
@@ -2743,7 +2773,7 @@ function digHub(ch){
   const D=D0,NI=nushiInfo(ch),wait=D0.examAt===undefined?0:Math.max(0,D0.examAt+2-D0.runs),[a,b]=LAMP[D.lamp],found=dexCount(ch),nSeal=D.box.filter(s=>s.sealed).length,HL=hubLine(ch);
   screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
       <div class="hs"><span class="chip">${GNAME[ch.rank].replace('せい','')}${layerOf2(ch)<STORY_L?'　'+LAYERS[layerOf2(ch)+1]:''}</span>${ch.sho?'<span class="chip">せいは!</span>':''}</div>
-      <div class="hs">${D.runs?`<span class="chip">ベスト <b>${D.best}m</b></span>`:''}<span class="chip"><img src="${lampURL(D.lamp)}" alt="ランプ" class="ci">${a===b?a:a+'〜'+b}かい ほれる</span>${coinOn(D)?`<span class="chip"><img src="${coinURL()}" alt="" class="ci">こいし <b>${D.coin}</b></span>`:''}</div>
+      <div class="hs">${D.runs?`<span class="chip">ベスト <b>${D.best}m</b></span>`:''}<span class="chip"><img src="${lampURL(D.lamp)}" alt="ランプ" class="ci">${a===b?a:a+'〜'+b}かい ほれる</span><span class="chip"><img src="${coinURL()}" alt="" class="ci">こいし <b>${D.coin}</b></span></div>
       ${D.runs?`<div class="hs"><span class="chip">${NI.none?(ch.sho&&ch.rank===ELEM?'ものがたりの さいごまで とどいた!':'この がくねんの ぬしは くずした!'):NI.ready?'ぬしの へやに ちょうせん できる!':'あと <b>'+(NI.need>0?NI.need:NI.lowNeed)+'</b>じで ぬしに あえる'}</span></div>`:''}</div></div>
     ${HL?`<div class="hln">${HL[0]?`<img src="${nameURL(HL[0])}" alt=""><span><b>${HL[0]}</b><br>「${HL[1]}」</span>`:`<span>${HL[1]}</span>`}</div>`:''}
     <button class="btn big hbig" id="hD">ほる!<small>いらいボードへ</small></button>
@@ -2753,7 +2783,7 @@ function digHub(ch){
     ${(ch.sho||(ch.pass&&ch.pass[ELEM]))&&ch.rank===ELEM&&AVAIL>ELEM?'<button class="btn big" id="hCh">ちゅうがくの かんじへ すすむ</button>':''}
     ${NI.ready?`<button class="btn${wait?' sub':' big'}" id="hN"${wait?' disabled':''}>ぬしの へや（${NUSHI[Math.min(NI.L,7)].n}）<small>${wait?'あと '+wait+'しゅう ほってから':NI.final?'しょうきゅうせん':'そうの でぐち'}</small></button>`:''}
     ${workshopOn(D)?'<button class="btn sub" id="hK">こうぼう（ほうせきを みがく）</button>':''}
-    ${villageOn(D)?`<button class="btn sub" id="hV">むら（ふっこう Lv${villageLv(D.vp)}）</button>`:''}
+    ${villageOn(D)?`<button class="btn sub" id="hV">むら（ふっこう Lv${villageLv(D.vp)}）${DECO.some(d=>!D.deco[d.id]&&D.coin>=d.p)?'<small class="canb">こいしで かざれるよ!</small>':''}</button>`:''}
     ${D.runs>=GATE.lamp?'<button class="btn sub" id="hW">ギルドの まどぐち</button>':''}
     ${D.runs?`<button class="btn sub" id="hY">にっき${D.diary.length?'（'+D.diary.length+'）':''}</button>
     <button class="btn sub" id="hJ">とびきゅうしけん</button>`:''}
