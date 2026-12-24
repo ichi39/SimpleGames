@@ -135,7 +135,7 @@ canvas.board{display:block;width:100%;aspect-ratio:1;border:4px solid var(--ink)
 .vc-r .t{display:flex;gap:4px;justify-content:center;align-items:baseline;flex-wrap:wrap}
 .vcard .ic{margin:0;grid-template-columns:repeat(3,8px)}.vcard .ic i{width:8px;height:8px}
 .bwrap{position:relative;width:min(100%,380px,calc(100vh - 250px));width:min(100%,380px,calc(100dvh - 250px));min-width:240px;margin:0 auto}
-.ov{position:absolute;left:0;right:0;top:0;bottom:auto;min-height:100%;z-index:6;background:rgba(22,10,32,.96);border:4px solid var(--ink);border-radius:8px;padding:5px;display:none;flex-direction:column;gap:4px;overflow:auto}
+.ov{position:absolute;left:50%;transform:translateX(-50%);width:min(100vw - 24px,380px);top:0;bottom:auto;min-height:100%;z-index:6;background:rgba(22,10,32,.96);border:4px solid var(--ink);border-radius:8px;padding:5px;display:none;flex-direction:column;gap:4px;overflow:auto}
 .ov-h{display:flex;flex-direction:column;gap:4px}
 .ov-b{display:flex;gap:6px}
 .ov-b .ovbtn{flex:1;padding:5px 4px;font-size:11px}
@@ -147,6 +147,12 @@ canvas.board{display:block;width:100%;aspect-ratio:1;border:4px solid var(--ink)
 .ovbtn{font:inherit;font-size:12px;font-weight:bold;padding:6px 8px;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
 #bdw.mini .bwrap{width:72px;min-width:0;margin:0 auto 4px}
 #bdw.mini .legend{display:none}
+.pk{display:grid;grid-template-columns:repeat(3,1fr) 58px;gap:5px}
+#bdw.peek .legend{display:none}
+.pkc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;margin:0;background:var(--card);color:var(--text);border:3px solid var(--line);border-radius:10px;font:inherit;font-size:11px;font-weight:bold;line-height:1.2;cursor:pointer}
+.pkc.s1{border-color:#4a7fb0}.pkc.s2{border-color:#c8873a}.pkc.s3{border-color:#d9503d}
+.pkc .ic{margin:0;grid-template-columns:repeat(3,7px)}.pkc .ic i{width:7px;height:7px}
+.pk .btn.sub{margin:0;padding:4px 2px;font-size:11px}
 #pA{box-shadow:inset 5px 0 0 #4aa8e8}#pB{box-shadow:inset -5px 0 0 #f07fb0}
 .ztabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}
 .zb{height:12px;background:#0008;border:2px solid #000;border-radius:3px;overflow:hidden;margin:2px 0 8px}
@@ -216,7 +222,7 @@ h2 .mt{float:right;margin-top:2px}
 .pbtn b{display:block;font-size:18px}
 .pbtn span{display:block;font-size:13px;margin-top:3px;line-height:1.6}
 .pbtn small{display:block;font-size:11px;margin-top:2px;opacity:.85}
-.pbtn .ic i{background:#0003}.pbtn .ic i.on{background:#2b1b2e}
+.pbtn .ic{display:inline-grid;margin-top:0}.pbtn .ic i{background:#0003}.pbtn .ic i.on{background:#2b1b2e}
 .pcancel{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-size:13px;color:#cdb8d8;background:none;border:0;cursor:pointer}
 .rs{position:relative;text-align:center;padding-top:6px}
 .rs-bg{position:absolute;left:0;right:0;top:0;height:380px;overflow:hidden;pointer-events:none}
@@ -2881,14 +2887,17 @@ function icon(pat,n){
   const on=pat?PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>(dy+1)*3+(dx+1)):[4];
   return '<span class="ic">'+Array.from({length:9},(_,i)=>'<i'+(on.includes(i)?' class="on"':'')+'></i>').join('')+'</span>';
 }
-const chartHTML=card=>{const C=CARD[card.str];return `<div class="chart"><span class="vc-st s${card.str}">${'★'.repeat(card.str)}</span> ${C.n}：${C.line}てん〜で せいこう ${icon(card.pat)}<b>${patLabel(card.pat)}</b></div>`};
-function previewText(card,att){
-  const o=outcome(card.str,att,card.pat);
+const chartHTML=(card,s)=>{const C=CARD[card.str];return `<div class="chart" style="border-color:${OWNC[s.id]}"><b style="color:${OWNC[s.id]}">${esc(s.f.name)}</b> <span class="vc-st s${card.str}">${'★'.repeat(card.str)}</span> ${C.line}てん〜で せいこう ${icon(card.pat)}<b>${patLabel(card.pat)}</b></div>`};
+/* けっかの ひとこと: なんマス ひらくか と、その わけ。more=まだ かきなおせる（ボタンは「つぎへ」なので、かきなおせる ことを ここで つたえる） */
+function previewText(card,att,more){
+  const o=outcome(card.str,att,card.pat),line=CARD[card.str].line;
   let t='→ '+(o.n?patLabel(o.pat,o.n)+' ひらく':'ひらけない…');
   if(o.success)t+={perfect:'',rw:'（かきなおしで −1マス）',order:'（かきじゅんが ちがうので −2マス）'}[o.why];
   else if(o.n&&att.used)t+='（ヒントを つかったので 1マス）';
   else if(o.n&&att.weak)t+='（1かいめに おもいだせなかったので 1マス）';
-  return t;
+  else if(att.wrong)t+='（じが ただしくないので、せいこうに ならない）';
+  else t+='（'+(att.orderOK?'':'かきじゅんが ちがって ')+Math.round(att.raw)+'てん。'+line+'てんから せいこう）';
+  return t+(more?'　「つぎへ」で かきなおせるよ':'');
 }
 
 /* 盤面キャンバス（マスの表示・演出） */
@@ -2910,7 +2919,10 @@ function makeBoard(cv){
     const sh=shakeUntil>now?shakeAmp*((shakeUntil-now)/380):0;
     c.save();if(sh)c.translate((Math.random()-.5)*2*sh,(Math.random()-.5)*2*sh);
     for(let i=0;i<GN*GN;i++){
-      if(isHole(i)){const hx=(i%GN)*CS,hy=Math.floor(i/GN)*CS;c.fillStyle='#1e1630';c.fillRect(hx+3,hy+3,CS-6,CS-6);c.fillStyle='#2a2145';c.fillRect(hx+CS*.3,hy+CS*.45,CS*.4,CS*.07);continue}
+      if(isHole(i)){const hx=(i%GN)*CS,hy=Math.floor(i/GN)*CS;
+        if(bd&&bd.id==='pond'){c.fillStyle='#1f5f8f';c.fillRect(hx+1,hy+1,CS-2,CS-2);c.strokeStyle='#8fd0f0';c.lineWidth=CS*.05;[.36,.64].forEach(q=>{c.beginPath();c.moveTo(hx+CS*.22,hy+CS*q);c.quadraticCurveTo(hx+CS*.36,hy+CS*(q-.13),hx+CS*.5,hy+CS*q);c.quadraticCurveTo(hx+CS*.64,hy+CS*(q+.13),hx+CS*.78,hy+CS*q);c.stroke()})}   // いけ
+        else{const P=(a,col)=>{c.fillStyle=col;c.beginPath();a.forEach(([x,y],k)=>k?c.lineTo(hx+CS*x,hy+CS*y):c.moveTo(hx+CS*x,hy+CS*y));c.fill()};P([[.1,.86],[.16,.42],[.4,.16],[.68,.2],[.88,.5],[.9,.86]],'#77717f');P([[.16,.42],[.4,.16],[.68,.2],[.5,.42]],'#a49eac');P([[.68,.2],[.88,.5],[.9,.86],[.62,.86],[.5,.42]],'#575160')}   // いわ
+        continue}
       const x=(i%GN)*CS,y=Math.floor(i/GN)*CS,open=bd&&bd.open[i]&&(rev[i]===undefined||now>=rev[i]);
       c.save();
       const pp=pops[i]!==undefined?clamp((now-pops[i])/260,0,1):1,sc=open?(.6+.4*Math.sin(pp*Math.PI/2)+(pp<1?.12*Math.sin(pp*Math.PI):0)):1;
@@ -2949,7 +2961,7 @@ function makeBoard(cv){
   cv.addEventListener('pointerdown',e=>{
     if(!onTap||!bd)return;const r=cv.getBoundingClientRect();
     const x=Math.floor((e.clientX-r.left)*GN/r.width),y=Math.floor((e.clientY-r.top)*GN/r.height);
-    if(x>=0&&x<GN&&y>=0&&y<GN&&!isHole(y*GN+x)){sel=y*GN+x;onTap(sel)}
+    if(x>=0&&x<GN&&y>=0&&y<GN){sel=y*GN+x;onTap(sel)}
   });
   const api={
     set(b){bd=b},ask(cb){onTap=cb},ghost(l,ctr){ghost=l;ghostC=ctr===undefined?-1:ctr},stop(){alive=false},
@@ -2970,7 +2982,7 @@ function makeBoard(cv){
     flash(a){return anim(380,(g,p)=>{g.globalAlpha=a*(1-p);g.fillStyle='#fff';g.fillRect(0,0,S,S)})},
     banner(text,col,ms){
       return anim(ms||900,(g,p)=>{const sc=p<.2?.4+p/.2*.75:1.15-clamp((p-.2)/.8,0,1)*.1;g.globalAlpha=p>.8?(1-p)/.2:1;g.translate(S/2,S/2);g.scale(sc,sc);
-        g.font='bold 48px '+FONT;g.textAlign='center';g.textBaseline='middle';const kk=Math.min(1,(S-30)/Math.max(1,g.measureText(text).width));g.scale(kk,kk);g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#2b1b2e';g.strokeText(text,0,0);g.fillStyle=col||'#ffd84a';g.fillText(text,0,0)});
+        g.font='bold 48px '+FONT;g.textAlign='center';g.textBaseline='middle';const kk=Math.min(1,(S-30)/1.15/Math.max(1,g.measureText(text).width));g.scale(kk,kk);g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#2b1b2e';g.strokeText(text,0,0);g.fillStyle=col||'#ffd84a';g.fillText(text,0,0)});
     },
     /* 自分の書いた字が、①1画ずつ光って あつまる（ため）→ ②ロックオン → ③加速して まわりながら飛ぶ → ④しょうげき波 */
     fly(strokes,i,col,opt){
@@ -3020,7 +3032,7 @@ function vsSetup(){
   const side=n=>`<div class="panel" style="border-left:8px solid ${OWNC[n]};margin:6px 0"><b>プレイヤー${n}</b><label>だれで あそぶ?</label><select id="p${n}">${opts}<option value="g">ゲスト</option></select>
     <div id="gd${n}" style="display:none"><label>ゲストの なんいど</label><select id="g${n}">${Array.from({length:AVAIL},(_,i)=>`<option value="${i+1}">${GNAME[i+1]}の かんじ</option>`).join('')}</select></div></div>`;
   screen(`<h2>たいせん　はたさがし <button class="mt" data-mute></button></h2>
-   <div class="panel" style="margin:6px 0"><p class="small" style="margin:0">ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。じゅんばんに カードを えらんで、かんじを かこう。うまく かけるほど ひろく ひらけます。<b>はたを さきに ひつようなぶん こわした ほうの かち!</b>　ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かきます。</p></div>
+   <div class="panel" style="margin:6px 0"><p class="small" style="margin:0">ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。じゅんばんに カードを えらんで、かんじを かこう。うまく かけるほど ひろく ひらけます。<b>はたを さきに はんぶんより おおく とった ほうの かち!</b>　ちがう なんいどでも、おたがい じぶんの なんいどの かんじを かきます。</p></div>
    ${side(1)}${side(2)}
    <div class="sticky"><div class="row2b"><button class="btn sub" id="bB">← もどる</button><button class="btn" id="go">バトル かいし!</button></div></div>`);
   const idx=DB.chars.map((c,i)=>c?i:-1).filter(i=>i>=0);
@@ -3066,21 +3078,24 @@ async function playVs(A,B){
 
   /* カード選択（盤面の上に重ねる）。つかわなかった カードは、つぎの番に のこる。いれかえは 1ゲームに1回（手札ぜんぶ） */
   function pickCardUI(s){
-    const ov=$('#ov');
+    const ov=$('#ov'),askMsg=msg.textContent;
     return new Promise(res=>{
+      const choose1=i=>{sfx.card();wrap.classList.remove('peek');ov.style.display='none';ov.innerHTML='';ctl.innerHTML='';res(i)};
       const render=()=>{
         const hand=s.hand;
-        ov.innerHTML=`<div class="ov-h"><span class="small">${firstTurn(s)?'<b>せんこうの さいしょは ★1・★2だけ</b>':'<b>つかわない カードは のこせるよ!</b> かんじは ひみつ'}</span><div class="ov-b"><button class="ovbtn" id="ovSw"${s.swaps>0?'':' disabled'}>${s.swaps>0?'ぜんぶ いれかえ（のこり'+s.swaps+'）':'いれかえ ずみ'}</button><button class="ovbtn" id="ovPeek">ばんめん</button></div></div>`+hand.map((c,i)=>{const C=CARD[c.str],tag=c.age>0?'<span class="vc-tag keep">のこした</span>':c.fresh?'<span class="vc-tag new">NEW</span>':'';
+        ov.innerHTML=`<div class="ov-h"><span class="small">${firstTurn(s)?'<b>さきの ひとは すこし とくなので、さいしょは ★1・★2だけ</b>':'<b>つかわない カードは のこせるよ!</b> かんじは ひみつ'}</span><div class="ov-b"><button class="ovbtn" id="ovSw"${s.swaps>0?'':' disabled'}>${s.swaps>0?'ぜんぶ いれかえ（のこり'+s.swaps+'）':'いれかえ ずみ'}</button><button class="ovbtn" id="ovPeek">ばんめん</button></div></div>`+hand.map((c,i)=>{const C=CARD[c.str],tag=c.age>0?'<span class="vc-tag keep">のこした</span>':c.fresh?'<span class="vc-tag new">NEW</span>':'';
           return `<button class="vcard s${c.str}" data-i="${i}">
             <div class="vc-h"><span class="vc-st s${c.str}">${'★'.repeat(c.str)}</span><b>${C.n}</b><small>かくすう ${C.k}${tag}</small></div>
-            <div class="vc-r ok"><div class="t">せいこう <b>${C.line}てん〜</b></div>${icon(c.pat)}<div class="n">${patLabel(c.pat)}<br><small>かきなおし ${PAT[c.pat].c.length-1}／かきじゅんちがい ${Math.max(1,PAT[c.pat].c.length-2)}</small></div></div>
-            <div class="vc-r ng"><div class="t">それ いか <b>40てん〜</b></div>${icon(null,1)}<div class="n">1マス</div></div></button>`}).join('');
+            <div class="vc-r ok"><div class="t">せいこう <b>${C.line}てん〜</b></div>${icon(c.pat)}<div class="n">${patLabel(c.pat)}<br><small>かきなおすと ${PAT[c.pat].c.length-1}マス</small></div></div>
+            <div class="vc-r ng"><div class="t">おしい <b>40てん〜</b></div>${icon(null,1)}<div class="n">1マス<br><small>その したは 0マス</small></div></div></button>`}).join('');
         ov.style.display='flex';
         $('#ovPeek').onclick=()=>{                                 // もどる ボタンは、盤面に かぶらないように 下に だす
-          ov.style.display='none';ctl.innerHTML='<div class="sticky"><button class="btn big" id="ovB">カードに もどる</button></div>';
-          $('#ovB').onclick=()=>{ov.style.display='flex';ctl.innerHTML=''}};
+          ov.style.display='none';ctl.innerHTML='<div class="sticky"><div class="pk">'+hand.map((c,i)=>`<button class="pkc s${c.str}" data-i="${i}"><span class="vc-st s${c.str}">${'★'.repeat(c.str)}</span>${icon(c.pat)}<span>${patLabel(c.pat)}</span></button>`).join('')+'<button class="btn sub" id="ovB">カードに もどる</button></div></div>';wrap.classList.add('peek');
+          msg.textContent=s.f.name+'：ばんめんを みながら、カードを えらべるよ';
+          ctl.querySelectorAll('.pkc').forEach(b=>b.onclick=()=>choose1(+b.dataset.i));
+          $('#ovB').onclick=()=>{wrap.classList.remove('peek');ov.style.display='flex';ctl.innerHTML='';msg.textContent=askMsg}};
         $('#ovSw').onclick=()=>{if(s.swaps<=0)return;s.swaps--;s.hand=dealHand(s);sfx.card();hud(s);render()};
-        ov.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{sfx.card();ov.style.display='none';ov.innerHTML='';res(+b.dataset.i)});
+        ov.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>choose1(+b.dataset.i));
       };
       render();
     });
@@ -3093,6 +3108,7 @@ async function playVs(A,B){
       const valid=i=>shapeCells(i,pat,n).some(x=>!board.open[x]);
       const finish=()=>{bd.ask(null);bd.ghost([]);ctl.innerHTML='';res(center)};
       bd.ask(i=>{
+        if(isHole(i)){msg.textContent=s.f.name+'：'+(board.id==='pond'?'いけ':'いわ')+'には おけないよ。はたも ないよ';return}
         if(i===center&&valid(i)){finish();return}                  // 同じ場所を もういちど タップ = 決定
         center=i;const cells=shapeCells(i,pat,n),nw=cells.filter(x=>!board.open[x]);
         bd.ghost(cells,i);
@@ -3106,8 +3122,8 @@ async function playVs(A,B){
   /* 書き直すと どうなるか（ポップアップ用） */
   const choiceFor=card=>(att,ctx)=>{
     const o=outcome(card.str,att,card.pat),b=outcome(card.str,{sc:100,used:false,weak:!ctx.knew,orderOK:true,rw:true},card.pat);
-    return{canImprove:b.n>o.n,now:(o.n?icon(o.pat,o.n)+' '+patLabel(o.pat,o.n):'ひらけない…'),
-      better:(ctx.knew?'かきじゅんまで ただしく かけたら ':'おもいだせなかったので、うまく かいても ')+(b.n?icon(b.pat,b.n)+' '+patLabel(b.pat,b.n):'1マス'),risk:'まえより わるいと、マスが へるよ'};
+    return{canImprove:b.n>o.n,push:!o.n,now:(o.n?icon(o.pat,o.n)+' '+patLabel(o.pat,o.n):'1マスも ひらかないで、つぎの ひとの ばん'),
+      better:(ctx.knew?'かきじゅんも ただしければ ':'おもいだせなかったので、うまく かいても ')+(b.n?'<i style="font-style:normal;white-space:nowrap">'+icon(b.pat,b.n)+patLabel(b.pat,b.n)+'</i>':'1マス'),risk:o.n?'まえより わるいと、マスが へるよ':''};
   };
   /* ヒントや、おもいだせなかった あとの かきなおしでも、もとの点が ラインいじょうなら「かけた」と みせる（ひらくのは 1マスの まま） */
   const learned=(card,att)=>(att.used||att.weak)&&!att.skipped&&att.raw>=CARD[card.str].line;
@@ -3121,12 +3137,12 @@ async function playVs(A,B){
     const idx=await pickCardUI(s),card=s.hand.splice(idx,1)[0];       // えらんだ 1まいだけ つかう。のこりは つぎの番に のこる
     s.hand.forEach(c=>{c.age=(c.age||0)+1;c.fresh=false});
     mini(true);
-    let r;const k=card.k;
+    let r,tries=0;const k=card.k,P=PAT[card.pat].c.length;
     msg.textContent=s.f.name+'：かんじを かこう!（'+CARD[card.str].n+' カード）';
     {
-      r=await writeKanji(ctl,k,s.f,{goLabel:'ひろげる!',chart:chartHTML(card),last:true,noRwMult:true,reserve:'370px',spr:s.f.spr.toDataURL(),
-        judge:judgeFor(card),label:labelFor(card),choice:choiceFor(card),preview:att=>previewText(card,att),retryNote:'まえより わるいと、マスが へるよ',weakNote:'てほんを おもいだして かこう。かけたら 1マス ひらくよ',
-        hintNote:'ヒントを つかうと、かけても 1マスだよ',hintUsedNote:'うすい てほんを みて かこう。ヒントを つかったので 1マスだよ',
+      r=await writeKanji(ctl,k,s.f,{goLabel:'すすむ',chart:chartHTML(card,s),last:true,noRwMult:true,reserve:'370px',spr:s.f.spr.toDataURL(),
+        judge:judgeFor(card),label:labelFor(card),choice:choiceFor(card),preview:att=>previewText(card,att,++tries<RETRY.length&&choiceFor(card)(att,{knew:tries===1?att.acc>=.6:!att.weak}).canImprove),retryNote:'かきなおし! かきじゅんまで ただしく かけたら '+(P-1)+'マス',weakNote:'てほんを おもいだして かこう。かけたら 1マス ひらくよ',
+        hintNote:'ヒントを つかうと 1マス（そのあと かきなおせば ふえるよ）',hintUsedNote:'うすい てほんを みて かこう。ヒントを つかったので 1マスだよ',
         onPhase:p=>{wrap.style.display=p==='result'?'none':'';$('.msgw').style.display='none';$('.vh').style.display='none'}});
     }
     ctl.innerHTML='';wrap.style.display='';$('.msgw').style.display='';$('.vh').style.display='';mini(false);
@@ -3145,7 +3161,7 @@ async function playVs(A,B){
     if(o.success)bd.flash(r.grade==='perfect'?.7:.35);
     await bd.reveal(cells,hit,col);
     hud(s);
-    if(hit.size){await bd.banner(hit.size>1?'はた '+hit.size+'ほん げきは!':'はた げきは!','#ff5a4a',900)}
+    if(hit.size){await bd.banner(hit.size>1?'はた '+hit.size+'ほん ゲット!':'はた ゲット!','#ff5a4a',900)}
     if(r.grade==='perfect')bd.confetti(50);
     await sleep(250);
   }
@@ -3157,8 +3173,8 @@ async function playVs(A,B){
   msg.textContent='はた '+NFLAG+'ほんの うち '+WIN+'ほん さきに とったら かち!';
   await bd.banner('はた '+NFLAG+'ほん / '+WIN+'ほんで かち','#ffd84a',1300);
   firstP.first=true;order[1].swaps=SWAPS_2ND;order.forEach(s=>{s.hand=dealHand(s)});hud(null,1);
-  msg.textContent='せんこうの さいしょは ★1・★2だけ。こうこうは いれかえ '+SWAPS_2ND+'かい!';
-  await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],2000);
+  msg.textContent='さきの ひとは さいしょだけ ★1・★2。あとの ひとは いれかえ '+SWAPS_2ND+'かい!';
+  await bd.banner(firstP.f.name+' が さき!',OWNC[firstP.id],2000);
   let w=null;                                                   // はたを WIN本 とるまで つづける（ラウンドの 上限は ない）
   for(let r=1;!w;r++){
     bgm(BATTLE_TRACKS[(ti+r-1)%BATTLE_TRACKS.length]);          // ラウンドごとに、曲が かわる
@@ -3188,7 +3204,7 @@ function vsResult(A,B,w,why,pz){
      <div class="rs-top">リザルト</div>
      <div class="rs-stage">${stage}</div>
      <div class="rs-title">${esc(w.f.name)} の しょうり!</div>
-     <div class="rs-score">はた <b style="color:${OWNC[1]}">${A.got}</b> ー <b style="color:${OWNC[2]}">${B.got}</b></div>
+     <div class="rs-score">はた <b style="color:${OWNC[w.id]}">${w.got}</b> ー <b style="color:${OWNC[lose.id]}">${lose.got}</b></div>
      <div class="rs-why">${esc(why)}</div>
      ${pz&&!pz.all?`<div class="rs-pz"><img class="pzimg sm" src="${pzURL(pz.k,96,pz.idx)}" alt=""><div>ピース ゲット!<br><small>${pz.done?'「'+PZ_NAMES[pz.k]+'」が かんせい!':'「？？？」 あと '+pz.left+'まい'}</small></div></div>`:''}
      <div class="sticky"><div class="row2b"><button class="btn sub" id="rTt">タイトルへ</button><button class="btn" id="rAg">もういちど たたかう</button></div></div></div>`);
@@ -3207,7 +3223,14 @@ function credits(){
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
    <p>・ほりびと: かんじを かいて、あなを ほる あそびです。<br>① いらいボードで、おねがいを 1つ えらぶ。<br>② 「やさしい じ・ふつうの じ・むずかしい じ」から 1つ えらぶ。むずかしい じほど、ふかく ほれます。どんな じかは、えらんでからの おたのしみ。<br>③ じを かく。ランプの かずだけ ほれます（さいしょは 2かい）。<br>④ たのまれた ところまで ほれたら、いらい たっせい!<br>⑤ ひろった いしを わると、いろいろな いしが でて、ずかんに のります。ふういんの いしは、かんじを かくと われます。</p>
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
-   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（0は まわりに ない。マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かい（こうこうは 2かい）、ぜんぶ いれかえできます。せんこうの さいしょの ばんは、★1と ★2の カードだけが でます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに ひつような かずだけ こわした ほうの かち（はたの かずは ばんによって かわり、かならず どちらかが かちます）。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかったときや、1かいめに おもいだせなかったときは、うまく かけても 1マスです。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
+   <p>・たいせん（はたさがし）: ばんめんに かくれた はたを、ふたりで さがします。はたを <b>はんぶんより おおく さきに とった ほうの かち</b>。とりきるまで つづきます。<br>
+   ① カードを 1まい えらぶ。★が おおいほど、かくすうが おおい かんじで、ひろく ひらきます。「ばんめん」を おすと、ばんめんを みながら えらべます。<br>
+   ② かんじを かく。うまく かけるほど、たくさん ひらきます。<br>
+   ③ ひらく ばしょを タップして、<b>おなじ ところを もういちど タップで けってい</b>。ほかを タップすると うごかせます。</p>
+   <p>・ひらいた マスの すうじは、まわり 8マスに ある はたの かず（0は まわりに ない）。わくと はたの いろは、ひらいた ひとの いろです。いわと いけには、はたは ありません。</p>
+   <p>・ひらく かず: せいこうで かたち ぜんぶ。かきじゅんが ちがうと 2マス すくなく なります。せいこうの てんに とどかなくても、40てんから 1マス ひらきます（40てんより したは 0マス）。じが ただしくない ときや、ヒントを つかった ときは、うまく かけても 1マスまでです。</p>
+   <p>・かきなおし: 2かいまで できます。かきじゅんまで ただしく かけると、かたちより 1マス すくなく ひらきます。1かいめに おもいだせなかった ときは、かきなおしても 1マスです。まえより わるいと、へります。</p>
+   <p>・カード: つかわなかった カードは つぎの ばんに のこります。「ぜんぶ いれかえ」は、さきの ひとが 1かい、あとの ひとが 2かい。さきの ひとは すこし とくなので、さいしょの ばんは ★1と ★2だけです。どちらが さきかは、まいかい ランダムです。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで、かたちが 8わり あっていたら Lv1。1にち いじょう あけて もういちど かけたら Lv2、さらに 3にち いじょう あけて かけたら Lv3 です。かきじゅんまで あっていたら「きんの しるし」。まだ みていない かんじは ？です。Lv3の かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
