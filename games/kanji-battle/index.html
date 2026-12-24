@@ -145,7 +145,6 @@ canvas.board{display:block;width:100%;aspect-ratio:1;border:4px solid var(--ink)
 .ov-h .small{line-height:1.4;font-size:11px}
 .legend{text-align:center;margin:4px 0;font-size:11px}
 .ovbtn{font:inherit;font-size:12px;font-weight:bold;padding:6px 8px;border-radius:6px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
-.ovb{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--accent);color:var(--ink);border-color:var(--ink);font-size:14px;padding:8px 14px}
 #bdw.mini .bwrap{width:72px;min-width:0;margin:0 auto 4px}
 #bdw.mini .legend{display:none}
 #pA{box-shadow:inset 5px 0 0 #4aa8e8}#pB{box-shadow:inset -5px 0 0 #f07fb0}
@@ -2730,17 +2729,18 @@ function pzGallery(){
 /* ---------- たいせん（はたさがし・ひとつの盤面） ---------- */
 /* 盤面1つ（対戦ごとにランダム: 6×6旗7/5×5旗5/7×7旗9/かどなし/いけ）に旗がかくれている。2人が交互にカードを選んで漢字を書き、点で決まる「かたち」を盤面に置いて開く。
    旗を先に規定数こわしたほうの勝ち。広さは書き取りの点とカードの強さ（漢字の画数の多さ）だけで決まり、学年は関係しない。 */
-let GN=6,NFLAG=7,WIN=4,MAXR=6,HOLES=new Set();
+let GN=6,NFLAG=7,WIN=4,HOLES=new Set();
 /* せんこうが すこし ゆうりなので、せんこうの さいしょの 番だけ カードは ★FIRST_MAX まで。こうこうは いれかえが 1回 おおい */
 const SWAPS=1,SWAPS_2ND=SWAPS+1,FIRST_MAX=2;
-/* 盤面バリエーション: 対戦ごとに、ひとつ ランダムに きまる。旗の数・ひつような旗・ラウンド数も かわる */
+/* 盤面バリエーション: 対戦ごとに、ひとつ ランダムに きまる。旗の数・ひつような旗も かわる。
+   旗(nf)は かならず 奇数、win は その過半数: 盤面を ぜんぶ ひらくまでに、かならず どちらかが win 本に とどく（ひきわけは ない） */
 const corners=n=>[0,n-1,n*(n-1),n*n-1],mid4=n=>{const a=n/2-1;return[a*n+a,a*n+a+1,(a+1)*n+a,(a+1)*n+a+1]};
 const BOARDS=[
-  {id:'normal',name:'ふつうの ばん',gn:6,nf:7,win:4,maxr:6,holes:[]},
-  {id:'small',name:'ちいさな ばん',gn:5,nf:5,win:3,maxr:5,holes:[]},
-  {id:'big',name:'おおきな ばん',gn:7,nf:9,win:5,maxr:7,holes:[]},
-  {id:'corner',name:'かどなしの ばん',gn:6,nf:6,win:4,maxr:6,holes:corners(6)},
-  {id:'pond',name:'いけの ばん',gn:6,nf:7,win:4,maxr:6,holes:mid4(6)}];
+  {id:'normal',name:'ふつうの ばん',gn:6,nf:7,win:4,holes:[]},
+  {id:'small',name:'ちいさな ばん',gn:5,nf:5,win:3,holes:[]},
+  {id:'big',name:'おおきな ばん',gn:7,nf:9,win:5,holes:[]},
+  {id:'corner',name:'かどなしの ばん',gn:6,nf:7,win:4,holes:corners(6)},
+  {id:'pond',name:'いけの ばん',gn:6,nf:7,win:4,holes:mid4(6)}];
 let lastBoardId='';
 const OWNC=['','#4aa8e8','#f07fb0'];                 // プレイヤー1・2の色
 /* カードの強さ = 漢字の画数の多さ（学年の中での上・中・下）。強いほど「せいこうライン」が低く、せいこうしたときの広さが大きい */
@@ -2818,7 +2818,7 @@ const isHole=i=>HOLES.has(i);
 const shapeCells=(center,pat,n)=>PAT[pat].c.slice(0,n||PAT[pat].c.length).map(([dx,dy])=>[center%GN+dx,Math.floor(center/GN)+dy]).filter(([x,y])=>x>=0&&x<GN&&y>=0&&y<GN).map(([x,y])=>y*GN+x).filter(i=>!isHole(i));
 function newBoard(){
   const pool=BOARDS.filter(b=>b.id!==lastBoardId),B=pool[Math.floor(Math.random()*pool.length)];
-  lastBoardId=B.id;GN=B.gn;NFLAG=B.nf;WIN=B.win;MAXR=B.maxr;HOLES=new Set(B.holes);
+  lastBoardId=B.id;GN=B.gn;NFLAG=B.nf;WIN=B.win;HOLES=new Set(B.holes);
   const cells=[...Array(GN*GN).keys()].filter(i=>!isHole(i)),flags=shuf(cells).slice(0,NFLAG);
   const cnt=[...Array(GN*GN).keys()].map(i=>flags.filter(fl=>fl!==i&&Math.abs(fl%GN-i%GN)<=1&&Math.abs(Math.floor(fl/GN)-Math.floor(i/GN))<=1).length);
   return{name:B.name,id:B.id,flags,cnt,open:Array(GN*GN).fill(false),owner:Array(GN*GN).fill(0),broken:[]};
@@ -2840,9 +2840,9 @@ function previewText(card,att){
 /* 盤面キャンバス（マスの表示・演出） */
 function makeBoard(cv){
   const c=cv.getContext('2d'),S=cv.width,CS=S/GN,fx=[],pops={},rev={};
-  let bd=null,sel=-1,alive=true,onTap=null,ghost=[],ghostC=-1,ghostLabel='',hintText='',shakeUntil=0,shakeAmp=0;
+  let bd=null,sel=-1,alive=true,onTap=null,ghost=[],ghostC=-1,shakeUntil=0,shakeAmp=0;
   const cx=i=>(i%GN)*CS+CS/2,cy=i=>Math.floor(i/GN)*CS+CS/2;
-  const NC=['','#2a5bd7','#2e8b3e','#d33a3a','#1a2a8a','#8a1a1a','#1a8a8a','#222','#777'];
+  const NC=['#8d8570','#2a5bd7','#2e8b3e','#d33a3a','#1a2a8a','#8a1a1a','#1a8a8a','#222','#777'];
   function anim(dur,fn){return new Promise(res=>fx.push({t0:performance.now(),dur,fn,res}))}
   function flagIcon(g,x,y,s,col){
     g.fillStyle='#5a3a1a';g.fillRect(x-s*.28,y-s*.4,s*.09,s*.8);
@@ -2870,7 +2870,7 @@ function makeBoard(cv){
         c.fillStyle='#0002';c.fillRect(3,CS-9,CS-6,6);
         c.strokeStyle=OWNC[bd.owner[i]]||'#fff';c.lineWidth=5;c.strokeRect(5.5,5.5,CS-11,CS-11);
         if(broken)flagIcon(c,CS/2,CS/2,CS*.8,OWNC[bd.owner[i]]);
-        else if(n){c.font='bold '+Math.round(CS*.52)+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle=NC[n];c.fillText(n,CS/2,CS/2+2)}
+        else{c.font='bold '+Math.round(CS*.52)+'px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle=NC[n];c.fillText(n,CS/2,CS/2+2)}
       }
       c.restore();
     }
@@ -2882,19 +2882,10 @@ function makeBoard(cv){
       else{c.fillStyle='rgba(255,216,74,'+(.35+.15*Math.sin(now/130))+')';c.fillRect(x+3,y+3,CS-6,CS-6);c.strokeStyle='#ffd84a';c.lineWidth=4;c.strokeRect(x+5,y+5,CS-10,CS-10)}
       c.restore();
     });
-    // 決める場所のしるし: 中心の わっかと、「もういちど タップで きまる!」のふきだし
+    // 決める場所のしるし: 中心の わっか（ことばは 盤面に かさねない。すうじが かくれるため、上の文と 下のボタンで つたえる）
     if(ghostC>=0&&ghost.length){
       const gx=(ghostC%GN)*CS+CS/2,gy=Math.floor(ghostC/GN)*CS+CS/2;
       c.save();c.strokeStyle='#fff';c.lineWidth=4;c.globalAlpha=.6+.4*Math.sin(now/110);c.beginPath();c.arc(gx,gy,CS*.42+Math.sin(now/110)*2,0,7);c.stroke();c.restore();
-      if(ghostLabel){
-        c.save();c.font='bold 13px '+FONT;c.textBaseline='middle';const tw=c.measureText(ghostLabel).width+18,top=gy-CS/2-34,bx=clamp(gx-tw/2,4,S-tw-4),by=top<2?gy+CS/2+8:top;
-        c.fillStyle='#2b1b2e';c.fillRect(bx-2,by-2,tw+4,28);c.fillStyle='#ffd84a';c.fillRect(bx,by,tw,24);
-        c.fillStyle='#ffd84a';c.beginPath();if(top<2){c.moveTo(gx-7,by);c.lineTo(gx+7,by);c.lineTo(gx,by-9)}else{c.moveTo(gx-7,by+24);c.lineTo(gx+7,by+24);c.lineTo(gx,by+33)}c.fill();
-        c.fillStyle='#2b1b2e';c.textAlign='center';c.fillText(ghostLabel,bx+tw/2,by+12.5);c.restore();
-      }
-    }else if(hintText&&!ghost.length){
-      c.save();c.font='bold 16px '+FONT;c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(hintText).width+28;
-      c.globalAlpha=.75+.25*Math.sin(now/200);c.fillStyle='#2b1b2e';c.fillRect(S/2-tw/2-2,S/2-20,tw+4,40);c.fillStyle='#ffd84a';c.fillRect(S/2-tw/2,S/2-18,tw,36);c.fillStyle='#2b1b2e';c.fillText(hintText,S/2,S/2+1);c.restore();
     }
     for(let i=fx.length-1;i>=0;i--){const f=fx[i],p=clamp((now-f.t0)/f.dur,0,1);c.save();f.fn(c,p);c.restore();if(p>=1){fx.splice(i,1);f.res()}}
     c.restore();
@@ -2907,7 +2898,7 @@ function makeBoard(cv){
     if(x>=0&&x<GN&&y>=0&&y<GN&&!isHole(y*GN+x)){sel=y*GN+x;onTap(sel)}
   });
   const api={
-    set(b){bd=b},ask(cb){onTap=cb},ghost(l,ctr,label){ghost=l;ghostC=ctr===undefined?-1:ctr;ghostLabel=label||''},hint(t){hintText=t||''},stop(){alive=false},
+    set(b){bd=b},ask(cb){onTap=cb},ghost(l,ctr){ghost=l;ghostC=ctr===undefined?-1:ctr},stop(){alive=false},
     reveal(list,hit,col){
       const now=performance.now();
       list.forEach((i,k)=>{rev[i]=now+k*110;pops[i]=rev[i];setTimeout(()=>sfx.pop(k),k*110);if(hit.has(i))setTimeout(()=>{sfx.flag();api.burst(i,26,[col||'#ff5a4a','#ffd84a','#fff',col||'#ff9a3a'])},k*110+60)});
@@ -2990,20 +2981,11 @@ function vsSetup(){
     sync(1);sync(2);lock()}});
   on(App,'#go',()=>{
     const mk=n=>{const v=$('#p'+n).value;const f=v==='g'?mkGuest(n,+$('#g'+n).value):(ch=>mkHero(ch,ch.rank))(DB.chars[+v.slice(1)]);
-      return{f,id:n,swaps:SWAPS,hand:null,writes:0,perfects:0,got:0}};
+      return{f,id:n,swaps:SWAPS,hand:null,writes:0,got:0}};
     if($('#p1').value!=='g'&&$('#p1').value===$('#p2').value){alert('おなじ キャラは ふたりで えらべないよ');return}
     playVs(mk(1),mk(2));
   });
   on(App,'#bB',title);
-}
-
-function decideVs(A,B,board){
-  if(A.got>=WIN||B.got>=WIN)return{w:A.got>=WIN?A:B,why:'はたを '+WIN+'ほん とった!'};
-  if(A.got!==B.got)return{w:A.got>B.got?A:B,why:'ラウンド しゅうりょう。とった はたが おおいほうの かち'};
-  const ca=board.owner.filter(x=>x===1).length,cb=board.owner.filter(x=>x===2).length;
-  if(ca!==cb)return{w:ca>cb?A:B,why:'はたの かずは おなじ。ひらいた マスが おおいほうの かち'};
-  if(A.perfects!==B.perfects)return{w:A.perfects>B.perfects?A:B,why:'◎かんぺきの かずが おおいほうの かち'};
-  return{w:null,why:'ぴったり おなじ!'};
 }
 
 async function playVs(A,B){
@@ -3013,7 +2995,7 @@ async function playVs(A,B){
      <div class="rd" id="rd"></div>
      <div class="pl R" id="pB"><img id="iB" alt=""><div><b id="nB"></b><span id="sB"></span></div></div></div>
    <div class="msgw"><div class="msg" id="vmsg"></div><button class="mt" data-mute></button></div>
-   <div id="bdw"><div class="bwrap"><canvas class="board" id="bd" width="360" height="360"></canvas><div class="ov" id="ov"></div><button class="ovbtn ovb" id="ovB" style="display:none">カードに もどる</button></div>
+   <div id="bdw"><div class="bwrap"><canvas class="board" id="bd" width="360" height="360"></canvas><div class="ov" id="ov"></div></div>
      <p class="small legend">すうじ＝まわり8マスの はたの かず ／ わく・はたの いろ＝ひらいた ひと（<b style="color:${OWNC[1]}">あお</b>・<b style="color:${OWNC[2]}">ピンク</b>）</p></div>
    <div id="vctl"></div>
    <button class="link" id="bQ" style="background:none;border:0;cursor:pointer;font:inherit">× やめて タイトルへ</button>`);
@@ -3025,13 +3007,12 @@ async function playVs(A,B){
   const mini=on_=>wrap.classList.toggle('mini',on_);
   const hud=(active,r)=>{
     sides.forEach((s,i)=>{const id=i?'B':'A';$('#n'+id).textContent=s.f.name;$('#s'+id).textContent='はた '+s.got+'/'+WIN+' ・いれかえ'+s.swaps;$('#p'+id).classList.toggle('on',s===active)});
-    if(r)$('#rd').textContent='ラウンド\n'+r+' / '+MAXR;
+    if(r)$('#rd').textContent='ラウンド\n'+r;
   };
-  const allOpen=()=>board.open.every((o,i)=>o||isHole(i));
 
   /* カード選択（盤面の上に重ねる）。つかわなかった カードは、つぎの番に のこる。いれかえは 1ゲームに1回（手札ぜんぶ） */
   function pickCardUI(s){
-    const ov=$('#ov'),back=$('#ovB');
+    const ov=$('#ov');
     return new Promise(res=>{
       const render=()=>{
         const hand=s.hand;
@@ -3040,11 +3021,12 @@ async function playVs(A,B){
             <div class="vc-h"><span class="vc-st s${c.str}">${'★'.repeat(c.str)}</span><b>${C.n}</b><small>かくすう ${C.k}${tag}</small></div>
             <div class="vc-r ok"><div class="t">せいこう <b>${C.line}てん〜</b></div>${icon(c.pat)}<div class="n">${patLabel(c.pat)}<br><small>かきなおし ${PAT[c.pat].c.length-1}／かきじゅんちがい ${Math.max(1,PAT[c.pat].c.length-2)}</small></div></div>
             <div class="vc-r ng"><div class="t">それ いか <b>40てん〜</b></div>${icon(null,1)}<div class="n">1マス</div></div></button>`}).join('');
-        ov.style.display='flex';back.style.display='none';
-        $('#ovPeek').onclick=()=>{ov.style.display='none';back.style.display='block'};
-        back.onclick=()=>{ov.style.display='flex';back.style.display='none'};
+        ov.style.display='flex';
+        $('#ovPeek').onclick=()=>{                                 // もどる ボタンは、盤面に かぶらないように 下に だす
+          ov.style.display='none';ctl.innerHTML='<div class="sticky"><button class="btn big" id="ovB">カードに もどる</button></div>';
+          $('#ovB').onclick=()=>{ov.style.display='flex';ctl.innerHTML=''}};
         $('#ovSw').onclick=()=>{if(s.swaps<=0)return;s.swaps--;s.hand=dealHand(s);sfx.card();hud(s);render()};
-        ov.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{sfx.card();ov.style.display='none';back.style.display='none';ov.innerHTML='';res(+b.dataset.i)});
+        ov.querySelectorAll('.vcard').forEach(b=>b.onclick=()=>{sfx.card();ov.style.display='none';ov.innerHTML='';res(+b.dataset.i)});
       };
       render();
     });
@@ -3055,15 +3037,14 @@ async function playVs(A,B){
       msg.textContent=s.f.name+'：'+patLabel(pat,n)+' を おく ばしょを タップ!';
       ctl.innerHTML='<div class="sticky"><button class="btn big" id="vOK" disabled>ばんめんを タップしてね</button></div>';let center=-1;
       const valid=i=>shapeCells(i,pat,n).some(x=>!board.open[x]);
-      const finish=()=>{bd.ask(null);bd.ghost([]);bd.hint('');ctl.innerHTML='';res(center)};
-      bd.hint('ばしょを タップ!');
+      const finish=()=>{bd.ask(null);bd.ghost([]);ctl.innerHTML='';res(center)};
       bd.ask(i=>{
         if(i===center&&valid(i)){finish();return}                  // 同じ場所を もういちど タップ = 決定
         center=i;const cells=shapeCells(i,pat,n),nw=cells.filter(x=>!board.open[x]);
-        bd.hint('');bd.ghost(cells,i,nw.length?'もういちど タップで きまる!':'ここは もう ひらいてるよ');
+        bd.ghost(cells,i);
         sfx.pop(2);const b=$('#vOK');
-        if(nw.length){b.disabled=false;b.textContent='ここに きめる!（あたらしく '+nw.length+'マス）';msg.textContent=s.f.name+'：おなじ ばしょを もういちど タップで きまる（ほかを タップで うごかせる）'}
-        else{b.disabled=true;b.textContent='ここは ぜんぶ ひらいてるよ'}
+        if(nw.length){b.disabled=false;b.textContent='ここに きめる!（＋'+nw.length+'マス）';msg.textContent=s.f.name+'：もういちど タップで きまる! ほかを タップで うごく'}
+        else{b.disabled=true;b.textContent='ここは ぜんぶ ひらいてるよ';msg.textContent=s.f.name+'：もう ひらいてるよ。ほかを タップ!'}
       });
       $('#vOK').onclick=()=>{if(center<0||!valid(center))return;finish()};
     });
@@ -3097,7 +3078,7 @@ async function playVs(A,B){
     ctl.innerHTML='';wrap.style.display='';$('.msgw').style.display='';$('.vh').style.display='';mini(false);
     recordFull(s.f.m,k,r);if(s.f.ch)save();
     s.f.recent.push(k);if(s.f.recent.length>8)s.f.recent.shift();
-    s.writes++;if(r.grade==='perfect')s.perfects++;
+    s.writes++;
     const o=outcome(card.str,r,card.pat),col=OWNC[s.id];
     msg.textContent='「'+k+'」 '+GRADE[r.grade].mark+'  → '+(o.n?patLabel(o.pat,o.n):'ひらけなかった…');
     if(!o.n){await sleep(700);return}
@@ -3119,49 +3100,46 @@ async function playVs(A,B){
   const firstP=Math.random()<.5?A:B,order=firstP===A?[A,B]:[B,A];
   hud(null,1);msg.textContent=board.name+'!  はた '+NFLAG+'ほんの うち '+WIN+'ほん で かち';sfx.turn();
   await bd.banner(board.name+'!','#ffffff',1100);
-  msg.textContent='はた '+NFLAG+'ほんの うち '+WIN+'ほん とったら かち（'+MAXR+'ラウンド）';
+  msg.textContent='はた '+NFLAG+'ほんの うち '+WIN+'ほん さきに とったら かち!';
   await bd.banner('はた '+NFLAG+'ほん / '+WIN+'ほんで かち','#ffd84a',1300);
   firstP.first=true;order[1].swaps=SWAPS_2ND;order.forEach(s=>{s.hand=dealHand(s)});hud(null,1);
   msg.textContent='せんこうの さいしょは ★1・★2だけ。こうこうは いれかえ '+SWAPS_2ND+'かい!';
   await bd.banner(firstP.f.name+' が せんこう!',OWNC[firstP.id],2000);
-  rounds:for(let r=1;r<=MAXR;r++){
+  let w=null;                                                   // はたを WIN本 とるまで つづける（ラウンドの 上限は ない）
+  for(let r=1;!w;r++){
     bgm(BATTLE_TRACKS[(ti+r-1)%BATTLE_TRACKS.length]);          // ラウンドごとに、曲が かわる
     for(const s of order){
-      if(allOpen())break rounds;
       hud(s,r);mini(false);
       msg.textContent='ラウンド '+r+'：'+s.f.name+' の ばん';
       sfx.turn();
       await bd.banner(s.f.name+' の ばん!',OWNC[s.id],1000);
       await turn(s);
-      if(s.got>=WIN)break rounds;
+      if(s.got>=WIN){w=s;break}
     }
   }
   hud(null);mini(false);
-  const {w,why}=decideVs(A,B,board);
   msg.textContent='けっちゃく!';sfx.turn();
   await bd.banner('けっちゃく!','#ffd84a',1100);
   bd.stop();
-  vsResult(A,B,w,why,pzGrant());
+  vsResult(A,B,w,'はたを '+WIN+'ほん とった!',pzGrant());
 }
 
 /* ---------- リザルト（あっさり）: 勝ったキャラ（王冠）・スコア・ボタンだけ。約1秒で出そろう ---------- */
 const crownURL=()=>mkSprite(["Y...Y...Y","YY.YYY.YY","YYYYYYYYY","YRYYBYYRY","YYYYYYYYY"],{Y:'#ffd84a',R:'#e8453a',B:'#4aa8e8'},8).toDataURL();
 function vsResult(A,B,w,why,pz){
-  const lose=w?(w===A?B:A):null,spr=s=>s.f.spr.toDataURL();
+  const lose=w===A?B:A,spr=s=>s.f.spr.toDataURL();
   const nm=s=>`<span class="rs-nm" style="color:${OWNC[s.id]}">${esc(s.f.name)}</span>`;
-  const stage=w
-    ?`<div class="rs-col first"><img class="rs-crown" src="${crownURL()}" alt=""><img class="rs-spr win" src="${spr(w)}" alt="">${nm(w)}</div><div class="rs-col second"><img class="rs-spr sad" src="${spr(lose)}" alt="">${nm(lose)}</div>`
-    :`<div class="rs-col second"><img class="rs-spr" src="${spr(A)}" alt="">${nm(A)}</div><div class="rs-col second"><img class="rs-spr" src="${spr(B)}" alt="">${nm(B)}</div>`;
+  const stage=`<div class="rs-col first"><img class="rs-crown" src="${crownURL()}" alt=""><img class="rs-spr win" src="${spr(w)}" alt="">${nm(w)}</div><div class="rs-col second"><img class="rs-spr sad" src="${spr(lose)}" alt="">${nm(lose)}</div>`;
   screen(`<div class="rs"><div class="rs-bg"><div class="rs-rays"></div></div>
      <div class="rs-top">リザルト</div>
      <div class="rs-stage">${stage}</div>
-     <div class="rs-title">${w?esc(w.f.name)+' の しょうり!':'ひきわけ!'}</div>
+     <div class="rs-title">${esc(w.f.name)} の しょうり!</div>
      <div class="rs-score">はた <b style="color:${OWNC[1]}">${A.got}</b> ー <b style="color:${OWNC[2]}">${B.got}</b></div>
      <div class="rs-why">${esc(why)}</div>
      ${pz&&!pz.all?`<div class="rs-pz"><img class="pzimg sm" src="${pzURL(pz.k,96,pz.idx)}" alt=""><div>ピース ゲット!<br><small>${pz.done?'「'+PZ_NAMES[pz.k]+'」が かんせい!':'「？？？」 あと '+pz.left+'まい'}</small></div></div>`:''}
      <div class="sticky"><div class="row2b"><button class="btn sub" id="rTt">タイトルへ</button><button class="btn" id="rAg">もういちど たたかう</button></div></div></div>`);
-  setTimeout(()=>{if(document.querySelector('.rs'))(w?sfx.win:sfx.lose)()},200);
-  setTimeout(()=>{if(document.querySelector('.rs')){if(w){screenConfetti(60);bgm('victory')}}},450);
+  setTimeout(()=>{if(document.querySelector('.rs'))sfx.win()},200);
+  setTimeout(()=>{if(document.querySelector('.rs')){screenConfetti(60);bgm('victory')}},450);
   if(pz&&pz.done)setTimeout(()=>{if(document.querySelector('.rs'))screenConfetti(50)},1300);
   on(App,'#rAg',vsSetup);on(App,'#rTt',title);
 }
@@ -3175,7 +3153,7 @@ function credits(){
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
    <p>・ほりびと: かんじを かいて、あなを ほる あそびです。<br>① いらいボードで、おねがいを 1つ えらぶ。<br>② 「やさしい じ・ふつうの じ・むずかしい じ」から 1つ えらぶ。むずかしい じほど、ふかく ほれます。どんな じかは、えらんでからの おたのしみ。<br>③ じを かく。ランプの かずだけ ほれます（さいしょは 2かい）。<br>④ たのまれた ところまで ほれたら、いらい たっせい!<br>⑤ ひろった いしを わると、いろいろな いしが でて、ずかんに のります。ふういんの いしは、かんじを かくと われます。</p>
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
-   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かい（こうこうは 2かい）、ぜんぶ いれかえできます。せんこうの さいしょの ばんは、★1と ★2の カードだけが でます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに 4ほん こわした ほうの かち。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかったときや、1かいめに おもいだせなかったときは、うまく かけても 1マスです。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
+   <p>・たいせん（はたさがし）: ひとつの ばんめんに、はたが かくれています（ばんは たいせんごとに かわります）。ひらいた マスの すうじは、まわり 8マスに ある はたの かずです（0は まわりに ない。マインスイーパーと おなじ）。てふだは 3まい。じゅんばんに カードを 1まい えらびます（かんじは ひらくまで ひみつ）。つかわなかった カードは つぎの ばんに のこり、つかった ぶんだけ あたらしい カードが くばられます。てふだは、1ゲームに 1かい（こうこうは 2かい）、ぜんぶ いれかえできます。せんこうの さいしょの ばんは、★1と ★2の カードだけが でます。かんじを かくと ひらく「かたち」が きまるので、ばんめんの おきたい ところを タップします（かたちが でます）。<b>おなじ ところを もういちど タップで けってい</b>。ほかの ところを タップすると、かたちを うごかせます。したの ボタンでも きめられます。せんこうは ランダムで、あとは こうごに じゅんばんです。はたを さきに ひつような かずだけ こわした ほうの かち（はたの かずは ばんによって かわり、かならず どちらかが かちます）。カードの つよさは かんじの かくすう（おおいほど つよい）。つよい カードほど、せいこうライン（60〜80てん）を こえると おおきく ひらきます。それ いかでも 1マスは ひらきます。ヒントを つかったときや、1かいめに おもいだせなかったときは、うまく かけても 1マスです。かきじゅんまで ただしく かけると かたちぜんぶ、かきなおして ただしくなると 1マス すくなく、かきじゅんが ちがうと 2マス すくなくなります（かきなおしが まえより わるいと、へります）。</p>
    <p>・しょうぶが ついたら、リザルトが でます。かった キャラが おうかん をつけて でます。</p>
    <p>・ずかん: タイトルの「ずかん」で、キャラごとの かんじの きろくが みられます。ヒントなしの 1かいめで、かたちが 8わり あっていたら Lv1。1にち いじょう あけて もういちど かけたら Lv2、さらに 3にち いじょう あけて かけたら Lv3 です。かきじゅんまで あっていたら「きんの しるし」。まだ みていない かんじは ？です。Lv3の かんじは、ほとんど でなくなります。</p>
    <p>・おとは「♪ ON / OFF」で きりかえ できます。</p>
