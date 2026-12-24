@@ -1783,8 +1783,10 @@ const HUB_EVERY=5;
 /* ぬしに いどむ じょうけんまでの すすみ（0〜1）。そうに はいったときの のこりの じすうを おぼえておいて、くらべる */
 function storyProg(ch,NI){
   const D=digInit(ch),L=layerOf2(ch)+1;if(NI.none||NI.ready)return NI.none?0:1;
-  const n=NI.need+NI.lowNeed;if(!D.sp||D.sp.L!==L||n>D.sp.n){D.sp={L,n}}
-  return D.sp.n?clamp(1-n/D.sp.n,0,1):1;
+  const n=NI.need+NI.lowNeed,pt=NI.part?1:0;if(!D.sp||D.sp.L!==L)D.sp={L,n,pt,p:0};
+  // ならった じを ふやして のこりが ふえても、ものがたりの すすみは さがらない（そこからの わりあいで かぞえなおす）
+  if(D.sp.pt!==pt&&D.sp.pt!==undefined||n>D.sp.last)D.sp.n=n/Math.max(.05,1-(D.sp.p||0));
+  D.sp.pt=pt;D.sp.last=n;const p=D.sp.n?clamp(1-n/D.sp.n,0,1):1;D.sp.p=Math.max(D.sp.p||0,p);return D.sp.p;
 }
 function storyNext(ch){
   if(ch.rank>ELEM)return null;
