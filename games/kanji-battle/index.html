@@ -206,6 +206,12 @@ canvas.pad{display:block;width:max(160px,min(100%,380px,calc(100vh - var(--rsv,3
 .res2 .bd{font-size:11px;color:#cdb8d8}
 .res2 .m1{font-size:12px;line-height:1.5}
 .dg{position:fixed;inset:0;width:100%;max-width:560px;margin:0 auto;overflow:hidden;background:#2a1c2e;z-index:5}.dgc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.hb{position:fixed;inset:0;width:100%;max-width:560px;margin:0 auto;overflow:hidden;background:#1f1426;z-index:5}#hbC{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated}.hbh{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;gap:6px;min-height:44px;padding:3px 6px 3px 12px;background:#1f1426d8;font-size:14px}.hbh>span:first-child{flex:1;min-width:0}.hbh>span b{color:#ffd84a}.hbh>span:first-child{white-space:nowrap}.hbc{display:flex;align-items:center;gap:2px;font-weight:bold}.hbc img{width:20px;height:20px}.hbh .mt{position:static;transform:none;height:36px;padding:0 9px;margin:0;font-size:12px}.hbh>span:first-child{white-space:nowrap}
+.hbb{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#1f142600,#1f1426f2 22px)}.hbb .hln{margin:0;text-align:left}.hbb .btn{margin:7px 0 0}
+#hbO>*{position:absolute}#hbO>button{padding:0;border:0;background:none;font:inherit;color:#fff;cursor:pointer}.hpc{z-index:1;object-fit:contain;pointer-events:none}.hpz{z-index:1;padding:0;pointer-events:none}
+.hsp{z-index:2}.hsp i{position:absolute;left:50%;top:-8px;transform:translateX(-50%);padding:2px 9px;border-radius:10px;background:#1f1426e6;font-size:12px;font-style:normal;font-weight:bold;white-space:nowrap}.hsp.lo i{top:auto;bottom:-4px}.hsp.hi i{top:auto;bottom:-3px}.hsp.gl i{background:#ffd84a;color:#2b1b2e;animation:hgl 1.3s ease-in-out infinite alternate}@keyframes hgl{to{box-shadow:0 0 12px 3px #ffd84a}}.hsp.hbd i{top:-13px;padding:3px 14px;font-size:15px}.hsp.hbd{border-radius:4px;animation:hbg 1.3s ease-in-out infinite alternate}@keyframes hbg{to{box-shadow:0 0 0 3px #ffd84a,0 0 18px 4px #ffd84a88}}.hsp.hns i{top:auto;bottom:4px;font-size:13px}
+.hmn{z-index:3;animation:hbb 1.1s ease-in-out infinite alternate}.hmn>img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;image-rendering:pixelated}.hmn.hbk{z-index:0;animation:none}.hmn.me{pointer-events:none}@keyframes hbb{to{transform:translateY(-3px)}}
+.hbm{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;background:#0009}.hbl{width:100%;max-height:92%;overflow-y:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-radius:16px 16px 0 0;border-top:3px solid var(--accent)}.hbl .btn{margin:6px 0 0}
 .dgh{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:5px;height:44px;padding:0 6px;background:#1f1426e0;z-index:3}.dgg{flex:1;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:bold;line-height:1.2;min-width:0;word-break:keep-all;color:#fff}.dgg img{width:28px;height:28px;object-fit:contain}.dgg b{font-size:18px;color:#ffd84a}.dgh .lmps{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:92px}.dgh .lmps img{width:20px;height:20px;object-fit:contain}.dgh .mt{position:static;transform:none;flex:0 0 36px;width:36px;height:36px;padding:0;margin:0}
 .dgt{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#1f142600,#1f1426f0 18px);z-index:2}.dgt .btn{margin:6px 0 0}.dgt.in{animation:dgi .2s ease-out}@keyframes dgi{from{transform:translateY(60px);opacity:0}}.dgt .hln{margin:4px 0}
 .bcs{gap:8px;margin:4px 0 0}.bc.bt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:92px;margin:0;padding:6px 2px;position:relative;text-align:center}.bc.bt .bn{font-size:15px;white-space:nowrap}.bc.bt .t{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -1646,7 +1652,7 @@ function boardJobs(ch){
   delete B.f;delete B.fj;fillJobs(ch,B.c,gone);save();return B.c;
 }
 /* たっせいした いらいを はずす */
-function jobDone(ch,job){const B=digInit(ch).jb||{},j=B.c&&B.c[job.slot];if(j&&jobKey(j)===jobKey(job)){B.c[job.slot]=null;B.gone=[jobKey(j)];B.did={j,s:job.slot}}}
+function jobDone(ch,job){const D=digInit(ch),B=D.jb||{},j=B.c&&B.c[job.slot];if(j&&jobKey(j)===jobKey(job)){B.c[job.slot]=null;B.gone=[jobKey(j)];B.did={j,s:job.slot};if(job.kind!=='rival')D.th={who:job.who,ci:job.ci,t:job.ty||'かいて くれた じ、まいにち みて いるよ!'}}}   // th: かなえた ひと（つぎに ギルドへ よると、いる）
 const scribePool=ch=>allKanji().filter(k=>isKnown(ch,k)&&kstat(ch.m,k)>=2);
 const goalIcon=j=>j.kind==='rival'?`<img src="${rivalURL()}" alt="">`:j.kind==='seal'?`<img src="${stoneURL(0,true,1)}" alt="">`:j.goal.id?`<img src="${gemURL(gemOf(j.goal.id).c,0)}" alt="">`:`<img src="${makeURL(j.goal.label)}" alt="">`;
 const goalImg=j=>j.kind==='rival'?rivalURL():j.kind==='seal'?stoneURL(0,true,1):j.goal.id?gemURL(gemOf(j.goal.id).c,2):makeURL(j.goal.label);
@@ -3131,31 +3137,65 @@ function hubGate(ch,go){
 }
 /* ほりおわって、ギルドに よらずに いらいボードへ */
 function toBoard(ch){if(!hubGate(ch,()=>toBoard(ch)))jobBoard(ch)}
+/* ---- ギルド（もどって くる ばしょ） ----
+   うえから: まど（むらが そだつのが みえる）／ギルドの へや／ゆかしたの あな（ぬしまでの みちのりが みえる）。
+   おなじ いきさきの ものは おかない: いらいは ボードだけ、ほんだなは ずかん、まどは むら、まどぐちは ほりぐと のうひん、あなは ぬし。ひとは はなすだけ */
+const HW=240;   // えの よこはば（ドット）
+function hubArt(cv,ch,LH,P,NI,nst){
+  cv.width=HW;cv.height=LH;const g=cv.getContext('2d'),R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},D=digInit(ch),O='#2b1b2e',{T,W0,FB,U}=P;
+  for(let x=0;x<HW;x+=20){R(x,0,19,W0,x/20%2?'#7a5535':'#83603d');R(x+19,0,1,W0,'#5a3c22')}R(0,W0-4,HW,4,'#4a3220');
+  /* まど: むらの いまの すがた */
+  {const v=document.createElement('canvas');v.width=320;v.height=140;drawVillage(v,villageOn(D)?villageLv(D.vp):1,D.deco);const h=P.wh;R(4,T,HW-8,h+6,O);R(6,T+2,HW-12,h+2,'#6a4a2e');g.save();g.beginPath();g.rect(9,T+5,HW-18,h-4);g.clip();g.imageSmoothingEnabled=false;const vh=(HW-18)*140/320;g.drawImage(v,9,T+5+h-4-vh+4,HW-18,vh);g.restore();
+    for(const x of[84,154])R(x,T+4,3,h-2,'#6a4a2e');R(2,T+h+4,HW-4,4,'#b07a48');R(9,T+5,12,h-4,'#c8584a');R(9,T+5,3,h-4,'#a8402e');R(HW-21,T+5,12,h-4,'#c8584a');R(HW-12,T+5,3,h-4,'#a8402e')}
+  const by=P.by;R(60,by,120,P.bh,O);R(62,by+2,116,P.bh-4,'#6a4528');R(65,by+5,110,P.bh-10,'#8a5e38');for(let i=0;i<3;i++){const x=70+i*35,y=by+[11,9,12][i];R(x,y,30,P.bh-24,'#0003');R(x-1,y-1,30,P.bh-25,'#f4e6c4');R(x+12,y-4,5,5,'#e8453a');for(let k=0;k<2;k++)R(x+4,y+P.bh-37+k*5,21-k*6,2,'#c0a472')}   // いらいボード
+  R(4,by-2,50,W0-by,O);R(6,by,46,W0-by-4,'#5a3c22');{const n=4,sh=(W0-by-6)/n;for(let j=0;j<n;j++){R(8,by+2+j*sh,42,sh-3,'#3a2616');for(let i=0;i<7;i++)R(9+i*6,by+4+j*sh+(i*j)%3,5,sh-5-(i*j)%3,['#c84a4a','#4a7ac8','#e0b040','#5aa06a','#a06ac0'][(i+j*3)%5])}}   // ほんだな
+  /* ゆか・ゆかした */
+  R(0,W0,HW,FB-W0,'#9a7048');for(let y=W0+3,i=0;y<FB;y+=11,i++){R(0,y,HW,1,'#7d5836');for(let x=(i%2)*30;x<HW;x+=60)R(x,y,1,11,'#7d5836')}
+  g.fillStyle='#a8483a';g.beginPath();g.ellipse(120,W0+17,92,10,0,0,7);g.fill();
+  R(184,W0-28,HW-184,34,O);R(186,W0-26,HW-184,30,'#8a5a34');R(182,W0-31,HW-180,6,'#b07a48');for(let x=194;x<HW;x+=16)R(x,W0-22,2,24,'#6a4226');   // まどぐち
+  R(0,FB-3,HW,6,'#4a3220');
+  const L=NI.none?1:Math.max(1,Math.min(7,NI.L)),PAL=[['#587a36','#6a9142'],['#7a5a38','#8d6b45'],['#c9b37b','#d8c58f'],['#6b6b78','#7e7e8c'],['#4f7fa8','#6c9cc4'],['#4f7f68','#62987f'],['#4a3a6a','#5c4a80']];
+  const band=(k,y,h)=>{for(let yy=0;yy<h;yy+=10)for(let x=0;x<HW;x+=10){const q=(x*13+(yy+y)*7+x*yy)%5,z=Math.min(10,h-yy);R(x,y+yy,10,z,PAL[k-1][q<2?1:0]);R(x,y+yy,10,1,'#0002');R(x,y+yy,1,z,'#0002');if(q===3)R(x+3,y+yy+3,4,2,'#ffffff2a')}};
+  const cl=Math.min(3,L-1);let y=FB+3;for(let k=L-cl;k<L;k++){band(k,y,9);y+=9}band(L,y,LH-y);const top=y+4,bot=U-36,p=clamp(storyProg(ch,NI)||0,0,1),tip=NI.none?bot:Math.round(top+14+(bot-top-20)*p);
+  R(106,FB-6,28,8,'#120c14');R(106,FB,28,tip-FB,'#1c1220');R(106,FB,3,tip-FB,'#0006');R(131,FB,3,tip-FB,'#0006');R(112,FB-14,2,tip-FB+8,'#b07a3a');R(126,FB-14,2,tip-FB+8,'#b07a3a');for(let q=FB-10;q<tip-6;q+=6)R(112,q,16,2,'#b07a3a');   // あな
+  if(!NI.none){for(let q=tip+5;q<bot-3;q+=6)R(119,q,2,3,'#ffffff70');   // これから ほる ところ
+    R(74,bot,92,LH-bot,O);R(77,bot+3,86,LH-bot,'#1a1018');const c=NI.ready?'255,200,70':'255,90,60',gl=g.createRadialGradient(120,bot+14,3,120,bot+14,46);gl.addColorStop(0,`rgba(${c},${NI.ready?.9:.5})`);gl.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gl;g.fillRect(66,bot-18,108,50);R(105,bot+7,9,8,'#ff5a3a');R(126,bot+7,9,8,'#ff5a3a');R(108,bot+9,3,4,'#ffe27a');R(129,bot+9,3,4,'#ffe27a')}   // ぬし（めだけ ひかる）
+  const q=g.createRadialGradient(120,tip-8,2,120,tip-8,34);q.addColorStop(0,'rgba(255,225,130,.95)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(84,tip-42,72,68);R(116,tip-12,8,9,'#ffd84a');R(118,tip-10,4,5,'#fff6c0');   // いま ここ（ランプ）
+  if(nst){R(190,FB-17,44,15,O);R(192,FB-15,40,11,'#8a5a34');const i=new Image();i.onload=()=>{g.imageSmoothingEnabled=false;for(let k=0;k<Math.min(3,nst);k++)g.drawImage(i,192+k*13,FB-29,17,17*i.height/i.width)};i.src=stoneURL(groundOf(ch),true,0)}
+  return{tip,bot,top};
+}
 function digHub(ch){
   if(hubGate(ch,()=>digHub(ch)))return;
-  const D0=digInit(ch);
-  const D=D0,NI=nushiInfo(ch),wait=D0.examAt===undefined?0:Math.max(0,D0.examAt+2-D0.runs),[a,b]=LAMP[D.lamp],found=dexCount(ch),nSeal=D.box.filter(s=>s.sealed).length,HL=hubLine(ch);
-  screen(`<div class="hubh"><img src="${heroSprite(ch.color,6).toDataURL()}" alt=""><div><div class="hn">${esc(ch.name)}</div>
-      <div class="hs"><span class="chip">${GNAME[ch.rank].replace('せい','')}${layerOf2(ch)<STORY_L?'　'+LAYERS[layerOf2(ch)+1]:''}</span>${ch.sho?'<span class="chip">せいは!</span>':''}</div>
-      <div class="hs">${D.runs?`<span class="chip">ベスト <b>${D.best}m</b></span>`:''}<span class="chip"><img src="${lampURL(D.lamp)}" alt="ランプ" class="ci">${a===b?a:a+'〜'+b}かい ほれる</span><span class="chip"><img src="${coinURL()}" alt="" class="ci">こいし <b>${D.coin}</b></span></div>
-      ${D.runs?`<div class="hs"><span class="chip">${NI.none?(ch.sho&&ch.rank===ELEM?'ものがたりの さいごまで とどいた!':'この がくねんの ぬしは くずした!'):NI.ready?'ぬしの へやに ちょうせん できる!':'あと <b>'+(NI.need>0?NI.need:NI.lowNeed)+'</b>じで ぬしに あえる'}</span></div>`:''}</div></div>
-    ${HL?`<div class="hln">${HL[0]?`<img src="${nameURL(HL[0])}" alt=""><span><b>${HL[0]}</b><br>「${HL[1]}」</span>`:`<span>${HL[1]}</span>`}</div>`:''}
-    <button class="btn big hbig" id="hD">ほる!<small>いらいボードへ</small></button>
-    <div class="row2b">
-      <button class="btn${D.box.length?'':' sub'} hbtn" id="hC"><img src="${stoneURL(D.box[0]?D.box[0].L:0,nSeal>0,1)}" alt="">${D.box.some(s=>!s.sealed)?'いしを わる':'ふういんの いし'}<small>${D.box.length?D.box.length+'こ':'なし'}</small></button>
-      <button class="btn sub hbtn" id="hG"><img src="${gemURL('#9a5ad0',1,false)}" alt="">ずかん<small>${found}しゅるい</small></button></div>
-    ${(ch.sho||(ch.pass&&ch.pass[ELEM]))&&ch.rank===ELEM&&AVAIL>ELEM?'<button class="btn big" id="hCh">ちゅうがくの かんじへ すすむ</button>':''}
-    ${NI.ready?`<button class="btn${wait?' sub':' big'}" id="hN"${wait?' disabled':''}>ぬしの へや（${NUSHI[Math.min(NI.L,7)].n}）<small>${wait?'あと '+wait+'しゅう ほってから':NI.final?'しょうきゅうせん':'そうの でぐち'}</small></button>`:''}
-    ${workshopOn(D)?'<button class="btn sub" id="hK">こうぼう（ほうせきを みがく）</button>':''}
-    ${villageOn(D)?`<button class="btn sub" id="hV">むら（ふっこう Lv${villageLv(D.vp)}）${DECO.some(d=>!D.deco[d.id]&&D.coin>=d.p)?'<small class="canb">こいしで かざれるよ!</small>':''}</button>`:''}
-    ${D.runs>=GATE.lamp?'<button class="btn sub" id="hW">ギルドの まどぐち</button>':''}
-    ${D.runs?`<button class="btn sub" id="hY">にっき${D.diary.length?'（'+D.diary.length+'）':''}</button>
-    <button class="btn sub" id="hJ">とびきゅうしけん</button>`:''}
-    <button class="btn sub" id="hR">ならった かんじを かえる</button>
-    <button class="btn sub" id="hB">← キャラを かえる</button>`);
-  on(App,'#hN',()=>nushiRoom(ch,ch.rank));on(App,'#hJ',()=>jumpExam(ch));on(App,'#hW',()=>guildWindow(ch));on(App,'#hV',()=>villageScreen(ch));on(App,'#hCh',()=>{ch.rank=ELEM+1;ch.gq=null;save();progressPick(ch,ch.rank,()=>digHub(ch))});on(App,'#hY',()=>diaryScreen(ch));on(App,'#hK',()=>workshop(ch));
-  on(App,'#hR',()=>rangeSettings(ch,()=>digHub(ch)));
-  on(App,'#hD',()=>jobBoard(ch));on(App,'#hC',()=>crackUI(ch,()=>digHub(ch)));on(App,'#hG',()=>gemDex(ch));on(App,'#hB',()=>charList('dig'));
+  const D=digInit(ch),NI=nushiInfo(ch),wait=D.examAt===undefined?0:Math.max(0,D.examAt+2-D.runs),nb=D.box.length,nn=D.box.some(s=>!s.sealed),HL=hubLine(ch),first=!D.runs,left=NI.need>0?NI.need:NI.lowNeed,lv=villageLv(D.vp),up=villageOn(D)&&D.vs!==undefined&&lv>D.vs,jobs=first?[]:boardJobs(ch);
+  if(villageOn(D)&&D.vs===undefined){D.vs=lv;save()}
+  /* メニュー: へやに おいて いない ものだけ */
+  const menu=[['hY','にっき'+(D.diary.length?'（'+D.diary.length+'）':''),!first],['hK','こうぼう（ほうせきを みがく）',workshopOn(D)],['hJ','とびきゅうしけん',!first],['hR','ならった かんじを かえる',1],['hB','← キャラを かえる',1]].filter(m=>m[2]);
+  screen(`<div class="hb" id="hb"><canvas id="hbC"></canvas><div class="hbh"><span><b>${esc(ch.name)}</b>　${GNAME[ch.rank].replace('せい','')}</span>${first?'':`<span class="hbc"><img src="${coinURL()}" alt="こいし">${D.coin}</span>`}<button class="mt" data-mute></button><button class="mt" id="hM">メニュー</button></div>
+    <div id="hbO"></div><div class="hbb"><div id="hbT"></div>${(ch.sho||(ch.pass&&ch.pass[ELEM]))&&ch.rank===ELEM&&AVAIL>ELEM?'<button class="btn big" id="hCh">ちゅうがくの かんじへ すすむ</button>':''}</div>
+    <div class="hbm" id="hbM" style="display:none"><div class="hbl">${menu.map(m=>`<button class="btn sub" id="${m[0]}">${m[1]}</button>`).join('')}<button class="btn" id="hX">とじる</button></div></div></div>`);
+  refreshMute();
+  const hb=$('#hb'),ov=$('#hbO'),bar=hb.querySelector('.hbb'),say=(n,u,t)=>{$('#hbT').innerHTML=`<div class="hln">${u?`<img src="${u}" alt="">`:''}<span>${n?`<b>${n}</b><br>「${t}」`:t}</span></div>`},U0=charURL('u');
+  const guild=()=>say(CHR.u.n,U0,first?'よく きたね。まずは、いらいボードを みて ごらん。':up?`むらに、『${FAC[lv-1][0]}』が できたよ。まどから みて ごらん。`:NI.ready&&!wait?'ぬしの へやまで、あなが とどいたよ。じゅんびが できたら、いって ごらん。':'おかえり。いらいボードに、あたらしい おねがいも きて いるよ。');
+  if(HL&&!up)say(HL[0],HL[0]&&nameURL(HL[0]),HL[1]);else guild();
+  /* たかさの わりふり */
+  const s=hb.clientWidth/HW,LH=Math.ceil(hb.clientHeight/s),T=Math.ceil(46/s)+2,U=Math.round((hb.clientHeight-Math.max(96,bar.offsetHeight))/s),fr=clamp(U-T-255,0,60),wh=58+Math.round(fr*.3),by=T+wh+20,bh=66,W0=by+bh+16+Math.round(fr*.2),FB=W0+34,P={T,wh,by,bh,W0,FB,U},A=hubArt($('#hbC'),ch,LH,P,NI,nb);
+  const at=(el,x,y,w,h)=>{el.style.cssText+=`left:${x*s}px;top:${y*s}px;width:${w*s}px;height:${h*s}px;`;ov.append(el);return el};
+  const spot=(id,label,x,y,w,h,f,cls)=>{const b=document.createElement('button');b.id=id;b.className='hsp '+(cls||'');b.innerHTML=`<i>${label}</i>`;b.onclick=()=>{sfx.tap();f()};return at(b,x,y,w,h)};
+  const man=(u,x,y,z,f,cls)=>{const b=document.createElement('button');b.className='hmn '+(cls||'');b.innerHTML=`<img src="${u}" alt="">`;b.style.animationDelay=-(x*37%900)+'ms';if(f)b.onclick=()=>{sfx.tap();f()};else b.disabled=true;return at(b,x-z/2,y-z*1.1,z,z*1.1)};
+  const pic=(u,x,y,z)=>{const i=document.createElement('img');i.src=u;i.alt='';i.className='hpc';at(i,x,y,z,z)};
+  /* まどぐち（うしろに うけつけ） */
+  man(U0,210,W0-27,30,null,'hbk');spot('hW',first||D.runs<GATE.lamp?'うけつけ':'まどぐち',182,by+12,58,W0-by-18,D.runs>=GATE.lamp?()=>guildWindow(ch):guild);
+  spot('hD','いらいボード',60,by,120,bh,()=>jobBoard(ch),'gl hbd');jobs.forEach((j,i)=>{if(j.kind==='scribe'){const b=document.createElement('i');b.className='jz hpz';b.textContent='字';at(b,73+i*35,by+16,24,24);b.style.lineHeight=24*s+'px';b.style.fontSize=15*s+'px'}else pic(goalImg(j),72+i*35,by+15,26)});
+  if(!first){spot('hG','ずかん',2,by-2,54,W0-by,()=>gemDex(ch));if(villageOn(D))spot('hV',up?`むらに『${FAC[lv-1][0]}』が できた!`:`むら　ふっこう ${lv} / 10`,4,T,HW-8,wh+6,()=>{D.vs=lv;save();villageScreen(ch)},up?'gl hi':'hi')}
+  if(nb)spot('hC',(nn?'いし ':'ふういん ')+nb,181,FB-36,58,38,()=>crackUI(ch,()=>digHub(ch)),'gl');
+  if(!NI.none&&!first)spot('hN',NI.ready?(wait?`ぬしの へや（あと ${wait}しゅう）`:'ぬしの へやへ いく'):`ぬしまで あと ${left}じ`,60,Math.min(A.tip+2,A.bot-14),120,U-Math.min(A.tip+2,A.bot-14),NI.ready&&!wait?()=>nushiRoom(ch,ch.rank):()=>say('？？？','',NI.ready?'……（ぬしは、まだ おこって いる。すこし ほってから、また こよう）':'……（したの ほうから、おおきな いきの おとが する）'),(NI.ready&&!wait?'gl ':'')+'hns');
+  /* ひと: いらいを かなえて もらった ひとと、あそびに きた ひと。はなすだけ */
+  const th=D.th,l=(ch.rank<=ELEM&&HUB_L[layerOf2(ch)+1]||[]).filter(x=>x[0]&&!x[2]&&(!x[3]||D.seen[x[3]])&&(!th||x[0]!==th.who)&&nameURL(x[0])),v=!first&&l.length?(HL&&HL[0]?HL:l[D.runs%l.length]):null;
+  if(th&&!first)man(npcURL(th.ci),54,FB-3,36,()=>say(th.who,npcURL(th.ci),th.t));if(v)man(nameURL(v[0]),162,FB-6,34,()=>say(v[0],nameURL(v[0]),v[1]));
+  man(heroSprite(ch.color,4).toDataURL(),86,FB,40,null,'me');
+  on(App,'#hM',()=>{sfx.tap();$('#hbM').style.display=''});on(App,'#hX',()=>{sfx.tap();$('#hbM').style.display='none'});
+  on(App,'#hK',()=>workshop(ch));on(App,'#hY',()=>diaryScreen(ch));on(App,'#hJ',()=>jumpExam(ch));on(App,'#hR',()=>rangeSettings(ch,()=>digHub(ch)));on(App,'#hB',()=>charList('dig'));
+  on(App,'#hCh',()=>{ch.rank=ELEM+1;ch.gq=null;save();progressPick(ch,ch.rank,()=>digHub(ch))});
 }
 
 /* ---------- パズル（たいせんを さいごまで あそぶと、ピースが 1まい もらえる）---------- */
