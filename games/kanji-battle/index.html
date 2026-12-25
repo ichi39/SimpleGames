@@ -317,8 +317,10 @@ h2 .mt{float:right;margin-top:2px}
 .rq{position:relative;display:flex;align-items:center;gap:10px;margin:16px 0 6px;padding:14px 10px;background:#f4e6c4;color:#2b1b2e;border-radius:10px;text-align:left;min-height:120px}.rqw{flex:0 0 78px;text-align:center}.rqw img{width:74px;image-rendering:pixelated}.rq.yes .rqw img{animation:acbob .35s ease-in-out infinite alternate}.rqw small{display:block;font-size:11px;font-weight:bold}.rqs{position:relative;flex:1;padding:10px 12px;background:#fff;border:2px solid #2b1b2e;border-radius:12px;font-size:15px;font-weight:bold;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.rqs::before{content:'';position:absolute;left:-10px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right:10px solid #2b1b2e}.rqi{width:44px;image-rendering:pixelated}
 .rqst{position:absolute;right:-2px;top:-18px;padding:4px 12px;border:4px solid #8a7a90;border-radius:10px;background:#fffaf0;color:#6a5a70;font-size:18px;font-weight:bold;transform:rotate(7deg)}.rq.yes .rqst{border-color:#d8342e;color:#d8342e;font-size:24px;animation:stmp .45s .35s cubic-bezier(.3,1.4,.5,1) both}@keyframes stmp{from{opacity:0;transform:rotate(-14deg) scale(3)}to{opacity:1;transform:rotate(7deg) scale(1)}}.rqg{margin:0 0 8px;font-size:13px;color:#cdb8d8}
 .rsub{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:10px 0;font-size:13px;color:#cdb8d8}.rsub b{color:#fff;font-size:16px}.rsub .nb{color:#ffd84a;font-weight:bold}
-.jcard .say{display:block;word-break:keep-all;overflow-wrap:anywhere;font-size:13.5px;font-weight:bold;line-height:1.35}
-.jcard .jr{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.jcard .lamps img{width:20px;height:20px;image-rendering:pixelated}.jcard .jn{font-size:12px}.jcard .mys{white-space:nowrap;margin-left:auto;font-size:12px;color:#8a5a00;display:flex;align-items:center;gap:2px}.jcard .mys img{width:20px;height:20px}
+.jc .jcard{min-height:0;display:grid;grid-template-columns:58px 1fr;column-gap:10px;padding:14px 12px 10px 10px;margin:12px 0 14px;transform:none}.jp{grid-row:1/3;align-self:start}.jp img{display:block;width:56px;image-rendering:pixelated}
+.jh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}.jh small{white-space:nowrap;font-size:12px;font-weight:bold;color:#8a5a2a}.jh i{flex:none;padding:2px 9px;border-radius:10px;background:var(--c);color:#fff;font-size:11px;font-weight:bold;font-style:normal}
+.jcard .say{display:block;margin:3px 0 9px;font-size:15.5px;font-weight:normal;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.jft{grid-column:1/3;display:flex;align-items:center;gap:7px;padding-top:8px;border-top:1.5px solid #d9c08e;font-size:14.5px;line-height:1.3}.jft>img{width:26px;height:26px;object-fit:contain}.jft>b{flex:1;word-break:keep-all}.jft>span{flex:none;display:flex;align-items:center;gap:2px;font-weight:bold}.jft>span img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}.jft>span img:last-of-type:not(:first-child){margin-left:7px}.jft u{font-size:11px;font-weight:normal;text-decoration:none}.jz{width:26px;height:26px;border-radius:6px;background:#3a78c8;color:#fff;font-style:normal;font-weight:bold;line-height:26px;text-align:center}
 .md{display:inline-flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:6px;border:2px solid var(--c);background:#2b1b2e;color:#fff;font-size:12px;line-height:1.2}.md b{color:var(--c)}.md em{font-style:normal;font-size:10px;color:#bff4ff}
 .rdep{font-size:56px;font-weight:bold;line-height:1.1}.rdep small{font-size:22px}
 .rmed{display:flex;justify-content:center;gap:10px;margin:10px 0}.md2{width:76px;padding:8px 4px;border:3px dashed #ffffff44;border-radius:10px;color:#ffffff66;opacity:.6}.md2 b{display:block;font-size:16px}.md2 small{font-size:11px}
@@ -1380,6 +1382,7 @@ function gemURL(color,q,dim){
    いらいを うけてから、クリアして もどるまで、がめんは ずっと この たてあな 1まい。じを かく マスは、しゅじんこうの あしもとの いわに でる。
    いしを ひろっても とまらない（とまるのは、いらいの ものが でた ときだけ）。
    かいた じが ひかって、いわごと われる */
+const SEAL_P=.3;   // ひろう いしが、ふういんの いしに なる わりあい
 function makeShaft(cv,spr,best,goal,GL,sealP,npc){
   const c=cv.getContext('2d'),W=480,DP=2,CS=20,COLS=W/CS,SX=10,SW=4,CX=(SX+SW/2)*CS,PM=12,RM=CS/PM,ROOM=goal&&goal.build;
   const z=()=>W/Math.max(200,cv.clientWidth);let H=700,MY=300,MT=300,HY=66,vw=0;
@@ -1456,7 +1459,7 @@ function makeShaft(cv,spr,best,goal,GL,sealP,npc){
       if(f.k){const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,s));g.addColorStop(0,'rgba(255,220,100,.7)');g.addColorStop(1,'rgba(255,200,60,0)');c.fillStyle=g;c.fillRect(x-s,y-s,s*2,s*2)}
       if(f.img.complete&&f.img.width){c.save();c.translate(x,y);c.rotate(Math.sin(u*9)*.35);const m=Math.max(f.img.width,f.img.height);c.drawImage(f.img,-s/2*f.img.width/m,-s/2*f.img.height/m,s*f.img.width/m,s*f.img.height/m);c.restore()}
       if(b<.5){c.globalAlpha=1-b*2;txt(f.c>1?f.lb+' ×'+f.c:f.lb,x,y-s*.62,f.k?24:20,f.k?'#ffd84a':'#ffffff');c.globalAlpha=1}});
-    if(bagN&&!quiet&&!glad&&(at>0||speed)){const p=Math.max(0,1-(now-bagT)/300);c.textBaseline='middle';c.fillStyle='#000a';c.fillRect(W-150,HY,159,32);c.fillStyle='#ffe9a0';c.font='bold '+Math.round(17+p*7)+'px '+FONT;c.textAlign='right';c.fillText('ひろった いし '+bagN,W-8,HY+17)}
+    if(bagN&&!quiet&&!glad&&(at>0||speed)){const p=Math.max(0,1-(now-bagT)/300);c.textBaseline='middle';c.fillStyle='#000a';c.fillRect(W-150,HY,159,32);c.fillStyle='#ffe9a0';c.font='bold '+Math.round(17+p*7)+'px '+FONT;c.textAlign='right';c.fillText('ひろった もの '+bagN,W-8,HY+17)}
     opened=opened.filter(o=>now-o.t<950);opened.forEach(o=>{const u=Math.max(0,(now-o.t)/950),br=u>.16,k=clamp((u-.16)/.84,0,1),x=CX+o.s*(62+(o.q%3)*20+k*80),y=MY-34-(o.q%2)*26-Math.sin(Math.min(1,k*1.25)*Math.PI*.6)*44,im=br?o.b:o.a,z=br?52*Math.min(1,.5+k*4):46;
       if(br&&!o.p){o.p=1;sfx.pop(Math.min(7,o.q));for(let i=0;i<9;i++)parts.push({x:CX+o.s*(62+(o.q%3)*20),y:MY-40,vx:(Math.random()-.5)*300,vy:-80-Math.random()*200,life:.35+Math.random()*.3,s:3+Math.random()*5,col:['#c9b37b','#ffffff','#8d6b45'][i%3]})}
       if(im.complete&&im.width){const m=Math.max(im.width,im.height);c.globalAlpha=k>.8?(1-k)/.2:1;c.drawImage(im,x-z/2*im.width/m,y-z/2*im.height/m,z*im.width/m,z*im.height/m);if(o.f&&br)txt('はじめて!',x,y-z*.75,20,'#ffd84a');c.globalAlpha=1}});
@@ -1480,10 +1483,10 @@ function makeShaft(cv,spr,best,goal,GL,sealP,npc){
   const COL=()=>[...PAL[GL||0],'#ffffff66','#00000055'];
   const burst=(n,cols,pw,wide)=>{pw=pw||1;for(let i=0;i<n;i++)parts.push({x:CX+(Math.random()-.5)*(wide||SW*CS),y:MY+4,vx:(Math.random()-.5)*420*pw,vy:-60-Math.random()*380*pw,life:.45+Math.random()*.5,s:3+Math.random()*9,col:cols[Math.floor(Math.random()*cols.length)]})};
   const pop=(t,x,y,sz,col,ms,dl)=>pops.push({s:t,x,y,sz,col,ms:ms||800,t:T()+(dl||0)});
-  function grow(){while(gen<depth+70){gen+=stoneGap();gems.push({d:gen,s:Math.random()<(sealP||.22),x:(Math.random()-.5)*SW*CS*.7})}}   // いしの ある ふかさ
+  function grow(){while(gen<depth+70){gen+=stoneGap();gems.push({d:gen,s:Math.random()<(sealP||SEAL_P),x:(Math.random()-.5)*SW*CS*.7})}}   // いしの ある ふかさ
   function pass(){   // ここまで ほった ときに おきる こと
     grow();while(gems.length&&gems[0].d<=depth){const b=gems.shift(),o=onStone&&onStone(b.d,b.s);if(!o)continue;if(o.full){pop('ふくろが いっぱい!',CX,H*.62,26,'#ffffff',1100);continue}
-      combo++;const sd=combo%2?-1:1;fly.push({img:IM(o.u),t:T(),ms:o.k?850:650,x:CX+b.x,y:MY+6,dx:sd*(70+Math.random()*50),up:90+Math.random()*50,z:o.k?92:66,k:o.k,n:o.n,c:combo,lb:o.k?'ふういんの いし!':'いし!'});
+      combo++;const sd=combo%2?-1:1;fly.push({img:IM(o.u),t:T(),ms:o.k?850:650,x:CX+b.x,y:MY+6,dx:sd*(70+Math.random()*50),up:90+Math.random()*50,z:o.k||o.p?92:66,k:o.k||o.p,n:o.n,c:combo,lb:o.p?'ほりぐの カケラ!':o.k?'ふういんの いし!':'いし!'});
       (o.k?sfx.good:sfx.place)();burst(10,o.k?['#ffd84a','#fff6c0','#ffffff']:['#bff4ff','#ffffff','#c9b37b'],1.1)}
     if(done&&!crossed&&bestV>0&&depth>bestV){crossed=true;if(onCross)onCross();pop('じぶんの ベストを こえた!',CX,H*.47,28,'#ffd84a',1300)}
     if(!done&&depth>=goalAt){done=true;const o=onGoal&&onGoal();if(o){Q.push(Object.assign(o,{img:IM(o.u)}));if(ROOM){room=T();sfx.impact(4);burst(40,COL(),1.2,260)}flash=T()+160;burst(46,['#ffd84a','#ffffff','#ff9a3a'],1.5);rings.push({t:0,col:'#ffd84a'},{t:-.12,col:'#fff'});shake=T()+260;shakeP=9}}}
@@ -1516,7 +1519,7 @@ function makeShaft(cv,spr,best,goal,GL,sealP,npc){
     /* かえりみちで いしが われて、なかみが とびだす */
     open(l,L){const gap=Math.min(150,1100/Math.max(1,l.length));l.forEach((x,i)=>setTimeout(()=>{if(!alive)return;opened.push({a:IM(stoneURL(L,false,0)),b:IM(gemURL(x.m.c,1)),t:T(),s:i%2?-1:1,q:i,f:x.first});sfx.hit()},180+i*gap))},
     /* のこった ランプで ひろう いし */
-    give(){const o=onStone&&onStone(depth,Math.random()<(sealP||.22));if(!o||o.full)return;combo++;fly.push({img:IM(o.u),t:T(),ms:620,x:CX,y:MY-30,dx:(combo%2?-1:1)*80,up:80,z:o.k?92:66,k:o.k,n:o.n,c:1,lb:o.k?'ふういんの いし!':'いし!'});sfx.place()},
+    give(){const o=onStone&&onStone(depth,Math.random()<(sealP||SEAL_P));if(!o||o.full)return;combo++;fly.push({img:IM(o.u),t:T(),ms:620,x:CX,y:MY-30,dx:(combo%2?-1:1)*80,up:80,z:o.k||o.p?92:66,k:o.k||o.p,n:o.n,c:1,lb:o.p?'ほりぐの カケラ!':o.k?'ふういんの いし!':'いし!'});sfx.place()},
     /* つくった ばしょへ、たのんだ ひとが みに くる */
     visit(y){return new Promise(res=>{pv=[];vw=y;MT=viewY();sfx.launch();guest=T();setTimeout(()=>{glad=T();sfx.place();setTimeout(res,300)},880)})},
     /* ちじょうへ もどる。ok: いらいの ものを かかえて、いらいした ひとの ところへ */
@@ -1646,16 +1649,17 @@ function jobDone(ch,job){const B=digInit(ch).jb||{},j=B.c&&B.c[job.slot];if(j&&j
 const scribePool=ch=>allKanji().filter(k=>isKnown(ch,k)&&kstat(ch.m,k)>=2);
 const goalIcon=j=>j.kind==='rival'?`<img src="${rivalURL()}" alt="">`:j.kind==='seal'?`<img src="${stoneURL(0,true,1)}" alt="">`:j.goal.id?`<img src="${gemURL(gemOf(j.goal.id).c,0)}" alt="">`:`<img src="${makeURL(j.goal.label)}" alt="">`;
 const goalImg=j=>j.kind==='rival'?rivalURL():j.kind==='seal'?stoneURL(0,true,1):j.goal.id?gemURL(gemOf(j.goal.id).c,2):makeURL(j.goal.label);
-const jobIn=j=>`<span class="who"><img src="${j.kind==='rival'?rivalURL():npcURL(j.ci)}" alt=""><small>${j.who.replace(/さん$/,'<wbr>さん')}</small></span>
+const jobAct=j=>j.kind==='scribe'?'ならった じを 4じ かく':j.kind==='find'||j.kind==='seal'?`${j.goal.n}を さがす`:goalText(j);
+const jobIn=j=>`<span class="jp"><img src="${j.kind==='rival'?rivalURL():npcURL(j.ci)}" alt=""></span>
+      <span class="jh"><small>${j.who}</small><i style="--c:${j.kind==='scribe'?'#3a78c8':LVC[j.lv]}">${j.kind==='scribe'?'じの だいひつ':TIER_NAME[j.lv]}</i></span>
       <span class="say">${j.line}</span>
-      ${j.kind==='scribe'?`<span class="jgo"><i style="--c:#4a8ad8">字</i><b>ならった じを 4じ かく</b></span><span class="jr"><span class="kb">じの だいひつ</span><span class="jn">ほりには いかない</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> 12</span></span>`
-      :`<span class="jgo">${goalIcon(j)}<b>${goalText(j)}</b></span><span class="jr"><span class="kb" style="background:${LVC[j.lv]}">${TIER_NAME[j.lv]}</span><span class="jn"><img src="${lampURL(1)}" alt="ランプ" style="width:18px;vertical-align:-3px;image-rendering:pixelated"> ${j.N}かい</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> ${[0,3,5,8][j.lv]}</span></span>`}`;
+      <span class="jft">${j.kind==='scribe'?'<i class="jz">字</i>':goalIcon(j)}<b>${jobAct(j)}</b><span>${j.kind==='scribe'?'':`<img src="${lampURL(1)}" alt="ほれる かいすう">${j.N}<u>かい</u>`}<img src="${coinURL()}" alt="おれいの こいし">${j.kind==='scribe'?12:[0,3,5,8][j.lv]}</span></span>`;
 function jobBoard(ch,give){   // give: まかせる カードを えらんで いる
   const D=digInit(ch),jobs=boardJobs(ch),y=scrollY,did=give?null:D.jb.did,NI=nushiInfo(ch),HL=give?null:hubLine(ch),nb=D.box.length,nn=D.box.some(s=>!s.sealed),news=give?[]:D.jb.news.splice(0);if(did)delete D.jb.did;if(news.length||did)save();
   const say=t=>`<div class="hln" style="text-align:left"><img src="${charURL('u')}" alt=""><span><b>${CHR.u.n}</b><br>「${t}」</span></div>`,left=jobs.filter(j=>j.om===undefined).length;
   screen(`<div class="jhead"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><div><div class="jt">いらいボード</div><div class="small">${esc(ch.name)} ／ ${NI.none||!D.runs?'ベスト '+D.best+'m':NI.ready?'ぬしに ちょうせん できる!':'ぬしまで あと <b>'+(NI.need>0?NI.need:NI.lowNeed)+'</b>じ'}</div></div></div>${coach(ch,'こまっている ひとたちの おねがいだよ。どれか ひとつ、えらんで ごらん。さいしょは『やさしい』が いいだろうね。')}
    ${give?say(left>1?'どの いらいを まかせるかい? ほかの ほりびとに、たのんで おくよ。':'わかった、たのんで おくよ。1まいは、のこして おいて おくれ。'):news.length?say(news.join('<br>')+'<br>あたらしい いらいを、はって おいたからね。'):HL&&HL[0]?`<div class="hln" style="text-align:left"><img src="${nameURL(HL[0])}" alt=""><span><b>${HL[0]}</b><br>「${HL[1]}」</span></div>`:''}
-   <div class="jb">`+jobs.map((j,i)=>{const om=j.om!==undefined;return `<div class="jc${did&&did.s===i?' nxt':''}${om?' jom':''}${news.length&&j.nw===D.jobs?' new':''}" style="--r:${i%2?'.9deg':'-1deg'}"><button class="jcard" data-i="${i}">${jobIn(j)}${om?'<span class="jst">おまかせ</span>':''}</button>${did&&did.s===i?`<div class="jold"><div class="jcard">${jobIn(did.j)}<span class="jst ok2">かなった!</span></div></div>`:''}</div>`}).join('')+`</div>
+   <div class="jb">`+jobs.map((j,i)=>{const om=j.om!==undefined;return `<div class="jc${did&&did.s===i?' nxt':''}${om?' jom':''}${news.length&&j.nw===D.jobs?' new':''}" ><button class="jcard" data-i="${i}">${jobIn(j)}${om?'<span class="jst">おまかせ</span>':''}</button>${did&&did.s===i?`<div class="jold"><div class="jcard">${jobIn(did.j)}<span class="jst ok2">かなった!</span></div></div>`:''}</div>`}).join('')+`</div>
    ${give?'<button class="btn big" id="jE">これで いい</button>':`${NI.ready&&D.runs?'<button class="btn sub" id="jN">ぬしの へやへ いく</button>':''}${nb?`<button class="btn sub jkk" id="jS"><img src="${stoneURL(D.box[0].L,!nn,0)}" alt="">${nn?'いしを わる':'ふういんを とく'}（${nb}こ）</button>`:''}${D.runs?'<div class="row2b"><button class="btn sub" id="bB">← ギルドへ</button><button class="btn sub" id="jM">ほかの ほりびとに<br>まかせる</button></div>':'<button class="btn sub" id="bB">← もどる</button>'}`}`);
   App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=jobs[i];
     if(give||c.om!==undefined){if(c.om!==undefined)delete c.om;else if(left>1){c.om=D.jobs;sfx.place()}else{sfx.tap();return}sfx.tap();save();jobBoard(ch,1);scrollTo(0,y);return}
@@ -1782,9 +1786,10 @@ function pickBoard(dg,cards,i,N,depth,job,shaft,ch){
 /* ---- ふういんの かんじ（ほったときに きまる） ---- */
 function pickSeal(ch,exclude){
   const {main,low}=digPools(ch);
-  const up=[];for(let g=1;g<=Math.min(ch.rank+1,AVAIL);g++)BYG[g].forEach(k=>{if(!isKnown(ch,k))up.push(k)});   // まだ ならっていない かんじ（ちょうせん）
+  const un=g=>g<=AVAIL?BYG[g].filter(k=>!isKnown(ch,k)):[],now=[];for(let g=1;g<=ch.rank;g++)now.push(...un(g));   // まだ ならっていない かんじ: いまの がくねんまでの ものを さきに
+  const next=un(ch.rank+1),up=now.length?now:next;
   const wpick=pool=>{const c=pool.filter(k=>!exclude.has(k));if(!c.length)return null;const ws=c.map(k=>digWeight(ch,k));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<c.length-1&&r>=ws[i]){r-=ws[i];i++}return c[i]};
-  const pools=[];if(up.length&&Math.random()<.2)pools.push(up);pools.push(Math.random()<.3&&low.length?low:main,main,low,up);
+  const pools=[];if(up.length&&Math.random()<(now.length?.4:.25))pools.push(up);pools.push(Math.random()<.3&&low.length?low:main,main,low,up,next);
   for(const p of pools){const k=wpick(p);if(k)return k}
   return null;
 }
@@ -1797,7 +1802,7 @@ async function digRun(ch,job){
   screen(`<div class="dg" id="dg"><canvas class="dgc" id="sc"></canvas><div class="dgh"><span class="dgg" id="dgG"></span><span class="lmps" id="dgL"></span><button class="mt" data-mute></button><button class="mt" id="bQ" aria-label="やめる">×</button></div><div id="dgb"></div></div>`);
   bgm(BATTLE_TRACKS[D.runs%BATTLE_TRACKS.length]);
   if(job.kind==='make')job.goal.build=goalImg(job);
-  const dg=$('#dg'),shaft=makeShaft($('#sc'),heroSprite(ch.color,3),prevBest,job.goal,groundOf(ch),job.kind==='seal'?.55:.22,job.kind==='rival'?rivalURL():npcURL(job.ci));
+  const dg=$('#dg'),shaft=makeShaft($('#sc'),heroSprite(ch.color,3),prevBest,job.goal,groundOf(ch),job.kind==='seal'?.55:SEAL_P,job.kind==='rival'?rivalURL():npcURL(job.ci));
   on(App,'#bQ',()=>{if(confirm('ほるのを やめますか?（ひろった いしも、きろくも なくなります）'))location.reload()});
   shaft.onCross(()=>{sfx.perfect();screenConfetti(40)});
   /* うえの おび: いらいの ものまで あと なんm と、のこりの かいすう */
@@ -1806,14 +1811,16 @@ async function digRun(ch,job){
   let depth=0,fullShown=false,helm=helmUses(D);
   shaft.onGoal(()=>{const g=job.goal;return{u:goalImg(job),ms:1250,t:job.kind==='rival'?`テツの ${job.rd}mを こえた!`:job.kind==='make'?g.fin||`${g.label}が できた!`:`${g.n}を みつけた!`,
     sub:job.kind==='rival'?'しょうぶに かった!':`${job.who}の おねがい たっせい!`,on:()=>{sfx.win();screenConfetti(60)}}});
+  const pcs=[];   // ひろった ほりぐの カケラ（ふくろの かずには いれない）
   shaft.onStone((d,sealed)=>{
+    if(!sealed&&Math.random()<PIECE_P){const x=rollPiece(D);if(x){D.pc[x.slot][x.i]=1;x.g=GRADE_OF(D,x.slot)+1;pcs.push(x);return{u:pieceURL(x.slot,x.g,x.i).toDataURL(),p:1,n:bag.length+pcs.length}}}
     const ex=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]);
     const k=sealed?pickSeal(ch,ex):null;
     if(bag.length>=bagCap(D)){
       const j=k?bag.findIndex(s=>!s.sealed):-1;if(j<0){if(fullShown)return null;fullShown=true;return{full:1}}bag.splice(j,1);
     }
     bag.push({L:groundOf(ch),sealed:!!k,k});
-    return{u:stoneURL(groundOf(ch),!!k,0),k:!!k,n:bag.length};
+    return{u:stoneURL(groundOf(ch),!!k,0),k:!!k,n:bag.length+pcs.length};
   });
   refreshMute();
   for(let i=0;i<N;i++){
@@ -1845,7 +1852,7 @@ async function digRun(ch,job){
   $('#dgb').innerHTML='';const tier=depth>=job.goal.at?job.lv:0;let found=null;
   if(tier&&job.goal.id){const m=gemOf(job.goal.id),e=D.gems[m.id]||(D.gems[m.id]={n:0,k:0,p:0});found={m,fresh:e.n===0};e.n++;if(found.fresh)addDiary(D,'gem',{id:m.id})}   // たのまれた いしは わたすので、もちものには はいらない（ずかんには のる）
   const L=groundOf(ch);
-  if(bag.some(s=>s.sealed))D.ns=0;else if((D.ns=(D.ns||0)+1)>=3){   // 3かい つづけて なければ、1つ いれる
+  if(bag.some(s=>s.sealed))D.ns=0;else if((D.ns=(D.ns||0)+1)>=2){   // 2かい つづけて なければ、1つ いれる
     const ex=new Set([...used,...D.box.map(s=>s.k)]),k=pickSeal(ch,ex);if(k){bag.push({L,sealed:true,k});D.ns=0}}
   if(job.kind==='seal'&&tier>0){for(let n=0;n<tier+1;n++){const ex2=new Set([...used,...bag.map(s=>s.k),...D.box.map(s=>s.k)]),k2=pickSeal(ch,ex2);if(k2)bag.push({L,sealed:true,k:k2})}}
   if(tier)jobDone(ch,job);
@@ -1862,7 +1869,7 @@ async function digRun(ch,job){
   if(rew.rival&&rew.rival.win)addDiary(D,'rival',{g:rew.rival.gem.id});
   save();
   dg.classList.add('fin');shaft.open(loot,groundOf(ch));const lt=sleep(loot.length?700+Math.min(1100,loot.length*150):0);await(job.kind==='make'&&tier?shaft.visit(138):shaft.rise(tier>0,job.kind==='rival'?'':goalImg(job),138));
-  await lt;if(dg.isConnected)digResult(ch,job,rows,depth,prevBest,newBest,tier,{loot,nSeal},rew,dg);
+  await lt;if(dg.isConnected)digResult(ch,job,rows,depth,prevBest,newBest,tier,{loot,nSeal,pcs},rew,dg);
 }
 
 
@@ -2239,6 +2246,8 @@ const vpLine=(D,rew)=>(rew.vp&&villageOn(D)?`<span>むらの ふっこう +${rew
 function digResult(ch,job,rows,depth,prevBest,newBest,tier,st,rew,dg){
   const D=digInit(ch),g=job.goal,ok=tier>0,rv=job.kind==='rival',again=!ok&&D.runs>1;   // again: おなじ いらいに、すぐ もういちど
   const got=[];st.loot.forEach(x=>{const g=got.find(q=>q.m.id===x.m.id);if(g){g.n++;g.first=g.first||x.first}else got.push({m:x.m,n:1,first:x.first})});got.sort((a,b)=>(b.first?1:0)-(a.first?1:0));
+  const slotN=x=>SLOTS.find(s=>s.id===x.slot).n,pn=x=>D.pc[x.slot].filter(v=>v).length,full=st.pcs.find(x=>pn(x)>=4);
+  const ptalk=x=>`<div class="rvp"><img src="${partURL(x.slot,x.g)}" alt=""><div><b>${pn(x)>=4?'4つ そろった!':'あと '+(4-pn(x))+'つで かんせい'}</b><span class="pcs">${D.pc[x.slot].map((v,i)=>`<i class="${v?'on':''}${i===x.i?' nw':''}"></i>`).join('')}</span><small>${slotN(x)} Lv${x.g}: ${PIECE_EFF[x.slot]}</small></div></div>`;
   const fresh=got.find(g=>g.first),talk=g=>`<div class="hln" style="text-align:left"><img src="${guide(D).u}" alt=""><span><b>${guide(D).n}</b><br>「${gemSay(D,g.m,g.first)}」</span></div>`;
   const line=ok?(rv?`テツの ${job.rd}mを こえた!`:job.kind==='make'?g.fin||`${g.label}が できた!`:`${g.n}を みつけた!`):`${rv?'テツを こえる':g.a!==undefined?g.so:g.label}まで あと ${g.at-depth}m だった`;
   const more=(rew.rival&&rew.rival.gem?`<span><img src="${gemURL(rew.rival.gem.c,1)}" alt="">${rew.rival.gem.n}</span>`:'')+vpLine(D,rew)+(rew.found&&rew.found.fresh?`<span>${rew.found.m.n}が ずかんに のったよ</span>`:'');
@@ -2246,14 +2255,14 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,st,rew,dg){
   // ちじょうに もどった ぶたいの うえに、したから せりあがる
   dg.classList.add('fin');dg.querySelector('#dgb').innerHTML=`<div class="dgs" style="top:150px"><div class="rs">
     ${reqCard({ok,img:rv?rivalURL():npcURL(job.ci),who:job.who,say:rv?rivalSay(D,job,ok):ok?job.ty:MISS[job.ci]||MISS[0],band:rv?(ok?'しょうぶに かった!':'テツの かち!'):'',icon:rv?'':goalImg(job),line,coin:rew.coin,more})}
-    ${got.length||st.nSeal?`<div class="rbx"><div class="rhd"><b>ひろった いし</b><span>タップで みる</span></div><div class="rlt">${got.map((g,i)=>`<button class="lt" data-i="${i}"><img src="${gemURL(g.m.c,1)}" alt="">${g.first?'<u>はじめて!</u>':g.n>1?`<i>×${g.n}</i>`:''}<small>${g.m.n}</small></button>`).join('')}${st.nSeal?`<button class="lt ltz" data-i="s"><img src="${stoneURL(groundOf(ch),true,0)}" alt=""><i>×${st.nSeal}</i><small>ふういんの いし</small></button>`:''}</div><div id="rTalk">${fresh?talk(fresh):''}</div></div>`:''}
+    ${got.length||st.nSeal||st.pcs.length?`<div class="rbx"><div class="rhd"><b>ひろった もの</b><span>タップで みる</span></div><div class="rlt">${got.map((g,i)=>`<button class="lt" data-i="${i}"><img src="${gemURL(g.m.c,1)}" alt="">${g.first?'<u>はじめて!</u>':g.n>1?`<i>×${g.n}</i>`:''}<small>${g.m.n}</small></button>`).join('')}${st.nSeal?`<button class="lt ltz" data-i="s"><img src="${stoneURL(groundOf(ch),true,0)}" alt=""><i>×${st.nSeal}</i><small>ふういんの いし</small></button>`:''}${st.pcs.map((x,i)=>`<button class="lt ltp" data-i="p${i}"><img src="${pieceURL(x.slot,x.g,x.i).toDataURL()}" alt=""><small>${slotN(x)}の カケラ</small></button>`).join('')}</div><div id="rTalk">${full?ptalk(full):fresh?talk(fresh):st.pcs.length?ptalk(st.pcs[0]):''}</div></div>`:''}
     <div class="rbx"><div class="rhd"><b>かいた じ</b><span>ふかさ <b>${depth}m</b>${newBest?` <i>${prevBest?'ベストこうしん!':'はじめての きろく!'}</i>`:''}</span></div><div class="rlist">${list}</div></div>
     ${D.runs===1?coach1((rew.coin?'おれいの 『こいし』は、むらの おかねだよ。ためると、かざりと こうかん できるからね。':'とどかなくても いいんだよ。')+(st.loot.length?'<br>ひろった いしは、かえりみちで われて、なかみが でて くるんだ。『ずかん』に のるからね。':'')):''}
     ${D.runs===GATE.order?coach1('ギルドの まどぐちに、『のうひん』が はじまったよ。あつめた いしを ほしい ひとに わたすと、こいしが もらえるんだ。のぞいて ごらん。'):''}${rew.opened?coach1('むらへも いって ごらん。こいしで、すきな かざりを おけるよ。むかし にぎやかだった むらを、もういちど げんきに したいんだ。'):''}
-    <div class="sticky">${rew.lvUp||rew.opened?'<button class="btn sub" id="dV">むらを みる</button>':''}${D.runs===1?'<button class="btn big" id="dT">つぎへ</button>':again?'<button class="btn big" id="dR">もういちど ほる!</button><div class="row2b"><button class="btn sub" id="dT">ギルドへ</button><button class="btn sub" id="dB">いらいボードへ</button></div>':'<div class="rw2"><button class="btn sub" id="dT">ギルドへ</button><button class="btn big" id="dB">いらいボードへ</button></div>'}</div></div></div>`;
+    <div class="sticky">${full?'<button class="btn sub" id="dG">まどぐちで くみたてる</button>':''}${rew.lvUp||rew.opened?'<button class="btn sub" id="dV">むらを みる</button>':''}${D.runs===1?'<button class="btn big" id="dT">つぎへ</button>':again?'<button class="btn big" id="dR">もういちど ほる!</button><div class="row2b"><button class="btn sub" id="dT">ギルドへ</button><button class="btn sub" id="dB">いらいボードへ</button></div>':'<div class="rw2"><button class="btn sub" id="dT">ギルドへ</button><button class="btn big" id="dB">いらいボードへ</button></div>'}</div></div></div>`;
   if(ok){setTimeout(()=>{if(document.querySelector('.rs')){sfx.win();screenConfetti(60);bgm('victory')}},60)}
-  on(App,'#dV',()=>villageScreen(ch));on(App,'#dB',()=>{sfx.tap();toBoard(ch)});on(App,'#dT',()=>digHub(ch));
-  App.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{sfx.tap();$('#rTalk').innerHTML=b.dataset.i==='s'?coach1('ふだの ついた いしは、じを かくと あくよ。いらいボードから、いつでも とけるからね。'):talk(got[+b.dataset.i]);$('#rTalk').scrollIntoView({block:'nearest',behavior:'smooth'})});on(App,'#dR',()=>{sfx.card();digRun(ch,job)});
+  on(App,'#dV',()=>villageScreen(ch));on(App,'#dG',()=>guildWindow(ch));on(App,'#dB',()=>{sfx.tap();toBoard(ch)});on(App,'#dT',()=>digHub(ch));
+  App.querySelectorAll('.lt').forEach(b=>b.onclick=()=>{sfx.tap();$('#rTalk').innerHTML=b.dataset.i==='s'?coach1('ふだの ついた いしは、じを かくと あくよ。いらいボードから、いつでも とけるからね。'):b.dataset.i[0]==='p'?ptalk(st.pcs[+b.dataset.i.slice(1)]):talk(got[+b.dataset.i]);$('#rTalk').scrollIntoView({block:'nearest',behavior:'smooth'})});on(App,'#dR',()=>{sfx.card();digRun(ch,job)});
 }
 
 /* ---- いしを わる ---- */
@@ -2336,14 +2345,14 @@ function coinURL(){
 /* ほりぐの カケラ: ふういんの いしから ときどき でる。4つ そろうと、いまの ほりぐに くみたてて グレードアップ。グレードの うえげんは ベストの ふかさで きまる（50mごとに 1） */
 const gearMax=(D,id)=>id==='lamp'?Math.min(7,2+Math.floor(D.best/20)):Math.min(GEAR_MAX[id],1+Math.floor(D.best/35));
 const slotOn=(D,id)=>id==='lamp'?D.runs>=GATE.lamp:gearOn(D);
-function rollPiece(D,st){
-  if(!st.sealed||Math.random()>.7)return null;
+const PIECE_P=.2;   // ひろう ものが、いしでは なく ほりぐの カケラに なる わりあい
+function rollPiece(D){
   const slots=SLOTS.filter(s=>slotOn(D,s.id)&&GRADE_OF(D,s.id)<gearMax(D,s.id)&&D.pc[s.id].some(v=>!v));if(!slots.length)return null;
   const s=slots[Math.floor(Math.random()*slots.length)],miss=D.pc[s.id].map((v,i)=>v?-1:i).filter(i=>i>=0);
   return{type:'piece',slot:s.id,i:miss[Math.floor(Math.random()*miss.length)]};
 }
 function rollContent(D,st){
-  const rare=st.sealed&&Math.random()<.45,L=rare||st.sealed?st.L:Math.max(0,st.L-(Math.random()<.2?1:0));   // とくべつな いしは、ふういんの いしからだけ
+  const rare=st.sealed&&Math.random()<.3,L=rare||st.sealed?st.L:Math.max(0,st.L-(Math.random()<.2?1:0));   // とくべつな いしは、ふういんの いしからだけ
   let pool=GEMS.filter(m=>m.L===L&&!!m.r===rare);if(st.sealed&&!rare){const nw=pool.filter(m=>!D.gems[m.id]);if(nw.length)pool=nw}   // ふういんの いしは、まだ みつけて いない いしが さき
   const m=pool[Math.floor(Math.random()*pool.length)];
   return{type:'gem',m};
@@ -2380,26 +2389,23 @@ const lampURL=g=>partURL('lamp',g||1);
    1つ わるごとに、でた ものを まんなかに おおきく みせる（なまえ、せつめい）。「まとめて わる」の ときは、はじめての いしと カケラだけ おおきく みせる */
 const PIECE_EFF={lamp:'ほれる かいすうが ふえる',pick:'もっと ふかく すすめる',bag:'いしを たくさん もてる',helm:'しっぱいしても まもって くれる'};
 async function crackReveal(D,st,it,cracked,left){
-  const gem=it.type==='gem',col=gem?it.m.c:'#ffd84a';
+  const col=it.m.c;
   screen(`<div class="rv"><div class="rvs" id="rvS"><canvas id="ck" width="260" height="170"></canvas></div><div id="rvB"></div></div>`);
   if(!cracked){const cv=$('#ck');for(let n=0;n<=3;n++){drawCrack(cv,st,n,n>0);if(n)sfx.hit();await sleep(n?150:180)}}
-  const rare=gem&&it.m.r;
+  const rare=it.m.r;
   if(rare){   // とくべつな いし: いちど くらく なって、ひかりが もれてから でる
     $('#rvS').classList.add('pre');$('#rvS').innerHTML='<i class="orb"></i>';sfx.hit();await sleep(430);sfx.hit();await sleep(430);$('#rvS').classList.remove('pre');$('#rvS').classList.add('rare')}
-  sfx.impact(gem&&!rare?3:6);
-  const img=gem?gemURL(it.m.c,1):pieceURL(it.slot,it.g,it.i).toDataURL(),lv=rare?4:gem?(it.first?2:1):3,S=$('#rvS');
+  sfx.impact(rare?6:3);
+  const img=gemURL(it.m.c,1),lv=rare?4:it.first?2:1,S=$('#rvS');
   S.style.setProperty('--g',mixC(col,'#ffffff',.35));
-  S.innerHTML=`<div class="rays${lv?' on':''}"></div><img class="rvi${gem?'':' px'}" src="${img}" alt="">${gem?(it.first?'<span class="rib">はじめて!</span>':'')+(rare?'<span class="rlab">✦ ふういんの いしだけ ✦</span>':''):'<span class="rib">ほりぐの カケラ!</span>'}`;
+  S.innerHTML=`<div class="rays${lv?' on':''}"></div><img class="rvi" src="${img}" alt="">${it.first?'<span class="rib">はじめて!</span>':''}${rare?'<span class="rlab">✦ ふういんの いしだけ ✦</span>':''}`;
   const r=S.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,lv,[col,'#ffffff','#ffd84a']);if(lv>=2)screenConfetti(rare?80:30);
-  if(gem)(it.first?sfx.perfect:sfx.good)();else sfx.win();
-  if(gem){const e=D.gems[it.m.id];
+  (it.first?sfx.perfect:sfx.good)();
+  {const e=D.gems[it.m.id];
     $('#rvB').innerHTML=`<h2 class="rvn">${it.m.n}</h2>${rare?'<p class="rtx" style="text-align:center;margin:0 0 8px">ここからしか でない、とくべつな いし!</p>':''}${it.note?`<p class="small" style="text-align:center;margin:0 0 6px">${it.note}</p>`:''}
       <div class="hln"><img src="${guide(D).u}" alt=""><span><b>${guide(D).n}</b><br>「${gemSay(D,it.m,it.first)}」</span></div><p class="small" style="text-align:center">${it.first?'ずかんに のったよ!':'これで '+e.n+'こめ'}</p>`;
-  }else{const sl=SLOTS.find(s=>s.id===it.slot),n=D.pc[it.slot].filter(v=>v).length;
-    $('#rvB').innerHTML=`<h2 class="rvn">${sl.n}の カケラ</h2><div class="rvp"><img src="${partURL(it.slot,it.g)}" alt=""><div><b>${n>=4?'4つ そろった!':'あと '+(4-n)+'つで かんせい'}</b><span class="pcs">${D.pc[it.slot].map((v,i)=>`<i class="${v?'on':''}${i===it.i?' nw':''}"></i>`).join('')}</span><small>${sl.n} Lv${it.g}: ${PIECE_EFF[it.slot]}</small></div></div>
-      ${n>=4?'<p class="small" style="text-align:center;color:#ffd84a">ギルドの まどぐちで くみたてよう!</p>':''}`;
   }
-  $('#rvB').insertAdjacentHTML('beforeend',`<button class="btn big" id="rvN">${it.more?'まだ なにか でて くる…!':D.box.some(s=>s.sealed)&&cracked?'つぎの ふういんを とく ▶':left?'つぎへ（のこり '+left+'こ）':'つぎへ'}</button>${D.box.length&&cracked&&!it.more?'<button class="btn sub" id="rvL">いしの いちらんへ</button>':''}`);
+  $('#rvB').insertAdjacentHTML('beforeend',`<button class="btn big" id="rvN">${D.box.some(s=>s.sealed)&&cracked?'つぎの ふういんを とく ▶':left?'つぎへ（のこり '+left+'こ）':'つぎへ'}</button>${D.box.length&&cracked?'<button class="btn sub" id="rvL">いしの いちらんへ</button>':''}`);
   const v=await new Promise(res=>{on(App,'#rvN',()=>res(1));on(App,'#rvL',()=>res(0));setTimeout(()=>on(App,'#rvS',()=>res(1)),500)});sfx.tap();return v;
 }
 /* いしの なかみを きめて、もちものと にっきに きろくする */
@@ -2422,8 +2428,6 @@ function crackUI(ch,after){
   /* なかみを きめて きろくする */
   const finish=st=>{
     D.box.splice(D.box.indexOf(st),1);const it=openStone(D,st);put(it.m.id,gemURL(it.m.c,1),it.m.n,1);got.find(x=>x.key===it.m.id).rare=it.m.r;save();return it};
-  const piece=st=>{   // ふういんの いしには、ほりぐの カケラも はいって いる ことが おおい
-    const res=rollPiece(D,st);if(!res)return null;const g=GRADE_OF(D,res.slot)+1;D.pc[res.slot][res.i]=1;put('p'+res.slot+res.i+g,pieceURL(res.slot,g,res.i).toDataURL(),SLOTS.find(s=>s.id===res.slot).n+'の カケラ',1);save();return{type:'piece',slot:res.slot,i:res.i,g}};
   const crackNormal=async i=>{
     if(busy)return;const st=D.box[i];if(!st||st.sealed)return;busy=true;const it=finish(st);await crackReveal(D,st,it,false,D.box.length);busy=false;render();
   };
@@ -2432,7 +2436,7 @@ function crackUI(ch,after){
     for(;;){
       const i=D.box.findIndex(s=>!s.sealed);if(i<0)break;const st=D.box[i],el=App.querySelector(`.stile[data-i="${i}"]`);
       if(el){el.classList.add('shake');const r=el.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,0,['#c9b37b','#8d6b45','#ffffff'])}sfx.hit();await sleep(230);
-      const it=finish(st);if(it.type==='piece'||it.first){await crackReveal(D,st,it,false,D.box.length);render();await sleep(200)}else{sfx.place();render();await sleep(420)}
+      const it=finish(st);if(it.first){await crackReveal(D,st,it,false,D.box.length);render();await sleep(200)}else{sfx.place();render();await sleep(420)}
     }
     busy=false;render();
   };
@@ -2440,7 +2444,7 @@ function crackUI(ch,after){
     if(busy)return;busy=true;let st=D.box[i];
     while(st){
       const ok=await sealWrite(ch,st);if(!ok)break;
-      learn(ch,st.k);const it=finish(st),pc=piece(st);it.note=ok.note;it.more=!!pc;let go=await crackReveal(D,st,it,true,D.box.length);if(pc)go=await crackReveal(D,st,pc,true,D.box.length);
+      learn(ch,st.k);const it=finish(st);it.note=ok.note;const go=await crackReveal(D,st,it,true,D.box.length);
       st=go?D.box.find(s=>s.sealed):null;
     }
     busy=false;render();
