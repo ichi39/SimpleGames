@@ -1571,8 +1571,15 @@ const ALT={oudo:[['よるの えに、まるい おつきさまを かきたい�
  いど:[['はたけに やる みずが たりんのじゃ。もう ひとつ いどが あればのう…。','これで だいこんが よく そだつわい!']],あかり:[['…くらいと、みんな まよう。めじるしの あかりを つけて きてくれ。','…これなら、とおくからでも みえる。']],はしご:[['ふるい はしごが、ぐらぐらして あぶねえんだ。あたらしいのを かけて くれ!','びくとも しねえ! いい しごとだ!']]};
 const talk=(k,line,ty)=>{const l=[[line,ty],...(ALT[k]||[])],x=l[Math.floor(Math.random()*l.length)];return{line:x[0],ty:x[1]}};
 /* とどかなかったとき */
-const MISS={0:'きに しないで! また おねがいね。',1:'だいじょうぶ〜。のんびり まつよ。',2:'なあに、きにすんな! つぎだ、つぎ!',3:'おしい! じつに おしい!',4:'いいって いいって! また たのむよ。',5:'…うん。また こんどね!',6:'…むり するな。また たのむ。',7:'いい つちは、にげないさ。',8:'ドンマイ! また たのむぜ!',9:'あら、いいのよ。たのしみが のびたわ。',g:'ほっほ。あせらんで ええ。',k:'えー! じゃあ、あした また いこうぜ!',t:'…おれの かちだな。また こいよ。'};
-const RIVAL_SAY=['…おれの きろく、ぬけるか?','きょうは ちょうしが いいんだ。ついて こいよ。','…ひまか? しょうぶ しようぜ。','まけたら、いしの じまんを きいて もらうからな。'];
+const MISS={0:'だいじょうぶ、なんとか するよ。また おねがいね!',1:'だいじょうぶ〜。のんびり まつよ。',2:'なあに、きにすんな! つぎだ、つぎ!',3:'いいんだ、いいんだ。けんきゅうは、じかんが かかる ものさ。',4:'いいって いいって! また たのむよ。',5:'…うん。また こんどね!',6:'…むり するな。また たのむ。',7:'いい つちは、にげないさ。',8:'ドンマイ! また たのむぜ!',9:'あら、いいのよ。たのしみが のびたわ。',g:'ほっほ。あせらんで ええ。',k:'えー! じゃあ、あした また いこうぜ!'};
+/* テツの しょうぶ: さそい・しゅじんこうが かった とき・まけた とき を くみに する（{石}: テツが する いしの はなし） */
+const RIVAL_SAY=[
+ ['…おれの きろく、ぬけるか?','…ぬかれたか。やるな。これ、やる。','…おれの きろく、まだ やぶれて ないぜ。'],
+ ['きょうは ちょうしが いいんだ。ついて こいよ。','…ついて くるどころか、おいこされた。これ、やる。','な? きょうは ちょうしが いいって、いっただろ。'],
+ ['…ひまか? しょうぶ しようぜ。','…まけたよ。いい しょうぶだった。これ、やる。','…おれの かちだな。いい ひまつぶしに なったぜ。'],
+ ['まけたら、いしの じまんを きいて もらうからな。','…じまんは おあずけか。かわりに これ、やるよ。','やくそくだ、きけよ。「{石}」…いいだろ?']];
+function rivalSay(D,job,win){const x=RIVAL_SAY.find(q=>q[0]===job.line)||RIVAL_SAY[2];if(win)return x[1];
+  const l=GEMS.filter(g=>g.t&&D.gems[g.id]),g=l[Math.floor(Math.random()*l.length)]||GEMS[0];return x[2].replace('{石}',g.t)}
 /* いしの ある ところ: うえの はしに ついたら みつかる */
 const bandOf=(N,lv)=>{const a=Math.max(5,Math.round(N*DEEP_MAKE[lv]));return{a,b:a+Math.max(6,Math.round(a*.3)),at:a}};
 function makeURL(k){
@@ -1606,7 +1613,7 @@ function digJobs(ch){
   // とくべつな いらい（ボードに 1まいずつ まで）
   const free=[0,1,2],take=()=>free.splice(Math.floor(Math.random()*free.length),1)[0];
   if(D.runs>=GATE.seal&&Math.random()<.42){const gi=jobs.findIndex(q=>q.ci==='g'),j=jobs[gi<0?take():free.splice(gi,1)[0]];Object.assign(j,{kind:'seal',ci:'g',who:CHR.g.n,line:'よなかに じめんが ひかるんじゃ。なにが うまって いるのか、みて きてくれんか。',ty:'ふういんの いしじゃったか! わしには あけられん。おまえさんに やろう。',goal:Object.assign(bandOf(j.N,j.lv),{so:'あやしい ところ',n:'ふういんの いし',col:'#8a5ad0'})})}
-  if(D.runs>=GATE.rival&&Math.random()<.4){const j=jobs[take()],rd=Math.round(j.N*(DEEP_MAKE[j.lv]-1));Object.assign(j,{kind:'rival',ci:'t',who:RIVAL.n,rd,line:RIVAL_SAY[Math.floor(Math.random()*RIVAL_SAY.length)],ty:'…まけたよ。やるな。これ、やる。',goal:{m:rd+1,at:rd+1,label:'テツを こえる',col:'#2a7ab0'}})}
+  if(D.runs>=GATE.rival&&Math.random()<.4){const j=jobs[take()],rd=Math.round(j.N*(DEEP_MAKE[j.lv]-1));Object.assign(j,{kind:'rival',ci:'t',who:RIVAL.n,rd,line:RIVAL_SAY[Math.floor(Math.random()*RIVAL_SAY.length)][0],goal:{m:rd+1,at:rd+1,label:'テツを こえる',col:'#2a7ab0'}})}
   if(D.runs>=GATE.scribe&&scribePool(ch).length>=4&&Math.random()<.4){const j=jobs[take()],c=[8,7,5,1].filter(x=>!jobs.some(q=>q!==j&&q.ci===x))[0];Object.assign(j,{kind:'scribe',ci:c,who:CHR[c].n,N:4,line:'かんじの かたちが すきなんだ。いえに かざるから、4つ かいて くれる?'})}
   lastReq=jobs.filter(j=>j.goal).map(j=>j.goal.id||j.goal.label);
   return jobs;
@@ -2217,7 +2224,7 @@ function jobReward(D,tier){
   return{coin,vp,lvUp:villageOn(D)&&after>before?after:0,opened:D.runs===GATE.village};
 }
 /* いらいの まとまり: どう なったか・なんと いって いるか・おれい を 1まいに */
-function reqCard(o){return `<div class="rcd${o.ok?' rok':''}"><div class="rbn">${o.ok?'いらい たっせい!':'また こんど!'}</div>
+function reqCard(o){return `<div class="rcd${o.ok?' rok':''}"><div class="rbn">${o.band||(o.ok?'いらい たっせい!':'また こんど!')}</div>
   <div class="rmn"><div class="rqw"><img src="${o.img}" alt=""><small>${o.who}</small></div><div class="rqs">${o.say}</div></div>
   <div class="rgl">${o.icon?`<img src="${o.icon}" alt="">`:''}<b>${o.line}</b></div>
   ${o.ok?`<div class="rrew"><small>おれい</small><span class="big"><img src="${coinURL()}" alt="">こいし +${o.coin}</span>${o.more||''}</div>`:''}</div>`}
@@ -2229,7 +2236,7 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,nStones,rew,dg){
   const list=rows.map(r=>`<span class="rk"><b>${r.k}</b><i>${GRADE[r.grade].mark}</i><small>${r.gain}m</small>${r.up===1?'<u class="gd">おぼえた!</u>':''}</span>`).join('');
   // ちじょうに もどった ぶたいの うえに、したから せりあがる
   dg.classList.add('fin');dg.querySelector('#dgb').innerHTML=`<div class="dgs" style="top:150px"><div class="rs">
-    ${reqCard({ok,img:rv?rivalURL():npcURL(job.ci),who:job.who,say:ok?job.ty:MISS[job.ci]||MISS[0],icon:rv?'':goalImg(job),line,coin:rew.coin,more})}
+    ${reqCard({ok,img:rv?rivalURL():npcURL(job.ci),who:job.who,say:rv?rivalSay(D,job,ok):ok?job.ty:MISS[job.ci]||MISS[0],band:rv?(ok?'しょうぶに かった!':'テツの かち!'):'',icon:rv?'':goalImg(job),line,coin:rew.coin,more})}
     <div class="rbx"><div class="rhd"><b>かいた じ</b><span>ふかさ <b>${depth}m</b>${newBest?` <i>${prevBest?'ベストこうしん!':'はじめての きろく!'}</i>`:''}</span></div><div class="rlist">${list}</div></div>
     ${D.runs===1?coach1((rew.coin?'おれいの 『こいし』は、むらの おかねだよ。ためると、かざりと こうかん できるからね。<br>':'')+(ok?'ひろった いしの なかには、なにかが はいって いるんだ。わって ごらん。':'とどかなくても いいんだよ。ひろった いしは、ちゃんと もって かえれるからね。わって ごらん。')):''}
     ${D.runs===GATE.order?coach1('ギルドの まどぐちに、『のうひん』が はじまったよ。あつめた いしを ほしい ひとに わたすと、こいしが もらえるんだ。のぞいて ごらん。'):''}${rew.opened?coach1('むらへも いって ごらん。こいしで、すきな かざりを おけるよ。むかし にぎやかだった むらを、もういちど げんきに したいんだ。'):''}
