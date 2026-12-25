@@ -307,7 +307,9 @@ h2 .mt{float:right;margin-top:2px}
 .jhead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}.jhead img{width:48px;image-rendering:pixelated}.jt{font-size:22px;font-weight:bold}
 .jb{padding:14px 10px 8px;border:4px solid #2b1b2e;border-radius:10px;background:repeating-linear-gradient(90deg,#6a4528 0 36px,#5a3a22 36px 38px);box-shadow:inset 0 0 30px #000a}
 .jcard{position:relative;display:block;width:100%;text-align:left;margin:10px 0 12px;padding:9px 8px 7px 62px;background:#f4e6c4;color:#2b1b2e;border:0;border-radius:3px;font:inherit;cursor:pointer;box-shadow:0 4px 0 #0007,0 10px 14px #0006;transform:rotate(var(--r,0deg));transition:transform .12s}
-.jc{position:relative;transform:rotate(var(--r,0deg))}.jc.new{animation:jcn .34s cubic-bezier(.2,1.3,.4,1)}@keyframes jcn{from{transform:translateY(-26px) rotate(5deg);opacity:0}}.jc .jcard{min-height:124px}.jsw{position:absolute;left:5px;bottom:7px;width:52px;min-height:36px;padding:2px 0;border:2px solid #c9a868;border-radius:8px;background:#fffaf0;color:#6a4528;font-family:inherit;font-size:11px;font-weight:bold;line-height:1.2;cursor:pointer}.jsw:active{transform:scale(.94)}
+.jc{position:relative;transform:rotate(var(--r,0deg))}.jc.new{animation:jcn .34s cubic-bezier(.2,1.3,.4,1)}@keyframes jcn{from{transform:translateY(-26px) rotate(5deg);opacity:0}}.jsw{display:block;width:calc(100% - 16px);min-height:62px;margin:-16px 8px 18px;padding:16px 4px 2px;border:0;border-radius:0 0 10px 10px;background:#d9bd84;color:#4a2f1a;font-family:inherit;font-size:15px;font-weight:bold;box-shadow:0 4px 0 #0007;cursor:pointer}.jsw:active{background:#c9a868}
+.jmd{position:sticky;top:0;z-index:6;margin:0 0 8px;padding:10px;border-radius:10px;background:#ffd84a;color:#2b1b2e;font-size:17px;font-weight:bold;text-align:center}.jx{position:absolute;left:8px;bottom:8px;width:46px;height:46px;border:3px solid #2b1b2e;border-radius:50%;background:#ffd84a;font-size:26px;font-weight:bold;line-height:38px;text-align:center}.jb.jmo .jcard{outline:3px dashed #ffd84a;outline-offset:2px}
+.jop{position:fixed;inset:0;z-index:40;max-width:560px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;background:#1f1426fa;overflow-y:auto}.jop .btn{flex:none}.jbig .jcard{cursor:default;padding:18px 12px 14px 96px;min-height:170px}.jbig .jcard:active{transform:none}.jbig .who{width:94px;top:18px}.jbig .who img{width:72px}.jbig .who small{font-size:13px}.jbig .say{font-size:18px;line-height:1.5}.jbig .jgo{font-size:17px}.jbig .jgo img{width:38px;height:38px}.jbig.new{animation:jcn .34s cubic-bezier(.2,1.3,.4,1)}
 .jcard:active{transform:scale(.97)}.jcard::before{content:'';position:absolute;left:50%;top:-7px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#e8453a;box-shadow:0 2px 0 #0007,inset -2px -2px 0 #0003}
 .jcard .who{word-break:keep-all;position:absolute;left:1px;top:10px;width:61px;text-align:center}.jcard .who img{display:block;width:44px;margin:0 auto 2px;image-rendering:pixelated}.jcard .who small{font-size:10px;line-height:1.1;display:block}
 .jgo{word-break:keep-all;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;margin-top:7px;padding:5px 8px;background:#fffaf0;border:2px solid #c9a868;border-radius:8px;font-size:14px;line-height:1.3}.jgo img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:none}.jgo i{flex:none;width:28px;height:28px;border-radius:6px;background:var(--c);color:#fff;font-style:normal;font-weight:bold;text-align:center;line-height:28px}
@@ -1629,17 +1631,25 @@ function jobDone(ch,job){const c=(digInit(ch).jb||{}).c,j=c&&c[job.slot];if(j&&j
 const scribePool=ch=>allKanji().filter(k=>isKnown(ch,k)&&kstat(ch.m,k)>=2);
 const goalIcon=j=>j.kind==='rival'?`<img src="${rivalURL()}" alt="">`:j.kind==='seal'?`<img src="${stoneURL(0,true,1)}" alt="">`:j.goal.id?`<img src="${gemURL(gemOf(j.goal.id).c,0)}" alt="">`:`<img src="${makeURL(j.goal.label)}" alt="">`;
 const goalImg=j=>j.kind==='rival'?rivalURL():j.kind==='seal'?stoneURL(0,true,1):j.goal.id?gemURL(gemOf(j.goal.id).c,2):makeURL(j.goal.label);
-function jobBoard(ch,swap){
-  const D=digInit(ch),jobs=boardJobs(ch,swap),y=scrollY;
-  screen(`<div class="jhead"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><div><div class="jt">いらいボード</div><div class="small">${esc(ch.name)} ／ ベスト ${D.best}m ／ ランプ Lv${D.lamp}</div></div></div>${coach(ch,'こまっている ひとたちの おねがいだよ。どれか ひとつ、えらんで ごらん。さいしょは『やさしい』が いいだろうね。')}
-   <div class="jb">`+jobs.map((j,i)=>`<div class="jc${i===swap?' new':''}" style="--r:${i%2?'.9deg':'-1deg'}"><button class="jcard" data-i="${i}">
-      <span class="who"><img src="${j.kind==='rival'?rivalURL():npcURL(j.ci)}" alt=""><small>${j.who.replace(/さん$/,'<wbr>さん')}</small></span>
+/* BDV（いらいの いれかえかた）: 'a' カードの したの おび ／ 'b' カードを ひらいて えらぶ ／ 'c' 「はりかえる」を おしてから カードを タップ */
+let BDV='a';
+const jobIn=j=>`<span class="who"><img src="${j.kind==='rival'?rivalURL():npcURL(j.ci)}" alt=""><small>${j.who.replace(/さん$/,'<wbr>さん')}</small></span>
       <span class="say">${j.line}</span>
       ${j.kind==='scribe'?`<span class="jgo"><i style="--c:#4a8ad8">字</i><b>ならった じを 4じ かく</b></span><span class="jr"><span class="kb">じの だいひつ</span><span class="jn">ほりには いかない</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> 12</span></span>`
-      :`<span class="jgo">${goalIcon(j)}<b>${goalText(j)}</b></span><span class="jr"><span class="kb" style="background:${LVC[j.lv]}">${TIER_NAME[j.lv]}</span><span class="jn"><img src="${lampURL(1)}" alt="ランプ" style="width:18px;vertical-align:-3px;image-rendering:pixelated"> ${j.N}かい</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> ${[0,3,5,8][j.lv]}</span></span>`}</button>${D.runs?`<button class="jsw" data-i="${i}">ほかの<br>いらい</button>`:''}</div>`).join('')+`</div><button class="btn sub" id="bB">← もどる</button>`);
-  App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{sfx.card();const j=Object.assign({},jobs[+b.dataset.i],{slot:+b.dataset.i});j.kind==='scribe'?scribeJob(ch,j):digRun(ch,j)});
-  App.querySelectorAll('.jsw').forEach(b=>b.onclick=()=>{sfx.tap();jobBoard(ch,+b.dataset.i)});if(swap!==undefined)scrollTo(0,y);
-  on(App,'#bB',()=>digHub(ch));
+      :`<span class="jgo">${goalIcon(j)}<b>${goalText(j)}</b></span><span class="jr"><span class="kb" style="background:${LVC[j.lv]}">${TIER_NAME[j.lv]}</span><span class="jn"><img src="${lampURL(1)}" alt="ランプ" style="width:18px;vertical-align:-3px;image-rendering:pixelated"> ${j.N}かい</span><span class="mys">おれい <img src="${coinURL()}" alt="こいし"> ${[0,3,5,8][j.lv]}</span></span>`}`;
+function jobBoard(ch,swap,mode,big){   // swap: いれかえる カード、mode: 'c' の はりかえちゅう、big: 'b' で ひらいた まま
+  const D=digInit(ch),jobs=boardJobs(ch,swap),y=scrollY,V=D.runs?BDV:'';
+  screen(`<div class="jhead"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><div><div class="jt">いらいボード</div><div class="small">${esc(ch.name)} ／ ベスト ${D.best}m ／ ランプ Lv${D.lamp}</div></div></div>${coach(ch,'こまっている ひとたちの おねがいだよ。どれか ひとつ、えらんで ごらん。さいしょは『やさしい』が いいだろうね。')}
+   ${mode?'<div class="jmd">かえたい カードを タップしてね</div>':''}<div class="jb${mode?' jmo':''}">`+jobs.map((j,i)=>`<div class="jc${i===swap?' new':''}" style="--r:${i%2?'.9deg':'-1deg'}"><button class="jcard" data-i="${i}">${jobIn(j)}${mode?'<span class="jx">↻</span>':''}</button>${V==='a'?`<button class="jsw" data-i="${i}">↻ ほかの いらいに かえる</button>`:''}</div>`).join('')+`</div>
+   ${mode?'<button class="btn big" id="jE">おわる</button>':V==='c'?'<div class="row2b"><button class="btn sub" id="bB">← もどる</button><button class="btn sub" id="jM">↻ カードを かえる</button></div>':'<button class="btn sub" id="bB">← もどる</button>'}`);
+  const go=i=>{const j=Object.assign({},jobs[i],{slot:i});j.kind==='scribe'?scribeJob(ch,j):digRun(ch,j)};
+  App.querySelectorAll('.jcard').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;sfx.card();mode?jobBoard(ch,i,1):V==='b'?open(i):go(i)});
+  App.querySelectorAll('.jsw').forEach(b=>b.onclick=()=>{sfx.card();jobBoard(ch,+b.dataset.i)});if(swap!==undefined||mode)scrollTo(0,y);
+  on(App,'#bB',()=>digHub(ch));on(App,'#jM',()=>{sfx.tap();jobBoard(ch,undefined,1)});on(App,'#jE',()=>{sfx.tap();jobBoard(ch)});
+  function open(i,again){   // 'b': 1まいを おおきく ひらく
+    const o=document.createElement('div');o.className='jop';o.innerHTML=`<div class="jbig${again?' new':''}"><div class="jcard">${jobIn(digInit(ch).jb.c[i])}</div></div><button class="btn big" id="jG">この いらいに いく!</button><button class="btn sub" id="jW">↻ ほかの いらいに かえる</button><button class="btn sub" id="jC">← ボードに もどる</button>`;
+    App.append(o);o.querySelector('#jG').onclick=()=>{sfx.card();go(i)};o.querySelector('#jC').onclick=()=>{sfx.tap();jobBoard(ch)};o.querySelector('#jW').onclick=()=>{sfx.card();jobBoard(ch,i,0,1)}}
+  if(big)open(swap,true);
 }
 
 /* ---- ほりば（かんじは ひみつ。★だけ みえる） ---- */
