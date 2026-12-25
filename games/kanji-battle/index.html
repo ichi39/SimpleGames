@@ -1680,8 +1680,8 @@ function digPad(dg,shaft,k,ch,t,first0,paper){   // paper: じの だいひつ�
     })(T());
     const LT=paper?120:230;
     const upd=()=>{const m=(!tries?F:knew?F-DIG_S:digWeakM(t,true))+'m';   // てほんを みると、ボタンの なかの すうじが かわる
-      $h('#wOK').innerHTML=paper?'かけた!':`ほる! <span class="gm${used?' lo':''}">${used?`<s>${m}</s> ${DIG_S}m`:m}</span>`;$h('#wH').classList.toggle('on',hint);$h('#wUnk').style.display=tries||paper?'none':'';$h('#wH').style.display=paper&&!tries?'none':'';
-      body.querySelector('.row4').style.gridTemplateColumns=`repeat(${4-(tries||paper?1:0)-(paper&&!tries?1:0)},1fr)`};
+      $h('#wOK').innerHTML=paper?'これで みる!':`ほる! <span class="gm${used?' lo':''}">${used?`<s>${m}</s> ${DIG_S}m`:m}</span>`;$h('#wH').classList.toggle('on',hint);$h('#wUnk').style.display=tries||paper?'none':'';
+      body.querySelector('.row4').style.gridTemplateColumns=`repeat(${tries||paper?3:4},1fr)`};
     const note=t=>{$h('#wN').textContent=t;fit()};
     const reset=()=>{user=[];tm=[];cur=null;hint=false;used=false;done=false;bad=null;hintT=0;lit=0;ink.clearRect(0,0,SZ,SZ);$h('#wR').innerHTML='';$h('#wB').style.display='';cv.style.visibility='';upd();note(!tries?(first0?'いろの ついた ところを かんじで かいてね。わからないときは「てほん」で だいじょうぶ!':''):'もういちど、ゆっくり かいて みよう')};
     const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
@@ -1697,7 +1697,7 @@ function digPad(dg,shaft,k,ch,t,first0,paper){   // paper: じの だいひつ�
     on(body,'#wOK',()=>{if(!done)submit()});
     function finish(r){alive=false;bgmDuck(false);dg.classList.remove('wr');res(r)}
     async function submit(){
-      if(!user.length){note('まず かんじを かいて みよう');return}
+      if(!user.length){note('まず かんじを かいて みよう。わからないときは「てほん」を みて いいよ');return}
       done=true;const j=judgeStrict(k,user.map(s=>s.map(([x,y])=>[x/S,y/S])));
       if(!tries){knew=j.acc>=.6;first={raw:j.raw,acc:j.acc,order:j.order,used}}
       const weak=tries>0&&!knew,low=used||weak,now={final:Math.round(j.raw*(low?HINT_RATE:1)),raw:j.raw,used,acc:j.acc,order:j.order,rw:tries>0,weak,orderOK:j.bad.length===0&&!j.extra,wrong:!!j.wrong,skipped:false,sc:Math.round(j.raw*(low?HINT_RATE:1)),strokes:user.map(s=>s.map(p=>p.slice()))};
@@ -2804,7 +2804,7 @@ async function scribeJob(ch,job){   // かけるまで なんどでも かく。
     <div class="frs"><img class="rdw" src="${roomURL('まど')}" alt=""><img class="rdp" src="${roomURL('はち')}" alt=""><img class="rdt" src="${roomURL(job.ci)}" alt="">${qs.map(()=>`<div class="fr"><canvas width="360" height="360"></canvas></div>`).join('')}</div><div class="scp"><img src="${heroSprite(ch.color,4).toDataURL()}" alt=""><img src="${npcURL(job.ci)}" alt=""></div><div class="gh"></div><div id="dgb"></div></div>`);
   refreshMute();const dg=$('#dg'),body=$('#dgb'),gh=dg.querySelector('.gh'),people=dg.querySelector('.scp');let quit=false,n=0,box=null;
   on(App,'#bQ',()=>{if(confirm('だいひつを やめますか?')){quit=true;jobBoard(ch)}});
-  await new Promise(res=>{body.innerHTML=`<div class="dgq"><b>${job.who}</b><div class="dgl">${job.line}</div></div><div class="dgt in"><p class="small" style="text-align:center;margin:0">なんど かきなおしても いいよ。ゆっくり かいてね</p><button class="btn big" id="sGo">かく!</button></div>`;on(body,'#sGo',()=>{sfx.card();res()})});
+  await new Promise(res=>{body.innerHTML=`<div class="dgq"><b>${job.who}</b><div class="dgl">${job.line}</div></div><div class="dgt in"><p class="small" style="text-align:center;margin:0">なんど かきなおしても、てほんを みても いいよ。ゆっくり かいてね</p><button class="btn big" id="sGo">かく!</button></div>`;on(body,'#sGo',()=>{sfx.card();res()})});
   const sheet=(cv,st)=>{const g=cv.getContext('2d');g.strokeStyle='#2b1b2e';g.lineWidth=13;g.lineCap=g.lineJoin='round';st.forEach(u=>{g.beginPath();u.forEach(([x,y],q)=>q?g.lineTo(x,y):g.moveTo(x,y));g.stroke()})};
   const hop=()=>{people.classList.remove('hop');void people.offsetWidth;people.classList.add('hop')};
   /* かけた あと: かいた じは その ばしょに のこる */
