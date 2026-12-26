@@ -1,4 +1,4 @@
-"""周のペース: 本物の出題、依頼、カケラ、ぬしの条件だけを画面なしで回す。ランプの強化が遅すぎないか、ぬしの手前で足踏みしないか、じの ほんの ページが 途切れずに うまるか"""
+"""周のペース: 本物の出題、依頼、カケラ、ぬしの条件だけを画面なしで回す。ランタンの強化が遅すぎないか、ぬしの手前で足踏みしないか、じの ほんの ページが 途切れずに うまるか"""
 from paths import *
 import asyncio
 from playwright.async_api import async_playwright
@@ -25,7 +25,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page();bad=[];p.on('pageerror',lambda e:bad.append(str(e)));await p.goto(U)
         for kid,rank,fr in [(.65,1,1),(.9,1,1),(.8,3,.5),(.85,6,1)]:
-            n,t,l2,l3,p1,pm=await p.evaluate(JS,[kid,rank,fr,30]);print(f'はじめに書ける割合{kid} {rank}年 習った{fr}: 1体目のぬしまで{n}周、最後の10字{t}周、ランプLv2 {l2}周め、Lv3 {l3}周め、じの ほんの 1ページめ {p1}周め、ページの間は 最長{pm}周')
+            n,t,l2,l3,p1,pm=await p.evaluate(JS,[kid,rank,fr,30]);print(f'はじめに書ける割合{kid} {rank}年 習った{fr}: 1体目のぬしまで{n}周、最後の10字{t}周、ランタンLv2 {l2}周め、Lv3 {l3}周め、じの ほんの 1ページめ {p1}周め、ページの間は 最長{pm}周')
             if l2>13 or t>9 or p1>16 or pm>18:bad.append([kid,rank,n,t,l2])
         print('ERR');print(bad);await b.close()
 asyncio.run(main())

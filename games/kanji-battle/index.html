@@ -1162,7 +1162,7 @@ function mkHero(ch,grade){return{name:ch.name,hp:HP_MAX,max:HP_MAX,spr:heroSprit
 function mkGuest(n,grade){return{name:'ゲスト'+n,hp:HP_MAX,max:HP_MAX,spr:heroSprite(n===1?4:6),m:{},grade,combo:0,recent:[],ch:null,label:GNAME[grade]}}
 
 /* ---------- ほり（試作v2）: ほりば えらび・いし・いらい ----------
-   1しゅう = いらいボードで 1つ えらぶ。かいすう（ランプ）は さいしょ 2かい。ほりばは ★ だけ みえて、かんじは ほるまで ひみつ。
+   1しゅう = いらいボードで 1つ えらぶ。かいすう（ランタン）は さいしょ 2かい。ほりばは ★ だけ みえて、かんじは ほるまで ひみつ。
    ふかさで いしが でて、しゅうかいの あとで わる。ふういんの いしは、かんじを かくと われる。
    せっけいメモ: SimpleGamesDocs の kanji-battle/03-run-and-growth.md、09-economy-and-stones.md。
    いしの ひとことは、しりょうで かくにんする まえの あん（ほんものの ちしき）*/
@@ -1271,7 +1271,7 @@ const GEMS=[
   {id:'lapis',n:'ラピスラズリ',L:5,c:'#2a3aa8',f:'こい あおいろの いし。むかしは、とても たかい あおい えのぐに なった。',
    t:'ラピスラズリ。きんいろの つぶが みえるか? おうてっこうが まざってるんだ。',d:'よぞらに、ほしが ちらばって いる みたいだった。'},
   {id:'alex',n:'アレキサンドライト',L:5,r:1,c:'#3f9a7a',f:'ひかりに よって いろが かわる、めずらしい ほうせき。ひるは みどり、ろうそくの ひでは あかく みえる。',
-   t:'アレキサンドライト! …ランプを ちかづけて みろ。みどりが、あかに なるぞ。',d:'ランプに ちかづけたら、あかく なった。なんども ためして しまった。'},
+   t:'アレキサンドライト! …ランタンを ちかづけて みろ。みどりが、あかに なるぞ。',d:'ランタンに ちかづけたら、あかく なった。なんども ためして しまった。'},
   {id:'tourm',n:'トルマリン',L:6,c:'#e060a0',f:'いろの しゅるいが とても おおい いし。1つの いしに、2つの いろが はいる ことも ある。',
    t:'トルマリン。あたためると、ちいさな ほこりが くっつくんだ。へんな やつだろ。',d:'なにいろか きかれても、ひとことでは いえない いろだった。'},
   {id:'opal',n:'オパール',L:6,c:'#b8e0ff',f:'みる むきで、いろが かわって みえる いし。なかに みずを ふくんで いる。',
@@ -1553,7 +1553,7 @@ function makeShaft(cv,spr,best,goal,GL,sealP,npc){
       })(t0)})},
     /* かえりみちで いしが われて、なかみが とびだす */
     open(l,L){const gap=Math.min(150,1100/Math.max(1,l.length));l.forEach((x,i)=>setTimeout(()=>{if(!alive)return;opened.push({a:IM(stoneURL(L,false,0)),b:IM(gemURL(x.m.c,1)),t:T(),s:i%2?-1:1,q:i,f:x.first});sfx.hit()},180+i*gap))},
-    /* のこった ランプで ひろう いし */
+    /* のこった ランタンで ひろう いし */
     give(){const o=onStone&&onStone(depth,Math.random()<(sealP||SEAL_P));if(!o||o.full)return;combo++;fly.push({img:IM(o.u),t:T(),ms:620,x:CX,y:MY-30,dx:(combo%2?-1:1)*80,up:80,z:o.k||o.p?92:66,k:o.k||o.p,n:o.n,c:1,lb:o.p?'ほりぐの カケラ!':o.k?'ふういんの いし!':'いし!'});sfx.place()},
     /* つくった ばしょへ、たのんだ ひとが みに くる */
     visit(y){return new Promise(res=>{pv=[];vw=y;MT=viewY();sfx.launch();guest=T();setTimeout(()=>{glad=T();sfx.place();setTimeout(res,300)},880)})},
@@ -1931,8 +1931,8 @@ async function digRun(ch,job){
     head(i+1);
     if(gain>0){depth+=gain;await shaft.dig(depth);head(i+1)}else await sleep(620);
     D.total+=gain;save();
-    if(depth>=job.goal.at){   // たっせい したら おしまい。のこった ランプの かずだけ、かえりに いしを ひろう
-      const lf=N-1-i;if(lf>0){shaft.say('のこった ランプで いしを ひろった!','#ffe9a0',23,.66);for(let l=1;l<=lf;l++){head(i+1+l);shaft.give();await sleep(170)}await sleep(480)}
+    if(depth>=job.goal.at){   // たっせい したら おしまい。のこった ランタンの かずだけ、かえりに いしを ひろう
+      const lf=N-1-i;if(lf>0){shaft.say('のこった ランタンで いしを ひろった!','#ffe9a0',23,.66);for(let l=1;l<=lf;l++){head(i+1+l);shaft.give();await sleep(170)}await sleep(480)}
       break}
   }
   $('#dgb').innerHTML='';const tier=depth>=job.goal.at?job.lv:0;let found=null;
@@ -1975,7 +1975,7 @@ function addDiary(D,type,a){
 function diaryLines(e){
   const a=e.a;
   switch(e.k){
-    case 'start':return['きょうから ほりびとに なった。','ランプを もって、あなに おりた。'];
+    case 'start':return['きょうから ほりびとに なった。','ランタンを もって、あなに おりた。'];
     case 'best':return[`ふかさ ${a.d}m まで ほれた。`,'これまでで いちばん ふかい。'];
     case 'rank':return a.L?[`${NUSHI[Math.min(a.L,7)].n}の しけんに ごうかくした。`,a.L===STORY_L?'いちばん ふかい ところへの みちが、ひらいた。':`${LAYERS[Math.min(a.L+1,7)]}への みちが ひらいた。`].concat(a.up?['ランクも あがった。']:[]):[`${GNAME[a.R]}の しけんに ごうかくした。`,'ランクが あがった。'];
     case 'hori':return['かける じが、また ふえた。',`${GNAME[a.rank]}の かんじの ${[20,45,70,85][a.st-1]}% を こえた。`];
@@ -2033,7 +2033,7 @@ const SCENES=[
    S: [だれ, ことば, きもちの しるし{だれ:'…'}]。だれ: n=ナレーション u=うけつけ t=テツ o=おばあさん
       {bg:ばしょ, cast:'でている ひと'} ／ {out:'でていく ひと'} ／ {prop:もちもの}（まんなかに でる） ／ {pic:え}（ぜんたいに でる。'' で もどす） ／ {write:じ} */
 const STORY=[
- {id:'a1',L:1,must:1,n:'はじめての あな',on:D=>D.runs===0,S:[{bg:'cave',cast:''},{pic:'dig',k:'山'},['n','「かんじ」を かくと、いわが ほれる。つるはしや ランプと おなじ、ほりびとの どうぐだ。'],{pic:''},{bg:'guild',cast:'u'},['u','【なまえ】だね。ようこそ、じほりギルドへ。',{u:'♪'}],['u','むらの ひとの おねがいを きいて、あなを ほる。それが ほりびとの しごとだよ。'],['u','ふかく ほるほど、めずらしい いしが みつかるよ。',{h:'!'}],{prop:'book'},['u','これが てほんちょう。いわを ほる かたちが、たくさん のっているよ。'],{prop:''},['u','わからない じが でたら、てほんを みれば いいんだよ。まちがえたって、かまわないからね。'],['u','さあ、いっておいで。',{h:'!'}]]},
+ {id:'a1',L:1,must:1,n:'はじめての あな',on:D=>D.runs===0,S:[{bg:'cave',cast:''},{pic:'dig',k:'山'},['n','「かんじ」を かくと、いわが ほれる。つるはしや ランタンと おなじ、ほりびとの どうぐだ。'],{pic:''},{bg:'guild',cast:'u'},['u','【なまえ】だね。ようこそ、じほりギルドへ。',{u:'♪'}],['u','むらの ひとの おねがいを きいて、あなを ほる。それが ほりびとの しごとだよ。'],['u','ふかく ほるほど、めずらしい いしが みつかるよ。',{h:'!'}],{prop:'book'},['u','これが てほんちょう。いわを ほる かたちが、たくさん のっているよ。'],{prop:''},['u','わからない じが でたら、てほんを みれば いいんだよ。まちがえたって、かまわないからね。'],['u','さあ、いっておいで。',{h:'!'}]]},
  {id:'a2',L:1,n:'はじめての じ',on:D=>D.runs>=1,S:[{bg:'guild',cast:'u'},{prop:'mine'},['n','きょう かいた じを、うけつけの ひとに みせた。'],['n','うけつけの ひとの てが、すこしだけ とまった。',{u:'…'}],['u','…いい じだ。よく かけたね。'],{prop:'page',k:'山',y:'やま'},['u','かんじには、ひとつずつ よびなが ある。よびなで おぼえると いいよ。'],['n','どうして そんな よびななのかは、だれも しらない。',{h:'?'}]]},
  {id:'a3',L:1,must:1,n:'よめない てがみ',on:D=>D.runs>=3,S:[{bg:'cave',cast:''},{prop:'stuck'},['n','いしの すきまに、ふるい てがみが はさまっていた。',{h:'!'}],{pic:'letter'},['n','ところどころ、じが こすって けして ある。のこった あとは…「かんじ」みたいだ。'],['n','かんじは、いわを ほる どうぐの はずだ。どうして、てがみに つかって あるんだろう?',{h:'?'}],{pic:''},{bg:'guild',cast:'u'},{prop:'fold'},['n','うけつけの ひとは、てがみを みて、しばらく なにも いわなかった。',{u:'…'}],['u','…よめるように なったら、わたしにも おしえて くれるかい。']]},
  {id:'meet',L:1,must:1,n:'テツ',on:D=>D.runs>=5,S:[{bg:'gate',cast:'t'},['n','ギルドの まえに、おなじ くらいの としの こが いた。',{h:'?'}],['t','…おまえが、あたらしい ほりびとか。おれは テツ。'],{prop:'stone'},['t','いしの ことなら、なんでも きけ。かたい いわには、かくすうの おおい かんじが きくぞ。'],{prop:''},['n','どこから きたのか きくと、テツは よこを むいた。',{t:'…'}],['t','…とおくだよ。それより、いしを みせろ。'],{pic:'foot'},{wait:1},['n','テツの くつの どろが、ほんの すこし、ひかって いた。']]},
@@ -2789,7 +2789,7 @@ const villageLv=vp=>VP_TH.filter(v=>vp>=v).length;
 const villageOn=D=>D.runs>=GATE.village;
 const FAC=[['ひろば','いどの まわりに ひとが もどってきた'],['いえ','ひとが すむ いえが たった'],['パンやさん','かまどに ひが はいった'],['いちば','ものを こうかんする いちばが ひらいた'],['かじやさん','てつを うつ おとが ひびく'],
   ['としょかん','かんじが きえた あとの ほんが あつまる'],['こうぼう','ほうせきを みがく こうぼうが できた'],['がっこう','こどもたちが あつまる がっこうが ひらいた'],['とうだい','とおくまで あかりが とどく'],['むらの アーチ','むらの いりぐちに アーチが たった']];
-const DECO=[{id:'flower',n:'はな',p:5},{id:'bench',n:'ベンチ',p:12},{id:'flag',n:'のぼり',p:20},{id:'lantern',n:'ランタン',p:35},{id:'tree',n:'き',p:55},{id:'fountain',n:'ふんすい',p:90}];
+const DECO=[{id:'flower',n:'はな',p:5},{id:'bench',n:'ベンチ',p:12},{id:'flag',n:'のぼり',p:20},{id:'lantern',n:'みちの あかり',p:35},{id:'tree',n:'き',p:55},{id:'fountain',n:'ふんすい',p:90}];
 function jobReward(D,tier){
   const coin=[0,3,5,8][tier],vp=tier,before=villageLv(D.vp);
   D.coin+=coin;D.vp+=vp;D.jobs++;
@@ -2826,11 +2826,11 @@ function digResult(ch,job,rows,depth,prevBest,newBest,tier,st,rew,dg){
 }
 
 /* ---- いしを わる ---- */
-/* ランプが つよく なったら、ボードに のこって いる いらいも、ふえた かいすうで ほれる（ふかさは そのまま）。くみたてた うれしさが、つぎの 1かいで わかるように */
+/* ランタンが つよく なったら、ボードに のこって いる いらいも、ふえた かいすうで ほれる（ふかさは そのまま）。くみたてた うれしさが、つぎの 1かいで わかるように */
 function lampUp(ch){const D=digInit(ch),b=LAMP[D.lamp][1];((D.jb||{}).c||[]).forEach(j=>{if(j&&j.goal&&j.kind!=='scribe'&&j.N<b)j.N=b})}
 /* ---- こいし・ほりぐの パーツ（しゅうかい数で ひらく） ---- */
 const GATE={order:20,gear:55,lamp:5,village:2,seal:12,scribe:20,rival:30};
-const SLOTS=[{id:'lamp',n:'ランプ'},{id:'pick',n:'つるはし'},{id:'bag',n:'ふくろ'},{id:'helm',n:'ヘルメット'}],GEAR_MAX={lamp:7,pick:5,bag:5,helm:5};
+const SLOTS=[{id:'lamp',n:'ランタン'},{id:'pick',n:'つるはし'},{id:'bag',n:'ふくろ'},{id:'helm',n:'ヘルメット'}],GEAR_MAX={lamp:7,pick:5,bag:5,helm:5};
 const GRADE_OF=(D,id)=>id==='lamp'?D.lamp:D.gear[id],SET_GRADE=(D,id,v)=>{if(id==='lamp')D.lamp=v;else D.gear[id]=v};
 const orderOn=D=>D.runs>=GATE.order,gearOn=D=>D.runs>=GATE.gear;
 const bagCap=D=>gearOn(D)?10+3*(D.gear.bag-1):10;                                   // もちかえれる いしの かず
@@ -2877,17 +2877,13 @@ function partCanvas(slot,g){
     fill(a,()=>{c.moveTo(42,54);c.lineTo(62,54);c.lineTo(58,63);c.lineTo(44,63);c.closePath()});dot(52,58,2,b);   // えりまもり
     if(g>=3)R(28,6,8,4,b);if(g>=5){dot(32,30,3,'#9ad8ff');dot(20,49,2,'#fff')}
   }else{
-    fill(a,()=>{c.moveTo(11,42);c.quadraticCurveTo(3,36,4,24);c.quadraticCurveTo(4,18,8,15);c.lineTo(13,18);c.quadraticCurveTo(11,26,16,32);c.lineTo(24,38);c.closePath()});   // くち
-    c.beginPath();c.ellipse(33,43,24,15,0,0,7);c.fillStyle=a;c.fill();c.lineWidth=2.5;c.strokeStyle=OL;c.stroke();                   // おなか
-    c.beginPath();c.ellipse(33,39,20,8,0,3.3,6.1);c.lineWidth=2;c.strokeStyle=b;c.stroke();
-    fill(b,()=>c.rect(16,57,34,5));                                                               // だい
-    fill(a,()=>c.rect(22,24,22,7));                                                               // えり
-    fill(b,()=>{c.moveTo(20,24);c.quadraticCurveTo(33,4,46,24);c.closePath()});dot(33,9,3.5,b);c.beginPath();c.arc(33,9,3.5,0,7);c.lineWidth=2;c.strokeStyle=OL;c.stroke();   // ふた
-    c.beginPath();c.ellipse(53,35,8,15,0,-1.6,1.6);c.lineWidth=8;c.strokeStyle=OL;c.stroke();c.lineWidth=4.5;c.strokeStyle=a;c.stroke();     // とって（おおきな わ）
-    fill('#ffb020',()=>c.rect(11,43,14,9));R(13,44,6,3,'#ffe27a');                                  // あぶらの まど（ひだりした）
-    dot(43,50,3.5,b);dot(43,50,1.6,'#ffd84a');                                                    // かざり（みぎした）
-    dot(8,8,11,'#ffb02044');fill('#ff7a2a',()=>{c.moveTo(8,-1);c.quadraticCurveTo(17,8,8,16);c.quadraticCurveTo(-1,8,8,-1)});fill('#ffe27a',()=>{c.moveTo(8,5);c.quadraticCurveTo(12,10,8,15);c.quadraticCurveTo(4,10,8,5)},0);   // ほのお
-    if(g>=3)R(20,31,24,2,b);if(g>=5){dot(54,20,2.5,'#9ad8ff');dot(30,52,2.5,'#9ad8ff')}if(g>=7){dot(50,8,3,'#e0b0ff');dot(58,14,2,'#fff');dot(40,58,2,'#e0b0ff')}
+    c.beginPath();c.arc(32,19,15,Math.PI,0);c.lineWidth=7;c.strokeStyle=OL;c.stroke();c.lineWidth=3.5;c.strokeStyle=b;c.stroke();   // とって
+    fill(a,()=>c.rect(26,10,12,9));fill(a,()=>{c.moveTo(20,18);c.lineTo(44,18);c.lineTo(53,28);c.lineTo(11,28);c.closePath()});line(21,21,43,21,2,b);   // かさ
+    fill('#ffd860',()=>c.rect(15,28,34,24));{const q=c.createRadialGradient(32,41,2,32,41,19);q.addColorStop(0,'#fffbe0');q.addColorStop(1,'#fffbe000');c.fillStyle=q;c.fillRect(16,29,32,22)}   // ガラス
+    fill('#ff8a2a',()=>{c.moveTo(32,29);c.quadraticCurveTo(43,41,32,50);c.quadraticCurveTo(21,41,32,29)},0);fill('#fff2a0',()=>{c.moveTo(32,37);c.quadraticCurveTo(37,43,32,49);c.quadraticCurveTo(27,43,32,37)},0);   // ほのお
+    line(18,29,18,51,4,OL);line(46,29,46,51,4,OL);line(18,29,18,51,1.8,b);line(46,29,46,51,1.8,b);   // わく
+    fill(a,()=>c.rect(10,51,44,10));line(13,54,51,54,2,b);
+    if(g>=3)R(14,57,36,2,b);if(g>=5){dot(18,57,2.5,'#9ad8ff');dot(46,57,2.5,'#9ad8ff')}if(g>=7){dot(32,57,3,'#e0b0ff');dot(32,7,2.5,'#fff')}
   }
   c.strokeStyle='#2b1b2e44';c.lineWidth=2;c.strokeRect(1,1,62,62);
   return PART_CV[key]=cv;
@@ -2908,7 +2904,7 @@ function coinURL(){
 const gearMax=(D,id)=>id==='lamp'?Math.min(7,2+Math.floor(D.best/20)):Math.min(GEAR_MAX[id],1+Math.floor(D.best/35));
 const slotOn=(D,id)=>id==='lamp'?D.runs>=GATE.lamp:gearOn(D);
 const PIECE_P=.2;   // ひろう ものが、いしでは なく ほりぐの カケラに なる わりあい
-/* カケラが でない しゅうが つづいたら、つぎに ひろう ものは かならず カケラ。さいしょの ランプは まいしゅう 1つ（10しゅうめ くらいで Lv2）、つぎは 2しゅうに 1つ、その つぎは 3しゅうに 1つ。Lv4からは、5しゅう でなかった ときだけ。Lv4までは、ほかの ほりぐより ランプの カケラが さき。D.np: でて いない しゅうの かず */
+/* カケラが でない しゅうが つづいたら、つぎに ひろう ものは かならず カケラ。さいしょの ランタンは まいしゅう 1つ（10しゅうめ くらいで Lv2）、つぎは 2しゅうに 1つ、その つぎは 3しゅうに 1つ。Lv4からは、5しゅう でなかった ときだけ。Lv4までは、ほかの ほりぐより ランタンの カケラが さき。D.np: でて いない しゅうの かず */
 const pieceDue=D=>(D.np||0)>=[0,0,1,2][D.lamp]||(D.np||0)>=5;
 const pieceRoll=D=>pieceDue(D)||Math.random()<PIECE_P;
 /* カケラが 4つ そろって いて、まだ くみたてて いない ほりぐ。ギルドと いらいボードで、くみたてるまで しらせる */
@@ -3857,7 +3853,7 @@ function hubArt(cv,ch,LH,P,NI,nst){
   R(106,FB-6,28,8,'#120c14');R(106,FB,28,tip-FB,'#1c1220');R(106,FB,3,tip-FB,'#0006');R(131,FB,3,tip-FB,'#0006');R(112,FB-14,2,tip-FB+8,'#b07a3a');R(126,FB-14,2,tip-FB+8,'#b07a3a');for(let q=FB-10;q<tip-6;q+=6)R(112,q,16,2,'#b07a3a');   // あな
   if(!NI.none){for(let q=tip+5;q<bot-3;q+=6)R(119,q,2,3,'#ffffff70');   // これから ほる ところ
     R(74,bot,92,LH-bot,O);R(77,bot+3,86,LH-bot,'#1a1018');const c=NI.ready?'255,200,70':'255,90,60',gl=g.createRadialGradient(120,bot+14,3,120,bot+14,46);gl.addColorStop(0,`rgba(${c},${NI.ready?.9:.5})`);gl.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gl;g.fillRect(66,bot-18,108,50);R(105,bot+7,9,8,'#ff5a3a');R(126,bot+7,9,8,'#ff5a3a');R(108,bot+9,3,4,'#ffe27a');R(129,bot+9,3,4,'#ffe27a')}   // ぬし（めだけ ひかる）
-  const q=g.createRadialGradient(120,tip-8,2,120,tip-8,34);q.addColorStop(0,'rgba(255,225,130,.95)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(84,tip-42,72,68);R(116,tip-12,8,9,'#ffd84a');R(118,tip-10,4,5,'#fff6c0');   // いま ここ（ランプ）
+  const q=g.createRadialGradient(120,tip-8,2,120,tip-8,34);q.addColorStop(0,'rgba(255,225,130,.95)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(84,tip-42,72,68);R(116,tip-12,8,9,'#ffd84a');R(118,tip-10,4,5,'#fff6c0');   // いま ここ（ランタン）
   if(nst){R(190,FB-17,44,15,O);R(192,FB-15,40,11,'#8a5a34');const i=new Image();i.onload=()=>{g.imageSmoothingEnabled=false;for(let k=0;k<Math.min(3,nst);k++)g.drawImage(i,192+k*13,FB-29,17,17*i.height/i.width)};i.src=stoneURL(groundOf(ch),true,0)}
   return{tip,bot,top};
 }
@@ -4426,7 +4422,7 @@ function credits(){
    <p>・けっかは 4つ。<b>◎ かんぺき</b>（1かいめ・ヒントなしで かきじゅんまで ばっちり。はなまる と カットイン!）／<b>○ せいこう</b>／<b>△ おしい</b>／<b>× もういちど</b>。かたちと かきじゅんが どれくらい あっていたかも でます。</p>
    <p>・わからない ときは「ヒント」。うすい おてほんと つぎの いっかくが でます。そのかわり、せいこうには なりにくく なります。</p>
    <p>・つぎへ ▶ を おすと、「このまま すすむ」か「もういちど かく」を えらべます。もういちど かくと どうなるか（マスが いくつに なるか、ダメージが いくつに なるか）が、えらぶまえに でます。たいせんでは かたちが ちいさく なります。</p>
-   <p>・ほりびと: かんじを かいて、あなを ほる あそびです。<br>① いらいボードで、おねがいを 1つ えらぶ。<br>② 「やさしい じ・ふつうの じ・むずかしい じ」から 1つ えらぶ。むずかしい じほど、ふかく ほれます。どんな じかは、えらんでからの おたのしみ。<br>③ じを かく。ランプの かずだけ ほれます（さいしょは 2かい）。<br>④ たのまれた ところまで ほれたら、いらい たっせい!<br>⑤ ひろった いしを わると、いろいろな いしが でて、ずかんに のります。ふういんの いしは、かんじを かくと われます。</p>
+   <p>・ほりびと: かんじを かいて、あなを ほる あそびです。<br>① いらいボードで、おねがいを 1つ えらぶ。<br>② 「やさしい じ・ふつうの じ・むずかしい じ」から 1つ えらぶ。むずかしい じほど、ふかく ほれます。どんな じかは、えらんでからの おたのしみ。<br>③ じを かく。ランタンの かずだけ ほれます（さいしょは 2かい）。<br>④ たのまれた ところまで ほれたら、いらい たっせい!<br>⑤ ひろった いしを わると、いろいろな いしが でて、ずかんに のります。ふういんの いしは、かんじを かくと われます。</p>
    <p>・ギャラリー: たいせんを さいごまで あそぶと、ピースが 1まい もらえます（かった まけた は かんけいなし）。4×4の 16ピースで えが 1まい かんせい。えは 3まい あります。</p>
    <p>・たいせん（はたさがし）: ばんめんに かくれた はたを、ふたりで さがします。はたを <b>はんぶんより おおく さきに とった ほうの かち</b>。とりきるまで つづきます。<br>
    ① カードを 1まい えらぶ。★が おおいほど、かくすうが おおい かんじで、ひろく ひらきます。「ばんめん」を おすと、ばんめんを みながら えらべます。<br>
