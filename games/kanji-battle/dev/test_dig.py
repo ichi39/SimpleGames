@@ -10,7 +10,7 @@ async def one(b,i):
         if re.search('fix|up|quest|stuck|end',r):out.append(r)
         if r=='end':end=True;break
         await p.wait_for_timeout(20)
-    print(i,'まで進んだ' if end else '時間切れ',await p.evaluate("()=>CD().runs+'回 ふっこう'+bCnt()+' こいし'+IV.o+' ものがたり'+Object.keys(CD().seen).length"),' | '.join(out));return e+([] if end else ['おわらない'])
+    print(i,'まで進んだ' if end else '時間切れ',await p.evaluate("()=>CD().runs+'回 ふっこう'+bCnt()+' こいし'+IV.o+' ふういん'+(window.SQ||0)+' ものがたり'+Object.keys(CD().seen).length"),' | '.join(out));return e+([] if end else ['おわらない'])
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();r=await asyncio.gather(*[one(b,i) for i in range(4)]);print(sum(r,[]));await b.close()

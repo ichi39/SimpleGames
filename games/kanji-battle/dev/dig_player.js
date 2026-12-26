@@ -1,5 +1,5 @@
 /* test_dig.py の 自動の遊び手。INIT: はじめの じゅんび（じは かかず、できばえは くじ引き）　STEP: 1手 すすめる */
-window.INIT=()=>{const c={name:'ホリ',color:2,rank:1,m:{},layer:0,kn:BYG[1].join('')};DB.chars[0]=c;digInit(c);window.TD=0;window.pvSmp0=k=>inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109,y*360/109])));const st=setTimeout;window.setTimeout=(f,t,...a)=>st(f,(t||0)/14,...a);sceneWrite=async(c,k)=>{inkOf(c).w[k]=pvSmp0(k)};pageDone=async()=>{};recapScreen=async()=>{};askLearned=(c,k,n)=>n();writeOne=async t=>{await sleep(120);const k=BYG[1].find(k=>!c.m[k]);if(k&&Math.random()<.75){c.m[k]={n:1,v:1,d:1};const y=layK(c);if(!y.k.includes(k))y.k+=k}const D=c.dig;D.rec=(D.rec||[]).concat('山').slice(-8);const e=Math.random();return{p:fT(t,e<.2?1:e<.4?2:3),ok:1}};scribeJob=async(ch,j)=>{kakuQ.dn=1;digInit(ch).coin+=12;jobBoard(ch)};digHub(c)};
+window.INIT=()=>{const c={name:'ホリ',color:2,rank:1,m:{},layer:0,kn:BYG[1].join('')};DB.chars[0]=c;digInit(c);window.TD=0;window.pvSmp0=k=>inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109,y*360/109])));const st=setTimeout;window.setTimeout=(f,t,...a)=>st(f,(t||0)/14,...a);sceneWrite=async(c,k)=>{inkOf(c).w[k]=pvSmp0(k)};recapScreen=async()=>{};askLearned=(c,k,n)=>n();writeOne=async t=>{await sleep(120);const k=BYG[1].find(k=>!c.m[k]);if(k&&Math.random()<.75){c.m[k]={n:1,v:1,d:1};const y=layK(c);if(!y.k.includes(k))y.k+=k}const D=c.dig;D.rec=(D.rec||[]).concat('山').slice(-8);const e=Math.random();return{p:fT(t,e<.2?1:e<.4?2:3),ok:1}};scribeJob=async(ch,j)=>{kakuQ.dn=1;digInit(ch).coin+=12;jobBoard(ch)};digHub(c)};
 window.STEP=()=>{const q=s=>document.querySelector(s),c=e=>{e.click();return 1};let b;
   if(q('.stile2')){}if(q('#sSk')){c(q('#sSk'));return'story'}
   if(b=q('#rB')||q('#alOK')||q('.ask .btn.big')){c(b);return'gate'}if(q('.xsay')){c(q('.xsay button'));return'T'}
@@ -10,7 +10,7 @@ window.STEP=()=>{const q=s=>document.querySelector(s),c=e=>{e.click();return 1};
   if(q('#gD')){if(window.V!==CD().runs){c(q('#gV'));return''}
    for(const[k,i]of[['board','#gB'],['desk','#gW'],['shelf','#gS']])if(!P.g[k]&&enough(GR[k].c)&&(k!=='board'||bOn(0))){c(q(i));return''}
    if(P.g.board&&P.rq.some(z=>rqOK(z)||z.t==='kaku')){c(q('#gB'));return''}
-   if(P.g.desk&&CD().box.length){CD().box=CD().box.slice(1);IV.K;addGem(CD(),gemOf(Math.random()<.4?'kokuyo':'oudo'));return'seal'}
+   if(P.g.desk&&CD().box.length){window.SQ=(window.SQ||0)+1;CD().box=CD().box.slice(1);IV.K;addGem(CD(),gemOf(Math.random()<.4?'kokuyo':'oudo'));return'seal'}
    if(CD().runs>=22&&bOn(2)||CD().runs>=40||nushiInfo(C).ready&&bOn(2)>1&&P.nd)return'end';if(q('#gN')){c(q('#gN'));c(q('#hY'));window.NH=(window.NH||0)+1;return'dive'}c(q('#gD'));return'dive'}
   if(!window.PP){window.PP=1;const f=rqPay;rqPay=i=>{if(P.rq[i].t!=='get'&&P.rq[i].t!=='kaku')(window.PD=window.PD||[]).push(P.rq[i].t);f(i)}}if(P.nd&&!window.DT)window.DT=CD().runs;
   if(!q('#xu')||busy)return'';

@@ -29,5 +29,14 @@ async def main():
         rv=(await p.evaluate("""()=>{let bad=0;for(let n=0;n<12;n++){P.w=genW();for(let y=3;y<33;y+=2)for(let x=0;x<13;x+=3)for(const[u,v]of NB){let was=[];for(P.pick=1;P.pick<4;P.pick++){const l=lineOf(x,y,u,v),m=t=>[0,1,2,3].map(i=>reach(l,fT(t,i)).m),a=[m(1),m(2),m(3)];a.forEach((r,t)=>r.forEach((q,i)=>{if(i&&q<r[i-1]||t&&q<a[t-1][i]||was.length&&q<was[t][i])bad++}));was=a}}}P.pick=1;return bad}"""));print('逆転',rv);assert rv==0
         # ボタンに出るマスの数と、本当に掘れる数が同じ
         print('ちがい',await p.evaluate("""async()=>{const st=setTimeout;window.setTimeout=(f,t,...a)=>st(f,(t||0)/40,...a);let bad=0,n=0;writeOne=async t=>({p:fT(t,3),ok:1});P.rq=[];const dots=()=>P.w.g.join('').replace(/[^.]/g,'').length;for(let i=0;i<60;i++){if(i%6===0){P.w=genW();P.pick=1+i/6%3;P.hv={ido:1,kaji:1,pan:1};fitW();P.w.p=[6,2]}dive();oil=9;const c=[];vis.air.forEach(s=>{const[x,y]=s.split(',').map(Number);NB.forEach(([u,v])=>{if(y+v>1&&!'.XGPAD '.includes(getT(P.w,x+u,y+v)))c.push([x+u,y+v])})});tapG(...c[Math.floor(Math.random()*c.length)]);if(!sel)continue;const t=1+i%3,m=sel.r[t].m,d=dots();await digG(sel,t);n++;if(dots()-d!==m)bad++}return bad+' / '+n}"""))
+        # 2層へ進んでも、直した村と道具が残る（2層から先は、まだ前の回り方）
+        await p.evaluate(MK,[{'runs':30},S]);t=await p.evaluate("()=>{P.b={0:1,4:1,2:1};P.lamp=3;P.pick=2;P.helm=2;C.rank=2;C.layer=1;STORY.filter(s=>s.L===2).forEach(s=>CD().seen[s.id]=1);digHub(C);const D=CD();return[P===null,D.lamp,D.gear.pick,D.gear.helm,D.gear.bag,villageLv(D.vp)]}");print('2層へ',t);assert t==[True,3,2,2,2,5],t
+        # 封印の石は、1つの穴に 7つくらい。窓口で、石を売るボタンは出ない
+        await p.evaluate(MK,[{'runs':9,'vp':3},S]);t=await p.evaluate("()=>Array.from({length:30},()=>genW().g.join('').replace(/[^qL]/g,'').length)");print('ふういん',min(t),max(t));assert min(t)>=5,t
+        await p.evaluate("()=>{CD().box=[...'山川木花空人石'].map(k=>({L:0,sealed:true,k,n:3}));guildWindow(C)}");assert await p.locator('.dst').count()==6 and await p.locator('.sl').count()==0
+        await p.locator('.dst').nth(1).click();await p.wait_for_selector('#slP');assert await p.inner_text('.slh')
+        await p.click('#slL');await p.wait_for_timeout(200);assert await p.locator('.dst').count()==6
+        # かじやさんで強くできるとき、ギルドで気づける。ランタンが先
+        await p.evaluate("()=>{CD().box=[];P.b={0:1,4:1};P.un={};P.nk=1;P.lamp=1;addGem(CD(),gemOf('nendo'));IV.w=9;IV.o=9;CD().runs=10;CD().scr=CD().ask=10;guild()}");await p.click('#uG');assert await p.locator('.sheet [data-t="lamp"]:not(:disabled)').count()==1
         print(e);await b.close()
 asyncio.run(main())
