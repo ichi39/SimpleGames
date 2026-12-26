@@ -1,0 +1,37 @@
+<script>
+/* かくにん用だけの しかけ: つぎの ばめんが でる ところまで すすめる */
+/* じぶんの かいた じだけを つかう。まえの かくにん用が いれた みほんは、1かいだけ とりのぞく。かずが すくない ときは、じぶんの じを くりかえして ならべる */
+function pvSmp(k,a){return inkEnc(refPts(k).map(s=>s.map(([x,y])=>a?[x*360/109+Math.sin(y/11)*6,y*360/109+Math.cos(x/13)*6]:[x*360/109,y*360/109])))}
+function pvClean(ch){const o=inkOf(ch);if(o.pv2)return;o.pv2=1;o.f=Object.assign({},o.l);o.x=[];Object.keys(o.w).forEach(k=>{if(KD[k]&&(o.w[k]===pvSmp(k)||o.w[k]===pvSmp(k,1)))delete o.w[k]});inkSave(ch)}
+async function pvInk(ch){pvClean(ch);const o=inkOf(ch),own=()=>{const m={};[o.f,o.l,o.w].forEach(q=>Object.entries(q).forEach(([k,t])=>{if(!pvIs(k,t))m[t]=k}));o.x.forEach(([k,t])=>m[t]=k);return Object.entries(m)};
+ if(own().length<5)for(const k of['山','川','木','花','空']){if(!o.f[k]){await sceneWrite(ch,k,'own')}}
+ const l=own();if(o.x.length<90&&l.length)for(let i=0;o.x.length<90;i++){const [t,k]=l[i%l.length];o.x.push([k,t])}inkSave(ch)}
+const pvIs=(k,t)=>KD[k]&&(t===pvSmp(k)||t===pvSmp(k,1));
+function pvAdv(ch,g){storyProg(ch,nushiInfo(ch));const l=[];for(let r=ch.rank;r>=1;r--)l.push(...BYG[r].filter(k=>isKnown(ch,k)));for(const k of l){if(storyProg(ch,nushiInfo(ch))>=g)break;if(!lvOf(ch.m[k]))ch.m[k]={n:1,v:1,d:1};const y=layK(ch);if(!y.k.includes(k))y.k+=k}}
+let pvT=null;   // ためす ときは うつしを つかう（きろくは のこらない）
+let pvV=1;
+function pvNew(ch){pvClean(ch);const o=inkOf(ch);['大','水','来','急','高','所','門','主','敵','閉','私','鉄','開','米','魚','気'].forEach(k=>{if(!o.w[k])o.w[k]=o.l[k]||o.f[k]||pvSmp(k,1)});
+ screen('<h2>なおした ところ</h2><p class="small">この がめんは かくにん用だけに あります</p>'+[['b5','2そう: パンやさんの かんばん'],['b65','2そう: ポチ'],['c2','3そう: ぬしは…'],['c3','3そう: テツの じ'],['d3','4そう: すわりこんだ ひと'],['d35','4そう: かぜの あな（テツが とめる）'],['d9','4そう: こおりの そうへ（ぬしが みる）'],['e2','5そう: てきじゃ ない'],['e8','5そう: べんとうばこ'],['f55','6そう: おちゃの じかん'],['z2','せんせいの はなし'],['z5','ただいま'],['fin','すきな じ → さいごまで'],['w1','かべに じを ほる'],['wall','じぶんの じが ひかる かべ'],['rc','「これまでの おはなし」']].map(x=>'<button class="btn sub pvk" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'<button class="btn" id="pvB">← もどる</button>');on(App,'#pvB',()=>digHub(ch));
+ document.querySelectorAll('.pvk').forEach(b=>b.onclick=()=>{const v=b.dataset.v,back=()=>pvNew(ch);if(v==='w1')sceneWrite(ch,'門','own').then(back);else if(v==='wall')pvInk(ch).then(()=>glowWall(ch,0)).then(back);else if(v==='rc'){const T=JSON.parse(JSON.stringify(ch));(async()=>{for(const q of RECAP)await recapScreen(T,q);back()})()}else playStory(ch,STORY.find(x=>x.id===v),true).then(back)})}
+function pvDig(ch){
+ pvT=null;screen('<h2>いらいを ためす</h2><p class="small">えらぶと、その いらいが すぐ はじまります。ここで あそんだ きろくは のこりません。この がめんは かくにん用だけに あります</p>'+[['make','つくる いらい（いど など）'],['find','さがす いらい'],['scribe','じの だいひつ'],['vil','むらが もどる ようす（'+(pvV<10?pvV+' → '+(pvV+1):'さいしょから')+'）']].map(x=>'<button class="btn sub pvk" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'<button class="btn" id="pvB">← もどる</button>');
+ on(App,'#pvB',()=>digHub(ch));document.querySelectorAll('.pvk').forEach(b=>b.onclick=()=>{const T=JSON.parse(JSON.stringify(ch)),v=b.dataset.v;digInit(T);T.dig.runs=Math.max(T.dig.runs,40);allKanji().filter(k=>isKnown(T,k)).slice(0,30).forEach(k=>{if(kstat(T.m,k)<2)T.m[k]={n:2,v:1,d:1}});pvT=T;T.pv=ch;if(v==='vil'){if(pvV>=10)pvV=1;T.dig.vq=VP_TH[pvV-1];T.dig.vp=VP_TH[pvV]+1;pvV++;if(!T.dig.hlp)T.dig.hlp={g:1,4:1,k:1};if(!T.dig.coin)T.dig.coin=60;return villageScreen(T)}
+  let j;for(let i=0;i<99999&&!j;i++)j=digJobs(T).find(x=>x.kind===v);if(!j)return pvDig(ch);v==='scribe'?scribeJob(T,j):digRun(T,j)});
+}
+{const jb=jobBoard;jobBoard=(c,...a)=>c===pvT&&pvT?pvDig(c.pv):jb(c,...a)}
+{const tb=toBoard;toBoard=c=>c===pvT&&pvT?pvDig(c.pv):tb(c)}
+{const base=digHub,runs={a2:1,a3:3,meet:5,a5:8,seal:12};
+digHub=ch=>{if(pvT&&ch===pvT)return pvDig(ch.pv);base(ch);const h=document.querySelector('#hX');if(!h)return;
+ const D=digInit(ch),s=STORY.find(x=>!D.seen[x.id]);
+ const b=document.createElement('button');b.className='btn sub';b.id='pvN';b.style.cssText='border-style:dashed;color:#ffd84a';
+ b.textContent=s?'【かくにん用】つぎの ばめんへ すすめる':'【かくにん用】ばめんは ぜんぶ みました';b.disabled=!s;h.before(b);
+ {const t=document.createElement('button');t.className='btn sub';t.id='pvS';t.style.cssText='border-style:dashed;color:#ffd84a';t.textContent='【かくにん用】いらいを ためす';h.before(t);{const w=document.createElement('button');w.className='btn sub';w.id='pvW';w.style.cssText=t.style.cssText;w.textContent='【かくにん用】なおした ところを みる';w.onclick=()=>pvNew(ch);h.before(w)}[3,4,5,6,7].forEach(N=>{if(ch.layer>=N-1)return;const v=document.createElement('button');v.className='btn sub';v.id='pv'+N;v.style.cssText=t.style.cssText;v.textContent=N>6?'【かくにん用】エンディングへ とぶ':`【かくにん用】${N}そうめの はじめへ とぶ`;h.before(v);v.onclick=async()=>{const gs=[1,2,3,4,5,6].slice(0,N);gs.forEach(g=>setKnown(ch,BYG[g],true));gs.slice(0,-1).forEach(g=>BYG[g].forEach(k=>{if(!lvOf(ch.m[k]))ch.m[k]={n:1,v:1,d:1}}));STORY.filter(x=>x.L<Math.min(N,6)&&x.id!=='sp').forEach((x,i)=>{if(!D.seen[x.id])D.seen[x.id]=i+1});if(N>6)STORY.filter(x=>/^f\d/.test(x.id)&&x.id!=='f9').forEach((x,i)=>{if(!D.seen[x.id])D.seen[x.id]=90+i});SCENES.forEach(x=>D.seen[x.id]=1);['大','水','門','米',...(N>3?['主','鉄','来']:[]),...(N>4?['魚','気','急']:[]),...(N>5?['敵','高']:[]),...(N>6?['閉','私','所']:[])].forEach(k=>{const o=inkOf(ch);if(!o.w[k])o.w[k]=inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109,y*360/109])))});inkSave(ch);ch.layer=N-1;ch.rank=Math.min(6,N);if(N>6){ch.sho=true;await pvInk(ch)}ch.gq=null;D.runs=Math.max(D.runs,60);D.ask=D.runs;D.scr=-1;save();digHub(ch)}});t.onclick=()=>pvDig(ch)}
+ b.onclick=async()=>{D.scr=-1;if(s.id==='z3'||s.id==='f9'||s.id==='z1'||s.id==='sp')await pvInk(ch);
+  if(runs[s.id])D.runs=Math.max(D.runs,runs[s.id]);
+  else if(s.L===1&&!s.end){D.runs=Math.max(D.runs,25);pvAdv(ch,{a7:.5,a71:.65,a72:.85,a8:1}[s.id]||0)}
+  else if(s.id==='a9'){ch.layer=1;ch.rank=2;ch.gq=null;setKnown(ch,BYG[2],true)}
+  else if(s.L>=2&&!s.end){D.runs=Math.max(D.runs,60);pvAdv(ch,{b4:.2,b5:.4,b6:.6,b65:.7,b7:.8,b8:1,c3:.15,c4:.3,c5:.45,c6:.6,c65:.7,c7:.8,c8:1,d37:.1,d4:.2,d5:.4,d6:.6,d7:.8,d8:1,e3:.2,e4:.45,e45:.6,e5:.75,e9:1,f3:.2,f4:.4,f5:.65,f55:.85,f6:1}[s.id]||0)}
+  else if(s.id==='sp'){for(let g=1;g<=6;g++)BYG[g].forEach(k=>{if(lvOf(ch.m[k])<1)ch.m[k]={n:1,v:1,d:1}});D.runs++}
+  else if(s.L>=2&&s.end){ch.layer=s.L;ch.rank=Math.min(6,s.L+1);ch.gq=null;setKnown(ch,BYG[ch.rank],true)}
+  D.ask=D.runs;SCENES.forEach(x=>D.seen[x.id]=1);save();digHub(ch)}}}
+</script>

@@ -379,3 +379,6 @@
 
 - KanjiVG: <https://kanjivg.tagaini.net>（CC BY-SA 3.0）
 - 学年の振り分け: 文部科学省「学年別漢字配当表」。データは KANJIDIC（EDRDG, CC BY-SA 4.0）を変換した [kanji-data](https://github.com/davidluzgouveia/kanji-data)（MIT）から、学年と画数だけを使用
+
+## 開発用の道具
+テスト、確認用ページ、物語の画面の書き出しは [dev/](dev/README.md)。
