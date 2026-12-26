@@ -288,18 +288,23 @@ let stream=null,proc=null,cap=null,useMic=true,floorDb=-60,levelDb=-100,calib=nu
 const MARGIN={quiet:6,normal:11,noisy:17};
 const threshold=()=>Math.max(floorDb+MARGIN[S.sens],S.sens==='quiet'?-68:-58);
 const micAlive=()=>stream&&stream.getAudioTracks().some(t=>t.readyState==='live');
+let micSeq=0;
 async function openMic(){
   if(micAlive())return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'Unsupported'};
+  const id=++micSeq;let s;
   // 加工されると強弱が分からなくなるため、自動補正は切る
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){throw id===micSeq?e:{name:'Stale'}}
+  if(id!==micSeq){s.getTracks().forEach(t=>t.stop());throw {name:'Stale'}} // 古い要求
+  stream=s;
   const src=ac.createMediaStreamSource(stream),hp=ac.createBiquadFilter(),mute=ac.createGain();
   hp.type='highpass';hp.frequency.value=110;mute.gain.value=0;
   if(proc)proc.disconnect();
   proc=ac.createScriptProcessor(1024,1,1);proc.onaudioprocess=onBlock;
   src.connect(hp);hp.connect(proc);proc.connect(mute);mute.connect(ac.destination);
 }
-function closeMic(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function closeMic(){micSeq++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function onBlock(e){
   const d=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];
   levelDb=10*Math.log10(s/d.length+1e-11);
@@ -405,7 +410,9 @@ function ci(g,x,y,r,f){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill()}
 function po(g,f,...a){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=f;g.fill()}
 function re(g,x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
 function ln(g,c,w,...a){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.stroke()}
-function tx(g,s,x,y,sz,c,o){g.font='bold '+sz+'px "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';g.textAlign='center';g.textBaseline='middle';if(o){g.lineWidth=sz/4;g.lineJoin='round';g.strokeStyle=o;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)}
+function tx(g,s,x,y,sz,c,o,cw){g.font='bold '+sz+'px "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';
+  if(cw){const m=g.measureText(s).width+sz/4;if(m>cw-8){sz*=(cw-8)/m;g.font=g.font.replace(/[\d.]+px/,sz+'px')}const h=(g.measureText(s).width+sz/4)/2+4;x=clamp(x,h,cw-h)}
+  g.textAlign='center';g.textBaseline='middle';if(o){g.lineWidth=sz/4;g.lineJoin='round';g.strokeStyle=o;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)}
 const STK=[
  g=>{ci(g,0,0,9,'#fff');po(g,'#2a7de1',-7,1,-2,-1,1,-7,3,-7,3,-1,7,0,7,2,3,2,2,7,0,7,-1,3,-6,3)},
  g=>{ci(g,0,0,9,'#ffe08a');ln(g,'#8a5a2b',2,1,7,0,-1);[[-7,-1],[-5,-6],[5,-6],[7,-1]].forEach(a=>ln(g,'#1f9d6a',2.4,0,-2,a[0],a[1]))},
@@ -510,7 +517,7 @@ function drawScene(dt){
   buddy(g,bx,GY+2+w.by,1,{t:time,walk:w.walk,moving:w.moving,air:w.air,rot:w.rot,mood:w.mood,sq:w.sq,bob:w.moving||w.air?0:Math.sin(time*4)*1.6,st:stickerCount(S.total)});
   if(w.say&&time<w.say.t){const y=GY-122+w.by;g.font='bold 18px sans-serif';const tw=Math.max(56,w.say.s.length*11+28),x=clamp(bx+50,tw/2+6,W-tw/2-6);po(g,'#fff',x-24,y+14,x-4,y+14,bx+22,y+32);rr(g,x-tw/2,y-19,tw,36,10,'#fff');tx(g,w.say.s,x,y,17,INK)}
   w.bits=w.bits.filter(b=>b.l>0);w.bits.forEach(b=>{b.l-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=420*dt;g.save();g.translate(b.x,b.y);g.rotate(b.l*b.r);re(g,-4,-3,8,6,b.c);g.restore()});
-  w.pops=w.pops.filter(p=>time<p.t+1.5);w.pops.forEach(p=>{const k=(time-p.t)/1.5,e=Math.min(1,k*7);g.globalAlpha=k>.75?(1-k)*4:1;tx(g,p.s,W*.6,118-k*16,p.z*(.6+.4*e),p.c,INK);if(p.m)tx(g,p.m,W*.6,118+p.z*.9-k*16,22,'#fff',INK);g.globalAlpha=1});
+  w.pops=w.pops.filter(p=>time<p.t+1.5);w.pops.forEach(p=>{const k=(time-p.t)/1.5,e=Math.min(1,k*7);if(k<0)return;g.globalAlpha=k>.75?(1-k)*4:1;tx(g,p.s,W*.6,118-k*16,p.z*(.6+.4*e),p.c,INK,W);if(p.m)tx(g,p.m,W*.6,118+p.z*.9-k*16,22,'#fff',INK,W);g.globalAlpha=1});
   if(w.fade>0){re(g,0,-400,W,VH+500,`rgba(20,33,61,${Math.min(1,w.fade)})`);if(w.fade>.7)tx(g,AREAS[w.next],W/2,170,38,'#fff')}
 }
 function burst(n){if(REDUCED)return;const bx=BX();for(let i=0;i<n;i++)w.bits.push({x:bx,y:GY-60,vx:(Math.random()-.35)*460,vy:-180-Math.random()*300,l:.8+Math.random()*.6,r:Math.random()*14,c:['#ff6b4a','#5fe0b7','#fff','#ffd84a','#7d4fd0'][i%5]})}
@@ -573,7 +580,7 @@ async function play(){
       for(const p of q)await round(p,true);
     }
     w.mood='joy';burst(60);chime(3);await wait(1300);
-    bgm(0,.3);showResult();
+    bgm(0,.3);closeMic();showResult();
   }catch(e){if(e!==ABORT)throw e}
 }
 
@@ -665,7 +672,7 @@ async function setupMic(){
   show('mic');$('micgo').hidden=$('micre').hidden=true;$('micmsg').textContent='マイクの使用を許可してください。';
   try{await openMic()}
   catch(e){
-    const n=e&&e.name;$('micre').hidden=false;
+    const n=e&&e.name;if(n==='Stale')return;$('micre').hidden=false;
     $('micmsg').textContent=n==='NotAllowedError'||n==='SecurityError'?'マイクが許可されていません。\nアドレスバー付近の設定で許可してから、もう一度試してください。':n==='NotFoundError'?'マイクが見つかりません。\n接続を確かめて、もう一度試してください。':n==='Unsupported'?'このブラウザや開き方ではマイクを使えません。\nChrome か Edge で開くか、マイクなしで遊べます。':'マイクを使えませんでした。\nほかのアプリが使っていないか確かめてください。';
     return;
   }
@@ -694,7 +701,16 @@ $('micre').onclick=()=>{abortAll();setupMic()};
 $('nomic').onclick=()=>{abortAll();closeMic();useMic=false;play()};
 $('micback').onclick=()=>{abortAll();closeMic();showTitle()};
 $('quit').onclick=()=>{abortAll();anim=null;bgm(0);closeMic();showTitle()};
-$('again').onclick=()=>{stopVoice();initAudio();if(!useMic||micAlive())play();else setupMic()};
+let againBusy=false;
+$('again').onclick=async()=>{
+  if(againBusy)return;againBusy=true;
+  stopVoice();initAudio();
+  let ok=!useMic,stale=false;
+  if(useMic)try{await openMic();ok=true}catch(e){stale=e&&e.name==='Stale'}
+  againBusy=false;
+  if(stale)return;
+  if(ok)play();else setupMic();
+};
 $('home').onclick=()=>{stopVoice();closeMic();showTitle()};
 ['bgm','rate','sens'].forEach(n=>document.querySelectorAll(`input[name=${n}]`).forEach(i=>{i.checked=i.value===S[n];i.onchange=()=>{S[n]=i.value;save();if(cap)cap.thr=threshold()}}));
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){if(SY)SY.cancel();ac.suspend()}else ac.resume()});
