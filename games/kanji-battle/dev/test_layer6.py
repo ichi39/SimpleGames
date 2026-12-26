@@ -6,7 +6,7 @@ from PIL import Image
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));n=0;log=[]
-        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:6,m:{},layer:5,kn:[1,2,3,4,5,6].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);C=c;['大','水','門','米','主','鉄','来','魚','気','急','敵','高'].forEach(k=>{inkOf(c).w[k]=inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109+Math.sin(y/9)*5,y*360/109+Math.cos(x/11)*5])))});D.runs=60;D.ask=60;D.best=60;D.vp=20;STORY.filter(s=>s.L<6).forEach((s,i)=>D.seen[s.id]=i+1);SCENES.forEach(s=>D.seen[s.id]=1);[...BYG[1],...BYG[2],...BYG[3],...BYG[4],...BYG[5]].forEach(k=>c.m[k]={n:2,v:1,d:1});nushiInfo(c);digHub(c)}")
+        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:6,m:{},layer:5,kn:[1,2,3,4,5,6].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);C=c;['大','水','門','米','主','鉄','来','魚','気','急','敵','高'].forEach(k=>{inkOf(c).w[k]=inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109+Math.sin(y/9)*5,y*360/109+Math.cos(x/11)*5])))});D.runs=60;D.ask=60;D.best=60;D.vp=20;STORY.filter(s=>s.L<6).forEach((s,i)=>D.seen[s.id]=i+1);[...BYG[1],...BYG[2],...BYG[3],...BYG[4],...BYG[5]].forEach(k=>c.m[k]={n:2,v:1,d:1});nushiInfo(c);digHub(c)}")
         async def scene():
             nonlocal n;t=[]
             for _ in range(60):
@@ -34,7 +34,7 @@ async def main():
             before=set(await p.evaluate("Object.keys(C.dig.seen)"));w=await scene();new=set(await p.evaluate("Object.keys(C.dig.seen)"))-before
             print(i,sorted(new),w,'進み',round(await p.evaluate("storyProg(C,nushiInfo(C))"),2))
             await p.evaluate("()=>{const D=C.dig;D.runs++;D.ask=D.runs;const p=storyProg(C,nushiInfo(C));if(D.seen.f2&&p<1){const l=BYG[6];const need=Math.min(1,p+.17);for(const k of l){if(storyProg(C,nushiInfo(C))>=need)break;C.m[k]=C.m[k]&&C.m[k].v?C.m[k]:{n:1,v:1,d:1}}}else if(D.seen.f8){C.layer=6}digHub(C)}")
-        print(log,e);await p.evaluate("()=>villageScreen(C)");await p.wait_for_timeout(200);await p.screenshot(path=OUT+'/l6v.png')
+        print(log,e);await p.evaluate("()=>{C.dig.x||digHub(C);village()}");await p.wait_for_timeout(200);await p.screenshot(path=OUT+'/l6v.png')
         print(await p.evaluate("()=>{C.layer=5;C.dig.hl=null;const o=new Set();for(let i=0;i<60;i++){C.dig.runs+=5;C.dig.scr=-1;const h=hubLine(C);if(h)o.add(h[0])}return [...o].join()}"))
         await p.evaluate("()=>storyList(C)");await p.wait_for_timeout(200);await p.screenshot(path=OUT+'/l6s.png')
         await b.close();print(n)

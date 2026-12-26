@@ -3,7 +3,7 @@ from paths import *
 import asyncio,time
 from playwright.async_api import async_playwright
 SET="""L=>{const g=Math.max(1,L),c={name:'はな',color:2,rank:g,m:{},layer:L,kn:''};DB.chars[0]=c;for(let i=1;i<=g;i++){setKnown(c,BYG[i],true);BYG[i].forEach(k=>c.m[k]={n:2,v:1,d:1})}
-  const D=digInit(c);D.runs=60;D.ask=60;D.best=42;D.vp=60;D.lamp=3;SCENES.concat(STORY).forEach(s=>D.seen[s.id]=1);if(!window.__h){window.__h=1;const f=digPad;digPad=function(...a){window.__k=a[2];return f.apply(this,a)}}
+  const D=digInit(c);D.runs=60;D.ask=60;D.best=42;D.vp=60;D.lamp=3;STORY.forEach(s=>D.seen[s.id]=1);if(!window.__h){window.__h=1;const f=digPad;digPad=function(...a){window.__k=a[2];return f.apply(this,a)}}
   c.gq={g:c.rank,n:1,done:0};nushiRoom(c,c.rank)}"""
 READY="()=>{const w=document.querySelector('#wOK'),b=document.querySelector('#wB'),v=document.querySelector('#wP');return !!document.querySelector('#nOK')||!!(w&&getComputedStyle(b).visibility!=='hidden'&&getComputedStyle(v).visibility!=='hidden')}"
 async def still(p):   # マスは下からすべって出る。止まる前に測ると、下の画がマスの外になる

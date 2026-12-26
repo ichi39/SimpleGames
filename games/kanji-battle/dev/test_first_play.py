@@ -37,7 +37,7 @@ async def main():
         while await p.locator('#sNx').count():await p.click('#sNx');await p.wait_for_timeout(20)
         await p.wait_for_selector('#wP');await p.screenshot(path=OUT+'/write.png');await draw(p,'#wP','大');await p.click('#wOK');await p.wait_for_selector('#wS',timeout=15000);await p.wait_for_timeout(100);await p.screenshot(path=OUT+'/confirm.png')
         await p.locator('#cc button').first.click();await p.wait_for_timeout(100);print('A7b',await walk(p,[0],'wall'))
-        await p.evaluate("()=>guildWindow(DB.chars[0])");await p.screenshot(path=OUT+'/guild.png')
+        await p.evaluate("()=>deskUI()");await p.screenshot(path=OUT+'/guild.png')
         # ひとこと
         got=[]
         for r in range(27,75):
@@ -46,7 +46,7 @@ async def main():
             if r==32:await p.screenshot(path=OUT+'/hub.png')
         for g in got:print(g)
         await p.evaluate("()=>{const c=DB.chars[0];c.dig.runs=80;c.dig.ask=80;BYG[1].forEach(k=>{c.m[k]={n:1,v:1,d:1}});digHub(c)}");print('A8',await walk(p));print('nushi btn',await p.inner_text('#gE'))
-        await p.evaluate("()=>{const c=DB.chars[0];c.layer=1;c.rank=2;digHub(c)}");print('A9',await walk(p,[3],'a9_'));print('after',await p.locator('#hD').count());await p.evaluate("()=>{const c=DB.chars[0];c.layer=0;c.rank=1}")
+        await p.evaluate("()=>{const c=DB.chars[0];c.layer=1;c.rank=2;digHub(c)}");print('A9',await walk(p,[3],'a9_'));print('after',await p.locator('#gD').count());await p.evaluate("()=>{const c=DB.chars[0];c.layer=0;c.rank=1}")
         await p.evaluate("()=>storyList(DB.chars[0])");await p.screenshot(path=OUT+'/list.png');n=await p.locator('.so').count();await p.locator('.so').nth(2).click();await p.wait_for_timeout(100);print('reread',n,len(await walk(p)))
         # 日記
         await p.evaluate("()=>diaryScreen(DB.chars[0])");print('diary ok',await p.locator('#dS').count())

@@ -1,36 +1,30 @@
-"""前の回り方のギルドの画面（2層から先。最初、ふだん、ぬしに挑めるとき）"""
+"""ギルドと村の画面（1〜7層、幅320）。押す所が小さすぎないか、札がはみ出したり重なったりしないか、どこを押しても何か起きるか"""
 from paths import *
 import asyncio
 from playwright.async_api import async_playwright
-from PIL import Image
-INIT="""([v,m])=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[2].join('')};DB.chars[0]=c;const D=digInit(c);D.runs=m==='first'?0:61;D.seen.a1=1;D.ask=D.runs;D.scr=D.runs;D.jobs=61;D.vp=40;D.vs=m==='ready'?3:5;D.th={who:'おじいさん',ci:'g',t:'みずが でた!'};if(m!=='first'){storyProg(c,nushiInfo(c));BYG[2].slice(0,m==='ready'?80:40).forEach(k=>{c.m[k]={n:2,v:1,d:1};const y=layK(c);if(!y.k.includes(k))y.k+=k});['oudo','sekitek'].forEach(i=>D.gems[i]={n:2,k:1,p:0});D.box=[{L:0,sealed:true,k:'山'}];STORY.forEach(x=>D.seen[x.id]=1);SCENES.forEach(x=>D.seen[x.id]=1)}C=c;digHub(c)}"""
+BAD="""()=>{const o=[],R=e=>e.getBoundingClientRect(),W=innerWidth,l=[...document.querySelectorAll('.hsp,.vb,[id^=v_]')],bar=document.querySelector('.hbb');l.forEach(b=>{const r=R(b),t=(b.innerText||b.id).trim();if(Math.min(r.width,r.height)<40)o.push('小さい '+t+' '+Math.round(r.width)+'x'+Math.round(r.height));const i=b.querySelector('i');if(!i||!i.textContent)return;const q=R(i);if(q.left<-1||q.right>W+1)o.push('はみ出し '+t);if(bar&&q.bottom>R(bar).top+2)o.push('文の下 '+t)});
+ const s=l.map(b=>b.querySelector('i')).filter(i=>i&&i.textContent);for(let a=0;a<s.length;a++)for(let b=a+1;b<s.length;b++){const p=R(s[a]),q=R(s[b]),w=Math.min(p.right,q.right)-Math.max(p.left,q.left),h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(w>3&&h>3)o.push('重なり '+s[a].innerText+' / '+s[b].innerText)}if(document.documentElement.scrollWidth>W)o.push('横にはみ出す');return o}"""
+async def one(b,L,bad):
+    p=await b.new_page(viewport={'width':320,'height':568});p.on('pageerror',lambda x:bad.append(str(x)));await p.goto(U);await p.evaluate(open(HERE+'/dig_player.js',encoding='utf8').read());await p.evaluate("L=>{INIT(L,30);C.dig.runs++;C.dig.box=[{L:0,sealed:true,k:'山'}]}",L)
+    async def go(f):
+        await p.evaluate(f"()=>{{P.nw=0;P.ar=2;P.un={{pick:P.pick,lamp:P.lamp,helm:P.helm}};document.querySelectorAll('.sheet').forEach(s=>s.remove());{f}}}");await p.wait_for_timeout(60)
+        for _ in range(3):
+            if await p.locator('#sX').count():await p.click('#sX')
+    out=[]
+    for f in ('guild()','village()'):
+        if L==0 and f=='village()':await p.evaluate('()=>{P.b[0]=1}')
+        await go(f);await p.wait_for_timeout(200);await p.screenshot(path=f'{OUT}/hub{L}_{f[0]}.png');bad+=[f'{L+1}層 {f} {x}' for x in await p.evaluate(BAD)]
+        ids=await p.evaluate("()=>[...document.querySelectorAll('.hsp,[id^=v_],#gM')].map(x=>x.id).filter(x=>x)")
+        for i in ids:
+            await go(f)
+            a=await p.evaluate("()=>App.innerHTML.length+App.innerText");await p.evaluate("i=>document.getElementById(i).click()",i);await p.wait_for_timeout(50);z=await p.evaluate("()=>App.innerHTML.length+App.innerText")
+            if a==z:bad.append(f'{L+1}層 {f} {i} を押しても何も起きない')
+            w=await p.evaluate("()=>document.documentElement.scrollWidth>innerWidth");w and bad.append(f'{L+1}層 {i} の先が横にはみ出す')
+            out.append(i)
+    print(L+1,'層',' '.join(out),flush=True);await p.close()
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch();cx=await b.new_context(viewport={'width':320,'height':568},has_touch=True,is_mobile=True);p=await cx.new_page();e=[];fr=[];p.on('pageerror',lambda x:e.append(str(x)))
-        async def shot():await p.wait_for_timeout(350);f=f'{OUT}/fr_i{len(fr)}.png';await p.screenshot(path=f);fr.append(f)
-        await p.goto(U)
-        for v in 'a':
-            for m in('mid','ready','first'):
-                await p.evaluate(INIT,[v,m]);await p.wait_for_timeout(80);n=await p.locator('.hsp').count();out=[]
-                if m=='ready' or m=='first':await shot()
-                for i in range(n):
-                    await p.evaluate(INIT,[v,m]);await p.wait_for_timeout(40);q=p.locator('.hsp').nth(i);lb=await q.inner_text();bb=await q.bounding_box();lbx=await q.locator('i').bounding_box()
-                    if min(bb['width'],bb['height'])<44:print('小さい',v,m,lb,bb)
-                    if lbx['x']<0 or lbx['x']+lbx['width']>320:print('はみ出し',v,m,lb,lbx)
-                    await p.touchscreen.tap(bb['x']+bb['width']/2,bb['y']+bb['height']/2);await p.wait_for_timeout(60);out.append(lb+'→'+(await p.evaluate("()=>document.querySelector('#hb')?'（ことば）'+document.querySelector('#hbT').innerText.slice(0,16).replace(/\\n/g,' '):(document.querySelector('h2,.jt')||App).innerText.slice(0,12).replace(/\\n/g,' ')")))
-                print(v,m,out)
-                if m=='mid':
-                    for i in range(2):
-                        await p.evaluate("()=>digHub(C)");bx=await p.locator('.hmn:not(.hbk):not(.me)').nth(i).bounding_box();await p.touchscreen.tap(bx['x']+bx['width']/2,bx['y']+bx['height']/2);print('  ひと',(await p.inner_text('#hbT')).replace('\n',' '));assert await p.locator('#hb').count()
-                    await shot();await p.evaluate("()=>digHub(C)");await p.tap('#hM');
-                    if v=='a':await shot()
-                    ids=await p.evaluate("()=>[...document.querySelectorAll('.hbl button')].map(x=>x.id)")
-                    for i in ids:
-                        if i=='hB':continue
-                        await p.evaluate("()=>digHub(C)");await p.tap('#hM');await p.tap('#'+i);await p.wait_for_timeout(50);assert i=='hX' or not await p.locator('#hb').count(),i
-                await p.evaluate(INIT,[v,m]);await p.tap('#hD');assert await p.locator('.jb').count()
-        print(e);await b.close()
-    W=Image.new('RGB',(10*250,430))
-    for i,f in enumerate(fr):W.paste(Image.open(f).convert('RGB').resize((242,430)),(i*250,0))
-    W.save(OUT+'/hbt.png')
+        b=await pw.chromium.launch();bad=[]
+        for g in (range(4),range(4,7)):await asyncio.gather(*[one(b,L,bad) for L in g])
+        print(bad);await b.close()
 asyncio.run(main())
