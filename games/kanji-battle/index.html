@@ -358,6 +358,7 @@ h2 .mt{float:right;margin-top:2px}
 .credit{font-size:13px;line-height:1.7}
 .credit a{color:var(--accent)}
 .credit h3{margin:14px 0 4px;font-size:15px;color:var(--accent)}
+ruby rt{font-size:.5em;line-height:1}
 </style>
 </head>
 <body>
@@ -2016,9 +2017,9 @@ const STORY=[
  {id:'e3',L:5,must:1,n:'ぬしに きく',on:(D,p)=>!!D.seen.e2&&p>=.2,S:[{bg:'cave5',cast:''},{pic:'sit',L:5},['n','きょうは じを かかずに、ぬしの へやで すわって みた。'],{pic:'sit',L:5,near:1},['n','ぬしは おそって こない。しばらくして、ぬしも となりに すわった。'],['n','ふたりで、ひかる こおりを ながめた。'],{pic:'bow',L:5},['n','かえりぎわ、ぬしは ちいさく おじぎを した。']]},
  {id:'e4',L:5,must:1,n:'たかい',on:(D,p)=>!!D.seen.e3&&p>=.45,S:[{bg:'guild',cast:'u'},{prop:'blank'},['u','ひとつ、おねがい できるかい。「たかい」の じを。'],{prop:''},{write:'高'},{pic:'wall',scan:1},['n','かべの じは、いつつに なった。'],{pic:''},{bg:'guild',cast:'tu'},['t','…おおみず。くる。いそぐ。たかい…。',{t:'?'}],['n','テツは なにか いいかけて、うけつけの ひとの かおを みて、やめた。',{t:'…'}],['u','…あと ひとつで、おしまいだよ。',{u:'…'}]]},
  {id:'e5',L:5,must:1,n:'わらうな',on:(D,p)=>!!D.seen.e4&&p>=.75,S:[{bg:'village',cast:'k5'},['n','むらの こどもたちが、かんじを みせあって いる。'],{pic:'ground',k:'氷'},['5','みて、「みず」!'],{pic:''},['k','あはは! それ、てんが おおいよ! 「こおり」だよ!',{5:'…'}],{bg:'village',cast:'k5t'},['t','わらうな!',{t:'!',k:'!',5:'!',h:'!',big:1}],['n','みんなが、しんと した。テツの こえが、ふるえて いた。'],['t','…わらったら、かけなく なるんだ。ほんとうに、かけなく なるんだよ。'],{pic:'faru'},['n','うけつけの ひとが、とおくで たちすくんで いた。']]},
- {id:'e6',L:5,must:1,n:'テツの はなし',on:D=>!!D.seen.e5,S:[{bg:'cave4',cast:'t'},{pic:'hole',peek:1},['n','かぜの あなの まえに、テツが すわって いた。'],{pic:''},['t','…おれ、この したから きたんだ。ここを のぼって。',{h:'!'}],{pic:'town'},['t','まちが あるんだ。みんな、かんじで ことばを かく。むかし、むらで もめて、したへ にげた ひとたちの まちだ。'],{pic:'laugh'},['t','おれは、みんなの まえで まちがえて、わらわれた。それから、ことばを かこうと すると、てが とまる。'],{pic:'newletter',mark:1},['t','かぜの てがみは、うちからだ。…あの よめない じが、おれの なまえ。'],{pic:''},['n','「てつ」の じじゃ、なかったの?',{h:'?'}],['t','…うそ ついた。ごめん。どういう じかは、まだ いえない。…なまえに、まけてるから。',{t:'…'}],{pic:'bigdoor'},['t','いちばん したに、もんが ある。'],['t','「せんせい」が、そとから とじて くれたんだって。おれたちを まもる ために。'],{pic:''},['t','だから、うちへ かえるには、もんを あけるしか ないんだ。']]},
+ {id:'e6',L:5,must:1,n:'テツの はなし',on:D=>!!D.seen.e5,S:[{bg:'cave4',cast:'t'},{pic:'hole',peek:1},['n','かぜの あなの まえに、テツが すわって いた。'],{pic:''},['t','…おれ、この したから きたんだ。ここを のぼって。',{h:'!'}],{pic:'town'},['t','まちが あるんだ。みんな、かんじで ことばを かく。むかし、むらで もめて、したへ にげた ひとたちの まちだ。'],{pic:'laugh'},['t','おれは、みんなの まえで まちがえて、わらわれた。それから、ことばを かこうと すると、てが とまる。'],{pic:'newletter',mark:1},['t','かぜの てがみは、うちからだ。…あの よめない じが、おれの なまえ。'],{pic:''},{prop:'ink',k:'鉄'},['n','「鉄」の じじゃ、なかったの?',{h:'?'}],{prop:''},['t','…うそ ついた。ごめん。どういう じかは、まだ いえない。…なまえに、まけてるから。',{t:'…'}],{pic:'bigdoor'},['t','いちばん したに、もんが ある。'],['t','「せんせい」が、そとから とじて くれたんだって。おれたちを まもる ために。'],{pic:''},['t','だから、うちへ かえるには、もんを あけるしか ないんだ。']]},
  {id:'e7',L:5,must:1,n:'いっしょに かく',on:D=>!!D.seen.e6,S:[{bg:'gate',cast:'t'},{pic:'reply',k:'気'},['n','しまって おいた へんじを、テツに みせた。「げんきですか」。'],{pic:''},['t','…つづき、かいても いいか。',{h:'!'}],{pic:'reply2'},['n','テツの てが、とまった。かいて、まちがえて、けして、また かいた。'],['n','「げんきだよ」。'],{pic:''},['t','…わらわないんだな。'],['n','わらう わけが ない。なんども かきなおした、いい じだった。'],{prop:'newfold'},['t','これ、もって いく。もんが あいたら、じぶんで わたす。',{t:'♪'}]]},
- {id:'e8',L:5,n:'べんとうばこ',on:D=>!!D.seen.e7&&D.runs>=(D.scr||0)+3,S:[{bg:'village',cast:'k2t'},{prop:'bento',k:'鉄'},['k','テツ、「てつ」の じ、ほんとうの なまえじゃ なかったの? はがす?'],['t','…いや。べんとうばこのは、そのままで いい。'],['2','おっ、きにいってるじゃ ないか!',{2:'♪',t:'!'}],['t','う、うるさい! のりが つよくて、はがれないんだよ!',{k:'♪',h:'♪'}]]},
+ {id:'e8',L:5,n:'べんとうばこ',on:D=>!!D.seen.e7&&D.runs>=(D.scr||0)+3,S:[{bg:'village',cast:'k2t'},{prop:'bento',k:'鉄'},['k','テツ、「鉄」の じ、ほんとうの なまえじゃ なかったの? はがす?'],['t','…いや。べんとうばこのは、そのままで いい。'],['2','おっ、きにいってるじゃ ないか!',{2:'♪',t:'!'}],['t','う、うるさい! のりが つよくて、はがれないんだよ!',{k:'♪',h:'♪'}]]},
  {id:'e9',L:5,must:1,n:'こおりいわの ぬし',on:(D,p)=>!!D.seen.e7&&p>=1,S:[{bg:'guild',cast:'tu'},['u','ぬしに あったら、よろしく つたえて おくれ。'],{pic:'smile',L:5},['n','ぬしは、てきじゃ ない。じが かけるように なったか、たしかめて くれて いるんだ。'],{pic:''},['t','いこう。…こんどは、となりで みてる。',{h:'♪'}]]},
  {id:'e10',L:5,end:1,n:'ひかりごけの そうへ',on:D=>!!D.seen.e9,S:[{bg:'cave5',cast:'t'},{pic:'aside',L:5,bow:1},['n','ぬしは くずれずに、わきへ よけて、ふかく おじぎを した。'],{pic:'glow'},['n','みちの さきは、ぼんやり みどりいろに ひかって いる。'],{pic:'icerock',k:[['閉',0],['私',1]]},['n','かべに、じが ふたつ。てがみに のこった ふたつの あとに、にている。ひとつは、まだ こおりの おくだ。'],{pic:''},{bg:'guild',cast:''},['n','うけつけの ひとに しらせようと、ギルドに もどった。'],{pic:'closed'},['n','まどぐちに、ふだが かかって いた。「きょうは おやすみします」。…はじめての ことだった。']]},
 /* ---- 6そうめ（ひかりごけの そう）。だいほんは kanji-battle/16-scenes-L6.md ---- */
@@ -2382,8 +2383,8 @@ async function playStory(ch,sc,re){
     App.querySelectorAll('.ac').forEach(a=>{const me=a.dataset.w===w;a.classList.toggle('talk',me);a.classList.toggle('dim',!nar&&!me);const e=a.querySelector('.emo'),m=em&&em[a.dataset.w];e.textContent='';e.className='emo';if(m){e.textContent=m;void e.offsetWidth;e.className='emo on'}});
     $('#sNx').textContent=i<sc.S.length-1?'つぎへ ▶':'とじる';
     /* 1もじずつ だす。とちゅうで おすと、ぜんぶ でる */
-    const cs=[...t],im=App.querySelector(`.ac[data-w="${w}"] img`);let n=0,done=false;st.innerHTML=`<span></span><span style="visibility:hidden">${esc(t)}</span>`;tb.classList.remove('end');
-    const put=()=>{st.firstChild.textContent=cs.slice(0,n).join('');st.lastChild.textContent=cs.slice(n).join('')};
+    const rb=a=>esc(a.join('')).replace(/鉄/g,'<ruby>鉄<rt>てつ</rt></ruby>'),cs=[...t],im=App.querySelector(`.ac[data-w="${w}"] img`);let n=0,done=false;st.innerHTML=`<span></span><span style="visibility:hidden">${rb(cs)}</span>`;tb.classList.remove('end');
+    const put=()=>{st.firstChild.innerHTML=rb(cs.slice(0,n));st.lastChild.innerHTML=rb(cs.slice(n))};
     const fin=()=>{done=true;n=cs.length;put();clearInterval(tm);if(im){im.src=img(w);im.parentNode.classList.remove('talk')}tb.classList.add('end')};
     const tm=setInterval(()=>{if(!st.isConnected){clearInterval(tm);return}n++;put();
       if(im&&n%3===0)im.src=img(w,n%6===0);
