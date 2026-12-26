@@ -89,6 +89,12 @@ a.btn{color:var(--text)}
 .score{font-size:28px;font-weight:bold}
 .score.ok{color:var(--ok)}.score.mid{color:var(--mid)}.score.ng{color:var(--ng)}
 .heard{font-size:12px;color:var(--dim)}
+.hint{margin-top:6px;padding:8px 10px;border-radius:8px;background:#ffd84a14;border:1px solid #ffd84a55;font-size:13px}
+.hint>div+div{margin-top:6px}
+.fig{text-align:center;margin:6px 0}
+.mouth{width:100%;max-width:360px;background:#1a0f22;border-radius:10px}
+.mouth .lb{font-size:9px;fill:#ffd84a}.mouth .lb2{font-size:9px;fill:#cdb8d8}
+.mouth text{paint-order:stroke;stroke:#1a0f22;stroke-width:3px;stroke-linejoin:round}
 .live{min-height:24px;font-size:15px;color:var(--sub);font-style:italic}
 .reps{font-size:12px;color:var(--sub);text-align:right}
 .reps b{color:var(--gold)}
@@ -2381,8 +2387,10 @@ async function takeLine(box,line,mode,opt){
   let heardAny=false;
   box.querySelector('[data-r=done]').onclick=e=>{e.target.disabled=true;e.target.textContent='採点中…';finishRec()};
   if(tm){tm.style.transition=`width ${startLimit}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>{tm.style.width='0%'}))}
+  const tap=recTap();
   const r=await recognize({startLimit,maxTotal:Math.max(20000,words*1100),
     onLive:t=>{live.textContent=t;if(!heardAny&&tm){heardAny=true;tm.style.transition='none';tm.style.width='100%';tm.style.background='var(--ok)'}}});
+  const audio=tap?await tap.stop():null;if(audio)keepAudio(audio);
   if(r.error&&r.error!=='no-speech'&&r.error!=='aborted'&&!r.cands.length){
     return{score:0,acc:0,flu:0,words:displayTokens(line.en).map(t=>({w:t.tok,ok:false})),heard:'',error:r.error};
   }
@@ -2393,7 +2401,9 @@ async function takeLine(box,line,mode,opt){
     else{const lat=(r.first-r.t0)/1000,grace=2.5+Math.min(3,words/8);flu=clamp(1-(lat-grace)/6,0,1)}
   }
   const score=mode==='perform'?Math.round(b.acc*80+flu*20):Math.round(b.acc*100);
-  return{score,acc:b.acc,flu,words:b.words,heard:b.heard,error:r.first===null?'no-speech':null};
+  if(r.first!==null&&!opt.nostat){noteWords(line,b.words);save()}
+  const hints=r.first!==null?detectHints(line.en,b.heard):[];
+  return{score,acc:b.acc,flu,words:b.words,heard:b.heard,error:r.first===null?'no-speech':null,audio,target:line.en,hints};
 }
 function resultHTML(r,passLine){
   const cls=r.score>=passLine?'ok':r.score>=passLine-20?'mid':'ng';
@@ -2401,7 +2411,9 @@ function resultHTML(r,passLine){
   return `<div class="row"><span class="score ${cls}">${r.score}</span><span class="small dim">点</span>
     ${r.flu<1&&!r.self&&r.heard?`<span class="small dim">（反応の速さ ${Math.round(r.flu*100)}%）</span>`:''}</div>
     <div class="wd en">${r.words.map(w=>`<span class="${w.ok?'ok':'ng'}">${esc(w.w)}</span>`).join('')}</div>
-    ${r.heard&&!r.self?`<div class="heard">聞き取り：${esc(r.heard)}</div>`:''}${err}`;
+    ${r.heard&&!r.self?`<div class="heard">聞き取り：${esc(r.heard)}</div>`:''}${err}
+    ${r.audio?`<div class="row" style="margin-top:4px"><button class="btn sm" data-myv="${r.audio}">▶ 自分の声</button><button class="btn sm" data-mdl="${esc(r.target)}">▶ お手本</button></div>`:''}
+    ${hintHTML(r.hints)}`;
 }
 
 /* ---------------- 画面共通 ---------------- */
@@ -2459,7 +2471,7 @@ function home(){
       <span>拍手 <b>${S.fame}</b></span><span>稽古した日 <b>${S.days.length}</b>日</span><span>音読 <b>${totalReps()}</b>回</span></div>
     <div style="margin-top:14px"><button class="btn primary big" id="hToday">▶ 今日の稽古</button></div>
     <div class="small muted" style="margin-top:6px">${esc(plan.label)}</div>
-    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="hMini">⏱ 5分稽古</button><button class="btn sm" id="hListen">🎧 聞くだけ</button><button class="btn sm" id="hGram">📘 文法さくいん</button></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="hMini">⏱ 5分稽古</button><button class="btn sm" id="hListen">🎧 聞くだけ</button><button class="btn sm" id="hGram">📘 文法さくいん</button><button class="btn sm" id="hClinic">👄 発音クリニック${weakList().length?` <span class="pill">${weakList().length}</span>`:''}</button></div>
   </div>
   ${!useASR()?`<div class="warn">${SR?'自己採点モードで遊んでいます（設定で変更できます）。':'このブラウザは音声認識に対応していません。<b>パソコンのChrome</b>で開くと自動採点できます。いまは録音して自分で判定する「自己採点モード」で遊べます。'}</div>`:''}
   ${away?`<div class="card"><h3>🎭 おかえりなさい！</h3><div class="small muted">しばらくぶりの稽古ですね。たまった再演は、1日${REVIEW_CAP}本ずつ少しずつ片づけます。まとめてやる必要はありません。</div></div>`:''}
@@ -2475,7 +2487,7 @@ function home(){
   <div class="center small dim">進み具合はこのブラウザに自動保存されます</div>`;
   $('#hToday').onclick=plan.act;
   $('#hHelp').onclick=showHelp;$('#hSet').onclick=showSettings;
-  $('#hMini').onclick=()=>go(miniScreen);$('#hListen').onclick=()=>go(listenScreen);$('#hGram').onclick=()=>go(grammarScreen);
+  $('#hMini').onclick=()=>go(miniScreen);$('#hListen').onclick=()=>go(listenScreen);$('#hGram').onclick=()=>go(grammarScreen);$('#hClinic').onclick=()=>go(clinicScreen);
   app.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{S.ui.open=S.ui.open===b.dataset.tg?'':b.dataset.tg;save();const y=window.scrollY;home();window.scrollTo(0,y)});
   app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.ui.open=sceneById(b.dataset.sc).track;save();go(sceneScreen,b.dataset.sc)});
   app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>go(sceneScreen,b.dataset.rv,{mode:'review'}));
@@ -2549,7 +2561,12 @@ function showHelp(){
   <b class="phase">時間がない日・すきま時間</b>
   <ul class="tight"><li><b>5分稽古</b>：苦手なセリフ3つだけを聞いて言う。これも「稽古した日」に数えます。</li>
   <li><b>聞くだけモード</b>：通勤中などに。シーンを流しっぱなしにし、ソラのセリフの前に「自分で言ってみる間」を空けます。</li>
-  <li><b>文法さくいん</b>：中学〜高校の文法の一覧から、そのシーンの「意味と文法」へ飛べます。</li></ul>
+  <li><b>文法さくいん</b>：中学〜高校の文法の一覧から、そのシーンの「意味と文法」へ飛べます。</li>
+  <li><b>発音クリニック</b>：聞き取ってもらえなかった語が自動でたまり、「ゆっくり聞く → 語だけ言う → 文で言う」で練習できます。舌の位置や口の開きを図で見られる<b>発音図鑑</b>つき。</li></ul>
+  <b>聞き取ってもらえないとき</b>
+  <ul class="tight"><li>採点のあとに「聞き取り：○○」と、どう聞こえたかが出ます。come in が coming のようなよくある聞き違いには、💡のコツと図が出ます。</li>
+  <li>「▶ 自分の声」と「▶ お手本」で聞き比べると、違いに気づきやすくなります。</li>
+  <li>話し終わったら「■ 言い終わった」を押すと、すぐ採点します。</li></ul>
   <b>1章（＝1レベル）の組み立て</b>
   <ul class="tight"><li><b>物語の5シーン</b>：楽屋や日常の会話。そのレベルの「会話の型」を体に入れます。</li>
   <li><b>劇2本（各2場）</b>：劇団が実際に上演する作品（昔話・童話・シェイクスピアの翻案、劇団のオリジナル作品）。題材ごとに新しい単語、物語で使う文法、ナレーションや相手役の長めのセリフで、単語・文法・リスニングを補います。</li>
@@ -2578,6 +2595,9 @@ function showSettings(){
   <p class="small"><b>なりきり音読の回数（1セリフあたり）</b></p>
   <div class="row">${[[1,'1回（さっと）'],[3,'3回（おすすめ）'],[5,'5回（じっくり）']].map(([v,l])=>`<button class="btn sm ${(st.reps||3)===v?'primary':''}" data-reps="${v}">${l}</button>`).join('')}</div>
   <div class="small dim">「聞き取れなかった」印のセリフは +2回です。</div>
+  <p class="small"><b>自動採点のときも録音する</b></p>
+  <div class="row"><button class="btn sm ${st.recAlso!==false?'primary':''}" data-reca="1">録音して聞き比べる（おすすめ）</button><button class="btn sm ${st.recAlso===false?'primary':''}" data-reca="0">録音しない</button></div>
+  <div class="small dim">採点のあとに「▶ 自分の声」「▶ お手本」で聞き比べられます。録音はこの画面の中だけで使い、保存も送信もしません。</div>
   <p class="small"><b>声のテスト</b></p>
   <div class="row"><button class="btn sm" data-voice="M">マーガレット</button><button class="btn sm" data-voice="L">レオ</button><button class="btn sm" data-voice="B">ベン</button><button class="btn sm" data-voice="me">ソラ（お手本）</button></div>
   <div class="small dim" style="margin-top:4px">${VOICES.length?`使用中の音声：${['M','L','B','me'].map(k=>CAST[k].name+'='+(VMAP[k]?VMAP[k].name:'標準')).join(' / ')}`:'英語の音声が見つかりません。OSに英語音声を追加すると改善します。'}</div>
@@ -2592,6 +2612,7 @@ function showSettings(){
   <div class="center" style="margin-top:12px"><button class="btn primary" id="mClose">閉じる</button></div>`);
   m.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{st.rate=+b.dataset.rate;save();showSettings()});
   m.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st.selfMode=b.dataset.self==='1';save();showSettings()});
+  m.querySelectorAll('[data-reca]').forEach(b=>b.onclick=()=>{st.recAlso=b.dataset.reca==='1';save();showSettings()});
   m.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>{st.reps=+b.dataset.reps;save();showSettings()});
   m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.allOpen=b.dataset.open==='1';save();showSettings()});
   m.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.voice==='M'?"Hello, I'm Margaret, the director.":b.dataset.voice==='L'?"Hey, I'm Leo. Nice to meet you!":b.dataset.voice==='B'?"Hi, I'm Ben. I'm the second little pig.":"Hi, I'm Sora.",b.dataset.voice)});
@@ -2599,6 +2620,203 @@ function showSettings(){
     const r=await takeLine(box,{en:'Hello, my name is Sora.',ja:''},'read');box.innerHTML=resultHTML(r,65)};
   m.querySelector('#mReset').onclick=()=>{if(confirm('本当にリセットしますか？')){try{localStorage.removeItem(KEY)}catch(e){}S=load();save();go(home)}};
   m.querySelector('#mClose').onclick=()=>{closeModal();go(home)};
+}
+
+/* ---------------- 発音：図鑑・誤認識パターン・苦手な語 ---------------- */
+/* 横から見た口の中（左が顔の前）。舌・くちびる・あごの開き・のどちんこ（軟口蓋）を音ごとに描く */
+const TONGUE={
+  rest:'M58,96 Q60,84 80,78 Q120,66 150,80 Q168,95 168,130 L70,128 Q58,118 58,96Z',
+  l:'M56,60 Q60,55 65,61 Q78,80 105,74 Q140,66 160,84 Q172,100 168,130 L72,128 Q58,112 56,90Z',
+  r:'M66,72 Q63,62 72,61 Q80,63 77,72 Q90,84 115,80 Q145,72 160,86 Q172,100 168,130 L72,128 Q60,110 62,88Z',
+  th:'M38,80 Q38,73 50,74 Q70,78 100,72 Q140,64 160,84 Q172,100 168,130 L72,130 Q56,112 54,92 Q46,86 38,84Z',
+  ng:'M58,98 Q62,92 76,92 Q110,90 128,66 Q140,50 152,54 Q168,70 168,130 L70,128 Q58,118 58,98Z',
+  low:'M60,108 Q62,98 82,94 Q120,86 150,94 Q168,104 168,134 L72,134 Q60,124 60,108Z',
+};
+const SIDE={
+  L:{t:'l',jaw:2,lips:'n',vel:'up',lab:[[68,66,'舌先を歯ぐきに'],[100,112,'舌の両わきから声']],arr:[[72,60,60,57]]},
+  R:{t:'r',jaw:4,lips:'round',vel:'up',lab:[[88,60,'どこにもつけない'],[4,116,'唇を少しすぼめる']],arr:[[90,54,78,60]]},
+  TH:{t:'th',jaw:6,lips:'n',vel:'up',lab:[[4,116,'前歯で舌先をはさむ'],[96,62,'すき間から息']],arr:[[24,106,38,84]]},
+  FV:{t:'rest',jaw:4,lips:'fv',vel:'up',lab:[[4,118,'下唇を上の前歯に'],[96,62,'すき間から息']],arr:[[24,110,42,82]]},
+  N:{t:'l',jaw:2,lips:'n',vel:'down',lab:[[68,66,'舌先を歯ぐきで止める'],[56,16,'声は鼻へ']],arr:[[72,60,60,57]]},
+  NG:{t:'ng',jaw:2,lips:'n',vel:'down',lab:[[60,76,'舌の奥を上あごの奥に'],[56,16,'声は鼻へ']],arr:[[124,70,142,57]]},
+  END:{t:'l',jaw:2,lips:'n',vel:'up',lab:[[68,66,'舌をつけて止めるだけ'],[90,112,'「ウ・オ」を足さない']],arr:[[72,60,60,57]]},
+};
+function sideSVG(k){
+  const c=SIDE[k],d=c.jaw*2.2;
+  const velum=c.vel==='up'?'M140,42 Q162,46 176,60':'M140,42 Q152,56 150,76';
+  const ul=c.lips==='round'?'M48,56 Q24,56 20,66 Q24,75 46,74Z':'M48,56 Q30,56 26,66 Q30,74 46,74Z';
+  const ll=c.lips==='fv'?`M52,${92+d} Q40,${94+d} 40,78 Q44,72 52,74Z`:c.lips==='round'?`M48,${84+d} Q26,${82+d} 22,${90+d} Q28,${100+d} 48,${98+d}Z`:`M48,${84+d} Q32,${82+d} 28,${90+d} Q32,${98+d} 48,${98+d}Z`;
+  const tongue=TONGUE[c.t].replace(/(\d+),(\d+)/g,(m,x,y)=>x+','+(+y>100?+y+d*0.6:+y));
+  return `<svg viewBox="0 0 200 150" class="mouth" role="img" aria-label="口の中の図">
+    <defs><marker id="ah${k}" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7Z" fill="#ffd84a"/></marker></defs>
+    <path d="M40,34 Q100,20 172,30" fill="none" stroke="#9a86a6" stroke-width="2" stroke-dasharray="3 3"/><text x="150" y="20" class="lb2">鼻</text>
+    <path d="M50,62 Q58,50 75,46 Q110,38 140,42 Q165,50 178,60 L178,150 L162,150 Q100,${134+d} 52,${112+d}Z" fill="#2a1630"/>
+    <path d="M50,62 Q58,50 75,46 Q110,38 140,42" fill="none" stroke="#e8d8c0" stroke-width="4"/>
+    <path d="${velum}" fill="none" stroke="#f0a8b8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M178,28 L178,150" stroke="#9a86a6" stroke-width="2"/>
+    <path d="${tongue}" fill="#e57b8a" stroke="#b44b5c" stroke-width="1.5"/>
+    <path d="M44,58 L52,57 L51,74 L45,72Z" fill="#fff"/><path d="M45,${80+d} L51,${79+d} L52,${96+d} L46,${96+d}Z" fill="#fff"/>
+    <path d="${ul}" fill="#d9707f"/><path d="${ll}" fill="#d9707f"/>
+    ${c.vel==='down'?`<path d="M152,84 Q170,50 140,34 L60,32" fill="none" stroke="#ffd84a" stroke-width="2" marker-end="url(#ah${k})"/>`:''}
+    ${c.arr.map(([a,b,x,y])=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="#ffd84a" stroke-width="2" marker-end="url(#ah${k})"/>`).join('')}
+    ${c.lab.map(([x,y,t])=>`<text x="${x}" y="${y}" class="lb">${t}</text>`).join('')}
+    <text x="80" y="146" class="lb2">舌</text><text x="4" y="146" class="lb2">← 顔の前</text><text x="98" y="36" class="lb2">上あご</text></svg>`;
+}
+/* 正面から見た口の開き（母音） */
+const FRONT={AE:[70,40,'横に大きく、あごも下げる'],UH:[46,24,'軽く開けるだけ'],AH:[46,52,'縦に大きく、あごを下げる'],
+  SCHWA:[36,12,'力を抜いて、ほぼ閉じたまま'],I:[72,10,'横に引く（eat）'],U:[22,22,'すぼめて前に（food）']};
+function frontSVG(k){
+  const [w,h,t]=FRONT[k],cx=100,cy=54;
+  return `<svg viewBox="0 0 200 116" class="mouth" role="img" aria-label="口の開きの図">
+    <defs><clipPath id="cl${k}"><ellipse cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}"/></clipPath></defs>
+    <rect x="36" y="4" width="128" height="96" rx="40" fill="#f2c9a8"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${w/2+9}" ry="${h/2+8}" fill="#d9707f"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${w/2}" ry="${h/2}" fill="#2a1630"/>
+    <g clip-path="url(#cl${k})"><rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${Math.min(9,h/3)}" fill="#fff"/>
+      <ellipse cx="${cx}" cy="${cy+h/2}" rx="${w/2.4}" ry="${Math.max(4,h/3)}" fill="#e57b8a"/></g>
+    <text x="100" y="112" text-anchor="middle" class="lb">${t}</text></svg>`;
+}
+const SOUNDS={
+  L:{n:'L の音',ex:'light, leave, call',fig:'side',pts:['舌先を、上の前歯のすぐ後ろの歯ぐきにしっかりつける','つけたまま、舌の両わきから声を出す','語の最後の L（feel, call）は、舌先をつけたまま「ゥ」のように終える'],pairs:[['light','right'],['lead','read'],['collect','correct']]},
+  R:{n:'R の音',ex:'right, read, very',fig:'side',pts:['舌先はどこにもつけない（ここが L との違い）','舌全体を少し奥に引き、舌先を軽く持ち上げる','唇を少しすぼめて「ゥル」と始めるつもりで'],pairs:[['right','light'],['road','load'],['pray','play']]},
+  TH:{n:'th の音',ex:'think, three, this',fig:'side',pts:['舌先を上下の前歯で軽くはさむ（少し前に出す）','そのすき間から息を出す。think は息だけ、this・the は声も出す','s（ス）・z（ズ）・d（ド）にならないように'],pairs:[['think','sink'],['three','tree'],['they','day']]},
+  FV:{n:'f / v の音',ex:'very, five, love',fig:'side',pts:['下唇の内側を、上の前歯に軽く当てる','すき間から息を出す。f は息だけ、v は声も出す','唇を閉じると b・p になってしまう'],pairs:[['very','berry'],['vote','boat'],['fine','pine']]},
+  N:{n:'語の最後の n',ex:'in, on, can, then',fig:'side',pts:['舌先を上の歯ぐきにつけて「ン」と止める','止めたまま、声を鼻へ抜く','「ング」にしない。come in が coming、thin が thing に聞こえる原因'],pairs:[['come in','coming'],['thin','thing'],['ran','rang']]},
+  NG:{n:'ng の音',ex:'sing, long, strong',fig:'side',pts:['舌の奥を、上あごの奥のやわらかいところにつける','舌先はどこにもつけない。声は鼻へ','最後に「グ」を足さない（strong は「ストロン」）'],pairs:[['sing','sin'],['long','lawn'],['thing','thin']]},
+  END:{n:'語の最後の子音',ex:'good, big, stop',fig:'side',pts:['語の最後の子音のあとに「ウ・オ」を足さない','good は「グッド」ではなく、舌を歯ぐきにつけて止めるだけ','t / d / k は、ほとんど聞こえないくらい軽くても通じる'],pairs:[['good','could'],['big','bag']]},
+  AE:{n:'æ（cat の a）',ex:'cat, have, thank',fig:'front',pts:['「エ」の口の形で「ア」と言う','口を横に大きく開けて、あごも下げる','日本語の「ア」だと cut・cot に聞こえやすい'],pairs:[['cat','cut'],['bag','bug'],['hat','hot']]},
+  UH:{n:'ʌ（cup の u）',ex:'cup, love, come, money',fig:'front',pts:['口は軽く開けるだけ','のどの奥から、短く強めに「ア」','o の字でも、come・love・money はこの音'],pairs:[['cup','cop'],['luck','lock'],['cut','cat']]},
+  AH:{n:'ɑ（hot の o）',ex:'hot, father, watch',fig:'front',pts:['あごを大きく下げ、口を縦に開ける','のどの奥から「アー」','日本語の「オ」にしない（hot は「ハット」に近い）'],pairs:[['hot','hat'],['lock','luck']]},
+  SCHWA:{n:'あいまいな ə',ex:'about, banana, the',fig:'front',pts:['口も舌も力を抜いて、あいまいに短く「ア」','強く読まない音節の母音は、ほとんどこの音','全部の母音をはっきり言うと、英語のリズムがくずれる'],pairs:[['about','a boat']]},
+  I:{n:'イー と イ',ex:'eat / it, leave / live',fig:'front',pts:['eat の「イー」は、口を横に引いて長く','it の「イ」は、力を抜いて短く。少し「エ」に近い','長さだけでなく、口の緊張の違いを意識する'],pairs:[['seat','sit'],['leave','live'],['feel','fill']]},
+};
+function soundFig(id){return SOUNDS[id].fig==='side'?sideSVG(id):frontSVG(id)}
+/* 綴りから「注意したい音」の候補を出す（目安） */
+function soundsOf(word){
+  const w=word.toLowerCase(),o=[];
+  if(/th/.test(w))o.push('TH');if(/l/.test(w))o.push('L');if(/(^|[^aeiou])r|r[aeiouy]/.test(w)&&!/ur$|er$|or$|ar$/.test(w))o.push('R');
+  if(/[vf]|ph/.test(w))o.push('FV');if(/ng$/.test(w))o.push('NG');else if(/n$/.test(w))o.push('N');
+  if(/^(have|thank|cat|bag|back|happy|family|that|can|man|ask|black|hand|stand|plan|bad|sad)/.test(w)||/a(ck|nk|nd|t|g|p)$/.test(w))o.push('AE');
+  if(/^(come|love|money|but|cup|up|much|just|run|fun|sun|brother|mother|son|some|enough)/.test(w))o.push('UH');
+  if(/[bdgkpt]$/.test(w)&&o.length<2)o.push('END');
+  return [...new Set(o)].slice(0,3);
+}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+/* 誤認識のパターンを見つける：台本の語 → 聞き取られた語 */
+function detectHints(target,heard){
+  if(!heard)return[];
+  const tw=target.toLowerCase().replace(/[’]/g,"'").split(/\s+/).map(x=>x.replace(/^[^a-z']+|[^a-z']+$/g,'')).filter(Boolean);
+  const hw=heard.toLowerCase().split(/\s+/).map(x=>x.replace(/^[^a-z']+|[^a-z']+$/g,'')).filter(Boolean),hs=new Set(hw);
+  const out=[],seen=new Set();
+  const add=(t,h,id)=>{if(seen.has(t+id))return;seen.add(t+id);out.push({t,h,id})};
+  tw.forEach((t,i)=>{
+    if(hs.has(t)||NAMES.has(t))return;
+    const nx=tw[i+1]||'';
+    for(const h of hw){if(tw.includes(h))continue;
+      if(nx&&/n$/.test(nx)&&/ing$/.test(h)&&lev(t+nx,h)<=2)add(t+' '+nx,h,'N');
+      if(lev(t,h)>Math.max(2,Math.floor(t.length/2)))continue;
+      if(/n$/.test(t)&&h===t+'g')add(t,h,'N');
+      else if(/ng$/.test(t)&&h===t.slice(0,-1))add(t,h,'NG');
+      else if(t.includes('l')&&h.includes('r')&&lev(t.replace(/l/g,'r'),h.replace(/l/g,'r'))<=1)add(t,h,'L');
+      else if(t.includes('r')&&h.includes('l')&&lev(t.replace(/r/g,'l'),h.replace(/r/g,'l'))<=1)add(t,h,'R');
+      else if(t.includes('th')&&['s','z','d','t','f'].some(x=>t.replace(/th/g,x)===h))add(t,h,'TH');
+      else if(t.includes('v')&&h.includes('b')&&lev(t.replace(/v/g,'b'),h)<=1)add(t,h,'FV');
+      else if(t.includes('f')&&/[hp]/.test(h)&&(lev(t.replace(/f/g,'h'),h)<=1||lev(t.replace(/f/g,'p'),h)<=1))add(t,h,'FV');
+      else if(lev(t,h)===1&&t.length===h.length){const k=[...t].findIndex((c,j)=>c!==h[j]);
+        if('aeiou'.includes(t[k])&&'aeiou'.includes(h[k]))add(t,h,t[k]==='a'?'AE':t[k]==='u'?'UH':t[k]==='i'||t[k]==='e'?'I':'AH')}
+    }
+  });
+  return out.slice(0,3);
+}
+function hintHTML(hs){
+  if(!hs||!hs.length)return'';
+  return `<div class="hint">${hs.map(x=>`<div>💡「${esc(x.t)}」が「${esc(x.h)}」と聞こえました → ${esc(SOUNDS[x.id].pts[0])}。 <button class="btn sm" data-snd="${x.id}">👄 ${esc(SOUNDS[x.id].n)}の図</button></div>`).join('')}</div>`;
+}
+function soundCardHTML(id){
+  const s=SOUNDS[id];
+  return `<h3>👄 ${esc(s.n)} <span class="small dim en">${esc(s.ex)}</span></h3>
+    <div class="fig">${soundFig(id)}</div>
+    <ol class="tight small">${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+    <p class="small"><b>聞き分け・言い分け</b>（左が練習したい音）</p>
+    ${s.pairs.map(([a,b])=>`<div class="row" style="margin:4px 0"><button class="btn sm" data-sw="${esc(a)}">▶ ${esc(a)}</button><button class="btn sm ghost" data-sw="${esc(b)}">▶ ${esc(b)}</button>
+      <button class="btn sm rec" data-tw="${esc(a)}">🎙 ${esc(a)} と言う</button></div><div data-twb="${esc(a)}"></div>`).join('')}`;
+}
+function wireSound(root){
+  root.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.sw,'me',0.75)});
+  root.querySelectorAll('[data-tw]').forEach(b=>b.onclick=async()=>{stopAudio();const w=b.dataset.tw,box=root.querySelector(`[data-twb="${CSS.escape(w)}"]`);
+    b.disabled=true;beep(880);const r=await takeLine(box,{en:w,ja:''},'read',{nostat:true});b.disabled=false;box.innerHTML=resultHTML(r,70)});
+}
+function showSound(id){const m=modal(soundCardHTML(id)+`<div class="center" style="margin-top:10px"><button class="btn primary" id="mClose">閉じる</button></div>`);
+  wireSound(m);m.querySelector('#mClose').onclick=()=>{stopAudio();closeModal()}}
+
+/* 苦手な語の記録 */
+const SKIPW=new Set(['a','an','the']);
+function noteWords(line,words){
+  S.weak=S.weak||{};
+  const agg=new Map();for(const x of words){const k=x.w.toLowerCase().replace(/[’]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');agg.set(k,(agg.get(k)!==false)&&x.ok)}
+  for(const x of [...agg].map(([w,ok])=>({w,ok}))){const k=x.w.toLowerCase().replace(/[’]/g,"'").replace(/^[^a-z']+|[^a-z']+$/g,'');
+    if(!k||SKIPW.has(k)||NAMES.has(k)||/\d/.test(k))continue;
+    let e=S.weak[k];
+    if(!x.ok){e=e||{m:0,o:0,s:0};e.m++;e.s=0;e.ex={en:line.en,ja:line.ja||''};e.d=today();S.weak[k]=e}
+    else if(e){e.o++;e.s++}
+  }
+  const ks=Object.keys(S.weak);if(ks.length>400)ks.sort((a,b)=>S.weak[a].m-S.weak[b].m).slice(0,ks.length-400).forEach(k=>delete S.weak[k]);
+}
+const weakList=()=>Object.entries(S.weak||{}).filter(([k,e])=>e.s<2).sort((a,b)=>(b[1].m-b[1].o)-(a[1].m-a[1].o)||b[1].m-a[1].m);
+const fixedList=()=>Object.entries(S.weak||{}).filter(([k,e])=>e.s>=2);
+
+/* 自動採点のときも録音しておき、あとで聞き比べられるようにする */
+function recTap(){
+  if(S.settings.recAlso===false||!navigator.mediaDevices||!window.MediaRecorder)return null;
+  let mr=null,stream=null,done=false;const chunks=[];
+  const ready=Promise.race([navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+      if(done){st.getTracks().forEach(t=>t.stop());return}stream=st;mr=new MediaRecorder(st);mr.ondataavailable=e=>chunks.push(e.data);mr.start()}),
+    new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+  return{stop:async()=>{await ready;done=true;if(!mr){stream&&stream.getTracks().forEach(t=>t.stop());return null}
+    return new Promise(res=>{mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());res(chunks.length?URL.createObjectURL(new Blob(chunks)):null)};try{mr.stop()}catch(e){res(null)}})}};
+}
+const AUDS=[];
+function keepAudio(url){AUDS.push(url);if(AUDS.length>30)URL.revokeObjectURL(AUDS.shift());return url}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-myv],[data-mdl],[data-snd]');if(!b)return;
+  if(b.dataset.snd){stopAudio();showSound(b.dataset.snd);return}
+  if(b.dataset.myv){stopAudio();new Audio(b.dataset.myv).play()}
+  else if(b.dataset.mdl){stopAudio();speak(b.dataset.mdl,'me')}
+});
+
+/* 発音クリニック */
+function clinicScreen(){
+  const tok=navTok,list=weakList().slice(0,24),fixed=fixedList().length;
+  app.innerHTML=topBar('発音クリニック')+`<div class="card"><h3>👄 発音クリニック</h3>
+    <div class="small muted">音読や本番で、音声認識に聞き取ってもらえなかった語が自動でたまります。<b>2回続けて言えたら「克服」</b>としてリストから外れます。
+    ゆっくり聞く → その語だけ言う → 文の中で言う、の順に練習しましょう。</div>
+    <div class="stat" style="margin-top:8px"><span>練習中 <b>${weakList().length}</b>語</span><span>克服 <b>${fixed}</b>語</span></div></div>
+    <div id="cp"></div>
+    <div class="card"><h3>苦手な語</h3>${list.length?`<div class="row">${list.map(([k,e])=>`<button class="btn sm" data-ww="${esc(k)}">${esc(k)} <span class="small dim">×${e.m}</span></button>`).join('')}</div>`
+      :'<div class="small muted">まだありません。音読や本番で赤くなった語がここにたまります（自動採点のときだけ）。</div>'}</div>
+    <div class="card"><h3>📖 発音図鑑</h3><div class="small muted">日本語にない音・まちがえやすい音を、舌の位置や口の開きの図で解説します。</div>
+      <div class="row" style="margin-top:8px">${Object.keys(SOUNDS).map(id=>`<button class="btn sm" data-snd="${id}">${esc(SOUNDS[id].n)}</button>`).join('')}</div></div>`;
+  $('#back').onclick=()=>go(home);
+  app.querySelectorAll('[data-ww]').forEach(b=>b.onclick=()=>practice(b.dataset.ww));
+  if(list.length)practice(list[0][0]);
+  function practice(k){
+    stopAudio();const e=S.weak[k],cp=$('#cp'),snd=soundsOf(k);
+    cp.innerHTML=`<div class="card"><div class="small dim">いま練習する語</div>
+      <div class="en" style="font-size:28px;margin:4px 0">${esc(k)}</div>
+      <div class="small muted">聞き取ってもらえなかった回数 ${e.m}／言えた回数 ${e.o}${e.s?`（連続 ${e.s}回）`:''}</div>
+      ${snd.length?`<div class="row" style="margin-top:6px"><span class="small">注意したい音：</span>${snd.map(id=>`<button class="btn sm" data-snd="${id}">👄 ${esc(SOUNDS[id].n)}</button>`).join('')}</div>`:''}
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="w1">▶ ゆっくり</button><button class="btn sm" id="w2">▶ ふつう</button><button class="btn sm rec" id="w3">🎙 この語だけ言う</button></div>
+      <div id="wb" style="margin-top:6px"></div>
+      ${e.ex?`<div style="margin-top:10px" class="small dim">この語が出てきたセリフ</div><div class="en" style="font-size:17px">${esc(e.ex.en)}</div><div class="small muted">${esc(e.ex.ja)}</div>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="s1">▶ 文を聞く</button><button class="btn sm rec" id="s2">🎙 文で言う</button></div><div id="sb" style="margin-top:6px"></div>`:''}</div>`;
+    wireSound(cp);
+    $('#w1').onclick=()=>{stopAudio();speak(k,'me',0.6)};$('#w2').onclick=()=>{stopAudio();speak(k,'me')};
+    $('#w3').onclick=async()=>{stopAudio();$('#w3').disabled=true;beep(880);const r=await takeLine($('#wb'),{en:k,ja:''},'read');if(!alive(tok))return;$('#w3').disabled=false;$('#wb').innerHTML=resultHTML(r,70)+after()};
+    if(e.ex){$('#s1').onclick=()=>{stopAudio();speak(e.ex.en,'me')};
+      $('#s2').onclick=async()=>{stopAudio();$('#s2').disabled=true;beep(880);const r=await takeLine($('#sb'),e.ex,'read');if(!alive(tok))return;$('#s2').disabled=false;$('#sb').innerHTML=resultHTML(r,70)+after()}}
+    function after(){save();const x=S.weak[k];return x.s>=2?'<div class="small" style="color:var(--ok);margin-top:4px">🎉 2回続けて言えました。克服です！</div>':''}
+  }
 }
 
 /* ---------------- 5分稽古：苦手なセリフ3つ ---------------- */
