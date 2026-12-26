@@ -6,7 +6,7 @@ from PIL import Image
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));n=0;log=[]
-        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[1].join('')+BYG[2].join('')};DB.chars[0]=c;const D=digInit(c);window.C=c;D.runs=60;D.ask=60;D.best=60;D.vp=20;STORY.filter(s=>s.L===1).forEach((s,i)=>D.seen[s.id]=i+1);SCENES.forEach(s=>D.seen[s.id]=1);BYG[1].forEach(k=>c.m[k]={n:2,v:1,d:1});nushiInfo(c);digHub(c)}")
+        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[1].join('')+BYG[2].join('')};DB.chars[0]=c;const D=digInit(c);C=c;D.runs=60;D.ask=60;D.best=60;D.vp=20;STORY.filter(s=>s.L===1).forEach((s,i)=>D.seen[s.id]=i+1);SCENES.forEach(s=>D.seen[s.id]=1);BYG[1].forEach(k=>c.m[k]={n:2,v:1,d:1});nushiInfo(c);digHub(c)}")
         async def scene():
             nonlocal n;t=[]
             for _ in range(60):

@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
-        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[1].join('')+BYG[2].join('')};DB.chars[0]=c;BYG[1].forEach(k=>c.m[k]={n:2,v:1,d:1});const D=digInit(c);D.runs=44;D.ask=44;D.best=26;D.vp=20;SCENES.forEach(s=>D.seen[s.id]=1);window.C=c;window.pick=k=>{for(;;){const j=digJobs(C).find(x=>x.kind===k);if(j)return j}}}")
+        await p.goto(U);await p.evaluate("()=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[1].join('')+BYG[2].join('')};DB.chars[0]=c;BYG[1].forEach(k=>c.m[k]={n:2,v:1,d:1});const D=digInit(c);D.runs=44;D.ask=44;D.best=26;D.vp=20;SCENES.forEach(s=>D.seen[s.id]=1);C=c;window.pick=k=>{for(;;){const j=digJobs(C).find(x=>x.kind===k);if(j)return j}}}")
         for kd in ['find','make','seal','rival']:
             await p.evaluate("k=>{digRun(C,pick(k))}",kd)
             while True:

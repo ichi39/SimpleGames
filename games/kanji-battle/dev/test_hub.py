@@ -1,9 +1,9 @@
-"""ギルドの画面（最初、ふだん、ぬしに挑めるとき）"""
+"""前の回り方のギルドの画面（2層から先。最初、ふだん、ぬしに挑めるとき）"""
 from paths import *
 import asyncio
 from playwright.async_api import async_playwright
 from PIL import Image
-INIT="""([v,m])=>{const c={name:'ホリ',color:2,rank:1,m:{},layer:0,kn:BYG[1].join('')};DB.chars[0]=c;const D=digInit(c);D.runs=m==='first'?0:61;D.seen.a1=1;D.ask=D.runs;D.scr=D.runs;D.jobs=61;D.vp=40;D.vs=m==='ready'?3:5;D.th={who:'おじいさん',ci:'g',t:'みずが でた!'};if(m!=='first'){storyProg(c,nushiInfo(c));BYG[1].slice(0,m==='ready'?80:40).forEach(k=>{c.m[k]={n:2,v:1,d:1};const y=layK(c);if(!y.k.includes(k))y.k+=k});['oudo','sekitek'].forEach(i=>D.gems[i]={n:2,k:1,p:0});D.box=[{L:0,sealed:true,k:'山'}];STORY.forEach(x=>D.seen[x.id]=1);SCENES.forEach(x=>D.seen[x.id]=1)}window.C=c;digHub(c)}"""
+INIT="""([v,m])=>{const c={name:'ホリ',color:2,rank:2,m:{},layer:1,kn:BYG[2].join('')};DB.chars[0]=c;const D=digInit(c);D.runs=m==='first'?0:61;D.seen.a1=1;D.ask=D.runs;D.scr=D.runs;D.jobs=61;D.vp=40;D.vs=m==='ready'?3:5;D.th={who:'おじいさん',ci:'g',t:'みずが でた!'};if(m!=='first'){storyProg(c,nushiInfo(c));BYG[2].slice(0,m==='ready'?80:40).forEach(k=>{c.m[k]={n:2,v:1,d:1};const y=layK(c);if(!y.k.includes(k))y.k+=k});['oudo','sekitek'].forEach(i=>D.gems[i]={n:2,k:1,p:0});D.box=[{L:0,sealed:true,k:'山'}];STORY.forEach(x=>D.seen[x.id]=1);SCENES.forEach(x=>D.seen[x.id]=1)}C=c;digHub(c)}"""
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();cx=await b.new_context(viewport={'width':320,'height':568},has_touch=True,is_mobile=True);p=await cx.new_page();e=[];fr=[];p.on('pageerror',lambda x:e.append(str(x)))

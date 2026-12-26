@@ -21,13 +21,13 @@ async def main():
         b=await pw.chromium.launch();c=await b.new_context(viewport={'width':375,'height':667},device_scale_factor=2);p=await c.new_page()
         errs=[];p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await p.goto(U);await p.wait_for_timeout(500);print('ERR0',errs);await p.get_by_role('button',name='ほりびと').click(timeout=4000);await p.click('.slot >> nth=0');await p.fill('#nm','はな');await p.click('#bOK');await p.click('.slot >> nth=0')
-        print('A1',await walk(p,[1],'a1_'));print('hub',await p.locator('#hD').count())
+        print('A1',await walk(p,[1],'a1_'));print('hub',await p.locator('#gD').count())
         hub="()=>digHub(DB.chars[0])"
         # 1回だけ本当に掘る
-        await p.click('#hD');await p.wait_for_timeout(200);await p.screenshot(path=OUT+'/board.png')
-        await p.evaluate("()=>{digRun(DB.chars[0],{who:'x',ci:1,line:'',N:1,lv:1,kind:'make',ty:'x',goal:{m:8,at:8,label:'いど',col:'#2f7ac0'}})}")
-        k=await p.evaluate("()=>0");await p.locator('.bc').first.click();await p.wait_for_selector('#wP')
-        t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>r[2].replace(/[【】]/g,'')===t.trim())[0]",t);await draw(p,'#wP',k);await p.click('#wOK');await p.wait_for_selector('.rs',timeout=20000)
+        await p.click('#gD');await p.wait_for_timeout(300);await p.screenshot(path=OUT+'/board.png')
+        await p.evaluate("()=>tapG(6,3)");await p.click('[data-t="1"]');await p.wait_for_selector('#wP')
+        t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>r[2].replace(/[【】]/g,'')===t.trim())[0]",t);await draw(p,'#wP',k);await p.click('#wOK');await p.wait_for_function('()=>!busy',timeout=20000);await p.click('#xh');await p.wait_for_selector('#sNx,#gD')
+        print('A2',await walk(p))
         print('dug',k,await p.evaluate("()=>{const o=inkOf(DB.chars[0]);return [o.n,o.f,o.l,o.x]}"),'runs',await p.evaluate("()=>DB.chars[0].dig.runs"))
         for r in [1,1,3,5,5,8,12]:
             await p.evaluate("r=>{DB.chars[0].dig.runs=r;DB.chars[0].dig.ask=r;digHub(DB.chars[0])}",r);print(r,await walk(p,[1,2] if r==3 else None,f'r{r}_'))
@@ -45,8 +45,8 @@ async def main():
             if await p.locator('.hln').count():got.append((r,await p.inner_text('.hln')))
             if r==32:await p.screenshot(path=OUT+'/hub.png')
         for g in got:print(g)
-        await p.evaluate("()=>{const c=DB.chars[0];c.dig.runs=80;c.dig.ask=80;BYG[1].forEach(k=>{c.m[k]={n:1,v:1,d:1}});digHub(c)}");print('A8',await walk(p));print('nushi btn',await p.locator('#hN').count())
-        await p.evaluate("()=>{const c=DB.chars[0];c.layer=1;c.rank=2;digHub(c)}");print('A9',await walk(p,[3],'a9_'));print('after',await p.locator('#hD').count())
+        await p.evaluate("()=>{const c=DB.chars[0];c.dig.runs=80;c.dig.ask=80;BYG[1].forEach(k=>{c.m[k]={n:1,v:1,d:1}});digHub(c)}");print('A8',await walk(p));print('nushi btn',await p.inner_text('#gE'))
+        await p.evaluate("()=>{const c=DB.chars[0];c.layer=1;c.rank=2;digHub(c)}");print('A9',await walk(p,[3],'a9_'));print('after',await p.locator('#hD').count());await p.evaluate("()=>{const c=DB.chars[0];c.layer=0;c.rank=1}")
         await p.evaluate("()=>storyList(DB.chars[0])");await p.screenshot(path=OUT+'/list.png');n=await p.locator('.so').count();await p.locator('.so').nth(2).click();await p.wait_for_timeout(100);print('reread',n,len(await walk(p)))
         # 日記
         await p.evaluate("()=>diaryScreen(DB.chars[0])");print('diary ok',await p.locator('#dS').count())

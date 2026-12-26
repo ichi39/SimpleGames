@@ -2,7 +2,7 @@
 from paths import *
 import asyncio
 from playwright.async_api import async_playwright
-INIT="""n=>{const c={name:'ホリ',color:2,rank:1,m:{},layer:0,kn:BYG[1].join('')};DB.chars[0]=c;const D=digInit(c);D.vs=1;STORY.concat(SCENES).forEach(x=>D.seen[x.id]=1);delete D.seen.fin;pgOf(c);D.runs=30;D.ask=30;D.scr=29;window.C=c;window.add=n=>{BYG[1].filter(k=>!c.m[k]).slice(0,n).forEach(k=>c.m[k]={n:2,v:1,d:1})};add(n)}"""
+INIT="""n=>{const c={name:'ホリ',color:2,rank:1,m:{},layer:0,kn:BYG[1].join('')};DB.chars[0]=c;const D=digInit(c);D.vs=1;STORY.concat(SCENES).forEach(x=>D.seen[x.id]=1);delete D.seen.fin;pgOf(c);D.runs=30;D.ask=30;D.scr=29;C=c;window.add=n=>{BYG[1].filter(k=>!c.m[k]).slice(0,n).forEach(k=>c.m[k]={n:2,v:1,d:1})};add(n)}"""
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();bad=[]

@@ -6,7 +6,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto(U)
         async def st(seen,ld,rc,runs=30,extra=''):
-            await p.evaluate("([s,ld,rc,runs])=>{const c={name:'ホリ',color:2,rank:4,m:{},layer:3,kn:[1,2,3,4].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);window.C=c;const k=STORY.findIndex(x=>x.id===s);STORY.slice(0,k+1).forEach((x,j)=>D.seen[x.id]=j+1);SCENES.forEach(x=>D.seen[x.id]=1);D.runs=runs;D.scr=runs-1;D.ask=runs;const d=dayNo();if(ld!==null)D.ld=d-ld;if(rc!==null)D.rc=d-rc;digHub(c)}",[seen,ld,rc,runs]);await p.wait_for_timeout(150)
+            await p.evaluate("([s,ld,rc,runs])=>{const c={name:'ホリ',color:2,rank:4,m:{},layer:3,kn:[1,2,3,4].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);C=c;const k=STORY.findIndex(x=>x.id===s);STORY.slice(0,k+1).forEach((x,j)=>D.seen[x.id]=j+1);SCENES.forEach(x=>D.seen[x.id]=1);D.runs=runs;D.scr=runs-1;D.ask=runs;const d=dayNo();if(ld!==null)D.ld=d-ld;if(rc!==null)D.rc=d-rc;digHub(c)}",[seen,ld,rc,runs]);await p.wait_for_timeout(150)
             r=await p.evaluate("document.querySelector('#rB')?'あらすじ':document.querySelector('#sNx')?'ばめん':'ギルド'");o=r
             if r=='あらすじ':
                 await p.wait_for_timeout(900);await p.screenshot(path=OUT+'/rc.png');await p.click('#rB');await p.wait_for_timeout(200);o+='→'+await p.evaluate("document.querySelector('#rB')?'あらすじ':document.querySelector('#sNx')?'ばめん':'ギルド'")
