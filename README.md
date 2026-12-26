@@ -11,7 +11,7 @@
 - [銀河一のクッキー屋さん](games/ginga-cookie/) — 焼くと売るが分かれたクリッカー。商店街から日本・世界・太陽系・銀河へ全5章、スキルツリーの分かれ道と転向、転生の伝説ツリーつき（[ドキュメント](games/ginga-cookie/README.md)）
 
 ### 試作品コーナー（[prototypes/](prototypes/)）
-- [ひとこと相棒](games/hitokoto-aibo/) — 英語しか通じないトランクに声をかけて進む、大人向けの発音リズムゲーム。旅行の10フレーズ、マイクで拍と強弱を判定、通信なし
+- [ひとこと相棒](games/hitokoto-aibo/) — 英語しか通じないトランクに声をかけて進む、大人向けの発音リズムゲーム。旅の一言30個・全10ステージ、マイクで拍と強弱を判定、通信なし
 - [ねじまき工房（仮）](games/nejimaki-kobo/) — 店主の留守にロボットを直して鍛える、時間制限なしの工房ゲーム。依頼、道具の購入、工房の拡張、推理。スマホ縦向き、骨組みの段階（[ドキュメント](games/nejimaki-kobo/README.md)）
 - [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
