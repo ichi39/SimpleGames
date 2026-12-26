@@ -165,14 +165,14 @@ const pct=x=>Math.round(x*100)+'%';
 const VP={
   fUS:['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Ava','Allison','Zira','Susan','Nicky'],
   fGB:['Google UK English Female','Serena','Kate','Microsoft Libby','Microsoft Sonia','Martha','Stephanie','Hazel','Moira'],
-  mUS:['Alex','Aaron','Microsoft Guy','Microsoft Christopher','Microsoft David','Microsoft Eric','Fred','Tom','Evan','Nathan'],
+  mUS:['Alex','Aaron','Microsoft Guy','Microsoft Christopher','Microsoft David','Microsoft Mark','Microsoft Eric','Microsoft Andrew','Microsoft Brian','Tom','Evan','Nathan','Reed','Eddy','Fred'],
   mGB:['Google UK English Male','Daniel','Arthur','Microsoft Ryan','Microsoft George','Oliver','Rishi'],
 };
 const CAST={
   me:{name:'ソラ',color:'#ffd84a',icon:'ソ',lang:'en-US',pitch:1.08,v:'fUS'},
   M:{name:'マーガレット',color:'#c58bff',icon:'M',lang:'en-GB',pitch:1.0,v:'fGB'},
   L:{name:'レオ',color:'#6fd3ff',icon:'L',lang:'en-US',pitch:0.85,v:'mUS'},
-  B:{name:'ベン',color:'#a8d870',icon:'B',lang:'en-US',pitch:1.15,v:'mUS'},
+  B:{name:'ベン',color:'#a8d870',icon:'B',lang:'en-US',pitch:1.0,v:'mUS'},
   E:{name:'エマ',color:'#f0a8d0',icon:'E',lang:'en-GB',pitch:1.15,v:'fGB'},
   N:{name:'ニーナ',color:'#ff9fc8',icon:'N',lang:'en-US',pitch:1.2,v:'fUS'},
   S:{name:'通りの人',color:'#9fe0a8',icon:'通',lang:'en-GB',pitch:1.1,v:'fGB'},
@@ -2175,9 +2175,11 @@ function currentTrack(){
 let VOICES=[],VMAP={};
 function loadVoices(){
   if(!('speechSynthesis' in window))return;
-  VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  // macOS の効果音的な声（ささやき声・ロボット声など）は聞き取りにくいので使わない
+  const ODD=/whisper|bad news|good news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|wobble|zarvox|albert|junior|ralph|kathy|princess|deranged|hysterical|grandma|grandpa|rocko/i;
+  VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!ODD.test(v.name));
   VMAP={};const used=new Set();
-  const order=['me','M','L','N','R','P','K','D','C','T','J','V','A','G','B','E','W','Y','Q','X','S','I'];
+  const order=['me','M','L','B','E','N','R','P','K','D','C','T','J','V','A','G','W','Y','Q','X','S','I'];
   for(const k of order){
     const c=CAST[k],prefs=VP[c.v]||[];let v=null;
     for(const p of prefs){v=VOICES.find(x=>x.name.includes(p)&&!used.has(x.name));if(v)break}
@@ -2574,8 +2576,8 @@ function showSettings(){
   <div class="row">${[[1,'1回（さっと）'],[3,'3回（おすすめ）'],[5,'5回（じっくり）']].map(([v,l])=>`<button class="btn sm ${(st.reps||3)===v?'primary':''}" data-reps="${v}">${l}</button>`).join('')}</div>
   <div class="small dim">「聞き取れなかった」印のセリフは +2回です。</div>
   <p class="small"><b>声のテスト</b></p>
-  <div class="row"><button class="btn sm" data-voice="M">マーガレット</button><button class="btn sm" data-voice="L">レオ</button><button class="btn sm" data-voice="me">ソラ（お手本）</button></div>
-  <div class="small dim" style="margin-top:4px">${VOICES.length?`使用中の音声：${['M','L','me'].map(k=>CAST[k].name+'='+(VMAP[k]?VMAP[k].name:'標準')).join(' / ')}`:'英語の音声が見つかりません。OSに英語音声を追加すると改善します。'}</div>
+  <div class="row"><button class="btn sm" data-voice="M">マーガレット</button><button class="btn sm" data-voice="L">レオ</button><button class="btn sm" data-voice="B">ベン</button><button class="btn sm" data-voice="me">ソラ（お手本）</button></div>
+  <div class="small dim" style="margin-top:4px">${VOICES.length?`使用中の音声：${['M','L','B','me'].map(k=>CAST[k].name+'='+(VMAP[k]?VMAP[k].name:'標準')).join(' / ')}`:'英語の音声が見つかりません。OSに英語音声を追加すると改善します。'}</div>
   <p class="small"><b>マイクのテスト</b></p>
   <div class="row"><button class="btn sm" id="mMic">「Hello, my name is Sora.」と言ってみる</button></div>
   <div id="mMicBox" style="margin-top:6px"></div>
@@ -2589,7 +2591,7 @@ function showSettings(){
   m.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st.selfMode=b.dataset.self==='1';save();showSettings()});
   m.querySelectorAll('[data-reps]').forEach(b=>b.onclick=()=>{st.reps=+b.dataset.reps;save();showSettings()});
   m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.allOpen=b.dataset.open==='1';save();showSettings()});
-  m.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.voice==='M'?"Hello, I'm Margaret, the director.":b.dataset.voice==='L'?"Hey, I'm Leo. Nice to meet you!":"Hi, I'm Sora.",b.dataset.voice)});
+  m.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{stopAudio();speak(b.dataset.voice==='M'?"Hello, I'm Margaret, the director.":b.dataset.voice==='L'?"Hey, I'm Leo. Nice to meet you!":b.dataset.voice==='B'?"Hi, I'm Ben. I'm the second little pig.":"Hi, I'm Sora.",b.dataset.voice)});
   m.querySelector('#mMic').onclick=async()=>{const box=m.querySelector('#mMicBox');beep(880);
     const r=await takeLine(box,{en:'Hello, my name is Sora.',ja:''},'read');box.innerHTML=resultHTML(r,65)};
   m.querySelector('#mReset').onclick=()=>{if(confirm('本当にリセットしますか？')){try{localStorage.removeItem(KEY)}catch(e){}S=load();save();go(home)}};
