@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ねじまき工房（仮）</title>
+<style>
+:root{--bg:#2a1d17;--panel:#3b2a20;--line:#7a5a3a;--accent:#ffd84a;--text:#fff6e0;--sub:#cdb8a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+#hud{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-size:15px}
+#hud b{color:var(--accent)}
+#scene{width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:3px solid var(--line);border-radius:6px;background:#000;display:block}
+#status{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:4px 2px}
+#msg{margin-top:4px;min-height:84px;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:10px 12px;font-size:16px;line-height:1.6;white-space:pre-wrap;position:relative}
+#msg .who{color:var(--accent);font-size:13px;display:block;margin-bottom:2px}
+#msg .next{position:absolute;right:10px;bottom:6px;color:var(--accent);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+button{font:inherit;color:var(--text);background:#5a3f2a;border:3px solid var(--line);border-radius:6px;padding:12px 4px;font-size:15px;min-height:48px;box-shadow:0 3px 0 #0006}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45}
+button.sub{background:#34261d;font-size:13px}
+#panel{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#panel.on{display:flex}
+#pbox{width:100%;max-width:480px;max-height:88%;overflow:auto;background:var(--panel);border:3px solid var(--line);border-radius:10px 10px 0 0;padding:12px}
+#pbox h2{margin:0 0 8px;font-size:18px;color:var(--accent)}
+.row{background:#2a1d17;border:2px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+.row p{margin:2px 0 8px;font-size:13px;color:var(--sub);line-height:1.5}
+.row b{font-size:15px}
+.row .need{color:#ff9a7a}
+.row .ok{color:#9aff9a}
+.bar{height:22px;background:#1a110c;border:2px solid var(--line);position:relative;margin:12px 0}
+.zone{position:absolute;top:0;bottom:0;background:#5bbf6a}
+.mark{position:absolute;top:-4px;bottom:-4px;width:6px;background:var(--accent)}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><span>📅 <b id="day">1</b>日目</span><span>💰 <b id="money">0</b></span></div>
+  <canvas id="scene" width="160" height="120"></canvas>
+  <div id="status"><span id="st-parts"></span><span id="st-clue"></span></div>
+  <div id="msg"></div>
+  <div id="btns">
+    <button id="b-req">依頼</button>
+    <button id="b-work">作業中</button>
+    <button id="b-train">訓練</button>
+    <button id="b-junk">ジャンク市</button>
+    <button id="b-shop">買い物</button>
+    <button id="b-rest">休む</button>
+    <button class="sub" id="b-reset" style="grid-column:1/4">はじめから</button>
+  </div>
+</div>
+<div id="panel"><div id="pbox"></div></div>
+
+<!-- ゲームテキスト。正本は SimpleGamesDocs の robot-workshop/text/game-text.json（そのままの写し）。差し替えるときは、この JSON を丸ごと貼り替える。 -->
+<script type="application/json" id="game-text">
+{
+  "meta": {
+    "version": 1,
+    "status": "第1段階用・初稿",
+    "note": "実装時に報酬額と道具の解放順を調整する"
+  },
+  "title": "ねじまき工房",
+  "opening": [
+    "古い商店街をぬけた先に、\n小さな機械工房がある。",
+    "木の看板には、\n丸い文字で「ねじまき工房」。",
+    "店主は部品を調べる旅に出た。\nしばらく、店主は留守になる。",
+    "机の上に、短い手紙がある。",
+    "『工房を、たのむ。\nいそがなくていい』",
+    "『わからない音がしたら、\nまず、よく聞くこと』",
+    "棚にはドライバーと油さし。\nどちらも、使いこまれている。",
+    "足元では、黄色い相棒が\n道具箱を抱えて待っている。",
+    "作業台の奥には、\n布をかぶった小さな何か。",
+    "布の下から、\n丸い手と短い足がのぞいている。",
+    "胸には、形のちがう三つの枠。\n背中には『仮組み・三枠』。",
+    "名前も、完成図もない。\nまだ、目をさましてもいない。",
+    "外で、戸をたたく音がした。\n最初のお客さんのようだ。"
+  ],
+  "characters": {
+    "baker": {
+      "name": "ミノリ",
+      "shop": "窓辺のパン",
+      "robot": "コッペ",
+      "speech": "短く実務的。パンや温度の話では言葉が少しやわらぐ。"
+    },
+    "kid": {
+      "name": "ソウ",
+      "robot": "ガチャ",
+      "speech": "短く区切り、考えながら言い直す。\n強がったあとに本音を一言だけ出す。"
+    },
+    "old": {
+      "name": "シゲ",
+      "shop": "しずく時計店",
+      "robot": "チク",
+      "speech": "落ち着いた短文。音や手触りを具体的に話し、結論を急がない。"
+    },
+    "florist": {
+      "name": "ナズナ",
+      "robot": "ポット",
+      "speech": "明るく、植物の様子と機械の様子を同じ目線で話す。"
+    },
+    "carrier": {
+      "name": "ハル",
+      "robot": "トコ",
+      "speech": "言葉数は少ない。運んだ物の重さや道の様子をよく覚えている。"
+    },
+    "seamstress": {
+      "name": "アミ",
+      "robot": "マキ",
+      "speech": "はっきり話す。糸、布、色の呼び方が細かい。"
+    },
+    "child": {
+      "name": "ユイ",
+      "robot": "ポロ",
+      "speech": "落ち着いて話す。ロボットの言いたいことを急いで決めない。"
+    }
+  },
+  "requests": [
+    {
+      "id": "baker-01",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "repair",
+      "title": "腕のきしみ",
+      "needTool": "oiler",
+      "intro": [
+        "この子はコッペ。\n朝の店仕事を手伝ってくれるの。",
+        "今日は、右腕がきいきい鳴る。\n粉の袋を持つと、とくにね。",
+        "まず、油を見てもらえる？"
+      ],
+      "onSuccess": [
+        "うん。音が落ち着いた。\nこれなら袋も持てそう。",
+        "コッペが右腕を一度まわした。\n小さく、ぴ、と鳴く。"
+      ],
+      "onGreat": [
+        "音まで、きれいに整ったね。",
+        "コッペが右腕を二度まわした。\nその動き、久しぶりに見た。",
+        "焼きたてを置いていくね。"
+      ],
+      "reward": {
+        "money": 60,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "baker-02",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "repair",
+      "title": "細い留め具",
+      "needTool": "pliers",
+      "intro": [
+        "コッペの指から、\n細い留め具が外れたの。",
+        "パンをつかめるくらい、\nそっと合わせてほしい。",
+        "そこ、傷を残さずできる？"
+      ],
+      "onSuccess": [
+        "ちゃんと開いて、ちゃんと閉じる。\nこれで十分。ありがとう。",
+        "コッペが空のかごを、\n両手でそっと持ち上げた。"
+      ],
+      "onGreat": [
+        "指先が、前より静かに動く。",
+        "コッペはパンくずをひとつ拾い、\nこちらの手のひらへ置いた。",
+        "細かいところまで見てくれたんだね。"
+      ],
+      "reward": {
+        "money": 90,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "baker-03",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "search",
+      "title": "かごの歯車",
+      "needPart": "gear",
+      "intro": [
+        "コッペが、空のかごを\n毎朝ひとつ多く運ぶの。",
+        "数えまちがいかと思ったけど、\nかごを数える歯車が欠けていた。",
+        "合う歯車を、探してもらえる？"
+      ],
+      "onSuccess": [
+        "ぴったり。かごの数も合った。",
+        "……なのにコッペは、\nもう一つ空のかごを持ってきた。",
+        "故障だけじゃ、なかったのかな。"
+      ],
+      "onGreat": [
+        "歯車は、ぴったり。\n数える音も軽くなった。",
+        "それでもコッペは、\n空のかごを一つ置いていく。",
+        "まあ、しばらく見てみようか。"
+      ],
+      "reward": {
+        "money": 80,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "baker-04",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "repair",
+      "title": "熱の記録",
+      "needTool": "tester",
+      "intro": [
+        "空のかごの底に、\n古い記録札が入っていたの。",
+        "オーブンの熱が上がるたび、\nコッペが何かを書きこんでる。",
+        "配線を調べてみてくれる？"
+      ],
+      "onSuccess": [
+        "配線は切れていない。\n記録も、まちがっていないね。",
+        "この札、試作パンを焼いた日のだ。",
+        "コッペ。ずっと取っておいたの？"
+      ],
+      "onGreat": [
+        "温度だけじゃない。\n上がり方まで記録してる。",
+        "試作パンの札ばかりだね。",
+        "コッペは胸の灯りを、\nひとつだけ点けた。"
+      ],
+      "reward": {
+        "money": 120,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "baker-05",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "repair",
+      "title": "鳴らない声",
+      "needTool": "solder",
+      "intro": [
+        "コッペは焼き上がりに、\nいつも三回鳴くの。",
+        "試作の日だけは、\n二回で止まる。",
+        "声の回路を見てもらえる？"
+      ],
+      "onSuccess": [
+        "回路はつながった。\n今度は三回、鳴るはず。",
+        "でも試作の札を見せると、\nコッペは二回だけ鳴いた。",
+        "それは、合図だったんだね。"
+      ],
+      "onGreat": [
+        "ぴ、ぴ。\nそれから、少し間をあけて、ぴ。",
+        "最初の二回は『まだ』。\n最後の一回は『焼けた』かな。",
+        "私より、よく見ていたみたい。"
+      ],
+      "reward": {
+        "money": 150,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "baker-06",
+      "client": "baker",
+      "robot": "コッペ",
+      "type": "repair",
+      "title": "ぬくもり環",
+      "needTool": "pliers",
+      "intro": [
+        "コッペは壊れて止まったんじゃない。\n熱の変わり方を待っていた。",
+        "胸の奥に、見たことのない輪がある。\n店主さんの印つき。",
+        "普通の部品に替えて、\nこの輪は工房へ返したいの。"
+      ],
+      "onSuccess": [
+        "新しい部品も、よく動いてる。",
+        "コッペは空のかごに、\n丸い試作パンを入れた。",
+        "これ、先に食べてみて。"
+      ],
+      "onGreat": [
+        "動きも、合図も、そのままだね。",
+        "コッペは空のかごを押し出した。\n中には、まだ名のないパン。",
+        "次の試作も、\nまあ、焼いてみようか。"
+      ],
+      "clueScene": "warm-ring",
+      "reward": {
+        "money": 180,
+        "bond": 1,
+        "clue": "warm-ring"
+      }
+    },
+    {
+      "id": "kid-01",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "repair",
+      "title": "ちがう車輪",
+      "needTool": "driver",
+      "intro": [
+        "これ、ガチャ。ぼくが作った。\nほとんど。",
+        "左の車輪だけ、外れやすい。",
+        "同じ車輪がなかったから……\n大きさが、ちょっとちがう。"
+      ],
+      "onSuccess": [
+        "外れなくなった。\nよし。ちゃんと走る。",
+        "ガチャは二歩進んで、\n少しだけ左へ曲がった。",
+        "そこは……今は、そのままでいい。"
+      ],
+      "onGreat": [
+        "ねじが、まっすぐ入ってる。",
+        "ガチャは左へ曲がり、\nソウの靴に、こつんと当たった。",
+        "今のは、わざと。たぶん。"
+      ],
+      "reward": {
+        "money": 60,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "kid-02",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "repair",
+      "title": "二度目の配線",
+      "needTool": "solder",
+      "intro": [
+        "中の線も、ぼくがつないだ。",
+        "ここは一回まちがえて、\nその上から、もう一回。",
+        "きれいじゃないけど……\nそこも見てほしい。"
+      ],
+      "onSuccess": [
+        "つながった。\n今度は、ほどけない。",
+        "ガチャが胸を二度たたいた。\n中で、かすかに音がする。",
+        "二度つないだ印は、残ってるね。"
+      ],
+      "onGreat": [
+        "古い線を、全部はがさなかったんだ。",
+        "じゃあ、ぼくがつないだ所も\nちょっとだけ残ってる。",
+        "……うん。それがいい。"
+      ],
+      "reward": {
+        "money": 100,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "kid-03",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "repair",
+      "title": "曲がる足",
+      "needTool": "wrench",
+      "intro": [
+        "ガチャ、まっすぐ走らないんだ。\n物に当たると、もっと曲がる。",
+        "まっすぐにしたい。\nでも、全部は変えないで。",
+        "ちがう。たぶん……ちょっとだけ。"
+      ],
+      "onSuccess": [
+        "前より、まっすぐ。\nでも壁の前では、ちゃんと曲がる。",
+        "ガチャが壁をよけて、\nこちらを一周した。",
+        "このくらいが、いいかも。"
+      ],
+      "onGreat": [
+        "走るときは、まっすぐ。\nぶつかりそうなら、曲がる。",
+        "ガチャが得意そうに、\n左右の車輪を一度ずつ鳴らした。",
+        "その曲がり方、覚えておこう。"
+      ],
+      "reward": {
+        "money": 120,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "kid-04",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "search",
+      "title": "同じ車輪",
+      "needPart": "wheel",
+      "intro": [
+        "ジャンク市に、\n同じ大きさの車輪があるかも。",
+        "そろえたら、もっときれいに走る。",
+        "……でも今の曲がり方も、\n少しだけ残せるかな。"
+      ],
+      "onSuccess": [
+        "同じ車輪だ。\n大きさも、溝の深さも同じ。",
+        "ガチャは車輪を見てから、\n左右の足を交互に回した。",
+        "すぐ替えずに、比べてみる。"
+      ],
+      "onGreat": [
+        "ぴったりの車輪。\nいつでも替えられる。",
+        "いつでも、なら……\n今日は今のまま走らせる。",
+        "ガチャ。もう一周してみて。"
+      ],
+      "reward": {
+        "money": 90,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "kid-05",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "repair",
+      "title": "よける動き",
+      "needTool": "tester",
+      "intro": [
+        "昨日、ガチャが箱をよけた。\n今まで、ぶつかってたのに。",
+        "中のばねが、押されるたびに\nちがう線を残してる。",
+        "これが考えてるのか、調べたい。"
+      ],
+      "onSuccess": [
+        "考えてるかは、わからない。",
+        "でも押された強さで、\n曲がる角度を変えてる。",
+        "わからないけど……もう一回見たい。"
+      ],
+      "onGreat": [
+        "弱く当たれば、少し曲がる。\n強く当たれば、大きくよける。",
+        "ガチャは箱を一つよけて、\n得意そうに胸を鳴らした。",
+        "今の、ちゃんと記録した？"
+      ],
+      "reward": {
+        "money": 140,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "kid-06",
+      "client": "kid",
+      "robot": "ガチャ",
+      "type": "repair",
+      "title": "ふれ幅ばね",
+      "needTool": "pliers",
+      "intro": [
+        "このばね、店主さんの印がある。",
+        "普通のばねに替えても、\nガチャの曲がり方は残せるって。",
+        "外した方は、\nあの未完成のに使える？"
+      ],
+      "onSuccess": [
+        "ガチャは左へ曲がり、\nいつものように戻ってきた。",
+        "左右のちがう車輪も、\nここは残しておく。",
+        "そのばね、そっちなら何をするかな。"
+      ],
+      "onGreat": [
+        "同じ動きだ。\nいや、前より少しだけ静か。",
+        "ガチャは曲がって戻り、\nソウの手へ、ねじを一つ置いた。",
+        "次は、ぼくが取りつけてみたい。"
+      ],
+      "clueScene": "touch-spring",
+      "reward": {
+        "money": 170,
+        "bond": 1,
+        "clue": "touch-spring"
+      }
+    },
+    {
+      "id": "old-01",
+      "client": "old",
+      "robot": "チク",
+      "type": "repair",
+      "title": "時計を持つ指",
+      "needTool": "wrench",
+      "intro": [
+        "これはチク。\n小さな時計を運ぶ手だ。",
+        "右の指だけ、閉じる音が重い。",
+        "半回転。\nそこから先は、音を聞きなさい。"
+      ],
+      "onSuccess": [
+        "音がそろった。\n時計も、まっすぐ持てている。",
+        "チクが指を閉じ、開き、\nこちらへ小さく頭を下げた。"
+      ],
+      "onGreat": [
+        "閉じる音のあとに、\n余分なひびきがない。",
+        "チクが時計を置き、\nもう一度だけ指を動かした。",
+        "よく聞いていたね。"
+      ],
+      "reward": {
+        "money": 100,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "old-02",
+      "client": "old",
+      "robot": "チク",
+      "type": "search",
+      "title": "古いボルト",
+      "needPart": "bolt",
+      "intro": [
+        "チクのひざに合う、\n古い規格のボルトを探している。",
+        "新しければよい、ではない。\n古ければよい、でもない。",
+        "この溝と同じ物を、頼めるかな。"
+      ],
+      "onSuccess": [
+        "溝が合う。長さもいい。",
+        "チクはひざを曲げ、\n床を一度だけ、こつ、と鳴らした。",
+        "この音だ。覚えていたよ。"
+      ],
+      "onGreat": [
+        "よく似た物ではなく、\nきちんと合う物を見つけたね。",
+        "チクの足音が、\n古い床の音にまじった。",
+        "店が、いつもの音に戻った。"
+      ],
+      "reward": {
+        "money": 90,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "old-03",
+      "client": "old",
+      "robot": "チク",
+      "type": "care",
+      "title": "一拍の休み",
+      "needTool": "oiler",
+      "intro": [
+        "チクは毎日、三時になると\n一拍だけ動きを止める。",
+        "故障ではない。\n昔からある間だ。",
+        "関節へ油をなじませて、\nそのあとの音を聞いてほしい。"
+      ],
+      "onSuccess": [
+        "三時。\nチクの中の音が、一拍消えた。",
+        "それから何事もなかったように、\nまた針を運びはじめる。",
+        "音がない所も、覚えておきなさい。"
+      ],
+      "onGreat": [
+        "一拍の前だけ、\n胸の奥で小さな輪が鳴った。",
+        "よく気づいたね。\n店主さんも、そこを調べていた。",
+        "まだ直さず、聞いておこう。"
+      ],
+      "reward": {
+        "money": 80,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "old-04",
+      "client": "old",
+      "robot": "チク",
+      "type": "mystery",
+      "title": "棚の下の粉",
+      "needTool": "tester",
+      "intro": [
+        "チクが、作業場で動かなくなった。",
+        "私は背を向けていた。\nチクは、いつもの場所にいたはずだ。",
+        "動力ばねは切れていない。\n安全装置が働いたようだ。",
+        "止まる前に何があったか、\nいっしょに調べてほしい。"
+      ],
+      "evidence": [
+        {
+          "id": "old-04-statement",
+          "label": "シゲの話",
+          "text": "チクは、いつもの場所から\n動いていないはずだ。",
+          "contradict": true
+        },
+        {
+          "id": "old-04-log",
+          "label": "動作記録",
+          "text": "午後三時九分。\n右腕に、強い重さを記録。",
+          "contradict": false
+        },
+        {
+          "id": "old-04-spring",
+          "label": "動力ばね",
+          "text": "ばねは切れていない。\n動く力は残っている。",
+          "contradict": false
+        },
+        {
+          "id": "old-04-knee",
+          "label": "右ひざ",
+          "text": "棚の下にしかない\n真ちゅうの粉がついている。",
+          "contradict": false
+        }
+      ],
+      "question": "四つの記録を合わせると、\nどの話を確かめ直せばよいだろう。",
+      "askAgain": "そこも大事な記録だ。\nもう一度、場所と右ひざを見よう。",
+      "reveal": [
+        "チクは、棚の下まで動いていた。",
+        "落ちかけた時計を右腕で支え、\n強い重さで安全装置が働いた。",
+        "シゲは、棚の上を見る。\n時計が一つ、斜めになっている。"
+      ],
+      "onSuccess": [
+        "止まったのではなく、\n時計を支えていたのか。",
+        "見ていなかった私の方が、\nいつもの場所だと思いこんだ。",
+        "チク。時計も、おまえも無事だね。"
+      ],
+      "onGreat": [
+        "右腕の重さと、ひざの粉。\nどちらも同じ場所を示していた。",
+        "チクは棚の時計を見上げ、\n短く二度、音を鳴らした。",
+        "うん。もう大丈夫だ。"
+      ],
+      "reward": {
+        "money": 150,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "old-05",
+      "client": "old",
+      "robot": "チク",
+      "type": "repair",
+      "title": "古い試験線",
+      "needTool": "solder",
+      "intro": [
+        "棚の一件で、古い配線が見えた。\n店主さんの印がある。",
+        "昔、この店で\n音の間を測る試験をしたんだ。",
+        "切れかけた線だけ、\nつなぎ直してもらえるかな。"
+      ],
+      "onSuccess": [
+        "一拍の間は、変わらない。\n余分な雑音だけ消えた。",
+        "チクは壁時計を見て、\n針が進むたび、かすかにうなずく。",
+        "試験は、まだ続いていたんだね。"
+      ],
+      "onGreat": [
+        "音のある所と、ない所。\nどちらも、はっきりした。",
+        "古い整備票に、\n若い店主さんの字が残っている。",
+        "『空白も記録する』。変わらないね。"
+      ],
+      "reward": {
+        "money": 160,
+        "bond": 1,
+        "clue": null
+      }
+    },
+    {
+      "id": "old-06",
+      "client": "old",
+      "robot": "チク",
+      "type": "repair",
+      "title": "まばね",
+      "needTool": "pliers",
+      "intro": [
+        "一拍を測っていた部品。\n私たちは『まばね』と呼んでいた。",
+        "試験は、もう十分だ。\n普通の部品に戻しても間は残る。",
+        "外した方は、\nあの未完成機へつけてほしい。"
+      ],
+      "onSuccess": [
+        "一拍。\nそれから、いつもの足音。",
+        "チクが調整棒を持ち上げ、\nこちらの机へ、そっと置いた。",
+        "取りつけた音を、\nあとで聞かせてほしい。"
+      ],
+      "onGreat": [
+        "一拍の長さまで、前と同じだ。",
+        "チクは調整棒を持ち上げ、\nこちらの机へ、そっと置いた。",
+        "続きを、任せてもよさそうだ。"
+      ],
+      "clueScene": "silent-beat",
+      "reward": {
+        "money": 190,
+        "bond": 1,
+        "clue": "silent-beat"
+      }
+    }
+  ],
+  "visitorRequests": [
+    {
+      "id": "visitor-florist-01",
+      "client": "florist",
+      "robot": "ポット",
+      "type": "care",
+      "title": "葉っぱの昼寝",
+      "intro": [
+        "水やりロボのポットです。\n昼になると、植木鉢の横で眠るの。",
+        "故障か昼寝か、\n工房で見ていてもらえますか。"
+      ],
+      "onSuccess": [
+        "ポットは窓の光が細くなると、\nむくりと起き上がった。",
+        "昼寝でしたか。\nでは、店にも小さな日陰を作ります。"
+      ],
+      "onGreat": [
+        "葉の影を、明るさの合図にしていた。",
+        "ポットは空のじょうろをかかえ、\nまだ少し眠そうに首を振った。"
+      ],
+      "reward": {
+        "money": 50,
+        "bond": 0,
+        "clue": null
+      }
+    },
+    {
+      "id": "visitor-carrier-01",
+      "client": "carrier",
+      "robot": "トコ",
+      "type": "repair",
+      "title": "片方の足音",
+      "needTool": "wrench",
+      "intro": [
+        "荷運びロボのトコ。\n石畳で、片方だけ高い音がする。",
+        "荷物は持てる。\n音だけ、見てもらいたい。"
+      ],
+      "onSuccess": [
+        "左右の足音が、近くなった。",
+        "トコは荷箱を一つ持ち、\n工房の中を静かに往復した。"
+      ],
+      "onGreat": [
+        "石畳でも、木の床でも、\n足音がやわらかい。",
+        "これなら、眠っている家の前も\n気にせず通れそうだ。"
+      ],
+      "reward": {
+        "money": 100,
+        "bond": 0,
+        "clue": null
+      }
+    },
+    {
+      "id": "visitor-seamstress-01",
+      "client": "seamstress",
+      "robot": "マキ",
+      "type": "search",
+      "title": "糸色のしるし",
+      "needPart": "wire",
+      "intro": [
+        "糸巻きロボのマキには、\n青い配線を使っているの。",
+        "赤でも動く。でも、直すときに\n糸と見分けにくい。",
+        "青い線を探してもらえる？"
+      ],
+      "onSuccess": [
+        "そう、この青。\n夜の布より、ほんの少し明るい。",
+        "マキは配線をのぞきこみ、\n青い糸巻きを隣へ並べた。"
+      ],
+      "onGreat": [
+        "長さも色も、ちょうどいい。",
+        "見分けやすいのも、\n長く使うための仕立てです。"
+      ],
+      "reward": {
+        "money": 80,
+        "bond": 0,
+        "clue": null
+      }
+    },
+    {
+      "id": "visitor-child-01",
+      "client": "child",
+      "robot": "ポロ",
+      "type": "repair",
+      "title": "一音だけの歌",
+      "needTool": "solder",
+      "intro": [
+        "ポロは歌うロボット。\nでも、一つの音しか出ません。",
+        "前は、もっと出た気がする。\n今の一音も、消さないでほしいです。"
+      ],
+      "onSuccess": [
+        "ぽ。ぽろ。\n二つ目の音が戻った。",
+        "最初の一音も、ちゃんとある。\nポロは同じ音を、もう一度歌った。"
+      ],
+      "onGreat": [
+        "ぽ。ぽろ。ぽろん。\n三つの音が、ゆっくりつながった。",
+        "ポロは最初の一音から、\nもう一度ゆっくり歌った。"
+      ],
+      "reward": {
+        "money": 110,
+        "bond": 0,
+        "clue": null
+      }
+    }
+  ],
+  "greetings": {
+    "baker": {
+      "first": [
+        "はじめまして。\n窓辺のパンの、ミノリです。"
+      ],
+      "normal": [
+        "こんにちは。\n今日は、コッペもいっしょ。"
+      ],
+      "close": [
+        "試作を持ってきたの。\nまあ、食べてみて。"
+      ]
+    },
+    "kid": {
+      "first": [
+        "ソウ。こっちはガチャ。\nぼくが作った。ほとんど。"
+      ],
+      "normal": [
+        "ガチャ、今日は自分で歩いてきた。\n二回、曲がったけど。"
+      ],
+      "close": [
+        "中も見せる。\n今度は、かくさない。"
+      ]
+    },
+    "old": {
+      "first": [
+        "しずく時計店の、シゲです。\nこの子はチク。"
+      ],
+      "normal": [
+        "こんにちは。\nまず、音をひとつ待ちなさい。"
+      ],
+      "close": [
+        "調整棒は、そちらへ置くよ。\nもう見張らなくてもよさそうだ。"
+      ]
+    }
+  },
+  "clues": {
+    "warm-ring": {
+      "name": "ぬくもり環",
+      "text": [
+        "丸い部品を、\n未完成機の胸へはめる。",
+        "かちり。\n消えていた表示灯が、淡く光った。",
+        "湯気の立つカップへ、\n小さな顔が、ゆっくり向く。"
+      ]
+    },
+    "touch-spring": {
+      "name": "ふれ幅ばね",
+      "text": [
+        "細いばねを、\n二つ目の枠へおさめる。",
+        "指で胸を押すと、\nほんの少しだけ、押し返してきた。",
+        "まだ歩けない。\nそれでも手は、机を一度たたいた。"
+      ]
+    },
+    "silent-beat": {
+      "name": "まばね",
+      "text": [
+        "振り子形の部品が、\n三つ目の枠へおさまった。",
+        "壁時計が、こち、こち、と鳴る。\n一拍だけ、音が休む。",
+        "その空白で、未完成機が鳴いた。\nぴ、と、短く一度。",
+        "作業帳の文字が光る。\n『熱、押し返し、空白』",
+        "『三つとも記録。\n仮組み完了』",
+        "三つの灯りはついた。\nけれど、名前はまだ空白のまま。"
+      ]
+    }
+  },
+  "robotLines": {
+    "ottori": {
+      "happy": [
+        "少し遅れて、両手を上げた。\n胸の灯りが、ふわりと光る。",
+        "こちらを見てから、\nゆっくり一度、うなずいた。"
+      ],
+      "sleepy": [
+        "座ったまま、少しずつ傾く。\n壁に触れたところで止まった。",
+        "返事はした。\nそのあとで、目の灯りが細くなる。"
+      ],
+      "broken": [
+        "動く方の手だけを上げた。\n小さな音で、返事をする。",
+        "首は動かない。\nかわりに胸の灯りが二度またたく。"
+      ]
+    },
+    "genki": {
+      "happy": [
+        "その場で小さく一周した。\n最後だけ、少しよろける。",
+        "両足で、たん、たん。\n胸を張って、こちらを見た。"
+      ],
+      "sleepy": [
+        "元気よく手を上げた。\nその姿勢のまま、目を閉じる。",
+        "まだ動ける、と一歩進み、\nクッションの前で電池が切れた。"
+      ],
+      "broken": [
+        "動かない足を、\n反対の手で二度たたいている。",
+        "前へ進もうとして、止まる。\nそれでも胸の灯りは明るい。"
+      ]
+    },
+    "kicho": {
+      "happy": [
+        "使った道具を一つずつ並べ、\n満足そうに、ぴ、と鳴いた。",
+        "ねじを数えてから、\nきっちり三回、頭を下げた。"
+      ],
+      "sleepy": [
+        "何度も姿勢を直し、\nまっすぐ座ってから目を閉じた。",
+        "道具の向きをそろえ終えると、\n胸の灯りを静かに消した。"
+      ],
+      "broken": [
+        "同じエラー音を、\n同じ間で三回鳴らした。",
+        "曲がった部品を指さし、\nこちらが見るまで手を下ろさない。"
+      ]
+    }
+  },
+  "diary": [
+    "窓から、あたたかい風が入った。",
+    "ねじの音を聞いていたら、\n外が静かになっていた。",
+    "ロボットたちが、\nそれぞれの姿勢で眠っている。",
+    "作業台に、パンくずが一つ。",
+    "油さしの口を、きれいにふいた。",
+    "棚の歯車が、夕日を返して光った。",
+    "今日の足音は、どれも軽かった。",
+    "空のかごが、窓辺に置いてある。",
+    "ガチャの曲がる音を思い出した。",
+    "壁時計が、一拍だけ休んだ。",
+    "未完成機の布が、少し動いた気がした。",
+    "道具を元の場所へ戻した。",
+    "木の床に、小さな車輪の跡がある。",
+    "工房に、焼いた粉の匂いが残っている。",
+    "静かな夜ほど、機械の音がよく聞こえる。",
+    "今日見つけた部品を、棚に並べた。",
+    "窓を閉めると、看板が一度だけ鳴った。",
+    "相棒が、こちらのまねをして伸びをした。",
+    "机の上のねじを、もう一度数えた。",
+    "明かりを消す前に、\n未完成機の胸を見た。",
+    "直した音が、まだ耳に残っている。",
+    "休憩スペースのクッションが、少しへこんでいる。",
+    "手についた機械油の匂いが、今日は心地よい。",
+    "店主の作業帳に、短い記録を足した。",
+    "明日は、どんな音に会うだろう。"
+  ],
+  "tools": {
+    "driver": {
+      "name": "ドライバー",
+      "desc": "ねじを締め、基本の整備をする。",
+      "buy": "木の持ち手が、手になじむ。"
+    },
+    "oiler": {
+      "name": "油さし",
+      "desc": "関節へ、少しずつ油をなじませる。",
+      "buy": "細い口から、油が一滴だけ落ちた。"
+    },
+    "pliers": {
+      "name": "小さなペンチ",
+      "desc": "細い留め具や、小さな部品を扱う。",
+      "buy": "先がぴたりと合う。細かな作業に使えそうだ。"
+    },
+    "wrench": {
+      "name": "調整レンチ",
+      "desc": "関節のかたさを、少しずつ整える。",
+      "buy": "ずっしり重い。回すたび、小さく音が鳴る。"
+    },
+    "tester": {
+      "name": "配線テスター",
+      "desc": "電気の通り道と、動作記録を調べる。",
+      "buy": "二本の針を合わせると、表示灯がぴくりと動いた。"
+    },
+    "solder": {
+      "name": "はんだごて",
+      "desc": "切れた細い線や、回路をつなぐ。",
+      "buy": "台の上へ置く。熱くなるまで、少し待とう。"
+    }
+  },
+  "expansions": {
+    "bench": {
+      "name": "作業台",
+      "desc": "預かれるロボットが一体増える。",
+      "buy": "新しい台に布をかけた。小さな足跡が一つついた。"
+    },
+    "shelf": {
+      "name": "収納棚",
+      "desc": "置いておける部品が増える。",
+      "buy": "部品の形に合わせて、小箱を並べた。"
+    },
+    "rest": {
+      "name": "休憩スペース",
+      "desc": "預かったロボットが、ゆっくり過ごせる。",
+      "buy": "窓辺にクッションを置いた。相棒が先に座っている。"
+    },
+    "sign": {
+      "name": "看板",
+      "desc": "工房を見つけるお客さんが増える。",
+      "buy": "文字を塗り直した。通りから、よく見える。"
+    }
+  },
+  "parts": {
+    "gear": "歯車",
+    "spring": "ばね",
+    "bolt": "ボルト",
+    "wire": "配線",
+    "plate": "金属板",
+    "wheel": "車輪"
+  },
+  "system": {
+    "request": "依頼",
+    "work": "作業中",
+    "train": "訓練",
+    "junk": "ジャンク市",
+    "shop": "買い物",
+    "rest": "休む",
+    "accept": "受ける",
+    "later": "あとで",
+    "inspect": "調べる",
+    "repair": "直す",
+    "return": "返す",
+    "buy": "買う",
+    "back": "戻る",
+    "close": "とじる",
+    "noRequest": "いま受けられる依頼はない。\n休んでも、依頼はそのまま残る。",
+    "noTool": "この作業には、専用の道具がいる。\n買い物で確認できる。",
+    "noBench": "作業台が使われている。\n台を増やせば、もう一体預かれる。",
+    "noWork": "いま預かっている依頼はない。",
+    "shelfFull": "棚がいっぱいだ。\n部品を手放すか、棚を広げよう。",
+    "partMissing": "合う部品は、まだ見つかっていない。\nジャンク市を、もう少し見てみよう。",
+    "cantAfford": "今のお金では、まだ買えない。\n依頼はそのまま待ってくれる。",
+    "adjustAgain": "まだ少しかたい。\n位置を合わせ直せそうだ。",
+    "mysteryAgain": "この記録だけでは決めにくい。\n別の部分も見てみよう。",
+    "trained": "訓練をした。\n相棒は、少し得意そうだ。",
+    "restConfirm": "今日はここまでにして、休みますか？\n依頼はそのまま残ります。",
+    "restMsg": "道具をしまい、明かりを落とした。",
+    "saved": "ここまでを保存しました。",
+    "resetConfirm": "はじめからに戻しますか？\n保存した内容は消えます。",
+    "resetDo": "消してはじめる",
+    "resetBack": "戻る"
+  }
+}
+</script>
+
+<script>
+(()=>{
+'use strict';
+const T=JSON.parse(document.getElementById('game-text').textContent);
+const SYS=T.system;
+const $=id=>document.getElementById(id);
+const KEY='nejimaki-kobo-v2';
+const CLIENT_ORDER=['baker','kid','old'];
+const ALL=T.requests.concat(T.visitorRequests);
+// 価格は仮。詰まないよう、依頼報酬の流れに合わせてある
+const PRICE={
+  tools:{driver:0,oiler:0,pliers:80,wrench:100,tester:120,solder:150},
+  exp:{bench:[100,200],shelf:[60,120],rest:[100],sign:[80,150]}
+};
+const PART_IDS=Object.keys(T.parts);
+const FEEL={genki:'元気',ottori:'おっとり',kicho:'几帳面'};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const visitorDay=i=>2+2*i;// 一見さんは2日目から、2日ごとに来る
+
+function fresh(){return{day:1,money:60,tools:{driver:1,oiler:1},exp:{bench:0,shelf:0,rest:0,sign:0},
+  parts:[],clues:[],req:{},bond:{baker:0,kid:0,old:0},greeted:{},
+  partner:{pow:1,skl:1,cute:1,type:'genki'},introDone:false}}
+let S=load();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));
+  if(j&&j.day){const s=Object.assign(fresh(),j);if(!Array.isArray(s.clues))s.clues=[];return s}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- 画面の部品 ---------- */
+let busy=false;
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+  for(const k in attrs||{}){if(k==='onclick')e.onclick=attrs[k];else if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}
+  kids.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c??'')));return e}
+function say(lines,who,done){
+  if(typeof who==='function'){done=who;who=null}
+  lines=[].concat(lines);let i=0;busy=true;
+  const box=$('msg');
+  const show=()=>{box.replaceChildren();if(who)box.append(h('span',{class:'who'},who));
+    box.append(lines[i],h('span',{class:'next'},'▼'))};
+  box.onclick=()=>{i++;if(i>=lines.length){box.onclick=null;busy=false;refresh();done&&done()}else show()};
+  show();refresh();
+}
+function note(t){$('msg').replaceChildren(t);$('msg').onclick=null}
+function openPanel(title,...nodes){
+  const [t,closeLabel]=Array.isArray(title)?title:[title,SYS.close];
+  const b=$('pbox');b.replaceChildren(h('h2',{},t),...nodes,
+  h('button',{class:'sub',style:'width:100%;margin-top:8px',onclick:closePanel},closeLabel));$('panel').classList.add('on')}
+function closePanel(){$('panel').classList.remove('on');stopGame()}
+function refresh(){$('day').textContent=S.day;$('money').textContent=S.money;
+  $('st-parts').textContent='部品 '+S.parts.length+'/'+partCap()+'　作業台 '+accepted().length+'/'+slots();
+  $('st-clue').textContent='未完成機の部品 '+S.clues.length+'/3';
+  ['b-req','b-work','b-train','b-junk','b-shop','b-rest'].forEach(i=>$(i).disabled=busy)}
+
+const slots=()=>1+S.exp.bench, partCap=()=>3+3*S.exp.shelf, visibleClients=()=>CLIENT_ORDER.slice(0,1+S.exp.sign);
+const accepted=()=>ALL.filter(r=>S.req[r.id]==='accepted');
+const open=r=>S.req[r.id]!=='done'&&S.req[r.id]!=='accepted';
+function visitorsNow(){return T.visitorRequests.filter((r,i)=>S.day>=visitorDay(i)&&open(r))}
+function available(){
+  const list=[];
+  visibleClients().forEach(c=>{const r=T.requests.find(r=>r.client===c&&S.req[r.id]!=='done');if(r&&open(r))list.push(r)});
+  return list.concat(visitorsNow());
+}
+
+/* ---------- 依頼 ---------- */
+function openRequests(){
+  const list=available();
+  if(!list.length){note(SYS.noRequest);return}
+  openPanel(SYS.request,...list.map(r=>{
+    const tool=r.needTool, has=!tool||S.tools[tool];
+    return h('div',{class:'row'},h('b',{},r.title+'　'),T.characters[r.client].name+'（'+r.robot+'）',
+      h('p',{},tool?['必要な道具：',h('span',{class:has?'ok':'need'},T.tools[tool].name+(has?'':'（未所持）'))]:''),
+      h('button',{onclick:()=>accept(r)},SYS.accept))}));
+}
+function greeting(c){
+  const g=T.greetings[c];if(!g||S.greeted[c]===S.day)return[];
+  S.greeted[c]=S.day;
+  const met=S.bond[c]>0||ALL.some(r=>r.client===c&&S.req[r.id]);
+  return !met?g.first:(S.bond[c]>=4?g.close:g.normal);
+}
+function accept(r){
+  if(r.needTool&&!S.tools[r.needTool]){closePanel();note(SYS.noTool);return}
+  if(accepted().length>=slots()){closePanel();note(SYS.noBench);return}
+  const lines=greeting(r.client).concat(r.intro);
+  S.req[r.id]='accepted';save();closePanel();
+  say(lines,T.characters[r.client].name,()=>{refresh();draw()});
+}
+function openWork(){
+  const l=accepted();if(!l.length){note(SYS.noWork);return}
+  openPanel(SYS.work,...l.map(r=>h('div',{class:'row'},h('b',{},r.title),
+    h('p',{},T.characters[r.client].name+'（'+r.robot+'）'),h('button',{onclick:()=>startWork(r)},SYS.repair))));
+}
+function startWork(r){
+  if(r.type==='repair')screwGame(r);
+  else if(r.type==='search'){const i=S.parts.indexOf(r.needPart);
+    if(i<0){closePanel();note(SYS.partMissing);return}
+    S.parts.splice(i,1);finish(r,1)}
+  else if(r.type==='care')careGame(r);
+  else if(r.type==='mystery')mysteryGame(r);
+}
+function finish(r,q){
+  closePanel();const great=q>=0.8&&r.onGreat&&r.onGreat.length;
+  S.req[r.id]='done';
+  const rw=r.reward||{},gain=Math.round((rw.money||0)*(great?1.2:1));
+  S.money+=gain;
+  if(S.bond[r.client]!==undefined)S.bond[r.client]+=rw.bond||0;
+  const clue=rw.clue&&!S.clues.includes(rw.clue)?rw.clue:null;
+  if(clue)S.clues.push(clue);
+  save();
+  const end=()=>{refresh();draw();note('報酬 💰'+gain)};
+  say(great?r.onGreat:r.onSuccess,T.characters[r.client].name,()=>{
+    if(clue)say(T.clues[clue].text,end);else end()});
+}
+
+/* ---------- ミニゲーム ---------- */
+let raf=0;function stopGame(){cancelAnimationFrame(raf);raf=0}
+function screwGame(r){
+  const rounds=3;let n=0,scores=[];
+  const width=Math.min(46,22+S.partner.skl*3);// 器用さで当たり範囲が広がる
+  const zoneL=30+Math.random()*(40-width/2);
+  const bar=h('div',{class:'bar'}),zone=h('div',{class:'zone',style:`left:${zoneL}%;width:${width}%`}),mark=h('div',{class:'mark'});
+  bar.append(zone,mark);const info=h('p',{class:'center',style:'white-space:pre-line'},'ねじ 1/'+rounds);
+  let x=0,dir=1,speed=0.9;
+  const loop=()=>{x+=dir*speed;if(x>=100){x=100;dir=-1}if(x<=0){x=0;dir=1}mark.style.left=x+'%';raf=requestAnimationFrame(loop)};
+  openPanel(r.title,h('p',{class:'center'},'ゾーンに合わせて「まわす」'),bar,info,
+    h('button',{style:'width:100%',onclick:()=>{
+      const c=zoneL+width/2,d=Math.abs(x-c),hit=d<=width/2,q=Math.max(0,1-(d-width/2)/30);
+      scores.push(hit?1:Math.max(0.2,q));n++;
+      if(n>=rounds){stopGame();finish(r,scores.reduce((a,b)=>a+b,0)/rounds)}
+      else{info.textContent=(hit?'':SYS.adjustAgain+'\n')+'ねじ '+(n+1)+'/'+rounds;speed+=0.25}}},'まわす'));
+  raf=requestAnimationFrame(loop);
+}
+function careGame(r){
+  const acts=['油をさす','ほこりをはらう','お話しする'];const done=new Set();
+  const info=h('p',{class:'center'},'ロボットのようすを見てあげよう。');
+  const btns=acts.map(a=>h('button',{style:'width:100%;margin:6px 0',onclick:function(){done.add(a);this.disabled=true;
+    info.textContent=a+'。ロボットは、うれしそうだ。';if(done.size===acts.length)finish(r,1)}},a));
+  openPanel(r.title,info,...btns);
+}
+function mysteryGame(r){
+  const info=h('p',{class:'center',style:'white-space:pre-line'},r.question||'');
+  const items=r.evidence.slice().sort(()=>Math.random()-.5);
+  openPanel(r.title,info,...items.map(e=>h('button',{style:'width:100%;margin:6px 0;text-align:left;padding:10px;white-space:pre-line',onclick:()=>{
+    if(e.contradict){closePanel();say(r.reveal||[],T.characters[r.client].name,()=>finish(r,1))}
+    else info.textContent=r.askAgain||SYS.mysteryAgain}},h('b',{},e.label+'\n'),e.text)));
+}
+
+/* ---------- 訓練・ジャンク市・買い物・休む ---------- */
+function openTrain(){
+  const p=S.partner,bonus={genki:'pow',ottori:'cute',kicho:'skl'}[p.type];
+  const nm={pow:'力',skl:'器用さ',cute:'かわいさ'};
+  openPanel(SYS.train+'（相棒：'+FEEL[p.type]+'）',h('p',{},'力 '+p.pow+'　器用さ '+p.skl+'　かわいさ '+p.cute),
+    ...['pow','skl','cute'].map(k=>h('button',{style:'width:100%;margin:6px 0',onclick:()=>{
+      p[k]+=(k===bonus?2:1);save();closePanel();
+      say([SYS.trained,pick(T.robotLines[p.type].happy)],()=>draw())}},nm[k]+'をきたえる'+(k===bonus?'（得意）':''))));
+}
+function openJunk(){
+  const info=h('p',{class:'center'},'がらくたの山を、のぞいてみよう。');
+  const holder=h('div',{});
+  const renderParts=()=>{holder.replaceChildren(...S.parts.map((p,i)=>h('div',{class:'row'},T.parts[p]+'　',
+    h('button',{class:'sub',onclick:()=>{S.parts.splice(i,1);save();renderParts();refresh();draw()}},'手放す'))))};
+  renderParts();
+  openPanel(SYS.junk,info,h('button',{style:'width:100%',onclick:()=>{
+    if(S.parts.length>=partCap()){info.textContent=SYS.shelfFull;info.style.whiteSpace='pre-line';return}
+    const id=pick(PART_IDS);S.parts.push(id);save();
+    info.textContent=T.parts[id]+'を見つけた。';renderParts();refresh();draw()}},'さがす'),h('p',{},'持っている部品（棚の上限 '+partCap()+'）'),holder);
+}
+function openShop(){
+  const rows=[];
+  for(const id of Object.keys(PRICE.tools)){if(PRICE.tools[id]===0||S.tools[id])continue;
+    rows.push(shopRow(T.tools[id].name,T.tools[id].desc,PRICE.tools[id],()=>{S.tools[id]=1;return T.tools[id].buy}))}
+  for(const id of Object.keys(PRICE.exp)){const lv=S.exp[id],cost=PRICE.exp[id][lv];if(cost==null)continue;
+    rows.push(shopRow(T.expansions[id].name+'（'+(lv+1)+'）',T.expansions[id].desc,cost,()=>{S.exp[id]++;return T.expansions[id].buy}))}
+  openPanel(SYS.shop,...(rows.length?rows:[h('p',{},'ぜんぶ、そろっている。')]));
+}
+function shopRow(name,desc,cost,apply){
+  return h('div',{class:'row'},h('b',{},name+'　💰'+cost),h('p',{},desc),h('button',{onclick:()=>{
+    if(S.money<cost){closePanel();note(SYS.cantAfford);return}
+    S.money-=cost;const t=apply();save();closePanel();note(t);draw();refresh()}},SYS.buy))}
+function openRest(){
+  openPanel([SYS.rest,SYS.back],h('p',{class:'center',style:'white-space:pre-line'},SYS.restConfirm),
+    h('button',{style:'width:100%',onclick:doRest},SYS.rest));
+}
+function doRest(){
+  closePanel();
+  const before=visitorsNow().length;
+  S.day++;save();
+  const lines=[SYS.restMsg,pick(T.robotLines[S.partner.type].sleepy),pick(T.diary),SYS.saved,'朝になった。'+S.day+'日目。'];
+  if(visitorsNow().length>before)lines.push('戸の向こうから、聞きなれない足音がする。');
+  say(lines,()=>draw());
+}
+function openReset(){
+  openPanel(['はじめから',SYS.resetBack],h('p',{class:'center',style:'white-space:pre-line'},SYS.resetConfirm),
+    h('button',{style:'width:100%',onclick:()=>{closePanel();localStorage.removeItem(KEY);S=fresh();refresh();draw();intro()}},SYS.resetDo));
+}
+function intro(){say(T.opening,()=>{S.introDone=true;save();draw();note('「'+SYS.request+'」から、お客さんの話を聞いてみよう。')})}
+
+/* ---------- ドット絵 ---------- */
+const cv=$('scene'),g=cv.getContext('2d');
+function R(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function robot(x,y,expr,col){
+  R('#222',x+3,y+16,10,2);                           // 影
+  R(col,x+2,y+7,12,9);R('#fff3',x+3,y+8,3,2);         // 体
+  R(col,x+3,y,10,8);R('#0003',x+3,y+7,10,1);          // 頭
+  R('#888',x+7,y-3,2,3);R('#ffd84a',x+7,y-4,2,2);     // アンテナ
+  R('#555',x,y+9,2,5);R('#555',x+14,y+9,2,5);         // 腕
+  R('#555',x+4,y+16,3,2);R('#555',x+9,y+16,3,2);      // 脚
+  const e='#1a110c';
+  if(expr==='happy'){R(e,x+5,y+3,2,2);R(e,x+9,y+3,2,2);R('#e66',x+6,y+6,4,1)}
+  else if(expr==='sleepy'){R(e,x+5,y+4,2,1);R(e,x+9,y+4,2,1);R('#e66',x+7,y+6,2,1)}
+  else if(expr==='broken'){R('#c33',x+5,y+3,2,2);R('#c33',x+9,y+3,2,2);R(e,x+6,y+6,4,1)}
+  else{R(e,x+5,y+3,2,3);R(e,x+9,y+3,2,3);R(e,x+7,y+6,2,1)}
+}
+let tick=0;
+function draw(){
+  R('#a8794a',0,0,160,120);R('#8a5f38',0,0,160,70);                 // 壁
+  for(let i=0;i<160;i+=16)R('#7d5530',i,0,1,70);
+  R('#6b4a2a',0,70,160,50);for(let i=0;i<160;i+=20)R('#5a3e22',i,70,1,50);// 床
+  R('#9ad4ff',112,12,32,26);R('#fff',127,12,2,26);R('#fff',112,24,32,2);R('#5a3e22',110,10,36,2);// 窓
+  const sc=['#c8a050','#e0b868','#ffd84a'][S.exp.sign];                  // 看板
+  R('#5a3e22',54,6,52,16);R(sc,56,8,48,12);R('#5a3e22',60,12,6,4);R('#5a3e22',70,12,6,4);R('#5a3e22',80,12,6,4);R('#5a3e22',90,12,6,4);
+  R('#5a3e22',6,28,44,3);R('#5a3e22',6,44,44,3);                         // 棚
+  const pc={gear:'#bbb',spring:'#7bd',bolt:'#999',wire:'#e84',plate:'#aab',wheel:'#555'};
+  S.parts.slice(0,6).forEach((p,i)=>R(pc[p]||'#ccc',9+i*7,i<3?22:38,5,5));
+  if(S.exp.shelf>=1)R('#5a3e22',6,60,44,3);
+  for(let i=0;i<1+S.exp.bench;i++){                                       // 作業台
+    const x=58,y=84-i*22;
+    R('#4a3220',x-2,y+10,52,3);R('#6b4a2a',x,y,48,10);R('#4a3220',x+2,y+10,3,16);R('#4a3220',x+43,y+10,3,16)}
+  accepted().filter(r=>r.type!=='search').slice(0,1+S.exp.bench).forEach((r,i)=>{
+    const expr=r.type==='mystery'?'broken':(r.type==='care'&&!S.exp.rest?'sleepy':'normal');
+    robot(70,56-i*22,expr,['#7ab0d8','#d8a07a','#a0c880'][i%3])});
+  if(S.exp.rest){R('#c05a6a',116,94,30,8);R('#e08090',118,92,26,4)}       // 休憩スペース
+  const n=S.clues.length;                                                 // 未完成機
+  if(n===0){R('#5a4a40',8,70,16,28);R('#7a6a5a',10,72,12,24);R('#a09080',12,66,8,6)}
+  else{R('#778',8,78,16,20);R('#99a',10,70,12,10);R('#555',6,84,3,8);R('#555',23,84,3,8);
+    for(let i=0;i<3;i++)R(i<n?'#ffd84a':'#444',11+i*4,88,3,3)}
+  robot(S.exp.rest?124:100,S.exp.rest?76:92,tick%6===5?'sleepy':'happy','#e8c040');// 相棒
+}
+setInterval(()=>{tick++;draw()},600);
+
+/* ---------- ボタン ---------- */
+$('b-req').textContent=SYS.request;$('b-work').textContent=SYS.work;$('b-train').textContent=SYS.train;
+$('b-junk').textContent=SYS.junk;$('b-shop').textContent=SYS.shop;$('b-rest').textContent=SYS.rest;
+$('b-req').onclick=()=>{if(!busy)openRequests()};
+$('b-work').onclick=()=>{if(!busy)openWork()};
+$('b-train').onclick=()=>{if(!busy)openTrain()};
+$('b-junk').onclick=()=>{if(!busy)openJunk()};
+$('b-shop').onclick=()=>{if(!busy)openShop()};
+$('b-rest').onclick=()=>{if(!busy)openRest()};
+$('b-reset').onclick=()=>{if(!busy)openReset()};
+$('panel').onclick=e=>{if(e.target===$('panel'))closePanel()};
+
+refresh();draw();
+if(!S.introDone)intro();else note('「'+SYS.request+'」から、お客さんの話を聞いてみよう。');
+window.__game={get S(){return S},T};
+})();
+</script>
+</body>
+</html>

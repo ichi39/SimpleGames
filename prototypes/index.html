@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimpleGames - 試作品コーナー</title>
+<style>
+:root{--bg:#1f1426;--card:#2f2038;--line:#5a3a6a;--accent:#ffd84a;--text:#fff6e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+.crumb{max-width:960px;margin:0 auto;padding:16px 20px 0;font-size:13px}
+.crumb a{color:#cdb8d8;text-decoration:none}
+.crumb a:hover,.crumb a:focus-visible{color:var(--accent)}
+header{padding:16px 20px 8px;text-align:center}
+h1{margin:0;font-size:26px;color:var(--accent);letter-spacing:.05em}
+header p{margin:8px 0 0;color:#cdb8d8;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{display:block;background:var(--card);border:3px solid var(--line);border-radius:6px;color:inherit;text-decoration:none;overflow:hidden;box-shadow:0 4px 0 #0006;transition:transform .1s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none}
+.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;background:#ccc}
+.body{padding:12px 14px 14px}
+.body h2{margin:0 0 6px;font-size:18px}
+.body p{margin:0 0 10px;font-size:13px;line-height:1.6;color:#e0d0e8}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:10px;color:var(--accent)}
+footer{text-align:center;padding:24px;color:#9a86a6;font-size:12px}
+footer a{color:#cdb8d8}
+</style>
+</head>
+<body>
+<nav class="crumb"><a href="../">← SimpleGames トップ</a></nav>
+<header>
+  <h1>試作品コーナー</h1>
+  <p>作りかけ・作り直し中のゲーム。遊んでみて、気づいたことを教えてください</p>
+</header>
+<main>
+  <div class="grid">
+    <!-- ゲームを追加するときは、このカードをコピーして ../games/<ゲーム名>/ へのリンクを書き換える -->
+    <a class="card" href="../games/nejimaki-kobo/">
+      <img class="thumb" src="../games/nejimaki-kobo/thumb.png" alt="ねじまき工房の工房の画面" style="image-rendering:pixelated">
+      <div class="body">
+        <h2>ねじまき工房（仮）</h2>
+        <p>店主の留守に、預かったロボットを直して鍛える工房ゲーム。時間制限はなく、道具をそろえ、工房を広げながら、お客の依頼にゆっくり付き合う。まだ骨組みの段階で、文章は仮。</p>
+        <div class="tags"><span>ドット絵</span><span>依頼</span><span>時間制限なし</span><span>スマホ縦向き</span></div>
+      </div>
+    </a>
+    <a class="card" href="../games/kenta-restaurant-v2/">
+      <img class="thumb" src="../games/kenta-restaurant-v2/thumb.png" alt="ケンタのレストラン物語のドット絵メニュー">
+      <div class="body">
+        <h2>ケンタのレストラン物語（ver2）</h2>
+        <p>ナマステ食堂の改良版。調理工程を一つずつこなしながら、インド、アジア、イタリアン、和食、中華、アメリカン、フレンチと7つのお店を開き、最後は世界料理王決定戦へ。ステージごとに違うギミックと調理場が登場。帳簿つき。</p>
+        <div class="tags"><span>ドット絵</span><span>タイムマネジメント</span><span>全10ステージ</span><span>ver2</span></div>
+      </div>
+    </a>
+    <a class="card" href="../games/kenta-counter/">
+      <img class="thumb" src="../games/kenta-counter/thumb.png" alt="ケンタのカウンターキッチンのプレイ画面">
+      <div class="body">
+        <h2>ケンタのカウンターキッチン</h2>
+        <p>歩かずにタップだけで、お皿に材料を重ねて出すカウンター型クッキングゲーム。辛さ指定のインド、組み立ててから焼くピザのイタリアン、長押しドリンクのアメリカンの3店×10レベル。せっかちな子どもや団体さん、辛口評論家も来店。スマホ横向き対応。</p>
+        <div class="tags"><span>ステッカー風（ナマステ食堂）</span><span>カウンター</span><span>3店×10レベル</span><span>スマホ対応</span></div>
+      </div>
+    </a>
+    <a class="card" href="../games/kenta-runner/">
+      <img class="thumb" src="../games/kenta-runner/thumb.png" alt="ケンタのキッチンランのプレイ画面">
+      <div class="body">
+        <h2>ケンタのキッチンラン</h2>
+        <p>広い厨房を走り回り、料理の絵にある具材を器具や台で集めて届ける厨房ランナー型。走る順番の段取りと器具の配置換えが勝負。ライバル店との「厨房ラリー」を3店×10レベルで。スマホ縦向き対応。</p>
+        <div class="tags"><span>ドット絵</span><span>段取り</span><span>3店×10レベル</span><span>スマホ縦向き</span></div>
+      </div>
+    </a>
+    <a class="card" href="../games/kanji-battle/">
+      <img class="thumb" src="../games/kanji-battle/thumb.png" alt="かんじバトルの戦闘画面">
+      <div class="body">
+        <h2>かんじバトル</h2>
+        <p>漢字を書いて技を出す、書き取りバトル。書き順がずれると点数が減り、わからない漢字はヒントで薄い手本をなぞって書ける。キャラごとに学年のランクを持ち、ほりびとで漢字を書いてランクアップ。2人対戦は、違う学年どうしでも対等に戦える。</p>
+        <div class="tags"><span>ドット絵</span><span>書き取り</span><span>1〜6年生の漢字1,026字</span><span>ほりびと／対戦</span></div>
+      </div>
+    </a>
+  </div>
+</main>
+<footer><a href="../">SimpleGames トップへ</a> ／ © ichi39</footer>
+</body>
+</html>
