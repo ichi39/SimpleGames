@@ -6,14 +6,14 @@ s=re.sub(r'<script src="(data/kdata-g\d\.js)\?v=\w+"></script>',lambda m:'<scrip
 def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:80]);s=s.replace(a,b)
-r('<title>かんじバトル</title>','<title>ほりかたの くらべっこ</title>\n<meta name="claude:search" content="漢字を書いて地下を掘るゲームの試作。地面を自由に掘る、洞窟をつなぐ、坑道を目の前の視点で掘る、の3つの掘り方を遊び比べる。拾った材料で村を建て、道具を強くする。ドット絵。">');r(',viewport-fit=cover','')
+r('<title>かんじバトル</title>','<title>ほりびとの しさく</title>\n<meta name="claude:search" content="漢字を書いて地面を掘るゲームの試作。字の出来で掘る強さが変わる。拾った石で、ぼろぼろのギルドと村を少しずつ直していく。横から見たドット絵の地下を、1人で探検する。">');r(',viewport-fit=cover','')
 r("const KEY='kanjiBattle.v1'","const KEY='kanjiBattle.proto1'")   # 本体の記録には さわらない
-# 字を書く画面の「◯m」を、メートルの無いことばに
-r("""`ほる! <span class="gm${used?' lo':''}">${used?`<s>${m}</s> ${DIG_S}m`:m}</span>`""","'これで ほる!'")
+# 字を書く画面の「◯m」を、「つよさ」に
+r("""`ほる! <span class="gm${used?' lo':''}">${used?`<s>${m}</s> ${DIG_S}m`:m}</span>`""","`ほる! <span class=\"gm${used?' lo':''}\">${used?`<s>つよさ ${XP[t]-(tries?1:0)}</s> 3`:`つよさ ${XP[t]-(tries?1:0)}`}</span>`")
 r("`そのあと みないで かけたら、${F-DIG_S}m ほれるよ`","'そのあと みないで かけたら、もっと ほれるよ'")
-r("""<small class="gosub">せいこうで ${b.m}m</small>""","")
-r("`このまま ${o.m}m ほる`","'このまま ほる'",2)
-r("`もういちど かく（せいこうで ${b.m}m）`","'もういちど かく'")
-r("'このまま つぎへ'","'このまま ほる'")
+r("""<small class="gosub">せいこうで ${b.m}m</small>""","""<small class="gosub">せいこうで つよさ ${XP[t]-1}</small>""")
+r("`このまま ${o.m}m ほる`","`このまま ほる（つよさ ${xPow(t,now)}）`",2)
+r("`もういちど かく（せいこうで ${b.m}m）`","`もういちど かく（せいこうで つよさ ${XP[t]-1}）`")
+r("'このまま つぎへ'","`このまま ほる（つよさ ${xPow(t,now)}）`")
 i=s.rindex('</body>');open(OUT+'/proto.html','w',encoding='utf8').write(s[:i]+open(HERE+'/proto.html',encoding='utf8').read()+s[i:])
 print(OUT+'/proto.html')
