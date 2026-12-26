@@ -8,7 +8,7 @@ os.makedirs(OUT+'/l7',exist_ok=True)
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));p.on('console',lambda m:e.append(m.text) if m.type=='error' else None);n=0;log=[]
-        await p.goto(U);await p.evaluate("""()=>{const c={name:'ホリ',color:2,rank:6,m:{},layer:6,sho:true,kn:[1,2,3,4,5,6].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);window.C=c;const o=inkOf(c),J=(k,a)=>inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109+Math.sin(y/9+x)*a+(Math.random()-.5)*a,y*360/109+Math.cos(x/11)*a])));
+        await p.goto(U);await p.evaluate("""()=>{const c={name:'ホリ',color:2,rank:6,m:{},layer:6,sho:true,kn:[1,2,3,4,5,6].map(g=>BYG[g].join('')).join('')};DB.chars[0]=c;const D=digInit(c);C=c;const o=inkOf(c),J=(k,a)=>inkEnc(refPts(k).map(s=>s.map(([x,y])=>[x*360/109+Math.sin(y/9+x)*a+(Math.random()-.5)*a,y*360/109+Math.cos(x/11)*a])));
          ['大','水','門','米','主','鉄','来','魚','気','急','敵','高','閉','私','所'].forEach(k=>o.w[k]=J(k,5));let i=0;[1,2,3,4,5,6].forEach(g=>BYG[g].slice(0,60).forEach(k=>{o.f[k]=J(k,8);if(i++%3===0)o.l[k]=J(k,4);if(i%4===0)o.x.push([k,J(k,34)])}));o.n=2345;o.r='私';
          D.runs=120;D.ask=120;D.best=60;D.vp=200;D.vq=200;STORY.filter(s=>!/^(z|fin|sp)/.test(s.id)).forEach((s,i)=>D.seen[s.id]=i+1);SCENES.forEach(s=>D.seen[s.id]=1);[1,2,3,4,5,6].forEach(g=>BYG[g].forEach(k=>c.m[k]={n:2,v:1,d:1}));D.scr=-1;digHub(c)}""")
         async def sh(w=0,sel=None):

@@ -6,7 +6,7 @@ from PIL import Image
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto(PREVIEW);n=0
-        await p.evaluate("()=>{const c={name:'ホ',color:1,rank:2,m:{},layer:1,kn:'一二三'};DB.chars[0]=c;digInit(c);window.C=c;const o=inkOf(c);['一','二','三'].forEach(k=>o.f[k]=inkEnc(refPts(k)));o.w['門']=pvSmp('門');SCENES.forEach(s=>c.dig.seen[s.id]=1);c.dig.runs=2;c.dig.scr=2;c.dig.ask=2;digHub(c)}");await p.wait_for_timeout(400);await p.evaluate("document.querySelector('#pvW').click()")
+        await p.evaluate("()=>{const c={name:'ホ',color:1,rank:2,m:{},layer:1,kn:'一二三'};DB.chars[0]=c;digInit(c);C=c;const o=inkOf(c);['一','二','三'].forEach(k=>o.f[k]=inkEnc(refPts(k)));o.w['門']=pvSmp('門');SCENES.forEach(s=>c.dig.seen[s.id]=1);c.dig.runs=2;c.dig.scr=2;c.dig.ask=2;digHub(c)}");await p.wait_for_timeout(400);await p.evaluate("pvNew(C)")
         async def wr():
             nonlocal n
             k=await p.evaluate("()=>{const t=document.querySelector('.prm').innerText.trim();return ['門','山','川','木','花','空'].find(k=>KDATA.some(r=>r[0]===k&&r[2].replace(/[【】]/g,'')===t))}")

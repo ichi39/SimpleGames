@@ -20,8 +20,10 @@ function pvDig(ch){
 }
 {const jb=jobBoard;jobBoard=(c,...a)=>c===pvT&&pvT?pvDig(c.pv):jb(c,...a)}
 {const tb=toBoard;toBoard=c=>c===pvT&&pvT?pvDig(c.pv):tb(c)}
+let pvAdd=null;
 {const base=digHub,runs={a2:1,a3:3,meet:5,a5:8,seal:12};
-digHub=ch=>{if(pvT&&ch===pvT)return pvDig(ch.pv);base(ch);const h=document.querySelector('#hX');if(!h)return;
+digHub=ch=>{if(pvT&&ch===pvT)return pvDig(ch.pv);base(ch);const h=document.querySelector('#hX');if(!h)return;pvBtns(ch,h)};
+const pvBtns=pvAdd=(ch,h)=>{
  const D=digInit(ch),s=STORY.find(x=>!D.seen[x.id]);
  const b=document.createElement('button');b.className='btn sub';b.id='pvN';b.style.cssText='border-style:dashed;color:#ffd84a';
  b.textContent=s?'【かくにん用】つぎの ばめんへ すすめる':'【かくにん用】ばめんは ぜんぶ みました';b.disabled=!s;h.before(b);
@@ -34,4 +36,17 @@ digHub=ch=>{if(pvT&&ch===pvT)return pvDig(ch.pv);base(ch);const h=document.query
   else if(s.id==='sp'){for(let g=1;g<=6;g++)BYG[g].forEach(k=>{if(lvOf(ch.m[k])<1)ch.m[k]={n:1,v:1,d:1}});D.runs++}
   else if(s.L>=2&&s.end){ch.layer=s.L;ch.rank=Math.min(6,s.L+1);ch.gq=null;setKnown(ch,BYG[ch.rank],true)}
   D.ask=D.runs;SCENES.forEach(x=>D.seen[x.id]=1);save();digHub(ch)}}}
+/* あたらしい まわりかた（1そうめ）: 「メニュー」の なかに、かくにん用の ボタンを たす */
+let pvSkip=0;{const w=writeOne;writeOne=async t=>{if(!pvSkip)return w(t);await sleep(120);thud();return{p:fT(t,3),ok:1}}}
+{const m=xMenu;xMenu=()=>{m();const h=document.querySelector('.sheet #sX');if(!h)return;
+ const add=(id,t,f)=>{const b=document.createElement('button');b.className='btn sub';b.id=id;b.style.cssText='border-style:dashed;color:#ffd84a';b.textContent='【かくにん用】'+t;b.onclick=f;h.before(b)};
+ add('pvK',pvSkip?'じを かいて ほる に もどす':'じを かかずに ほる',()=>{pvSkip^=1;guild()});
+ add('pvQ','おねがいを えらんで ためす',pvReq);
+ add('pvG','いし・こいしを 20ずつ もらう',()=>{['w','c','y','n','i'].forEach(k=>{for(let i=0;i<20;i++)addGem(C.dig,gemOf(GID[k]))});IV.o+=20;xSave();guild()});
+ add('pvR','1そうめの さいしょから',()=>{const c=C,n=createFresh(c);DB.chars[DB.chars.indexOf(c)]=n;save();digHub(n)});
+ pvAdd(C,h);document.querySelector('#pvS').remove()}}
+const createFresh=c=>{const n={name:c.name,color:c.color,rank:c.rank,m:{},layer:0,kn:c.kn};digInit(n);return n};
+function pvReq(){const o=sheet(`<h2>おねがいを ためす</h2><p class="small">えらぶと、いらいボードの 1まいめが かわる</p>${Object.keys(RTN).map(t=>`<button class="btn sub" data-z="${t}">${RTN[t]}</button>`).join('')}<p id="rzM"></p>${close1}`);
+ o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const t=b.dataset.z,m=x=>o.querySelector('#rzM').textContent=x;if(!P.g.board)return m('いらいボードを なおしてから ためせるよ');if(t==='kaku')for(const k of allKanji().filter(k=>isKnown(C,k)).slice(0,30))if(scribePool(C).length<4&&kstat(C.m,k)<2)C.m[k]={n:2,v:1,d:1};
+  const l=P.rq.filter(q=>q.t!==t).slice(-1),i=t==='kaku'?SCRIBE.indexOf(scribeAsk(C.dig,[])):Math.floor(Math.random()*(t==='get'?RQ.length:RT[t].length)),q=t==='get'?{t,i,n:2,p:5}:{t,i,p:t==='kaku'?12:RT[t][i][4]};P.rq.filter(z=>!l.includes(z)&&z.t==='find'&&!z.ok).forEach(z=>setT(P.w,...z.at,'s'));if(inHole(q)&&!rqPlace(q))return m('いまの あなには、いい ばしょが ない。もう すこし ほってから ためしてね');P.rq=[q,...l];xSave();guild();boardS()})}
 </script>
