@@ -141,7 +141,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--mint);outline-offset:2
       <label><input type="radio" name="sens" value="normal"><span>ふつう</span></label>
       <label><input type="radio" name="sens" value="noisy"><span>周りがにぎやか</span></label></fieldset>
     <div class="row" style="justify-content:flex-start">
-      <button class="btn" id="micgo" hidden>出発する</button>
+      <button class="btn" id="micgo" hidden>聞こえた！出発する</button>
+      <button class="btn alt" id="sndno" hidden>聞こえない</button>
+      <button class="btn alt" id="sndre" hidden>もう一度鳴らす</button>
       <button class="btn alt" id="micre" hidden>もう一度試す</button>
       <button class="btn alt" id="nomic">マイクなしで遊ぶ</button>
       <button class="btn alt" id="micback">戻る</button>
@@ -213,11 +215,25 @@ function tickWaiters(){
 
 /* ---------- 音 ---------- */
 let ac=null,music,sfx,musicOn=false,layer=1;
+/* 音の鳴らし方。iPhone はマイク使用中に音が耳用スピーカーへ回って小さくなるため、鳴らす間はマイクを切る
+   release=鳴らす間はマイクを切る / element=加えて<audio>経由で鳴らす / keep=マイクを開いたまま */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const OUTS=IOS?['release','element','keep']:['keep','release','element'];
+if(!OUTS.includes(S.out))S.out=OUTS[0];
+let outG,outEl=null,outDst=null;
+function setOut(){
+  outG.disconnect();if(outEl)outEl.pause();
+  if(S.out!=='element'){outG.connect(ac.destination);return}
+  if(!outEl){outDst=ac.createMediaStreamDestination();outEl=new Audio();outEl.playsInline=true;outEl.srcObject=outDst.stream}
+  outG.connect(outDst);outEl.play().catch(()=>{});
+}
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function micRest(){if(S.out!=='keep')closeMic()}
 function initAudio(){
   if(!ac){
     ac=new (window.AudioContext||window.webkitAudioContext)();
-    music=ac.createGain();music.gain.value=0;music.connect(ac.destination);
-    sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(ac.destination);
+    music=ac.createGain();music.gain.value=0;outG=ac.createGain();setOut();music.connect(outG);
+    sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(outG);
     setInterval(schedule,40);
   }
   if(ac.state!=='running')ac.resume();
@@ -295,7 +311,7 @@ async function loadClip(p){
   if(!clips[id]){const u=Uint8Array.from(atob(VOICE[p.id][k]),c=>c.charCodeAt(0));clips[id]=await new Promise((ok,ng)=>ac.decodeAudioData(u.buffer,ok,ng))}
   return clips[id];
 }
-function playClip(b,end){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.onended=end;s.start();playing=s}
+function playClip(b,end){const s=ac.createBufferSource();s.buffer=b;s.connect(outG);s.onended=end;s.start();playing=s}
 function beeps(p){let t=ac.currentTime+.05;p.syl.forEach(([,s])=>{const d=sylMs(s)/1000;tone(sfx,[330,392,523][s],t,d,[.12,.25,.5][s]);t+=d+.03})}
 function speakTTS(p,on,end,fail){
   utter=new SpeechSynthesisUtterance(p.en);utter.voice=voice;utter.lang=voice.lang;utter.rate=+S.rate;
@@ -326,10 +342,10 @@ let micSeq=0;
 async function openMic(){
   if(micAlive())return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:'Unsupported'};
-  const id=++micSeq;let s;
+  const id=++micSeq;let s;session('play-and-record');
   // 加工されると強弱が分からなくなるため、自動補正は切る
-  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){throw id===micSeq?e:{name:'Stale'}}
+  try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:IOS&&S.out==='keep',noiseSuppression:false,autoGainControl:false}})}
+  catch(e){if(id!==micSeq)throw {name:'Stale'};session('playback');throw e}
   if(id!==micSeq){s.getTracks().forEach(t=>t.stop());throw {name:'Stale'}} // 古い要求
   stream=s;
   const src=micSrc=ac.createMediaStreamSource(stream),hp=ac.createBiquadFilter(),mute=ac.createGain();
@@ -338,7 +354,7 @@ async function openMic(){
   proc=ac.createScriptProcessor(1024,1,1);proc.onaudioprocess=onBlock;
   src.connect(hp);hp.connect(proc);proc.connect(mute);mute.connect(ac.destination);
 }
-function closeMic(){micSeq++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function closeMic(){micSeq++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}session('playback')}
 function onBlock(e){
   const d=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];
   levelDb=10*Math.log10(s/d.length+1e-11);
@@ -627,7 +643,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 
 async function play(){
   G={count:0,m:0,combo:0,best:0,done:0,re:0,rec:{},stk:stickerCount(S.total)};
-  $('micst').hidden=!useMic;$('panel').dataset.m='';setMic('off');
+  if(useMic)micRest();$('micst').hidden=!useMic;$('panel').dataset.m='';setMic('off');
   Object.assign(w,{scroll:0,area:0,obs:[],by:0,rot:0,sq:0,mood:'n',moving:false,air:false,pops:[],bits:[],say:null,fade:0});
   anim=null;layer=1;hud();show('app');$('syl').innerHTML='';$('ja').textContent='';$('tip').textContent='';$('said').hidden=true;
   try{
@@ -660,7 +676,7 @@ async function round(p,rush){
   for(let tries=0;tries<3&&!r;tries++){
     if(tries&&useMic){bgm(0);await wait(100);await model(p)}
     r=await turn(p,rush&&!tries);
-    if(!r){G.combo=0;layer=1;hud();w.mood='sleep';w.say={s:'...?',t:time+1.6};cue('聞こえなかったみたい');$('tip').innerHTML=tries<2?'もう一度いきます。少し大きめに、どうぞ。':'次へ進みます。声が入らない時は、やめてから<strong>マイク感度</strong>を変えられます。';you={mode:'idle'};await wait(1300)}
+    if(!r){G.combo=0;layer=1;hud();w.mood='sleep';w.say={s:'...?',t:time+1.6};cue(G.micErr?'マイクにつながりません':'聞こえなかったみたい');$('tip').innerHTML=G.micErr?'マイクにつながりませんでした。ブラウザの<strong>マイクの許可</strong>を確かめてください。':tries<2?'もう一度いきます。少し大きめに、どうぞ。':'次へ進みます。声が入らない時は、やめてから<strong>マイク感度</strong>を変えられます。';you={mode:'idle'};await wait(1300)}
   }
   await jump(o,p,r);
   G.done++;hud();
@@ -668,7 +684,7 @@ async function round(p,rush){
 
 /* 1回の発声。{score,rank,...} か null */
 async function turn(p,fast){
-  w.mood='listen';
+  w.mood='listen';G.micErr=false;
   if(!useMic){
     cue('声に出そう！',true);let hit=false;$('you').style.display='none';$('said').hidden=false;$('said').onclick=()=>{hit=true};$('said').focus({preventScroll:true});
     try{await until(()=>hit,1e9)}finally{$('said').hidden=true;$('you').style.display=''}
@@ -678,12 +694,18 @@ async function turn(p,fast){
   bgm(0,.03);cue('……');setMic('ready');
   tone(sfx,880,ac.currentTime,.08,.3,'sine'); // 開始の合図「ポッ」
   await wait(220); // 合図や音楽の残響がマイクに入るのを避ける
+  if(!micAlive()){ // 話す時だけマイクをつなぐ
+    const t0=clock;
+    try{await openMic();await awake()}
+    catch(e){if(e===ABORT||(e&&e.name==='Stale'))throw ABORT;G.micErr=true;setMic('off');return null}
+    await until(()=>lastBlk>t0,1500);await wait(100);
+  }
   cue('どうぞ！',true);you={mode:'live'};setMic('on');
   let r=null,pcm=null;
   try{
     pcm=await listen(12000,true);
     if(pcm)r=judge(pcm,ac.sampleRate,p)||judge(pcm,ac.sampleRate,p,true)||(loudMs>=200?{rank:0,score:20,msg:'声は届きました。もう少し<strong>はっきり</strong>言うと、リズムも見られます。',free:true}:null);
-  }finally{setMic('off')}
+  }finally{setMic('off');micRest()}
   if(!r)return null;
   const best=G.rec[p.id];if(!best||r.score>best.score)G.rec[p.id]={score:r.score,rank:r.rank,pcm};
   return r;
@@ -726,7 +748,7 @@ function showResult(){
     const [a,b]=li.querySelectorAll('button');
     a.setAttribute('aria-label',p.en+' お手本を聴く');b.setAttribute('aria-label',p.en+' 自分の声を聴く');
     a.onclick=()=>{stopVoice();initAudio();loadClip(p).then(b=>{stopVoice();playClip(b)},()=>{if(voice)speakTTS(p,null,null,null);else beeps(p)})};
-    b.onclick=()=>{stopVoice();initAudio();const x=rec.pcm,bf=ac.createBuffer(1,x.length,ac.sampleRate);let mx=.01;for(const v of x)mx=Math.max(mx,Math.abs(v));bf.getChannelData(0).set(x);const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=bf;gn.gain.value=Math.min(20,.8/mx);s.connect(gn);gn.connect(ac.destination);s.start();playing=s};
+    b.onclick=()=>{stopVoice();initAudio();const x=rec.pcm,bf=ac.createBuffer(1,x.length,ac.sampleRate);let mx=.01;for(const v of x)mx=Math.max(mx,Math.abs(v));bf.getChannelData(0).set(x);const s=ac.createBufferSource(),gn=ac.createGain();s.buffer=bf;gn.gain.value=Math.min(20,.8/mx);s.connect(gn);gn.connect(outG);s.start();playing=s};
     ul.append(li);
   });
   show('result');
@@ -735,8 +757,19 @@ function nextText(){const n=STICKERS[stickerCount(S.total)];return n?`あと${n[
 function showTitle(){rollDay();$('tday').textContent=S.dayCount;$('tall').textContent=S.total;$('next').textContent=nextText();show('title')}
 
 /* ---------- マイクの準備 ---------- */
+let sndTry=0;
+async function sound(){
+  await awake();const b=await loadClip(P.find(p=>p.id==='thank'));
+  if(!$('mic').hidden){stopVoice();playClip(b)}
+}
+async function otherSound(){ // 鳴らし方を順に切り替える
+  S.out=OUTS[(OUTS.indexOf(S.out)+1)%OUTS.length];save();setOut();closeMic();sndTry++;
+  $('micmsg').textContent=sndTry<OUTS.length?'鳴らし方を変えました。\n今度は「Thank you so much!」と聞こえますか？':'まだ聞こえない時は、音量、消音モード、\nBluetoothの接続先を確かめてください。';
+  if(S.out==='keep')try{await openMic()}catch(e){}
+  await sound();
+}
 async function setupMic(){
-  show('mic');$('micgo').hidden=$('micre').hidden=true;$('micmsg').textContent='マイクの使用を許可してください。';
+  show('mic');sndTry=0;$('micgo').hidden=$('micre').hidden=$('sndno').hidden=$('sndre').hidden=true;$('micmsg').textContent='マイクの使用を許可してください。';
   try{await openMic()}
   catch(e){
     const n=e&&e.name;if(n==='Stale')return;$('micre').hidden=false;
@@ -753,7 +786,8 @@ async function setupMic(){
       if(await listen(12000))break;
       $('micmsg').textContent='声が聞こえませんでした。\n感度を「小声で遊ぶ」にするか、マイクに近づいてください。';await wait(2600);
     }
-    $('micmsg').textContent='Hello! よく聞こえました。\n「どうぞ！」が出たら、声に出してください。';$('micgo').hidden=false;$('micgo').focus();
+    micRest();$('micmsg').textContent='声はよく聞こえました。\n次は音の確認です。「Thank you so much!」と聞こえますか？';
+    $('micgo').hidden=$('sndno').hidden=$('sndre').hidden=false;$('micgo').focus();await wait(400);await sound();
   }catch(e){calib=null;if(e!==ABORT)throw e}
 }
 
@@ -763,7 +797,10 @@ $('start').onclick=()=>{
   if(SY){SY.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SY.speak(u)} // iOS では操作直後に一度呼ぶ必要がある
   setupMic();
 };
-$('micgo').onclick=()=>{useMic=true;play()};
+$('micgo').onclick=()=>{abortAll();useMic=true;play()};
+const quiet=f=>()=>f().catch(e=>{if(e!==ABORT)throw e});
+$('sndre').onclick=quiet(()=>{initAudio();setOut();return sound()});
+$('sndno').onclick=quiet(()=>{initAudio();return otherSound()});
 $('micre').onclick=()=>{abortAll();setupMic()};
 $('nomic').onclick=()=>{abortAll();closeMic();useMic=false;play()};
 $('micback').onclick=()=>{abortAll();closeMic();showTitle()};
