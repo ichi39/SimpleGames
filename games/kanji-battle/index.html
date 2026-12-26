@@ -993,6 +993,13 @@ function chooseNext(info,goLabel,left){
     d.querySelector('#pGo').onclick=()=>done('go');d.querySelector('#pRe').onclick=()=>done('rewrite');d.querySelector('#pCa').onclick=()=>done('cancel');
   });
 }
+/* いわの かべの マス: ものがたりで、かべに じを ほる とき */
+function rockPad(L){
+  const c=document.createElement('canvas');c.width=c.height=360;const g=c.getContext('2d'),C=caveOf(L);let s=L*97+5;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;g.fillStyle='#120d0c';g.fillRect(0,0,360,360);
+  for(let y=0;y<360;y+=30)for(let x=-(y/30%2)*24;x<360;x+=48){g.fillStyle=C[Math.floor(r()*4)];g.fillRect(x+1,y+1,46,28);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+1,y+1,46,3)}
+  g.fillStyle='rgba(12,8,10,.42)';g.fillRect(0,0,360,360);const q=g.createRadialGradient(180,170,30,180,180,250);q.addColorStop(0,'rgba(255,214,130,.24)');q.addColorStop(1,'rgba(0,0,0,.4)');g.fillStyle=q;g.fillRect(0,0,360,360);
+  g.strokeStyle='rgba(255,236,190,.3)';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.moveTo(180,0);g.lineTo(180,360);g.moveTo(0,180);g.lineTo(360,180);g.stroke();return c}
+const carve=(g,f,w)=>{f('#120b0c',w+7);f('#ffd890',w)};   // ほった せん: くらい ふちと、ひかる なか
 function writeKanji(host,k,f,opts){
   opts=opts||{};
   return new Promise(res=>{
@@ -1016,15 +1023,15 @@ function writeKanji(host,k,f,opts){
      </div>`;
     const $h=s=>host.querySelector(s),cv=$h('#wP'),c=cv.getContext('2d'),cU=$h('#cU'),cM=$h('#cM');
     let user=[],cur=null,hint=false,used=false,done=false,tries=0,best=null,knew=true,tok=0,rs=0,first=null,playing=false;
-    bgmDuck(true);
+    bgmDuck(true);const rock=opts.rock?rockPad(opts.rock):null;
     function grid(g){
-      g.setTransform(1,0,0,1,0,0);g.setLineDash([]);g.fillStyle='#fffaf0';g.fillRect(0,0,SZ,SZ);
+      g.setTransform(1,0,0,1,0,0);g.setLineDash([]);if(rock){g.drawImage(rock,0,0);return}g.fillStyle='#fffaf0';g.fillRect(0,0,SZ,SZ);
       g.strokeStyle='#e9d3a8';g.lineWidth=2;g.setLineDash([8,8]);g.strokeRect(3,3,SZ-6,SZ-6);
       g.beginPath();g.moveTo(SZ/2,0);g.lineTo(SZ/2,SZ);g.moveTo(0,SZ/2);g.lineTo(SZ,SZ/2);g.stroke();g.setLineDash([]);
     }
     function badge(g,x,y,col,txt){g.font='bold 15px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.beginPath();g.arc(x,y,10,0,7);g.fill();g.fillStyle='#fff';g.fillText(txt,x,y+1)}
     function nums(g,col,from){ref.forEach((p,i)=>{if(i>=from)badge(g,p[0][0]*S,p[0][1]*S,col,i+1)})}
-    function ink(g,col,w,bad){user.forEach((s,j)=>{g.strokeStyle=bad?(bad.has(j)?'#e03a3a':'#2b3a7a'):col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})}
+    function ink(g,col,w,bad){user.forEach((s,j)=>{g.strokeStyle=bad?(bad.has(j)?(rock?'#ff7a62':'#e03a3a'):(rock?'#ffd890':'#2b3a7a')):col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})}
     function xrow(){   // 書き直しのときだけ「かきじゅんを みる」を出す
       const v=tries>0&&!done;
       $h('#wV').style.display=v?'':'none';$h('#wX').style.display=v?'':'none';$h('#wX').style.gridTemplateColumns='1fr';
@@ -1032,8 +1039,8 @@ function writeKanji(host,k,f,opts){
     function redraw(){
       xrow();grid(c);
       if(hint&&!done){c.save();c.scale(S,S);c.lineCap='round';c.lineJoin='round';
-        paths.forEach((p,i)=>{const nx=i===user.length;c.strokeStyle=nx?'rgba(255,110,40,.8)':'rgba(90,90,150,.25)';c.lineWidth=nx?5.5:4.5;c.stroke(p)});c.restore();nums(c,'rgba(255,110,40,.9)',user.length)}
-      ink(c,'#2b1b2e',11);
+        paths.forEach((p,i)=>{const nx=i===user.length;c.strokeStyle=nx?'rgba(255,110,40,.8)':rock?'rgba(255,240,210,.3)':'rgba(90,90,150,.25)';c.lineWidth=nx?5.5:4.5;c.stroke(p)});c.restore();nums(c,'rgba(255,110,40,.9)',user.length)}
+      if(rock)carve(c,(q,w)=>ink(c,q,w),9);else ink(c,'#2b1b2e',11);
     }
     /* 手本の書き順アニメ。t=0〜n（1が1画ぶん） */
     function drawModel(g,t){
@@ -2159,16 +2166,16 @@ function drawWall(cv,ch,hi,N){
 }
 /* ばめんで たのまれた じを かく。なんどでも かきなおせる。しっぱいは ない */
 async function sceneWrite(ch,k,lab){
-  let trace=false;const own=lab==='own';
+  let trace=false;const own=lab==='own',L=own?layerOf2(ch)+1:0;   // own: かみでは なく、いわの かべに ほる
   for(;;){
     screen('<div id="sf"></div>');
-    const r=await writeKanji($('#sf'),k,ch,{reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'つぎへ',okLabel:own?'これで ほる!':'これで みせる!',hintLabel:'てほんを みる',hideWatch:true,fastFX:true,last:true,hintOn:trace,
+    const r=await writeKanji($('#sf'),k,ch,{rock:L,reserve:'320px',spr:heroSprite(ch.color).toDataURL(),goLabel:'つぎへ',okLabel:own?'これで ほる!':'これで みせる!',hintLabel:'てほんを みる',hideWatch:true,fastFX:true,last:true,hintOn:trace,
       hintNote:'わからないときは「てほんを みる」。なんどでも かきなおせるよ',hintUsedNote:'うすい てほんを なぞって かこう',autoGo:g=>g==='good'||g==='perfect',
       judge:a=>a.acc>=.7&&!a.wrong?((!a.used&&a.orderOK&&a.raw>=90)?'perfect':'good'):a.acc>=.5?'close':'miss',label:n=>n.grade==='close'||n.grade==='miss'?{t:'もうすこし!'}:{}});
     recordFull(ch.m,k,r);save();
     const enc=inkEnc(r.strokes),good=r.grade==='good'||r.grade==='perfect';
     screen(`<h2>${good?'この じで いい?':'もういちど かいて みよう'}</h2><canvas id="wS" width="240" height="240" style="display:block;margin:10px auto;width:min(60vw,240px);background:#fffaf0;border:4px solid var(--ink);border-radius:6px"></canvas><div id="cc"></div>`);
-    inkDraw($('#wS').getContext('2d'),enc,12,12,216,'#2b1b2e',11);
+    {const g=$('#wS').getContext('2d');if(own){g.drawImage(rockPad(L),0,0,240,240);carve(g,(q,w)=>inkDraw(g,enc,12,12,216,q,w),8)}else inkDraw(g,enc,12,12,216,'#2b1b2e',11)}
     if(!good)$('#cc').insertAdjacentHTML('beforebegin','<p class="small" style="text-align:center">すこし ちがう かたちに なって いるみたい。なんどでも かけるよ</p>');
     const v=await choose($('#cc'),good?[{t:own?'この じで ほる':'これを わたす',v:'ok',cls:'big'},{t:'もういちど かく',v:'re',cls:'sub'}]:[{t:'もういちど かく',v:'re',cls:'big'},{t:'なぞって かく',v:'tr',cls:'sub'}]);
     if(v==='ok'){inkOf(ch).w[k]=enc;inkSave(ch);return}
@@ -2260,7 +2267,7 @@ function digTrail(n,asp){   // つるはしで ほった あな: たての あ�
 }
 function glowWall(ch,re,gold){return new Promise(res=>{
   const o=inkOf(ch),cap=(l,n)=>l.length<=n?l:Array.from({length:n},(_,i)=>l[Math.floor(i*l.length/n)]);let L=[];
-  if(gold)for(let g=1;g<=ELEM;g++)BYG[g].forEach(k=>L.push([k,o.l[k]||o.f[k]]));
+  if(gold)for(let g=1;g<=ELEM;g++)BYG[g].forEach(k=>{const t=o.l[k]||o.f[k];if(t)L.push([k,t])});   // じぶんの かいた じだけ
   else{const F=Object.entries(o.f),X=o.x,G=Object.entries(o.l).filter(([k,t])=>o.f[k]!==t);[cap(F,170),cap(X,130),cap(G,130)].forEach((l,j)=>l.forEach((e,i)=>L.push([e[0],e[1],i/l.length+j*.0001])));L.sort((a,b)=>a[2]-b[2])}
   if(!L.length)L=[...'一二三'].map(k=>[k,null]);
   screen('<div class="gww"><canvas id="gwC"></canvas><div class="gwt" id="gwT"></div></div>');
