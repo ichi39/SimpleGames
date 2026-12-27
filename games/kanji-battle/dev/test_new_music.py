@@ -19,7 +19,7 @@ async def main():
                 for j,q in enumerate(l):
                     if q=='battle':continue   # 2曲のどちらか
                     await p.evaluate("MT.pick(1)");await p.click(f'[data-g="{i}.{j}"]')
-                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=q,timeout=9000)
+                    await p.wait_for_function("q=>KBM.now&&KBM.now.name.replace("2","")===q.replace("2","")",arg=q,timeout=9000)
             await p.close();print(s,'場面ごとの曲 OK')
         async def flow():
             p=await page();await p.click('#mb [data-s="A"]');J="n=>{const f=MT.SCENES.flatMap(x=>x[1]).findIndex(x=>x[0].startsWith(n));document.querySelectorAll('[data-g]')[f].click()}"
@@ -46,5 +46,5 @@ async def main():
                 if await p.locator('#sNx').count() and await p.evaluate("document.querySelector('#mp').hidden"):await p.click('#sNx')
             c=[x for x in c if x];print('わらうな',c);assert c[c.index('fun'):][:2]==['fun','sad'],c;await p.close()
         p=await page();r=await p.evaluate(SCORE);print('楽譜のまちがい',r);assert not r;await p.close()
-        await asyncio.gather(*[loud(s) for s in 'ABC'],*[scenes(s) for s in 'ABC'],flow());print('ERR',e);await b.close();assert not e
+        await asyncio.gather(*[loud(s) for s in 'ABD'],*[scenes(s) for s in 'ABD'],flow());print('ERR',e);await b.close();assert not e
 asyncio.run(main())

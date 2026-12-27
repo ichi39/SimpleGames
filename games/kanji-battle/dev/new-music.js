@@ -1,4 +1,4 @@
-/* あたらしい きょくの 案（A・B・C）。音声ファイルは つかわず、がっきの おとを はじめに つくって（BANK）ならす。
+/* あたらしい きょくの 案（A・B・D=B案の改良）。音声ファイルは つかわず、がっきの おとを はじめに つくって（BANK）ならす。
    がくふ: きょく = {bpm, ch: 和音（| で しょうせつ、, で はんぶん）, parts}
    part: {i:がっき, v:おおきさ, m:'C5:2 E5 -:1 |…'（メロディ。:は はくの かず、#は その じが よめるまで ならない）}
       または {i, v, p:'0 . 2 3'（和音の おとを したから かぞえた ばんごう。b=ベース f=5ど x=ぜんぶ . =やすみ）, lo:いちばん ひくい おと}
@@ -22,24 +22,24 @@ const h1=(n,p)=>Array.from({length:n},(_,i)=>1/Math.pow(i+1,p));
 const I={   // [つくりかた, はじめからの ながさで とめるか（のばす がっき=1）, おおきさ]
  mbox:[hit([[1,.62,2.1],[1.003,.2,1.7],[2,.12,4],[4.02,.16,9],[6.3,.1,17]],3,.04),0,.55],
  piano:[f=>{const b=Math.min(1,Math.pow(330/f,.35));return hit([[1,.55,1.3],[1.0016,.25,1],[2.001,.3*b,2],[3.004,.15*b,2.9],[4.01,.08*b,4],[5.02,.05*b,5.5],[6.04,.025*b,7]].map(([r,v,d])=>[r,v,d*Math.pow(f/260,.5)]),4,.05,.008)(f)},0,.6],
- harp:[pluck(3,.4,1.5,1.5,.3,.1),0,.6],koto:[pluck(3.2,.14,.95,1.5,.2,.35,.008),0,1.05],sham:[pluck(1,.08,.7,6,.12,.8,.006),0,1.1],pizz:[pluck(.8,.3,1.5,8,.45,.2),0,.8],
+ harp:[pluck(3,.4,1.5,1.5,.3,.1),0,.6],pizz:[pluck(.8,.3,1.5,8,.45,.2),0,.8],
  bass:[hit([[1,.8,2.6],[2,.28,4.5],[3,.1,8]],2,.08,.006),0,.8],
  mari:[hit([[1,.8,4.4],[3.93,.2,15],[9.2,.06,34]],1.4,.14,.003),0,.7],kali:[hit([[1,.7,2.9],[1.004,.12,2.4],[2,.07,6],[5.4,.12,19],[8.2,.03,30]],2.2,.16,.004),0,.65],
  stone:[hit([[1,.6,5.5],[2.76,.3,11],[5.4,.14,22]],1.1,.1,.002),0,.6],glass:[hit([[1,.6,1.8],[2.32,.12,3.2],[4.25,.13,6]],3,.02),0,.5],bell:[hit([[1,.5,1.1],[2.01,.3,1.6],[2.98,.17,2.4],[4.6,.1,4],[.5,.2,.9]],4,.03),0,.45],
  str:[sus(6,h1(14,1.5),.16,9,.0035,0),1,.5],cello:[sus(6,[1,.7,.55,.3,.26,.16,.1,.07],.07,5,.004,.03),1,.45],pad:[sus(6,[1,.28,.12,.04],.5,8,.002,0),1,.5],
- reed:[sus(5,[1,.06,.42,.05,.2,.03,.08],.025,0,.0025,.03),1,.42],bsn:[sus(3,[.6,1,.75,.4,.25,.15,.1,.05],.018,0,.002,.02),1,.4],flute:[sus(5,[1,.22,.09,.02],.035,0,.0045,.1),1,.5],shaku:[sus(6,[1,.3,.16,.05,.02],.06,0,.0075,.6,.028),1,.23],whis:[sus(5,[1,.03],.03,0,.006,.07,.02),1,.42]};
+ reed:[sus(5,[1,.06,.42,.05,.2,.03,.08],.025,0,.0025,.03),1,.42],bsn:[sus(3,[.6,1,.75,.4,.25,.15,.1,.05],.018,0,.002,.02),1,.4],flute:[sus(5,[1,.22,.09,.02],.035,0,.0045,.1),1,.5],whis:[sus(5,[1,.03],.03,0,.006,.07,.02),1,.42]};
 const nz=(sec,f)=>()=>buf(sec,(a,n)=>{for(let i=0;i<n;i++)a[i]=f(i/SR,i)});
 const bp=(fc,q)=>{let l=0,b=0;const w=2*Math.sin(Math.PI*fc/SR);return x=>{l+=w*b;const h=x-l-q*b;b+=w*h;return b}};
 const drum=(f0,f1,k,d,v,ns)=>()=>{let p=0;const B=bp(900,.8);return buf(d*4,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;p+=2*Math.PI*(f1+(f0-f1)*Math.exp(-t/k))/SR;a[i]=(Math.sin(p)*v*Math.exp(-t/d)+B(rnd())*ns*Math.exp(-t/.018))*Math.min(1,i/40)*Math.min(1,(n-i)/900)}})};
 const met=(P,sec,ns)=>()=>hit(P.map(([r,v,d])=>[r,v,d]),sec,ns,.002)(1);
 const D={
- kick:[drum(120,52,.03,.14,.8,.15),.7],pon:[drum(260,150,.02,.12,.7,.2),.5],taiko:[drum(130,62,.05,.3,.9,.35),.8],tko:[drum(210,130,.02,.09,.7,.4),.5],
+ kick:[drum(120,52,.03,.14,.8,.15),.7],pon:[drum(260,150,.02,.12,.7,.2),.5],taiko:[drum(130,62,.05,.3,.9,.35),.8],
  shk:[()=>{const B=bp(6500,.9);return nz(.12,t=>B(rnd())*Math.min(1,t/.02)*Math.exp(-t/.028))()},.4],brush:[()=>{const B=bp(3200,1);return nz(.3,t=>B(rnd())*Math.min(1,t/.05)*Math.exp(-t/.07))()},.3],
  clap:[()=>{const B=bp(1500,.6);return nz(.2,t=>B(rnd())*((t<.03?Math.exp(-(t%.011)/.003):0)+Math.exp(-Math.max(0,t-.03)/.035)*(t>.03)))()},.5],
  snr:[()=>{const B=bp(2200,1),q=drum(230,180,.01,.05,.4,0)();return nz(.2,(t,i)=>B(rnd())*.55*Math.exp(-t/.05)+(q[i]||0))()},.45],hat:[()=>{let x=0;return nz(.06,t=>{const r=rnd(),y=r-x;x=r;return y*.4*Math.exp(-t/.012)})()},.3],
- wood:[met([[1050,.6,55],[2310,.25,80]],.2,.2),.5],wod2:[met([[760,.6,48],[1690,.25,70]],.2,.2),.5],hyo:[met([[1850,.5,42],[3900,.35,60],[5200,.12,90]],.25,.3),.5],
- clank:[met([[1480,.3,9],[2210,.24,12],[3370,.2,15],[4930,.14,22]],.7,.25),.35],kane:[met([[1230,.35,14],[2870,.3,16],[4410,.2,24]],.5,.15),.35],rin:[met([[620,.4,.9],[1690,.22,1.5],[3180,.1,2.6]],4,.02),.4],
- drop:[()=>{let p=0;return nz(.3,t=>{p+=2*Math.PI*(700+900*Math.min(1,t/.05))/SR;return Math.sin(p)*.6*Math.min(1,t/.004)*Math.exp(-t/.05)})()},.4],wind:[()=>{let l=0;const B=bp(500,.5);return nz(5,t=>B(rnd())*.5*Math.pow(Math.sin(Math.PI*t/5),2))()},.5]};
+ wood:[met([[1050,.6,55],[2310,.25,80]],.2,.2),.5],wod2:[met([[760,.6,48],[1690,.25,70]],.2,.2),.5],
+ clank:[met([[1480,.3,9],[2210,.24,12],[3370,.2,15],[4930,.14,22]],.7,.25),.35],
+ drop:[()=>{let p=0;return nz(.3,t=>{p+=2*Math.PI*(700+900*Math.min(1,t/.05))/SR;return Math.sin(p)*.6*Math.min(1,t/.004)*Math.exp(-t/.05)})()},.4]};
 const B2=new WeakMap();
 let need=null;   // need: 曲を ならす まえに、いる おとを しらべて いる あいだ
 const abuf=(key,mkf)=>{if(need){need.set(key,mkf);return null}let m=B2.get(ctx);if(!m)B2.set(ctx,m=new Map());let b=m.get(key);if(!b){const a=mkf();b=ctx.createBuffer(1,a.length,SR);b.getChannelData(0).set(a);m.set(key,b)}return b};
@@ -88,8 +88,6 @@ return{SCORE,LV,init,comp,
  start(set,cue,key,st){if(!ctx||key===curKey)return;curKey=key;const o=cur;cur=null;drop(o);const c=find(set,cue,st);
   warm(c,st,()=>{const d=cur=deck(c,st,ctx.currentTime+(o?.25:.08)),t=d.t,v=lvl(set,cue,st);d.name=cue;d.key=key;if(c.X.length){const s=c.X.length*c.bt*60/c.bpm;d.g.gain.setValueAtTime(v*.35,t);d.g.gain.linearRampToValueAtTime(v,t+s)}else d.g.gain.setTargetAtTime(v,t-.02,.05);applyDuck(d,.01);if(!tm)tm=setInterval(tick,90);tick()})},
  stop(){tok++;drop(cur);cur=null;curKey=''},duck(on){dk=on;applyDuck(cur)},get now(){return cur},get key(){return curKey},
- /* 1かく ごとの こと。いまの 和音の おとから、じゅんばんに あがる */
- stroke(i){if(!cur)return;const c=cur.c,h=c.C[Math.max(0,cur.bar-1-c.X.length)%c.C.length][0],t=ctx.currentTime+.005;note({c:{},N:cur.N},{i:'koto',v:.34},lad(h,60,i%8),t,1,1,cur.g)},
  /* しけん: ならさずに 計算して、おおきさを はかる */
  async render(set,cue,st,sec,only){const k=[ctx,out,room,cave,cur],R=24000,o=new OfflineAudioContext(2,R*sec,R);ctx=null;init(o,o.destination);const d=deck(find(set,cue,st),st,.05);d.g.gain.value=lvl(set,cue,st);if(only==='ml')d.ac.gain.value=0;if(only==='ac')d.ml.gain.value=0;while(d.t<sec)bar(d);[ctx,out,room,cave,cur]=k;return o.startRendering()}}})();
 
