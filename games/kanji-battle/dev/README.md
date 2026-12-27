@@ -21,6 +21,7 @@ python3 story_text.py out/story.txt
 | `test_first_play.py` | キャラを作って、1回掘るまで。書いた字の保存も見る |
 | `test_menu.py` | キャラを作ってから、ゲームを選ぶまで。もどる先、はみ出し（375と320幅）、対戦の相手選びと結果からのもどり |
 | `test_music.py` | 曲の長さ、大きさ、場面・ぬし・エンディングで合う曲に変わるか |
+| `test_duo.py` | 2人用の試作（`build_duo.py` で作る `out/duo.html`、中身は `duo-tools.html`。本番には入らない）の6つの遊びを、自動で最後まで遊ぶ |
 | `test_all_jobs.py` | 5種類のお願いを、全部の層で、お礼まで流す。層ごとに1回、本当に字を書いて掘る |
 | `test_tutorial.py` | 1回目（井戸を掘って、村へ知らせに行くまで） |
 | `test_dig.py` | 1〜7層を、自動で最後まで遊ぶ。何回目に何が直ったかも出す（遊び手は `dig_player.js`）。引数で層をしぼれる |
