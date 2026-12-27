@@ -39,6 +39,6 @@ function pvReq(){const o=sheet(`<h2>おねがいを ためす</h2><p class="smal
  o.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const t=b.dataset.z,m=x=>o.querySelector('#rzM').textContent=x;if(!P.g.board)return m('いらいボードを なおしてから ためせるよ');if(t==='kaku')for(const k of allKanji().filter(k=>isKnown(C,k)).slice(0,30))if(scribePool(C).length<4&&kstat(C.m,k)<2)C.m[k]={n:2,v:1,d:1};
   const l=P.rq.filter(q=>q.t!==t).slice(-1),pick=(T,ok)=>{const o=T.map((z,i)=>i).filter(i=>ok(T[i]));return o[Math.floor(Math.random()*o.length)]};let q;
   if(t==='pol'){const old=P.rq;Object.keys(POL).filter(k=>gemOf(k).L<=P.lv).forEach(k=>C.dig.gems[k]=C.dig.gems[k]||{n:1,k:1,p:0});for(let n=0;n<60&&!q;n++){P.rq=[];P.rt=-1;P.lt='';rqFill();q=P.rq.find(z=>z.t==='pol');P.rq.filter(z=>z.t==='find').forEach(z=>setT(holeOf(z),...z.at,'s'))}P.rq=old;if(!q)return m('こうぼうを なおすと、ためせるよ')}
-  else{const i=t==='kaku'?SCRIBE.indexOf(scribeAsk(C.dig,[])):t==='get'?pick(RQ,z=>oreKeys(wL()).includes(z[0])):pick(RT[t],z=>(z[5]||0)<=wL());q=t==='get'?{t,i,n:2,p:5}:{t,i,p:t==='kaku'?12:RT[t][i][4]}}
+  else{const i=t==='kaku'?SCRIBE.indexOf(scribeAsk(C.dig,[])):t==='get'?pick(RQ,z=>oreKeys(wL()).includes(z[0])):pick(RT[t],z=>(z[5]||0)<=wL());q=t==='get'?{t,i,n:2,p:5}:t==='kaku'?(z=>({t,i,n:z[0],p:z[1]}))(KAKU[Math.floor(Math.random()*4)]):{t,i,p:RT[t][i][4]}}
   P.rq.filter(z=>!l.includes(z)&&z.t==='find'&&!z.ok&&holeOf(z)).forEach(z=>setT(holeOf(z),...z.at,'s'));if(inHole(q)&&!rqPlace(q))return m('いまの あなには、いい ばしょが ない。もう すこし ほってから ためしてね');P.rq=[q,...l];xSave();guild();boardS()})}
 </script>
