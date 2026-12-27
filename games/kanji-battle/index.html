@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>かんじバトル</title>
+<title>かんじほりびと</title>
 <!--
-  かんじバトル - 1ファイル完結の漢字書き取りバトルゲーム
+  かんじほりびと - 漢字を書いて掘る書き取りゲーム
   Copyright (c) ichi39
 
   このファイルには KanjiVG の書き順データ（各画の軌跡）が含まれています。
@@ -419,7 +419,7 @@ ruby rt{font-size:.5em;line-height:1}
 <script>
 'use strict';
 /* =====================================================================
-   かんじバトル
+   かんじほりびと
    - 漢字のデータ(書き順): KanjiVG (CC BY-SA 3.0)  → KDATA
    - 強さの決め方は「書き取りの出来」と「その子の得意・苦手」だけ。学年・画数は強さに入れない
    ===================================================================== */
@@ -911,10 +911,10 @@ const toHome=()=>DB.chars[HM]?home(HM):title();
 const wrote=ch=>Object.keys(ch.m).filter(k=>KD[k]&&kstat(ch.m,k)>=2).length;
 function title(){
   BGS='title';HM=-1;const has=DB.chars.some(Boolean),e=DB.chars.findIndex(x=>!x);
-  screen(`<div class="tl"><h1>かんじバトル</h1><p class="sub">かんじを かいて、ほって、たたかおう</p>
+  screen(`<div class="tl"><h1>かんじほりびと</h1><p class="sub">かんじを かいて、ちかを ほろう</p>
    <canvas id="tt" class="hmc" width="320" height="${has?120:180}"></canvas>${has?`<h2 class="tlq">だれが あそぶ?</h2><div class="grid2">${DB.chars.map((ch,i)=>ch?`<button class="slot who" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}</b><span>${GNAME[ch.rank]}</span></button>`:'').join('')}${e>=0?`<button class="slot empty" id="bN">＋ あたらしい キャラ</button>`:''}</div>`
    :`<p class="tlp">まず、じぶんの キャラを つくろう。<br>どの ゲームも、おなじ キャラで あそべるよ</p><button class="btn big" id="bN">キャラを つくる</button>`}
-   <div class="tlf"><a class="link" href="../../prototypes/">← 試作品コーナーへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
+   <div class="tlf"><a class="link" href="../../">← ゲームいちらんへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
   homePic($('#tt'),has?DB.chars.filter(Boolean).slice(0,5).map(c=>c.color):[0,1,2,3]);
   App.querySelectorAll('.who').forEach(b=>b.onclick=()=>{sfx.tap();home(+b.dataset.i)});
   on(App,'#bN',()=>createChar(e,title,()=>home(e)));
@@ -4665,7 +4665,7 @@ function credits(){
    <h3>がくねんの わけかた</h3>
    <p>文部科学省「学年別漢字配当表」。データは <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC</a>（EDRDG, CC BY-SA 4.0）を もとにした <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a>（MIT）から、がくねんと かくすうだけを つかっています。</p>
    <h3>ライセンス</h3>
-   <p>この ゲーム（かんじバトル）は KanjiVG の データを ふくむため、ぜんたいを CC BY-SA 3.0 で ていきょう します。&copy; ichi39</p></div>
+   <p>この ゲーム（かんじほりびと）は KanjiVG の データを ふくむため、ぜんたいを CC BY-SA 3.0 で ていきょう します。&copy; ichi39</p></div>
    <button class="btn sub" id="bB">← もどる</button>`);
   on(App,'#bB',toHome);
 }

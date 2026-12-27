@@ -19,11 +19,12 @@ async def main():
         DP="""async n=>{const d=[];let w=0;for(let i=0;i<n;i++){TN0=0;let f=1,E=await PLAY(()=>deep());while(E&&E.h.includes('とおりぬけた')&&f<25){f++;E=await PLAY(E.b[0][1])}d.push(f);w+=TN0}return[d.sort((a,b)=>a-b).join(),(w/n).toFixed(1)+'字']}"""
         VS="""async n=>{const r={};for(const[k,f]of[['race',race],['land',land],['hide',hide]])for(const h of[true,false]){DS.hd=h;const q={};let w=0;for(let i=0;i<n;i++){TN0=0;const E=await PLAY(f),z=E.h.includes('ひき')?'分':E.h.slice(0,2);q[z]=(q[z]||0)+1;w+=TN0}q.字=(w/n).toFixed(1);r[k+(h?' はんで':'')]=q}return r}"""
         await asyncio.gather(*[job('ほりだす',s,UP) for s in([0,0],[0,2],[2,2])],*[job('ふかく',s,DP) for s in([0,0],[0,2],[2,2])],*[job('バトル',s,VS) for s in([1,1],[0,2])])
-        # 本当に字を書いて掘る。書いたのは その番の人、出る字は その人の学年まで
+        # 本当に字を書いて掘る（わくが すべって 入りおわってから。とちゅうだと、下の画が ボタンに かくれる）。書いたのは その番の人、出る字は その人の学年まで
         p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto('file://'+OUT+'/duo.html');await p.click('[data-m="race"]')
         for _ in range(2):
-            await p.wait_for_function("()=>D2&&!D2.busy",timeout=9000);i,g=await p.evaluate("()=>{const G=D2,[c,d]=[...G.edge(G.t)][0];G.sel={c:c.split(',').map(Number),d};G.ask();window.N0=G.a.flat().filter(t=>t==='.').length;return[G.t,DS.g[G.t]]}")
-            await p.click('[data-z="1"]');await p.wait_for_selector('#wP');k=await p.evaluate("()=>{const t=document.querySelector('.prm').textContent.trim();return KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t)[0]}");assert await p.evaluate("k=>KD[k].g",k)<=g
+            await p.wait_for_function("()=>D2&&!D2.busy",timeout=9000);i,g,m=await p.evaluate("()=>{const G=D2,L=[...G.edge(G.t)].map(([c,d])=>({c:c.split(',').map(Number),d})),z=s=>{G.sel=s;return G.plan(4).l.length};C=G.p[G.t].c;P=C.dig.x;G.sel=L.reduce((a,b)=>z(b)>z(a)?b:a);G.ask();window.N0=G.a.flat().filter(t=>t==='.').length;return[G.t,DS.g[G.t],G.plan(fT(1,3)).l.length]}")
+            await p.click('[data-z="1"]');await p.wait_for_selector('#wP');await p.wait_for_function("()=>!document.querySelector('#dg').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations<9)");k=await p.evaluate("()=>[...used].pop()")   # 同じ文の字が ほかにも あるので、文から さがさない
+            assert await p.evaluate("k=>KD[k].g",k)<=g
             q=await p.evaluate("k=>refPts(k).map(s=>s)",k);r=await p.locator('#wP').bounding_box();S=r['width']/109
             for s in q:
                 await p.mouse.move(r['x']+s[0][0]*S,r['y']+s[0][1]*S);await p.mouse.down()
@@ -35,6 +36,6 @@ async def main():
                 for z in ('#wS','#wGo','#wN2'):
                     if await p.locator(z).count() and await p.locator(z).is_visible():await p.locator(z).click()
                 await p.wait_for_timeout(200)
-            await p.wait_for_function("i=>D2.t!==i&&!D2.busy",arg=i,timeout=15000);n=await p.evaluate("()=>D2.a.flat().filter(t=>t==='.').length-N0");print('書いて掘れた',k,n,'マス',e);assert n>=4 and not e
+            await p.wait_for_function("i=>D2.t!==i&&!D2.busy",arg=i,timeout=15000);n=await p.evaluate("()=>D2.a.flat().filter(t=>t==='.').length-N0");print('書いて掘れた',k,n,'マス（ボタンは',m,'）',e);assert n>=m>0 and not e   # ボタンに 出ていた数より 少なくない
         await b.close();assert not bad,bad[:3]
 asyncio.run(main())
