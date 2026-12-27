@@ -19,6 +19,9 @@ const sus=(sec,H,at,de,vb,br,sc=0)=>f=>buf(sec,(a,n)=>{const W=2048,T=new Float3
   const V=de?[-de,0,de*.9]:[0];V.forEach((c,q)=>{let p=q*311;const s=f*Math.pow(2,c/1200)*W/SR,vf=(4.6+q*.37)*2*Math.PI/SR;for(let i=0;i<n;i++){const t=i/SR,m=1+vb*Math.min(1,Math.max(0,(t-.35)/.6))*Math.sin(i*vf+q)-sc*Math.exp(-t/.05);p+=s*m;if(p>=W)p-=W;const k=p|0;a[i]+=(T[k]+(T[k+1]-T[k])*(p-k))/V.length}});
   let l=0,b=0;for(let i=0;i<n;i++){if(br){const x=rnd(),w=2*Math.sin(Math.PI*Math.min(f*2,5000)/SR);l+=w*b;const h=x-l-.5*b;b+=w*h;a[i]=a[i]*(1+.05*x)+b*br*(.35+Math.exp(-i/(SR*.06)))}a[i]*=1-Math.exp(-i/(SR*at))}});
 const h1=(n,p)=>Array.from({length:n},(_,i)=>1/Math.pow(i+1,p));
+/* ピコピコ: d=デューティ（四角の はば）, de=へる はやさ, su=のこる おおきさ */
+const env=(g,de,su)=>f=>{const a=g(f);for(let i=0;i<a.length;i++)a[i]*=(su+(1-su)*Math.exp(-i/SR*de))*Math.min(1,(a.length-i)/900);return a};
+const chip=(sec,d,de,su,vb=.0025)=>env(sus(sec,Array.from({length:28},(_,i)=>Math.sin((i+1)*Math.PI*d)/(i+1)*1.1/(1+Math.pow((i+1)/11,2))),.0015,0,vb,0),de,su),tria=(sec,de=0,vb=0)=>env(sus(sec,[1,0,-1/9,0,1/25,0,-1/49,0,1/81],.002,0,vb,0),de,0+(de?0:1));
 const I={   // [つくりかた, はじめからの ながさで とめるか（のばす がっき=1）, おおきさ]
  mbox:[hit([[1,.62,2.1],[1.003,.2,1.7],[2,.12,4],[4.02,.16,9],[6.3,.1,17]],3,.04),0,.55],
  piano:[f=>{const b=Math.min(1,Math.pow(330/f,.35));return hit([[1,.55,1.3],[1.0016,.25,1],[2.001,.3*b,2],[3.004,.15*b,2.9],[4.01,.08*b,4],[5.02,.05*b,5.5],[6.04,.025*b,7]].map(([r,v,d])=>[r,v,d*Math.pow(f/260,.5)]),4,.05,.008)(f)},0,.6],
@@ -28,6 +31,13 @@ const I={   // [つくりかた, はじめからの ながさで とめるか（
  stone:[hit([[1,.6,5.5],[2.76,.3,11],[5.4,.14,22]],1.1,.1,.002),0,.6],glass:[hit([[1,.6,1.8],[2.32,.12,3.2],[4.25,.13,6]],3,.02),0,.5],bell:[hit([[1,.5,1.1],[2.01,.3,1.6],[2.98,.17,2.4],[4.6,.1,4],[.5,.2,.9]],4,.03),0,.45],
  str:[sus(6,h1(14,1.5),.16,9,.0035,0),1,.5],cello:[sus(6,[1,.7,.55,.3,.26,.16,.1,.07],.07,5,.004,.03),1,.45],pad:[sus(6,[1,.28,.12,.04],.5,8,.002,0),1,.5],
  reed:[sus(5,[1,.06,.42,.05,.2,.03,.08],.025,0,.0025,.03),1,.42],bsn:[sus(3,[.6,1,.75,.4,.25,.15,.1,.05],.018,0,.002,.02),1,.4],flute:[sus(5,[1,.22,.09,.02],.035,0,.0045,.1),1,.5],whis:[sus(5,[1,.03],.03,0,.006,.07,.02),1,.42]};
+Object.assign(I,{
+ /* ピコピコ版: ファミコン風の 四角い なみ（かどを すこし 丸めて ある） */
+ p25:[chip(3,.25,1.6,.35),0,.42],p50:[chip(3,.5,.7,.6,.004),1,.36],p12:[chip(3,.125,2.2,.3),1,.5],pk:[chip(.7,.25,7,0),0,.42],pk12:[chip(1.2,.125,4.5,0),0,.55],tri:[tria(3),1,.62],trd:[tria(3,1.5,.0045),0,.62],sq:[sus(5,[1,0,.2,0,.06],.12,4,.002,0),1,.36],
+ /* ウッドベース版: ちいさな スピーカーでも きこえるように、2〜5ばいの おとを つよめに いれて ある */
+ ub:[f=>hit([[1,.62,2],[2,.5,2.7],[3,.3,3.9],[4,.17,5.4],[5,.1,7.5],[6.03,.05,10]].map(([r,v,d])=>[r,v,d*Math.pow(f/90,.35)]),2.2,.3,.006)(f),0,.8],
+ pom:[f=>hit([[1,.75,4.2],[2,.32,6.5],[3,.17,10],[4,.07,15],[5,.04,20]].map(([r,v,d])=>[r,v,d*Math.pow(f/220,.3)]),1.4,.32,.005)(f),0,.8],
+ gtr:[pluck(1.1,.24,1.35,5,.3,.18),0,.72],vib:[hit([[1,.7,1.7],[4,.16,5],[9.9,.03,14]],2.6,.03),0,.5]});
 const nz=(sec,f)=>()=>buf(sec,(a,n)=>{for(let i=0;i<n;i++)a[i]=f(i/SR,i)});
 const bp=(fc,q)=>{let l=0,b=0;const w=2*Math.sin(Math.PI*fc/SR);return x=>{l+=w*b;const h=x-l-q*b;b+=w*h;return b}};
 const drum=(f0,f1,k,d,v,ns)=>()=>{let p=0;const B=bp(900,.8);return buf(d*4,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;p+=2*Math.PI*(f1+(f0-f1)*Math.exp(-t/k))/SR;a[i]=(Math.sin(p)*v*Math.exp(-t/d)+B(rnd())*ns*Math.exp(-t/.018))*Math.min(1,i/40)*Math.min(1,(n-i)/900)}})};
@@ -40,6 +50,9 @@ const D={
  wood:[met([[1050,.6,55],[2310,.25,80]],.2,.2),.5],wod2:[met([[760,.6,48],[1690,.25,70]],.2,.2),.5],
  clank:[met([[1480,.3,9],[2210,.24,12],[3370,.2,15],[4930,.14,22]],.7,.25),.35],
  drop:[()=>{let p=0;return nz(.3,t=>{p+=2*Math.PI*(700+900*Math.min(1,t/.05))/SR;return Math.sin(p)*.6*Math.min(1,t/.004)*Math.exp(-t/.05)})()},.4]};
+/* ピコピコ版の だがっき: r=ざつおんの あらさ, lp=くりかえす ながさ（みじかいと きんぞくの おと） */
+const cn=(sec,r,de,lp=0)=>()=>{const T=lp?Array.from({length:lp},rnd):0;let v=0,k=-1;return buf(sec,(a,n)=>{for(let i=0;i<n;i++){const q=Math.floor(i/r);if(q!==k){k=q;v=T?T[q%lp]:rnd()}a[i]=v*.5*Math.exp(-i/SR*de)*Math.min(1,(n-i)/200)}})},cb=(f0,f1,sec,de)=>()=>{let p=0;return buf(sec,(a,n)=>{for(let i=0;i<n;i++){p+=(f0+(f1-f0)*i/n)/SR;const x=p%1;a[i]=(x<.5?1:-1)*.4*Math.exp(-i/SR*de)*Math.min(1,(n-i)/100)}})};
+Object.assign(D,{nk:[drum(190,55,.025,.08,.95,.1),.7],ns:[cn(.16,3,24),.5],nh:[cn(.05,1,75),.4],nb:[cn(.12,2,28),.35],bl:[cb(1180,1180,.035,30),.3],bl2:[cb(780,780,.04,30),.32],mt:[cn(.4,2,10,31),.3],swp:[cb(420,1500,.09,9),.3],snap:[()=>{const B=bp(2500,.35);return nz(.12,t=>B(rnd())*Math.exp(-t/.016))()},.6]});
 const B2=new WeakMap();
 let need=null;   // need: 曲を ならす まえに、いる おとを しらべて いる あいだ
 const abuf=(key,mkf)=>{if(need){need.set(key,mkf);return null}let m=B2.get(ctx);if(!m)B2.set(ctx,m=new Map());let b=m.get(key);if(!b){const a=mkf();b=ctx.createBuffer(1,a.length,SR);b.getChannelData(0).set(a);m.set(key,b)}return b};

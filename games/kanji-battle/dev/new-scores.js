@@ -43,16 +43,41 @@ KBM.SCORE.B={
  victory:{bpm:124,sw:.08,wet:.2,blk:8,ch:NC,parts:[{i:'kali',v:.44,m:N},{i:'whis',v:.2,m:N,on:'.x'},{i:'stone',v:.17,p:'. 3 . 4 . 5 . 4',lo:'C5',pan:.35},{i:'clank',v:.12,h:'. . . . . . x x',pan:-.4},...band]}};
 KBM.SCORE.B.battle2={...KBM.SCORE.B.battle,bpm:146,tr:3}}
 
-/* ========== D「B案の改良」 B案の がっき・音の うごきの まま、3つを A案の かんじに よせる ==========
+/* ========== D「B案の改良」 B案の がっき・音の うごきの まま、4つを A案の かんじに よせる（対戦は A案の 曲） ==========
    village2: ふっこうが すすんだ 村（たてもの 6つから）。Bの むらの 旋律を 3拍子に して、A案の ように ながれる 和音と きのふえを たす。みせの おとは そのまま のこる
    fun: A案の「はねて、とまって、こたえる」かたちを、木琴と 道具の おとで　nushi: A案の「ひくい といかけと こたえ」を、木琴の みゃくの うえで */
 {const N='G4:.5 A4:.5 C5:2 | C5:.5 A4:.5 C5:2 | D5:.5 E5:.5 C5:2 | D5:2 E5 | E5:.5 G5:.5 A5:2 | G5:2 E5 | D5 E5 F5 | D5:3 | G4:.5 A4:.5 C5:2 | E5:.5 D5:.5 C5:2 | D5:.5 E5:.5 G5:2 | A5:3 | C6:1.5 A5:.5 G5 | E5:2 C5 | D5 E5 D5 | C5:3',NC='C | C/E | Am7 | G | F | C/E | Dm7 | G | C | C/E | Am7 | F | F | C/E | G7 | C',
  W='A5:2 G5 | G5:2 E5 | D5 E5 F5 | G5:3 | A5:2 C6 | B5:2 G5 | A5 G5 E5 | D5:3 | A5:2 G5 | G5:2 E5 | A5 C6 D6 | E6:2 C6 | C6:1.5 A5:.5 G5 | E5:2 C5 | D5 E5 D5 | C5:3',WC='F | C/E | Dm7 | G | F | Em | Am7 | G | F | C/E | F | C | F | C/E | G7 | C',
  E=Array(16).fill('').join(' | '),J=(...a)=>a.join(' | '),
  H='G4:.5 C5:.5 E5 -:.5 C5:.5 D5 | G4:.5 B4:.5 D5 -:2 | A4:.5 C5:.5 F5 -:.5 E5:.5 D5 | E5:.5 E5:.5 C5 -:2 | G4:.5 C5:.5 E5 -:.5 C5:.5 D5 | C5:.5 E5:.5 A5 -:2 | A5:.5 G5:.5 F5:.5 E5:.5 D5 A4 | B4 D5 C5 -',R8=' | | | | | | | ';
-KBM.SCORE.D={...KBM.SCORE.B,
+KBM.SCORE.D={...KBM.SCORE.B,battle:KBM.SCORE.A.battle,battle2:KBM.SCORE.A.battle2,
  village2:{bpm:116,bt:3,wet:.24,blk:16,ch:J(NC,WC),parts:[{i:'kali',v:.46,m:J(N,E)},{i:'reed',v:.15,m:J(N,E)},{i:'whis',v:.17,m:J(E,W)},{i:'reed',v:.2,tr:-12,m:J(E,W)},{i:'kali',v:.24,m:J(E,W)},
    {i:'bass',v:.32,p:'b . .|f . .',lo:'C2'},{i:'mari',v:.26,p:'. x x',lo:'E3',pan:-.2},{i:'pizz',v:.17,p:'0 . 2 3 4 3',lo:'C4',pan:.25,on:'.x'},{i:'str',v:.07,p:'x - -',lo:'E3'},
    {i:'drop',v:.26,h:'x . . . . .|. . . . x .',bl:0,pan:.4},{i:'clank',v:.1,h:'. . . . . .|. . x . x .',bl:4,pan:-.5},{i:'pon',v:.3,h:'x . . . . .|x . . . . x',bl:2},{i:'wod2',v:.15,h:'. . x . x .',bl:1,pan:.25},{i:'clap',v:.1,h:'. . x . x .',bl:3},{i:'brush',v:.2,h:'x . x x x .',bl:5,pan:-.3},{i:'stone',v:.14,p:'. . 3 . 4 .|. . 5 . 4 .',lo:'C5',bl:6,pan:.35},{i:'bell',v:.13,p:'4 . .|. . .|2 . .|. . .',lo:'C5',bl:7,pan:-.2},{i:'flute',v:.09,p:'3 - -|2 - -',lo:'C5',bl:8,on:'.x',pan:.3}]},
  fun:{bpm:124,sw:.1,wet:.15,blk:8,ch:'C | G | F | C | C | Am | Dm7 | G7,C',parts:[{i:'mari',v:.5,m:H},{i:'pizz',v:.3,m:H},{i:'reed',v:.16,st:.45,on:'.x',m:H},{i:'kali',v:.24,pan:.25,m:' | -:2 B4:.5 G4:.5 B4 | | -:2 G4:.5 C5:.5 E5 | | -:2 E5:.5 C5:.5 E5 | | '},{i:'whis',v:.13,on:'.x',st:.5,m:' | -:2 D6:.5 B5:.5 D6 | | -:2 E6:.5 C6:.5 G5 | | -:2 C6:.5 A5:.5 C6 | | '},{i:'bsn',v:.25,p:'b . f .',lo:'C2',st:.4},{i:'mari',v:.16,p:'. x . x',lo:'E3',pan:-.25},{i:'wood',v:.16,h:'. x . x',pan:.3},{i:'drop',v:.4,h:'. . . .|. . . .|. . . .|. . . x',pan:.1},{i:'clank',v:.1,h:'. . . .|. . . x',on:'.x',pan:-.4}]},
  nushi:{bpm:74,wet:.5,rv:'cave',blk:8,ch:'Am | Em | Dm | Am | Am | F | E | Am | Am | C/G | Dm | C | F | F | E7 | Am',parts:[{i:'cello',v:.38,m:J('E3 A3 C4:2 | B3 A3 E3:2 | F3 A3 D4:2 | C4:3 - | E3 A3 E4:2 | F4 E4 C4:2 | B3 C4 B3 G#3 | A3:3 -',R8)},{i:'kali',v:.36,m:J(R8,'-:2 E5:.5 G5:.5 A5 | G5 E5 -:2 | -:2 D5:.5 F5:.5 A5 | E5:2 -:2 | -:2 C5:.5 D5:.5 E5 | F5 E5 -:2 | B4 C5 D5 B4 | A4:4')},{i:'mari',v:.34,p:'b . b . b . b b',lo:'A1'},{i:'mari',v:.13,p:'. . 1 . . 2 . 1',lo:'A3',pan:-.2},{i:'cello',v:.13,p:'b - - -',lo:'A2',on:'.x'},{i:'pad',v:.09,p:'x - - -',lo:'A3'},{i:'taiko',v:.24,h:'x o . . . . . .'},{i:'stone',v:.1,p:'. . . . . . 3 .|. . . .',lo:'A4',pan:.35},{i:'wod2',v:.07,h:'. . x . . . x .',pan:-.35,on:'.x'}]}}}
+
+/* ========== E「ピコピコ」 F「ウッドベース」 D の 旋律と 和音の まま、がっきを いれかえる ==========
+   f(part, きょくの なまえ, きょく) が、かわりの part（または その ならび）を かえす。g は きょく ぜんたいの かえかた */
+{const arr=(S,f,g)=>Object.fromEntries(Object.entries(S).map(([n,q])=>{const w=c=>({...c,...g(n,c),$:0,parts:c.parts.flatMap(p=>f({...p},n,c))});return[n,typeof q==='function'?s=>w(q(s)):w(q)]})),X=(p,i,k=1,o={})=>({...p,i,v:p.v*k,...o});
+/* ピコピコ: 旋律は 四角い なみ＋こだま。のばす 和音は、こまかい 分散和音に かえる */
+const EM={mari:['pk',.9],stone:['pk12',.9],glass:['pk12',.9],bell:['pk12',.9],harp:['pk',.75],pizz:['pk',.8],bass:['tri',.95],cello:['p25',.95],bsn:['p12',.9],reed:['p12',.6],flute:['p50',.45],mbox:['pk12',1],piano:['p25',.55],kali:['p25',.55],whis:['p50',.55],
+ kick:['nk',1],pon:['nk',.9],taiko:['nk',.9],snr:['ns',1],clap:['ns',.8],brush:['nb',.7],shk:['nh',.9],hat:['nh',1],wood:['bl',.8],wod2:['bl2',.8],clank:['mt',1.1],drop:['swp',.7]};
+KBM.SCORE.E=arr(KBM.SCORE.D,(p,n,c)=>{const t=c.bt===3;
+ if(p.i==='str'||p.i==='pad'){if(p.m)return X(p,'p50',.8);if(/cave|sad|nushi|gate/.test(n))return X(p,'sq',.9);return X(p,'pk',1.15,{p:t?'0 1 2 3 2 1 0 1 2 3 2 1':'0 1 2 3 2 1 0 1 2 3 2 1 0 1 2 3',lo:'C5',pan:.3})}
+ if(n==='sad'&&p.i==='kali')return[X(p,'trd',1.1),X(p,'pk12',.22,{dl:.75,pan:.4})];
+ if(p.p&&/kali|piano/.test(p.i))return X(p,'pk12',.95);if(p.i==='mari'&&p.m)return[X(p,'pk',.75),X(p,'p25',.2,{st:.5})];
+ const[i,k]=EM[p.i],q=X(p,i,k);return p.m&&p.v>.22&&!/battle|nushi/.test(n)?[q,{...q,v:q.v*.22,dl:(p.dl||0)+(c.bpm>90?.75:.5),pan:.45}]:q},(n,c)=>({wet:/cave/.test(n)||c.rv==='cave'?.2:.06}));
+/* ウッドベース: ベースが まえに でて ポンポン はずむ。旋律は 1オクターブ したで、ベースの たかい ところを はじく */
+const FM={mari:['gtr',.8],stone:['vib',.7],glass:['vib',.9],bell:['vib',.8],harp:['gtr',.8],pizz:['gtr',.8],bass:['ub',1.75],bsn:['ub',1.7],reed:['reed',.9],flute:['reed',.6],mbox:['vib',.9],whis:['reed',.95],str:['pad',1],pad:['pad',.9],
+ kick:['kick',.9],pon:['kick',.6],taiko:['taiko',.7],snr:['brush',1.6],clap:['snap',1.1],brush:['brush',1],shk:['brush',.8],hat:['brush',.55],wood:['wod2',.6],wod2:['wod2',.7],clank:['clank',.7],drop:['drop',.8]};
+const WK={title:1,village:1,wall:1,ending:1,victory:1};
+KBM.SCORE.F=arr(KBM.SCORE.D,(p,n,c)=>{
+ if(p.i==='kali'){if(n==='nushi')return X(p,'vib',1);if(p.p)return X(p,'gtr',.8);return[X(p,'pom',1.65,{tr:(p.tr||0)-12}),X(p,'gtr',.3,{pan:.2})]}
+ if(p.i==='mari'&&p.m)return[X(p,'pom',1.4,{tr:-12}),X(p,'gtr',.35)];
+ if(p.i==='mari'&&/^b/.test(p.p)&&n==='nushi')return X(p,'ub',1.15);
+ if(p.i==='mari'&&n==='cave')return X(p,'pom',.95);
+ if(p.i==='piano'&&p.m)return[X(p,'pom',1.4,{tr:-12}),X(p,'gtr',.55)];if(p.i==='piano')return X(p,'gtr',.9);
+ if(p.i==='cello')return n==='nushi'&&p.m?[X(p,'cello',.55),X(p,'pom',.95)]:n==='nushi'?p:X(p,'ub',1.5,{st:0});
+ if(p.i==='bass'){const q=X(p,'ub',1.75);if(WK[n])q.p='b . . b f . 2 .|b . 3 . f . 2 1';if(n==='village2')q.p='b . . . f .|b . 2 . f .';if(n==='gate')q.p='b . . . f . . .';if(n==='cave')q.p='b . . b . . f .|. . b . . . 2 .';return q}
+ const m=FM[p.i];return m?X(p,m[0],m[1]):p},(n,c)=>({wet:c.wet*.6,...(c.bt!==3&&/title|village|fun|ending|victory|wall/.test(n)?{sw:.15}:{})}))}

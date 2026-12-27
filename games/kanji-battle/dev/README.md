@@ -21,7 +21,7 @@ python3 story_text.py out/story.txt
 | `test_first_play.py` | キャラを作って、1回掘るまで。書いた字の保存も見る |
 | `test_menu.py` | キャラを作ってから、ゲームを選ぶまで。もどる先、はみ出し（375と320幅）、対戦の相手選びと結果からのもどり |
 | `test_music.py` | 曲の長さ、大きさ、場面・ぬし・エンディングで合う曲に変わるか |
-| `build_music.py` | 新しい音楽の案（A・B・B案の改良）を、本物の場面で聞きくらべるページ `out/music.html` を作る。本番には入らない。`new-music.js`（音を作って鳴らす）、`new-scores.js`（楽譜。書き方はファイルの先頭）、`new-levels.js`（曲ごとの大きさ）、`music-tools.html`（画面と、場面から曲への対応） |
+| `build_music.py` | 新しい音楽の案（A・B・B案の改良と、その楽器ちがいのピコピコ、ウッドベース）を、本物の場面で聞きくらべるページ `out/music.html` を作る。本番には入らない。`new-music.js`（音を作って鳴らす）、`new-scores.js`（楽譜。書き方はファイルの先頭）、`new-levels.js`（曲ごとの大きさ）、`music-tools.html`（画面と、場面から曲への対応） |
 | `test_new_music.py` | その楽譜の拍、大きさ、場面ごとの曲、読めた字で旋律が戻ること、書く間は旋律が休むこと |
 | `build_thumb.py` | 一覧ページの絵 `../thumb.png` を作る |
 | `test_duo.py` | 協力の試作「ゆめの あな」（`build_duo.py` で作る `out/duo.html`。中身は `duo-tools.html`、言葉の表は `duo-words.txt`。本番には入らない）を自動で何回も最後まで遊んで確かめる。2人でないとできない4つのしくみ（1画ずつ交代、二人羽織、二人三脚、せーの）と、前に作った3つの夢。門の開き方と、本当に字を書く流れも見る |
