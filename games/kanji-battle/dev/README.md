@@ -49,3 +49,5 @@ python3 story_text.py out/story.txt
 | `test_own_ink.py` | 岩の壁に書く画面と、自分の字だけが光るか（確認用ページ） |
 | `story_shots.py` | 物語の全場面を、動く絵の始まりと間もふくめて撮り、一覧の画像にする。引数で場面をしぼれる（例: b5,c3） |
 | `story_text.py` | 物語の文を、全部1つのファイルに書き出す |
+| `build_pair.py` | 2人で交代に掘る「ふたりの あな」の試作ページ `out/pair.html` を作る（本番には入らない）。画面と動きは `pair-tools.html`、熟語の表は `pair-words.txt`（JMdict, EDRDG, CC BY-SA 4.0 から `build_words.py` で作った3万語） |
+| `test_pair.py` | その試作で、字の見分け、指で書いて最後まで進むこと、自動の相手と40回最後まで進むこと、はみ出し（375と320幅） |
