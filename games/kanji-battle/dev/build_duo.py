@@ -3,7 +3,7 @@ import re,json
 from paths import *
 s=open(GAME+'/index.html',encoding='utf8').read()
 s=re.sub(r'<script src="(data/kdata-g\d\.js)\?v=\w+"></script>',lambda m:'<script>'+open(GAME+'/'+m[1],encoding='utf8').read()+'</script>',s)
-s=s.replace('<title>かんじほりびと</title>','<title>ゆめの あなの しさく</title><meta name="claude:search" content="2人で1台を使って遊ぶ、漢字の書き取りゲームの試作。交代で漢字を書いて、ゼリーの海に埋まった船を浮かせたり、おまんじゅうから出た恐竜の骨を好きな形に組んだり、鏡の向こうの夜空を掘ったりする。門は2人の石がそろうと開く。ドット絵の、夢の中の協力ゲーム。">',1).replace(',viewport-fit=cover','',1)
+s=s.replace('<title>かんじほりびと</title>','<title>ゆめの あなの しさく</title><meta name="claude:search" content="2人で1台を使って遊ぶ、漢字の書き取りゲームの試作。変な所に閉じこめられた2人が、向かい合って同時に漢字を書き、地球の裏側や、くじらのおなかや、かき氷の山を一気に掘って飛び出す。ドット絵の、夢の中の協力ゲーム。">',1).replace(',viewport-fit=cover','',1)
 for a,h in(('const reach=(l,p)=>{','if(window.DUO)return DUO.reach(p);'),('const xBtn=(t,used,tr)=>{','if(window.DUO)return DUO.btn;')):   # 書く画面のボタンの言葉を、2人用にする
     assert s.count(a)==1;s=s.replace(a,a+h)
 for a,h in(('const xGo=(t,o)=>','window.DUO?DUO.go:'),('xRe=t=>','window.DUO?DUO.re:')):
