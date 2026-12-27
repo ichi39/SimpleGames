@@ -23,5 +23,6 @@ async def main():
                 await p.wait_for_timeout(60)
             assert await p.evaluate("()=>wL()")==L,L
         await p.evaluate("()=>pvLayer(1)");n0=await p.evaluate("()=>Object.keys(C.dig.seen).length");await p.wait_for_timeout(200);await p.evaluate("()=>pvNext(C)");await p.wait_for_timeout(300);assert await p.locator('#sNx').count(),'つぎの場面'
+        await p.evaluate("()=>{C=DB.chars[0];pvSong()}");k=await p.evaluate("()=>[...document.querySelectorAll('[data-s]')].map(b=>b.dataset.s).filter(k=>!SONGS[k])");assert not k,k;await p.locator('[data-s="nushi"]').click();assert await p.evaluate("()=>SND.song")=='nushi';await p.click('#sX');await p.wait_for_timeout(500);assert await p.evaluate("()=>SND.song")!='nushi'
         print(n,c,e);await b.close()
 asyncio.run(main())

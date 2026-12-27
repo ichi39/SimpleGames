@@ -20,7 +20,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch();c=await b.new_context(viewport={'width':375,'height':667},device_scale_factor=2);p=await c.new_page()
         errs=[];p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-        await p.goto(U);await p.wait_for_timeout(500);print('ERR0',errs);await p.get_by_role('button',name='ほりびと').click(timeout=4000);await p.click('.slot >> nth=0');await p.fill('#nm','はな');await p.click('#bOK');await p.click('.slot >> nth=0')
+        await p.goto(U);await p.wait_for_timeout(500);print('ERR0',errs);await p.click('#bN',timeout=4000);await p.fill('#nm','はな');await p.click('#bNx');await p.click('.pr[data-n="4"]');await p.click('#bOK');await p.click('#bD')
         print('A1',await walk(p,[1],'a1_'));print('hub',await p.locator('#gD').count())
         hub="()=>digHub(DB.chars[0])"
         # 1回だけ本当に掘る
