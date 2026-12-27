@@ -9,6 +9,7 @@
 ## 収録ゲーム
 - [ナマステ食堂](games/namaste-shokudo/) — インド料理店のタイムマネジメントゲーム（[ドキュメント](games/namaste-shokudo/README.md)）
 - [銀河一のクッキー屋さん](games/ginga-cookie/) — 焼くと売るが分かれたクリッカー。商店街から日本・世界・太陽系・銀河へ全5章、スキルツリーの分かれ道と転向、転生の伝説ツリーつき（[ドキュメント](games/ginga-cookie/README.md)）
+- [かんじほりびと](games/kanji-battle/) — 漢字を書いて地下を掘り、村を直していく書き取りの物語（旧名: かんじバトル）。1〜6年生の漢字1,026字、2人対戦つき（[ドキュメント](games/kanji-battle/README.md)）
 
 ### 試作品コーナー（[prototypes/](prototypes/)）
 - [ひとこと相棒](games/hitokoto-aibo/) — 英語しか通じないトランクに声をかけて進む、大人向けの発音リズムゲーム。旅の一言30個・全10ステージ、マイクで拍と強弱を判定、通信なし
@@ -16,7 +17,6 @@
 - [ケンタのレストラン物語（ver2）](games/kenta-restaurant-v2/) — ナマステ食堂の改良版。工程つき調理で7か国のお店と世界大会に挑む全10ステージ（[ドキュメント](games/kenta-restaurant-v2/README.md)）
 - [ケンタのカウンターキッチン](games/kenta-counter/) — ver2 を作り直したA案。タップだけで盛りつけるカウンター型、スマホ横向き対応（[ドキュメント](games/kenta-counter/README.md)）
 - [ケンタのキッチンラン](games/kenta-runner/) — ver2 を作り直したB案。厨房を走り回り、タップした順に作業する段取りゲーム、スマホ縦向き対応（[ドキュメント](games/kenta-runner/README.md)）
-- [かんじバトル](games/kanji-battle/) — 漢字を書いて技を出すRPG風の書き取りバトル。書き順が違うと減点、ヒントで薄い手本をなぞれる。1〜6年生の漢字1,026字、ほりびと・2人対戦（[ドキュメント](games/kanji-battle/README.md)）
 
 ### 大人向けコーナー（[adults/](adults/)）
 - [Spotlight English](games/spotlight-english/) — 劇団員ソラがミュージカルスターを目指す英語スピーキング練習。全6章（CEFR A1〜C1）＋ビジネス／ITエンジニアのサイドモード、マイクで採点（[設計メモ](games/spotlight-english/DESIGN.md)）
