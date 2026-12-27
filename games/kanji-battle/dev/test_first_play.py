@@ -32,7 +32,7 @@ async def main():
         for r in [1,1,3,5,5,8,12]:
             await p.evaluate("r=>{DB.chars[0].dig.runs=r;DB.chars[0].dig.ask=r;digHub(DB.chars[0])}",r);print(r,await walk(p,[1,2] if r==3 else None,f'r{r}_'))
         # 進み50%
-        await p.evaluate("()=>{const c=DB.chars[0];setKnown(c,BYG[1],true);storyProg(c,nushiInfo(c));c.dig.runs=26;c.dig.ask=26;BYG[1].slice(0,58).forEach(k=>{c.m[k]={n:1,v:1,d:1}});digHub(c)}")
+        await p.evaluate("()=>{const c=DB.chars[0];setKnown(c,BYG[1],true);storyProg(c,nushiInfo(c));c.dig.runs=26;c.dig.ask=26;BYG[1].slice(0,Math.ceil(c.ln.to*.6)).forEach(k=>{c.m[k]={n:1,v:1,d:1}});digHub(c)}")
         print('prog',await p.evaluate("()=>storyProg(DB.chars[0],nushiInfo(DB.chars[0]))"))
         while await p.locator('#sNx').count():await p.click('#sNx');await p.wait_for_timeout(20)
         await p.wait_for_selector('#wP');await p.screenshot(path=OUT+'/write.png');await draw(p,'#wP','大');await p.click('#wOK');await p.wait_for_selector('#wS',timeout=15000);await p.wait_for_timeout(100);await p.screenshot(path=OUT+'/confirm.png')
@@ -51,7 +51,7 @@ async def main():
         # 日記
         await p.evaluate("()=>diaryScreen(DB.chars[0])");print('diary ok',await p.locator('#dS').count())
         # とばす（書く場面は残る）
-        await p.evaluate("()=>{const c=DB.chars[0];c.layer=0;c.rank=1;delete c.dig.seen.a7;delete inkOf(c).w['大'];digHub(c)}");await p.click('#sSk');print('skip->write',await p.locator('#wP').count())
+        await p.evaluate("()=>{const c=DB.chars[0];c.layer=0;c.rank=1;c.ln={L:0,g:goalOf(c),to:46};delete c.dig.seen.a7;delete inkOf(c).w['大'];digHub(c)}");await p.click('#sSk');print('skip->write',await p.locator('#wP').count())
         # 途中の層の既存記録
         r=await p.evaluate("()=>{const mk=(l,run,rk)=>{const c={name:'x',color:1,rank:rk,m:{},layer:l,kn:''};digInit(c).runs=run;const s=storyNext(c);return s&&s.id};return [mk(2,40,3),mk(0,40,1),mk(0,0,6),mk(0,3,7)]}");print('existing',r)
         # 容量

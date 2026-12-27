@@ -946,7 +946,7 @@ function createChar(i,back){
   $('#nm').oninput=()=>{$('#cN').textContent=$('#nm').value.trim()||'ホリ'};
   App.querySelectorAll('.rk').forEach(b=>b.onclick=()=>{rank=+b.dataset.g;App.querySelectorAll('.rk').forEach(x=>x.classList.toggle('on',x===b))});
   App.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{prog=+b.dataset.n;App.querySelectorAll('.pr').forEach(x=>x.classList.toggle('on',x===b))});
-  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ホリ';const c={name,color,rank,m:{},layer:0};
+  on(App,'#bOK',()=>{const name=($('#nm').value||'').trim().slice(0,6)||'ホリ';const c={name,color,rank,st0:rank,m:{},layer:0};
     let s='';for(let g=1;g<rank;g++)s+=BYG[g].join('');s+=BYG[rank].slice(0,Math.round(BYG[rank].length*PROG[prog][1])).join('');c.kn=s;
     DB.chars[i]=c;save();back()});
   on(App,'#bB',back);
@@ -1225,7 +1225,7 @@ const digJudge=t=>att=>{
   return o.m?'close':'miss';
 };
 /* ほりの でやすさ: まだ かいて いない じが さき。ならって いる とちゅうの ときは、この そうで まだ かけて いない じが さき */
-function digWeight(ch,k,NI){const e=ch.m[k],v=e&&e.n?lvOf(e):-1,w=v<0?6:v>=3?.06:v===2?.35:v===1?1:3,z=nearNushi(NI)?4:1;return NI&&NI.part?([...layK(ch).k].includes(k)?w*.25:Math.max(w,3)*z):NI&&NI.need!==undefined&&v<1?w*z:w}
+function digWeight(ch,k,NI){const e=ch.m[k],v=e&&e.n?lvOf(e):-1,g=KD[k].g,f=NI&&NI.goal&&g>NI.goal,w=(v<0?6:v>=3?.06:v===2?.35:v===1?1:3)*(isLong(ch)?g>goalOf(ch)?.4**(g-goalOf(ch)):.85**Math.max(0,startOf(ch)-g):1),z=nearNushi(NI)&&!f?4:1;return NI&&NI.part?([...layK(ch).k].includes(k)?w*.25:Math.max(w,3)*z):NI&&NI.need!==undefined&&v<1?w*z:w}
 /* ぬしまで あと 12こ から: まだの じを さらに でやすくする（のこりが すくないほど でにくくなって、さいごで あしぶみ するため） */
 const nearNushi=NI=>!!NI&&!NI.none&&!NI.ready&&NI.need+NI.lowNeed<=12;
 const digLabel=now=>now.skipped?{mark:'？',t:'てほんを みてみよう'}:((now.used||now.weak)&&now.acc>=.7&&now.grade==='good'?{t:now.used?'なぞれたね!':'おもいだせたね!'}:now.grade==='miss'?{t:'もうすこし!'}:null);
@@ -1471,6 +1471,7 @@ const scribePool=ch=>allKanji().filter(k=>isKnown(ch,k)&&kstat(ch.m,k)>=2);
 
 /* ---- やさしい・ふつう・むずかしい じを 1つずつ えらぶ ---- */
 function digPools(ch){
+  if(isLong(ch)){const K=upTo(ELEM).filter(k=>isKnown(ch,k));return{main:K.length<12?[...new Set(K.concat(BYG[ch.rank]))]:K,low:[]}}
   const all=[];for(let g=1;g<=ch.rank;g++)all.push(...BYG[g]);
   const K=knownIn(ch,all,12);
   return{main:K.filter(k=>KD[k].g===ch.rank),low:K.filter(k=>KD[k].g<ch.rank)};
@@ -1481,7 +1482,7 @@ function digCards(ch,used){
   // やさしい・ふつう・むずかしいを 1つずつ。のこりが ない だんかいは ださない
   // だんかいは、ならった じを かくすうの じゅんに 3つに わけた もの。さいきん でた じは、ほかに あれば ださない
   const D=digInit(ch),rec=D.rec||[],T={};[main,low].forEach(p=>p.map((k,i)=>[k,KD[k].d.length,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).forEach((x,i,l)=>T[x[0]]=1+Math.floor(i*3/l.length)));
-  const near=nearNushi(NI)&&NI.need>0,todo=k=>NI.part?![...layK(ch).k].includes(k):kstat(ch.m,k)<2;
+  const near=nearNushi(NI)&&NI.need>0,todo=k=>NI.part?![...layK(ch).k].includes(k):kstat(ch.m,k)<2&&!(NI.goal&&KD[k].g>NI.goal);
   const avail=(pool,t)=>{const l=pool.filter(k=>T[k]===t&&!used.has(k)),n=l.filter(k=>!rec.includes(k));return n.length?n:l},cards=[];
   for(let t=1;t<=3;t++){
     const m=avail(main,t),l=avail(low,t),pool=(l.length&&(Math.random()<lowP||!m.length))?l:m;
@@ -1592,7 +1593,19 @@ function digPad(dg,shaft,k,ch,t,first0,paper,ex){   // paper: じの だいひ�
 }
 
 /* ---- ふういんの かんじ（ほったときに きまる） ---- */
+/* ふつうの みち: まだ であって いない じを、ちかい がくねんほど でやすく（6ねんまで）。
+   のこりが すくない 子（4ねんせい いじょうから）は、であった じも まぜて、いしの かずを へらさない。じぶんの がくねんに ちかいほど でやすい */
+const newK=ch=>upTo(ELEM).filter(k=>!isKnown(ch,k)),LRUN=48;   // LRUN: 1つの そうで もぐる かいすうの めやす
+function pickSealLong(ch,ex){
+  const one=(l,f)=>{const ws=l.map(f);let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<l.length-1&&r>=ws[i]){r-=ws[i];i++}return l[i]},st=startOf(ch);
+  const u=newK(ch).filter(k=>!ex.has(k)),old=upTo(ELEM).filter(k=>isKnown(ch,k)&&!ex.has(k)),left=Math.max(1,STORY_L-layerOf2(ch))*LRUN*2,m=Math.min(...u.map(k=>KD[k].g));
+  if(u.length&&(!old.length||Math.random()<clamp(u.length/left,.4,.95)))return one(u,k=>.3**(KD[k].g-m));
+  return old.length?one(old,k=>digWeight(ch,k)*.5**Math.abs(KD[k].g-st)):null}
+/* 1かい もぐる ときに、とれる ところへ だして おく いしの かず: 3〜4こ（ひろえるのは、その 65% くらい。dev/test_dig.py）。みじかい みちは 1こ */
+function sealN(ch){if(!isLong(ch))return 1;const g=goalOf(ch),u=newK(ch).length,L=layerOf2(ch);if(L<STORY_L&&u&&upTo(g).filter(k=>isKnown(ch,k)&&kstat(ch.m,k)<2).length<15)return 4;
+  const n=clamp(u/(Math.max(1,STORY_L-L)*LRUN*.62),3,4);return 3+(Math.random()<n-3?1:0)}
 function pickSeal(ch,exclude){
+  if(isLong(ch))return pickSealLong(ch,exclude);
   const {main,low}=digPools(ch);
   const un=g=>g<=AVAIL?BYG[g].filter(k=>!isKnown(ch,k)):[],now=[];for(let g=1;g<=ch.rank;g++)now.push(...un(g));   // まだ ならっていない かんじ: いまの がくねんまでの ものを さきに
   const next=un(ch.rank+1),up=now.length?now:next;
@@ -2727,6 +2740,25 @@ function rankInfo(ch){
 /* ---- ぬしの わりふり: のこりの そう（ぬし）を、のこりの がくねんに、ひとしく わける。どの がくねんから はじめても、6ねんで 6たいめ ---- */
 const QT={1:[.85],2:[.45,.85],3:[.3,.6,.85],4:[.2,.45,.7,.85],5:[.15,.3,.5,.7,.85],6:[.15,.3,.45,.6,.75,.85]};
 const layerOf2=ch=>{if(typeof ch.layer!=='number')ch.layer=Math.min(STORY_L,Math.max(0,(ch.rank||1)-1));return ch.layer};
+/* ---- ものがたりの みち ----
+   ふつう: はじめた がくねんの 2つ うえ（6ねんまで）の じの、ぜんぶで 85% が 目標。それを 6つの そうに わけて、ぬしの じょうけんに する。
+     あたらしい じには、ふういんの いしで であう（6ねんまで）。であった じだけが、ほる ときに でる。目標より うえの がくねんは でにくい。
+   みじかい みち（ch.sht）: ならった じだけ。1つの そうで、ならった じの 85%（多くて 60じ）。
+   st0: はじめた がくねん　ln: いまの そうの 目標{L,g,to:この かずまで かけたら ぬし}　mig: この しくみの まえから あそんで いる キャラ（1そうの 上限を つける）。試算は dev/sim_clear.py */
+const LW=[.7,.9,1,1.05,1.1,.95],isLong=ch=>!ch.sht&&ch.rank<=ELEM;
+const startOf=ch=>{if(!ch.st0){ch.st0=ch.rank;if(ch.dig&&ch.dig.runs)ch.mig=1}return ch.st0};
+const goalOf=ch=>layerOf2(ch)>=STORY_L?ELEM:Math.max(ch.rank,Math.min(ELEM,startOf(ch)+2));
+const upTo=n=>{const a=[];for(let g=1;g<=n;g++)a.push(...BYG[g]);return a};
+function nushiLong(ch){
+  const L=layerOf2(ch),q={n:1,done:0};if(L>=STORY_L)return{none:true,q};
+  const g=goalOf(ch),G=upTo(g),have=starCnt(ch,G);
+  if(!ch.ln||ch.ln.L!==L||ch.ln.g!==g){let n=Math.ceil(Math.max(0,Math.ceil(G.length*.85)-have)*LW[L]/LW.slice(L).reduce((a,b)=>a+b));if(ch.mig)n=Math.min(n,100);ch.ln={L,g,to:Math.min(G.length,have+Math.max(n,10))}}
+  const need=Math.max(0,ch.ln.to-have);return{q,long:true,goal:g,final:L===STORY_L-1,th:0,need,lowNeed:0,ready:need<=0,L:L+1}}
+/* がくねんの 85% が かけたら、つぎの がくねんへ（ものがたりの あいだは 目標まで） */
+function rankTick(ch){if(!isLong(ch))return;const m=goalOf(ch);while(ch.rank<m&&starCnt(ch,BYG[ch.rank])>=BYG[ch.rank].length*.85){ch.rank++;ch.gq=null}}
+function examQsLong(ch){   // この そうで かけた じ 7もん ＋ まえに かけた じ 3もん
+  const P=upTo(ELEM).filter(k=>isKnown(ch,k)),y=new Set(layK(ch).k),qs=[],take=(l,n)=>shuf(l.filter(k=>!qs.includes(k))).slice(0,n).forEach(k=>qs.push(k)),st=P.filter(k=>kstat(ch.m,k)>=2);
+  take(st.filter(k=>y.has(k)),7);take(st.filter(k=>!y.has(k)),EXAM_N-qs.length);take(st,EXAM_N-qs.length);take(P,EXAM_N-qs.length);return shuf(qs)}
 function gradeQuota(ch){
   const L=layerOf2(ch);let q=ch.gq;
   if(!q||q.g!==ch.rank){
@@ -2743,11 +2775,12 @@ const learnedAll=ch=>{const l=BYG[ch.rank]||[];return l.filter(k=>isKnown(ch,k))
 const layK=ch=>{const L=layerOf2(ch);if(!ch.lay)ch.lay={L,k:L?'':Object.keys(ch.m).filter(k=>lvOf(ch.m[k])>=1).join('')};else if(ch.lay.L!==L)ch.lay={L,k:''};return ch.lay};   // まえから あそんで いる キャラは、1そうめなら おぼえた じを ひきつぐ
 function layPool(ch){const p=digPools(ch);return p.main.concat(p.low)}
 function nushiInfo(ch){
+  if(isLong(ch))return nushiLong(ch);
   const q=gradeQuota(ch),R=ch.rank,l=BYG[R]||[],low=[];for(let g=1;g<R;g++)low.push(...BYG[g].filter(k=>isKnown(ch,k)));   // したの がくねんも、ならった じだけで かぞえる
   const c=starCnt(ch,l),lc=starCnt(ch,low);
   const storyEnd=layerOf2(ch)>=STORY_L&&R===ELEM;            // ほんぺんが おわって、6ねんの まま（ちゅうがくは じぶんで えらぶ）
   if(q.done>=q.n||storyEnd)return{none:true,q};
-  if(!learnedAll(ch)){
+  if(ch.sht||!learnedAll(ch)){
     if(layerOf2(ch)>=STORY_L)return{none:true,q};
     const P=layPool(ch),T=Math.min(60,Math.ceil(P.length*.85)),d=[...layK(ch).k].filter(k=>P.includes(k)).length,need=Math.max(0,T-d);
     return{q,part:true,final:false,th:0,need,lowNeed:0,ready:need<=0,L:layerOf2(ch)+1}}
@@ -2949,7 +2982,7 @@ function makeBossScene(cv,R,heroSpr,pal,FL){   // FL: ゆかの たかさ。そ�
 
 async function nushiRoom(ch,R,jump){
   const D=digInit(ch),ni=jump?null:nushiInfo(ch),mid=ni&&!ni.final,L=jump?0:ni.L,vis=jump?Math.min(R,7):Math.min(L,7);
-  const qs=ni&&ni.part?examQsPart(ch):mid?examQsMid(ch,R):examQs(ch,R),NU=NUSHI[vis]||NUSHI[1],rankBefore=ch.rank,ally=!jump&&R<=ELEM&&L>=5;let ok=0,ng=0;   // ally: ぬしは てきでは ないと わかった あと
+  const qs=ni&&ni.long?examQsLong(ch):ni&&ni.part?examQsPart(ch):mid?examQsMid(ch,R):examQs(ch,R),NU=NUSHI[vis]||NUSHI[1],rankBefore=ch.rank,ally=!jump&&R<=ELEM&&L>=5;let ok=0,ng=0;   // ally: ぬしは てきでは ないと わかった あと
   const go=await new Promise(res=>{screen(`<h2>ぬしの へや</h2><div class="panel" style="text-align:center"><img class="bossimg" src="${bossURL(vis)}" alt=""><p style="font-size:20px;margin:4px 0">${NU.n}</p>${jump?'':`<p class="small">${LAYERS[Math.min(L,7)]}の でぐち</p>`}
     <p>${EXAM_N}もん。${EXAM_PASS}もん かたちが あっていれば${ally?'、ぬしが みちを あけて くれる!':' ぬしを くずせる!'}</p><p class="small">てほんは つかえません。かきじゅんが ちがっても、かたちが あっていれば できたことに なります。${ally?'できなくても':'くずせなくても'} だいじょうぶ。2かい ほったら、また いどめるよ</p>
     ${D.runs>=5?`<p class="small"><img src="${rivalURL()}" style="width:28px;vertical-align:middle;image-rendering:pixelated" alt=""> ${RIVAL.n}:「${ally?'いそがなくて いい。ぬしは、まってて くれる。':['ぬしは かたい。かたちを ていねいに かけ。','あせるな。ぬしは にげない。','てほんは ない。おぼえた じを しんじろ。'][vis%3]}」</p>`:''}</div>
@@ -2981,7 +3014,7 @@ async function nushiRoom(ch,R,jump){
   if(pass){
     const rankUp=()=>{for(let g=1;g<=R;g++)setKnown(ch,BYG[g],true);ch.pass=ch.pass||{};ch.pass[R]=1;const nr=R<ELEM?R+1:R===ELEM?ELEM:Math.min(R+1,AVAIL);if(nr>ch.rank){ch.rank=nr;up=true}};
     if(jump){rankUp();addDiary(D,'rank',{R,L:0,up})}
-    else{ch.layer=L;if(ni.part)ch.gq=null;else{ni.q.done++;if(ni.final)rankUp()}if(ch.layer>=STORY_L)ch.sho=true;addDiary(D,'rank',{R,L,up})}
+    else{ch.layer=L;if(ni.part||ni.long)ch.gq=null;else{ni.q.done++;if(ni.final)rankUp()}if(ch.layer>=STORY_L)ch.sho=true;addDiary(D,'rank',{R,L,up})}
     save()}
   else{D.examAt=D.runs;save()}
   await sleep(pass?900:500);sc.stop();
@@ -3278,6 +3311,7 @@ function kanjiBook(ch,pg,sel){
 const allElem=ch=>{for(let g=1;g<=ELEM;g++)for(const k of BYG[g])if(lvOf(ch.m[k])<1)return false;return true};   // しょうがっこうの じが、ぜんぶ Lv1 いじょう
 function hubGate(ch,go){
   const D0=digInit(ch);
+  rankTick(ch);
   {const ri=rankInfo(ch);if(ri.st>(D0.hs[ch.rank]||0)){D0.hs[ch.rank]=ri.st;addDiary(D0,'hori',{rank:ch.rank,st:ri.st});save()}}
   {const rc=recapDue(ch);if(rc){D0.rc=dayNo();save();recapScreen(ch,rc).then(go);return true}}
   {let st=storyNext(ch);if(!st&&D0.seen.fin&&!D0.seen.sp&&D0.scr!==D0.runs&&allElem(ch))st=STORY.find(x=>x.id==='sp');if(st){playStory(ch,st).then(go);return true}}
@@ -3424,7 +3458,7 @@ const gen=L=>{const o=P.w;if(!L)P.w=genW();else for(;;){const w=genL(L);if(w){P.
 const goL=L=>{if(L===wL())return;const w=P.ws[L];P.ws[wL()]=P.w;delete P.ws[L];P.w=w||gen(L);xSave()};
 /* つぎの そうへ すすんだ とき */
 function nextL(L){if(!bOn(0)){P.b[0]=1;P.hv.ido=1}for(;P.lv<L;){P.lv++;if(P.w.well)P.w=null;else P.ws[wL()]=P.w;P.w=gen(P.lv)}P.nd=P.nt=0;P.nw=1;liftUp()}
-function xIn(ch){C=ch;const D=digInit(ch),L=groundOf(ch);P=null;if(!D.x)xNew(ch);P=D.x;if(!P.ws){P.ws={};P.lv=0;
+function xIn(ch){C=ch;setCost(ch);const D=digInit(ch),L=groundOf(ch);P=null;if(!D.x)xNew(ch);P=D.x;if(!P.ws){P.ws={};P.lv=0;
   if(P.old){delete P.old;const n=Math.max(-1,...Object.keys(P.b).map(Number)),lv=villageLv(D.vp);if(D.vp>(n<0?0:VP_TH[n]))for(let i=0;i<Math.min(9,lv);i++)P.b[i]=2;P.lamp=Math.max(P.lamp,clamp(D.lamp,1,3));hvB()}}
  if(L>P.lv)nextL(L);if(!P.w)P.w=gen(P.lv);if(D.seen.fin&&!P.b[9]){P.b[9]=2;addDiary(D,'village',{lv:10});if(!P.ar)P.ar=1}if(!P.w.well&&!P.w.sq)addSeal(P.w);return true}
 const oilMax=()=>P.lamp+1,qAll=()=>QS.filter(z=>!bOn(z.b)&&z.L<=P.lv),qNow=()=>{const l=qAll();return l.find(z=>z.L===wL())||l[0]};
@@ -3442,7 +3476,7 @@ function wellW(){const g=['GGGGGG.GGGGGG','tttttt.tttttt','tttttt.tttttt','ttttt
 /* DEEP から したは「ふかい いわ」。つるはしが よわい うちは、なかなか すすまない */
 const DEEP=21;
 function genW(){for(;;){const w=gen1();if(w)return addSeal(w)}}
-/* ふういんの いし: かたい いわの なかの 3つの ほかに、かよいやすい ところへ 4つ ちらばす（2かい もぐると 1つ くらい みつかる） */
+/* ふういんの いし: かたい いわの なかの 3つの ほかに、かよいやすい ところへ 4つ ちらばす。もぐる たびに たす ぶんは sealNear */
 function addSeal(w){w.sq=1;const q=[w.p],s=new Set([w.p+'']),sp=[];for(let i=0;i<q.length;i++)for(const[u,v]of[[0,1],[1,0],[-1,0],[0,-1]]){const x=q[i][0]+u,y=q[i][1]+v;if(y>1&&!('h'+BLK).includes(getT(w,x,y))&&!s.has(x+','+y)){s.add(x+','+y);q.push([x,y]);if('tsd'.includes(getT(w,x,y)))sp.push([x,y])}}
  const near=(x,y,d)=>w.g.some((r,j)=>[...r].some((t,i)=>'qL'.includes(t)&&Math.abs(i-x)+Math.abs(j-y)<d))||(w.ct&&w.ct[0]===x);
  for(const[a,b]of[[5,9],[10,16],[17,24],[24,31]]){const l=sp.filter(([x,y])=>y>=a&&y<=b&&!near(x,y,5));if(l.length){const[x,y]=l[Math.floor(Math.random()*l.length)];setT(w,x,y,'q')}}return w}
@@ -3537,8 +3571,11 @@ const xBtn=(t,used,tr)=>{if(!DL)return'ふういんを とく!';const f=fT(t,tr?
 const xGo=(t,o)=>DL?`このまま ほる（${xN(xPow(t,o))}）`:'このまま つぎへ',xRe=t=>DL?`せいこうで ${xN(fT(t,2))}`:'せいこうで ひらく';
 
 /* ---- もぐる ---- */
-/* 2かい つづけて ふういんの いしに あえなかったら、いま いる ところの ちかくに 1つ だす */
-function sealNear(){if(P.w.well||!bOn(0)||(P.ns||0)<2)return;lookAt();if([...vis.V.keys()].some(k=>'qL'.includes(getT(P.w,...k.split(',').map(Number)))))return;const l=[];vis.air.forEach(k=>{const[x,y]=k.split(',').map(Number);NB.forEach(([u,v])=>{const c=[x+u*2,y+v*2];if(c[1]>2&&'tsd'.includes(getT(P.w,...c))&&'tsdwcyni'.includes(getT(P.w,x+u,y+v)))l.push(c)})});if(!l.length)return;const m=Math.max(...l.map(c=>c[1])),t=l.filter(c=>c[1]>m-9);setT(P.w,...t[Math.floor(Math.random()*t.length)],'q')}
+/* ふういんの いしが、いつも とれる ところに sealN こ あるように、もぐる ときに だす。すぐ となりの つちに かくれて いる ものも かぞえる */
+function sealNear(){if(P.w.well||!bOn(0))return;lookAt();const w=P.w,S=[],nr=(x,y)=>[...vis.air].some(k=>{const[a,b]=k.split(',').map(Number);return Math.abs(a-x)+Math.abs(b-y)<=3});
+ w.g.forEach((r,y)=>[...r].forEach((t,x)=>{if('qL'.includes(t))S.push([x,y])}));const ok=S.filter(([x,y])=>nr(x,y)&&NB.some(([u,v])=>'.tsdwcyni'.includes(getT(w,x+u,y+v)||'X')));
+ for(let n=(C.dig.runs<12&&!P.lv?1:sealN(C))-ok.length;n>0;n--){const l=[];for(const T of['tsduv','wcyni'])l.length||vis.air.forEach(k=>{const[x,y]=k.split(',').map(Number);for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){const c=[x+u,y+v],d=Math.abs(u)+Math.abs(v);if(d>1&&d<4&&c[1]>1&&T.includes(getT(w,...c))&&!NB.some(([a,b])=>vis.air.has((c[0]+a)+','+(c[1]+b)))&&NB.some(([a,b])=>'tsduvwcyni'.includes(getT(w,c[0]+a,c[1]+b)))&&!S.some(q=>Math.abs(q[0]-c[0])+Math.abs(q[1]-c[1])<3))l.push(c)}});
+  if(!l.length)return;const m=Math.max(...l.map(c=>c[1])),t=l.filter(c=>c[1]>m-9),c=t[Math.floor(Math.random()*t.length)];setT(w,...c,'q');S.push(c)}}
 let got={},oil=0,used=new Set(),busy=false,cam=null;
 function dive(){
  sealNear();
@@ -3553,7 +3590,7 @@ let xTo=null;
 const goHome=f=>{const g=got,D=CD(),dug=oil<oilMax(),any=Object.keys(g).length;got={};loopId++;BGS='xvill';
  {const q=qNow();P.jg=q&&P.hv[q.id]&&P.jh!==q.id?q.id:'';if(P.jg)P.jh=q.id}
  xTo=f||(P.w.well&&P.hv.ido?tellWell:()=>{const i=P.rq.findIndex(q=>inHole(q)&&q.ok);i<0?guild(any?g:null):rqPay(i)});
- if(dug||any){P.ns=g.q||g.L?0:(P.ns||0)+1;P.fill=oilMax()-oil;Object.keys(g).forEach(k=>{if(k!=='q'&&k!=='L'&&!GID[k])return;for(let i=0;i<g[k];i++){if(k==='q'||k==='L')D.box.push({L:wL(),sealed:true,k:pickSeal(C,new Set(D.box.map(s=>s.k)))||'石',rare:k==='L'?1:0,n:k==='L'?1:3});else if(addGem(D,gemOf(GID[k])))addDiary(D,'gem',{id:GID[k]})}});D.runs++;save()}
+ if(dug||any){P.ns=g.q||g.L?0:(P.ns||0)+1;P.fill=oilMax()-oil;Object.keys(g).forEach(k=>{if(k!=='q'&&k!=='L'&&!GID[k])return;for(let i=0;i<g[k];i++){if(k==='q'||k==='L')D.box.push({L:wL(),sealed:true,k:pickSeal(C,new Set(D.box.map(s=>s.k)))||'石',rare:k==='L'||Math.random()<.06?1:0,n:1});else if(addGem(D,gemOf(GID[k])))addDiary(D,'gem',{id:GID[k]})}});D.runs++;save()}
  digHub(C)};
 function fly(html,px,py){const e=document.createElement('div');e.className='fly';e.innerHTML=html;e._t=html;const h=$('#dg');if(!h)return;const o=[...h.querySelectorAll('.fly')];if(o.some(q=>q._t===html))return;
  h.appendChild(e);const w=e.offsetWidth/2+6,W=h.clientWidth;e.style.left=(w*2>W?W/2:clamp(px,w,W-w))+'px';let y=clamp(py,70,h.clientHeight-40);const L=parseFloat(e.style.left);
@@ -3564,7 +3601,7 @@ function bigGet(t,x,y,w,h,m){G.nm=1;drawG();G.nm=0;const c=document.createElemen
  const d=document.createElement('div');d.className='bget';d.innerHTML=`<b>${t}</b>`;const k=Math.max(1,Math.floor(Math.min(200/c.width,96/c.height)));c.style.cssText=`width:${c.width*k}px;height:${c.height*k}px`;d.prepend(c);document.querySelectorAll('.bget').forEach(q=>q.remove());$('#dg').appendChild(d);setTimeout(()=>d.remove(),2000);screenConfetti(26);if(m)gotMsg=m}
 let fullT=0;   // 「もちきれない」を つづけて ださない
 /* いちどに もてる いしの かず。もちきれない いしは w.dr に のこして、つぎに とおった ときに ひろう */
-const cap=()=>(bOn(2)?9:6)+3*(P.bag||0),gotN=()=>Object.values(got).reduce((a,b)=>a+b,0),dImg={};
+const cap=()=>(bOn(2)?9:6)+3*(P.bag||0),gotN=()=>Object.keys(got).reduce((a,k)=>a+(k==='q'||k==='L'?0:got[k]),0),dImg={};
 const dIm=k=>{if(!dImg[k]){dImg[k]=new Image();dImg[k].src=itURL(k)}return dImg[k]};
 function pickUp(){const d=P.w.dr,k=d&&d[hero.t+''];if(!k||gotN()>=cap())return;delete d[hero.t+''];take(k,...G.px(...hero.t))}
 function take(k,px,py){got[k]=(got[k]||0)+1;fly(chip(k,(k==='q'||k==='L'?'ふういんの いし':IT[k])+' +1'),px,py);ting(k==='q'||k==='L'?88:81);head()}
@@ -3576,7 +3613,7 @@ function gain(k,x,y){if('tshduv'.includes(k))return;const[px,py]=G.px(x,y);const
  if(k==='T'){(P.tz||(P.tz={}))[wL()]=1;P.tn=wL();addDiary(CD(),'tz',{L:wL()});tag(`たからもの『${TZ[wL()][0]}』を みつけた!`);[67,72,76,79,84].forEach((n,i)=>ting(n,i*.12));return}
  if(k==='Q'){P.bk=(P.bk||0)+1;if(P.bk>=3)P.hv.tos=1;bigGet(P.hv.tos?'ほんの はこが、3つ そろった!':`ほんの はこを みつけた! ${P.bk} / 3`,x,y,1,1,P.hv.tos?'これで、ほんを もって かえれる!':'');[64,71,76].forEach((n,i)=>ting(n,i*.13));return}
  if(k==='e'){(P.w.lt||(P.w.lt=[])).push([x,y]);const q=qHere(),n=P.w.lt.length;if(q&&q.id==='tou'&&!P.hv.tou&&n===3)bigGet('ひかりごけが 3つ ともった!',x,y,1,1,'まわりが あかるく なった。おくで、レンズを さがそう');else tag(q&&q.id==='tou'&&!P.hv.tou&&n<3?`ひかりごけが ともった! ${n} / 3`:'ひかりごけが ともった!');[79,83,88].forEach((n,i)=>ting(n,i*.12));return}
- if(gotN()>=cap()){const kk=ik(k),nd=lackOf().map(z=>z[0]),rq=P.rq.filter(q=>q.t==='get'&&!rqOK(q)).map(q=>RQ[q.i][0]),b=kk!=='q'&&kk!=='L'&&nd.includes(kk)&&Object.keys(got).filter(z=>got[z]&&z!=='q'&&z!=='L'&&!rq.includes(z)&&!Object.keys((needB()?GR.board:qNow()||{c:{}}).c).includes(z)).sort((a,b)=>got[b]-got[a])[0];
+ if(k!=='q'&&k!=='L'&&gotN()>=cap()){const kk=ik(k),nd=lackOf().map(z=>z[0]),rq=P.rq.filter(q=>q.t==='get'&&!rqOK(q)).map(q=>RQ[q.i][0]),b=kk!=='q'&&kk!=='L'&&nd.includes(kk)&&Object.keys(got).filter(z=>got[z]&&z!=='q'&&z!=='L'&&!rq.includes(z)&&!Object.keys((needB()?GR.board:qNow()||{c:{}}).c).includes(z)).sort((a,b)=>got[b]-got[a])[0];
   if(b){if(!--got[b])delete got[b];(P.w.dr||(P.w.dr={}))[x+','+y]=b;take(kk,px,py);return}
   (P.w.dr||(P.w.dr={}))[x+','+y]=ik(k);if(performance.now()-(fullT||0)>1500){fullT=performance.now();fly('<span class="it">もちきれない。ここに おいて おこう</span>',px,py)}head();return}
  take(ik(k),px,py)}
@@ -3706,6 +3743,8 @@ function panel(){
  const u=$('#xu'),w=P.w;if(!u)return;const s=sel,q=qHere(),lk=lackOf().filter(([k])=>(+k[1]||0)===wL()),nb=needB()&&!wL(),wh=nb?lk.length?'いらいボードを なおす いしも さがそう':'ギルドへ かえって、いらいボードを なおそう':!q?oreN()?P.lv&&!allG()&&!enough(GR.room.c)&&wL()?'どこを ほる?<br><small>ギルドの へやを なおす いしは、こけの そうに あるよ</small>':P.nd||wL()<P.lv||wL()===6?'どこを ほる?':'いちばん したまで ほって みよう':'いしは ほりつくした。ギルドから、あたらしい あなへ いこう':!P.hv[q.id]?q.id==='tos'?`すなの なかの、ほんの はこを さがそう（${P.bk||0}/3）`:q.id==='tou'&&(w.lt||[]).length<3?`ひかりごけを ともして、あかるく しよう（${(w.lt||[]).length}/3）`:q.dig:lk.length?`あとは、${q.n}を なおす いしを あつめよう`:w.well?'みずが でた! むらに しらせに かえろう':lackOf().length?'のこりの いしは、ほかの そうに ある。ギルドから いけるよ':'ざいりょうが そろった! むらに しらせに かえろう';
  u.innerHTML=`<p id="xn">${s?oil?`${nmT(s.k)}から、こっちへ ほる。どの じで?${s.k==='u'?'<br><small>つながった すなが、ぜんぶ ながれるよ</small>':s.k==='v'?'<br><small>こおりは、まっすぐ さきまで われるよ</small>':s.k==='d'&&costT('d')>1?'<br><small>とても かたい。つるはしを つよく すると、らくに ほれる</small>':''}`:'ランタンが きえそうだ':oil?wh:'ランタンの あぶらが なくなった。ギルドへ かえろう'}</p>${!s&&oil&&lk.length?`<div class="its"><span style="font-size:13px;align-self:center">さがす いし</span>${lk.map(([k,n])=>chip(k,`${IT[k]} あと ${n}`)).join('')}</div>`:''}${!s&&oil?`<div class="its hrq">${P.rq.filter(q=>hereQ(q)&&!q.ok).map(q=>`<span class="it"><img src="${rqURL(q)}" alt="">${rqLab(q)}</span>`).join('')}</div>`:''}${s&&oil?`<div class="pw">${[1,2,3].map(t=>`<button data-t="${t}" style="--c:${TCOL[t]}"><b>${['','やさしい','ふつう','むずかしい'][t]}</b>${s.r[t].m?`<em>${s.r[t].m}</em>マス`:''}${s.r[t].ck?`${s.r[t].m?'<br>＋':''}<u>ひび ${s.r[t].ck.d}/${s.r[t].ck.k}</u>`:''}<br><u>つよさ ${fT(t,3)}</u></button>`).join('')}</div>`:''}<button class="btn${oil&&!(w.well&&P.hv.ido)?' sub':''}" id="xh">${w.well&&P.hv.ido?'むらへ しらせに いく':'ギルドへ かえる'}</button>`;
  on(u,'#xh',()=>{if(!busy)goHome()});u.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!busy){sfx.card();digG(s,+b.dataset.t)}})}
+/* となりの つちが なくなった ふういんの いしは、じぶんから ころがりでる */
+function popQ(){let n=0;const w=P.w;for(let y=1;y<w.H;y++)for(let x=0;x<w.W;x++)if('qL'.includes(getT(w,x,y))&&NB.some(([u,v])=>vis.air.has((x+u)+','+(y+v)))){const k=getT(w,x,y);setT(w,x,y,'.');gain(k,x,y);n++}if(n)lookAt()}
 async function digG(s,t){
  busy=true;cam.drag=0;const w=P.w;$('#xu').innerHTML='';await walk(s.from[0],s.from[1]);sel=null;DL=s.l;const o=await writeOne(t);if(!$('#xc'))return;oil--;head();hero.dig=1;const RE=reach(s.l,o.p),N=RE.m,n0=exHere().map(id=>[id,exN(id)]);const hp=()=>G.px(hero.t[0],hero.t[1]-1.2);
  fly(`<b style="font-size:20px;color:#ffe27a;text-shadow:0 2px 0 #000">${N?N+'マス ほれる!':'かたい!'}</b>`,...hp());await sleep(250);let fl=0,ice=0;
@@ -3715,7 +3754,7 @@ async function digG(s,t){
   if(z==='f'){if(!fl++)noiseFx();crumb(x,y,k,4);setT(w,x,y,'.');gain(k,x,y);if(fl%3===0)await sleep(45);continue}
   if(k==='v'&&ice){ting(90+Math.min(8,ice++));crumb(x,y,k,8);await sleep(45)}else{thud();if(k==='v'){ice=1;ting(90)}else ice=0;if(h>1){crumb(x,y,k,5);await sleep(90);thud()}crumb(x,y,k,z==='l'?9:6);await sleep(z==='s'?0:z==='x'?60:110)}
   setT(w,x,y,'.');gain(k,x,y);if(z==='l'){lookAt();await go(c);await sleep(k==='v'?40:90)}else if(z==='x'){lookAt();await sleep(60)}}
- lookAt();
+ lookAt();popQ();
  if(RE.ck){const[x,y]=RE.ck.c,k=getT(w,x,y),key=x+','+y;w.d[key]=RE.ck.d;thud();crumb(x,y,k,5);fly('<span class="it">ひびが はいった</span>',...G.px(x,y))}
  for(const[id,m]of n0){const n=exN(id),all=exC(id).length,[a,b,,nm]=EXP[id],[x0,y0]=exO(id);if(n===all){await sleep(250);bigGet(`${nm}が とれた!`,x0,y0,a,b,`${nm}を、むらへ もって かえろう`);for(let v=0;v<b;v++)for(let u=0;u<a;u++)setT(w,x0+u,y0+v,'.');P.hv[id]=1;lookAt();[64,71,76].forEach((n,i)=>ting(n,i*.14));await sleep(500)}else if(n>m)fly(`<span class="it">${nm}の ${EXP[id][2]?'うえ':'まわり'} ${n} / ${all}</span>`,...hp())}
  hero.dig=0;rqCheck();await sleep(200);const dm=await dropR();xSave();busy=false;panel();{const m=seeNew(),g=gotMsg;gotMsg='';if(g||m||dm)note(g||m||dm)}}
@@ -3740,6 +3779,10 @@ const GR={room:{n:'へや',c:{w:4,n:3},get:'へやが きれいに なる。み�
  desk:{n:'まどぐち',c:{c:1,w:2},get:'ふだの ついた「ふういんの いし」を、あけられる。めずらしい いしが でる ことも ある',bad:'だいが かたむいて、つかえない。',ok:'だいが なおったよ。「ふういんの いし」を みつけたら、ここへ もって おいで。'}};
 const TOOL={lamp:{n:'ランタン',l:[['あぶらが 1つ おおく はいる',{w:3,o:4}],['あぶらが もう 1つ おおく はいる',{n:5,i:5,o:26}],['あぶらが もう 1つ おおく はいる',{i3:4,c3:4,o:70},3]]},pick:{n:'つるはし',l:[['「ふかい いわ」が、らくに ほれる。かたい いわにも きく',{i:4,o:10}],['みちが 2れつに ひろがって、かたい いわも らくに ほれる',{K:1,i:4,o:18}],
  ...[[{c1:6,n1:4,o:36}],[{w2:7,y2:4,o:46}],[{w3:8,n3:5,o:56}],[{w4:9,n4:6,o:66}],[{c5:10,n5:6,o:76}],[{K6:1,w6:8,o:90}]].map(([c],i)=>[`${DLAYER[i+1]}の「ふかい いわ」と「かたい いわ」が、らくに ほれる`,c,i+1])]},helm:{n:'ヘルメット',l:[0,['あかりが つよく なって、もう 1マス さきまで みえる',{y:5,n:4,o:18}],['あかりが もっと つよく なって、もう 1マス さきまで みえる',{i5:4,n5:4,o:80},5]]}};
+/* ふつうの みちは 1つの そうが ながいので、2そうめからの ざいりょうを 2.2ばい、こいしを 4ばいに する。もとの ねだんは みじかい みちの もの */
+const COST0=new Map();
+function setCost(ch){const lg=isLong(ch)||layerOf2(ch)>=STORY_L&&!ch.sht,m=c=>{if(!COST0.has(c))COST0.set(c,{...c});const b=COST0.get(c);for(const k in b)c[k]=!lg||/^K/.test(k)?b[k]:Math.round(b[k]*(k==='o'?4:2.2))};
+ QS.forEach(q=>q.L&&m(q.c));Object.values(TOOL).forEach(t=>t.l.forEach(l=>l&&l[2]&&m(l[1])));SHOP.forEach(z=>{if(z.b||z.L){z.o0=z.o0||z.o;z.o=z.o0*(lg?3:1)}});for(const k in UP)m(UP[k])}
 /* つぎの つよさ。まだ いって いない そうの いしが いる ものは、だまって おく */
 const nxT=k=>{const l=TOOL[k].l[P[k]-1];return l&&(l[2]||0)<=P.lv?l:null};
 /* パンやさんが なおると ひろばに でる ろてん。いちばが なおると、そちらへ うつって、ふくろも ならぶ */
@@ -3779,9 +3822,11 @@ function guildOut(g,x,y,z){g.save();g.translate(x,y);g.scale(z,z);const R=(a,b,w
 
 const keyOf=n=>Object.keys(CHR).find(k=>CHR[k].n===n),whoOK=n=>n===CHR['0'].n?bOn(2):n===CHR['2'].n?bOn(4):1;   // みせが もどる まえは、みせの はなしを しない
 /* メニュー: へやに おいて いない ものだけ */
-function xMenu(){const D=CD(),f=!D.runs,l=[['hY','にっき'+(D.diary.length?'（'+D.diary.length+'）':''),!f],['hK','こうぼう（いしを みがく）',bOn(6)],['hJ','とびきゅうしけん',!f],['hR','ならった かんじを かえる',1],['hB','← キャラを かえる',1]].filter(m=>m[2]),
+function xMenu(){const D=CD(),f=!D.runs,l=[['hY','にっき'+(D.diary.length?'（'+D.diary.length+'）':''),!f],['hK','こうぼう（いしを みがく）',bOn(6)],['hJ','とびきゅうしけん',!f],['hR','ならった かんじを かえる',1],['hL','ものがたりの ながさ',C.rank<=ELEM&&layerOf2(C)<STORY_L],['hB','← キャラを かえる',1]].filter(m=>m[2]),
  o=sheet(`<h2>${esc(C.name)}　<small>${GNAME[C.rank].replace('せい','')}</small></h2>${l.map(m=>`<button class="btn sub" id="${m[0]}">${m[1]}</button>`).join('')}<button class="btn sub mt" data-mute></button><button class="btn" id="sX">とじる</button>`);
- refreshMute();on(o,'#hY',()=>diaryScreen(C));on(o,'#hK',()=>workshop(C));on(o,'#hJ',()=>jumpExam(C));on(o,'#hR',()=>rangeSettings(C,()=>digHub(C)));on(o,'#hB',()=>charList('dig'))}
+ refreshMute();on(o,'#hY',()=>diaryScreen(C));on(o,'#hK',()=>workshop(C));on(o,'#hJ',()=>jumpExam(C));on(o,'#hR',()=>rangeSettings(C,()=>digHub(C)));on(o,'#hL',lenS);on(o,'#hB',()=>charList('dig'))}
+function lenS(){const o=sheet(`<h2>ものがたりの ながさ</h2><p class="small">いつでも かえられるよ</p>${[['ふつう',`「ふういんの いし」で あたらしい じに であう。${GNAME[goalOf(C)]}までの じを、たくさん かけるように なる`],['みじかい','いま ならって いる じだけで すすむ。はやく けつまつが みられる']].map(([n,t],i)=>`<button class="btn${!!C.sht===!!i?'':' sub'}" data-l="${i}">${n}<br><small>${t}</small></button>`).join('')}${close1}`);
+ o.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const v=+b.dataset.l;if(!!C.sht!==!!v){C.sht=v;C.gq=null;save()}digHub(C)})}
 /* ギルドへ もどると、へった ぶんの あぶらを ランタンに たす。おすのを じゃま しない */
 function refill(n){
  const mx=oilMax(),o=document.createElement('div');o.className='rfl';o.innerHTML=`<canvas width="112" height="58"></canvas><div class="oil">${Array.from({length:mx},(_,i)=>`<img src="${lampURL(1)}" alt="" class="${i<mx-n?'':'off'}">`).join('')}</div><span>ランタンに あぶらを たして いる…</span>`;App.querySelector('.hb').appendChild(o);
@@ -3843,8 +3888,8 @@ function guildArt(cv,LH,A){
 function guild(g,msg,fix,visit,opn){
  loopId++;BGS='xvill';const AW=awayU(C),den=!nushiInfo(C).none&&wL()===P.lv;if(P.g.board)rqFill();xSave();const K=P.g,D=CD(),sl=D.box.length,q=qNow(),NI=nushiInfo(C),HL=hubLine(C),nok=doorOK();if(!vis||vis.w!==P.w)lookAt();
  const cu=canUp(),rdQ=q&&bOn(0)&&P.hv[q.id]&&!lackOf().length,kj2=bOn(4)&&!IV.o&&!P.nk;if(kj2)P.nk=1;const lk=()=>lackOf().map(([k,n])=>chip(k,IT[k]+' '+n)).join(' ');
- const sd=sl&&!K.desk&&bOn(0)&&K.board;const next=sd?`「ふういんの いし」を みつけたんだね。まどぐちを なおせば、あけられるよ。${enough(GR.desk.c)?'':'あと '+Object.keys(GR.desk.c).filter(k=>IV[k]<GR.desk.c[k]).map(k=>chip(k,IT[k]+' '+(GR.desk.c[k]-IV[k]))).join(' ')+' だよ。'}`:needB()?enough(GR.board.c)?'こわれた ボードを おして、なおして おくれ。':`ボードを なおすには、あと ${lk()} だよ。`:q&&bOn(0)&&P.hv[q.id]?lackOf().length?`${q.n}を なおすには、あと ${lk()} だよ。`:`ざいりょうが そろったね。「むら」へ いって、${q.n}を なおして あげて おくれ。`:'';
- const line=msg||(!D.runs&&!bOn(0)?['o','むらの いどが、かれて しまってね。したの ほうに、みずが ある はずなんだよ。ほって みて くれるかい。']:g&&Object.keys(g).length?['u',`おかえり。${P.jg?`${QS.find(z=>z.id===P.jg).have}んだね。よく やったねえ。<br>`:''}${Object.keys(g).map(k=>chip(k,'+'+g[k])).join(' ')}${next?'<br>'+next:''}`]:nok&&!P.nt?['u','ぬしの へやまで、あなが とどいたよ。じゅんびが できたら、いって ごらん。']:HL&&whoOK(HL[0])?[HL[0]?keyOf(HL[0]):'',HL[1]]:cu.length&&!rdQ?['u',`かじやさんが、${TOOL[cu[0]].n}を つよく して くれるそうだよ。「むら」へ いって ごらん。`]:next?['u',next]:!bOn(0)?P.hv.ido?['u','みずが でたんだって? よく やったね。むらの みんなに しらせて おあげ。']:['o','みずは、もう すこし したに ありそうだよ。つづきを たのむね。']:q?['u',P.hd===q.id?`${CHR[q.who].n}が まって いるよ。つづきを たのむね。<br><small>${q.dig}</small>`:`${CHR[q.who].n}が こまって いるよ。「むら」で はなしを きいて ごらん。`]:P.lv&&!allG()&&!AW&&bOn(0)?['u',enough(GR.room.c)?'ゆかの あなを なおせるよ。「ゆかの あな」を おして おくれ。':'この ゆかの あなを ふさぐ いしは、こけの そうに あるよ。「ほかの そう」から いって みて おくれ。']:['u','むらに、おとが もどって きたねえ。']);
+ const sd=sl&&!K.desk&&bOn(0)&&K.board;const next=sd?`「ふういんの いし」を みつけたんだね。まどぐちを なおせば、あけられるよ。${enough(GR.desk.c)?'':'あと '+Object.keys(GR.desk.c).filter(k=>IV[k]<GR.desk.c[k]).map(k=>chip(k,IT[k]+' '+(GR.desk.c[k]-IV[k]))).join(' ')+' だよ。'}`:needB()?enough(GR.board.c)?'こわれた ボードを おして、なおして おくれ。':`ボードを なおすには、あと ${lk()} だよ。`:q&&bOn(0)&&P.hv[q.id]?lackOf().length?`${q.n}を なおすには、あと ${lk()} だよ。`:`ざいりょうが そろったね。「むら」へ いって、${q.n}を なおして あげて おくれ。`:'',nxS=sl&&K.desk&&!AW?`「ふういんの いし」が ${sl}こ あるね。「まどぐち」で あけて ごらん。`:'';
+ const line=msg||(!D.runs&&!bOn(0)?['o','むらの いどが、かれて しまってね。したの ほうに、みずが ある はずなんだよ。ほって みて くれるかい。']:g&&Object.keys(g).length?['u',`おかえり。${P.jg?`${QS.find(z=>z.id===P.jg).have}んだね。よく やったねえ。<br>`:''}${Object.keys(g).map(k=>chip(k,'+'+g[k])).join(' ')}${sl>3&&nxS||next||nxS?'<br>'+(sl>3&&nxS||next||nxS):''}`]:nok&&!P.nt?['u','ぬしの へやまで、あなが とどいたよ。じゅんびが できたら、いって ごらん。']:HL&&whoOK(HL[0])?[HL[0]?keyOf(HL[0]):'',HL[1]]:cu.length&&!rdQ?['u',`かじやさんが、${TOOL[cu[0]].n}を つよく して くれるそうだよ。「むら」へ いって ごらん。`]:next?['u',next]:!bOn(0)?P.hv.ido?['u','みずが でたんだって? よく やったね。むらの みんなに しらせて おあげ。']:['o','みずは、もう すこし したに ありそうだよ。つづきを たのむね。']:q?['u',P.hd===q.id?`${CHR[q.who].n}が まって いるよ。つづきを たのむね。<br><small>${q.dig}</small>`:`${CHR[q.who].n}が こまって いるよ。「むら」で はなしを きいて ごらん。`]:P.lv&&!allG()&&!AW&&bOn(0)?['u',enough(GR.room.c)?'ゆかの あなを なおせるよ。「ゆかの あな」を おして おくれ。':'この ゆかの あなを ふさぐ いしは、こけの そうに あるよ。「ほかの そう」から いって みて おくれ。']:['u','むらに、おとが もどって きたねえ。']);
  /* うけつけが いない あいだ（5そうめの あとの おやすみ・6そうめの あと） */
  if(AW&&line[0]==='u')line.splice(0,2,'',g&&Object.keys(g).length?`もちかえった いし ${Object.keys(g).map(k=>chip(k,'+'+g[k])).join(' ')}`:AW===1?'まどぐちに、「きょうは おやすみします」の ふだが かかって いる。':'まどぐちには、だれも いない。'+(nok?'…ぬしの へやへ いこう。':''));
  screen(`<div class="hb${fix?' dust':''}" id="hb"><canvas id="hbC"></canvas><div class="gt2"><button class="mt mt-inline" id="gM">メニュー</button><span style="display:flex;gap:4px;justify-content:flex-end">${[...oreKeys(wL()),'o'].filter(k=>k==='o'?K.board:seenK(k)).map(k=>chip(k,IV[k])).join('')}</span></div><div id="hbO"></div><div class="hbb"><div id="hbT"></div>${(C.sho||(C.pass&&C.pass[ELEM]))&&C.rank===ELEM&&AVAIL>ELEM?'<button class="btn" id="hCh">ちゅうがくの かんじへ すすむ</button>':''}</div></div>`);on(App,'#hCh',()=>{const o=sheet(`<h2>ちゅうがくの かんじへ すすむ?</h2><p>ほる ときに、ちゅうがくで ならう かんじが でて くる ように なるよ。</p><p>しょうがっこうの かんじの きろくも、むらも、そのまま のこるよ。</p><button class="btn" id="cY">すすむ</button><button class="btn sub" id="sX">まだ すすまない</button>`);on(o,'#cY',()=>{C.rank=ELEM+1;C.gq=null;save();progressPick(C,C.rank,()=>digHub(C))})});
@@ -3932,9 +3977,10 @@ function rqPlace(q){const w=P.w;if(w.well)return false;q.L=wL();lookAt();const R
   if(q.t==='find'){if('tsdwcyni'.includes(getT(w,x,y))&&S.has(x+','+y)&&!(w.ct&&w.ct[0]===x)&&(n>110||far(x,y))){q.at=[x,y];q.c=[clamp(x+R(3)-1,1,w.W-2),y+R(3)-1];setT(w,x,y,'O');return true}}
   else if(q.t==='room'){q.at=[x,y];const c=roomC(q);if(c.every(p=>'tsdwcyniuv.'.includes(getT(w,...p))&&!(w.ct&&w.ct[0]===p[0]))&&c.some(p=>S.has(p+''))&&roomN(q)<(n>110?4:2)&&!(w.rm||[]).some(r=>Math.abs(r[0]-x)<3&&Math.abs(r[1]-y)<2))return true}}
  return false}
-function rqFill(){const D=CD();if(P.rt===D.runs)return;P.rt=D.runs;const pick=l=>l[Math.floor(Math.random()*l.length)];const MX=bOn(1)?3:2,l0=wL(),
+function rqFill(){const D=CD();if(P.rt===D.runs)return;P.rt=D.runs;const pick=l=>l[Math.floor(Math.random()*l.length)];const lg=isLong(C)&&P.lv,pk=!lg||Math.random()<.4,MX=Math.min(bOn(1)?3:2,lg&&P.rq.length&&Math.random()<.4?P.rq.length:9),l0=wL(),   // ふつうの みちは ながいので、おねがいは すこし ゆっくり とどく
+ 
   /* じの だいひつは、めずらしい おねがい。まえに かいてから 5かい もぐるまでは こない */
-  kk=D.runs>7&&!P.rq.some(q=>q.t==='kaku')&&D.runs-(P.kr||0)>=5&&scribePool(C).length>5&&Math.random()<.5;for(let g=0;P.rq.length<MX&&g<60;g++){const has=t=>P.rq.some(q=>q.t===t),ok=['get','find','room'].filter(t=>!has(t)&&(g>20||t!==P.lt));const pl=bOn(6)?Object.keys(POL).filter(id=>gemOf(id).L<=P.lv&&!gemOf(id).r&&D.gems[id]):[];if(pl.length&&!has('pol')&&P.lt!=='pol')ok.push('pol');
+  kk=D.runs>7&&!P.rq.some(q=>q.t==='kaku')&&D.runs-(P.kr||0)>=5&&scribePool(C).length>5&&Math.random()<.5;for(let g=0;P.rq.length<MX&&g<60;g++){const has=t=>P.rq.some(q=>q.t===t),ok=['get','find','room'].filter(t=>!has(t)&&(g>20||t!==P.lt));const pl=bOn(6)?Object.keys(POL).filter(id=>gemOf(id).L<=P.lv&&!gemOf(id).r&&D.gems[id]):[];if(pl.length&&!has('pol')&&P.lt!=='pol'&&pk)ok.push('pol');
   /* この あなで とれる ものを たのむ */
   const t=g===0&&kk?'kaku':pick(ok);if(!t)continue;let q;if(t==='get'){const l=RQ.map((_,i)=>i).filter(i=>i!==P.lr&&(+RQ[i][0][1]||0)===l0&&(RQ[i][1]!=='0'||bOn(2))&&(RQ[i][1]!=='2'||bOn(4))),n=2+Math.floor(Math.random()*2);q={t,i:pick(l),n,p:n*2+1+l0}}else if(t==='pol')q={t,i:Math.floor(Math.random()*RP.length),k:pick(pl),p:10+P.lv};else if(t==='kaku'){const z=pick(KAKU.filter(z=>z[0]!==P.kn));q={t,i:SCRIBE.indexOf(scribeAsk(D,P.rq.map(rqWho))),n:z[0],p:z[1]}}else{const l=RT[t].map((_,i)=>i).filter(i=>(RT[t][i][5]||0)===l0||l0&&t==='room'&&(RT[t][i][5]||0)<l0),i=pick(l);q={t,i,p:RT[t][i][4]}}
   if(P.rq.some(z=>rqWho(z)===rqWho(q))||q.t+q.i===P.lq||inHole(q)&&!rqPlace(q))continue;P.rq.push(q)}xSave()}
