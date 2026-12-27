@@ -21,6 +21,8 @@ python3 story_text.py out/story.txt
 | `test_first_play.py` | キャラを作って、1回掘るまで。書いた字の保存も見る |
 | `test_menu.py` | キャラを作ってから、ゲームを選ぶまで。もどる先、はみ出し（375と320幅）、対戦の相手選びと結果からのもどり |
 | `test_music.py` | 曲の長さ、大きさ、場面・ぬし・エンディングで合う曲に変わるか |
+| `build_music.py` | 新しい音楽の案（A・B・C）を、本物の場面で聞きくらべるページ `out/music.html` を作る。本番には入らない。`new-music.js`（音を作って鳴らす）、`new-scores.js`（楽譜。書き方はファイルの先頭）、`new-levels.js`（曲ごとの大きさ）、`music-tools.html`（画面と、場面から曲への対応） |
+| `test_new_music.py` | その楽譜の拍、大きさ、場面ごとの曲、読めた字で旋律が戻ること、書く間は旋律が休むこと |
 | `build_thumb.py` | 一覧ページの絵 `../thumb.png` を作る |
 | `test_duo.py` | 協力の試作「ふたりで ことばぼり」（`build_duo.py` で作る `out/duo.html`。中身は `duo-tools.html`、言葉の表は `duo-words.txt`。本番には入らない）を、自動で何回ももぐって確かめる |
 | `test_all_jobs.py` | 5種類のお願いを、全部の層で、お礼まで流す。層ごとに1回、本当に字を書いて掘る |
