@@ -1,41 +1,36 @@
-"""2人用の試作: 6つの遊びを、自動の遊び手で何回も最後まで遊ぶ。回数・勝ち負け・掘り出すまでの日数を出す。引数: 回数"""
+"""「ふたりで ことばぼり」の試作: 自動の遊び手で何回ももぐり、宝の数・言葉の種類・字数を出す。そのあと本当に字を書いて掘る。引数: 回数"""
 from paths import *
 import asyncio,sys,json,subprocess
 from playwright.async_api import async_playwright
-N=int(sys.argv[1]) if len(sys.argv)>1 else 4
-AI="""()=>{DS.no=true;DS.fast=1;const st0=window.setTimeout;window.setTimeout=(f,t,...a)=>st0(f,0,...a);sfx.win=()=>{};DS.ai=t=>{const r=Math.random();return fT(t,r<[0,.85,.75,.62][t]?3:r<.93?2:1)};window.LOG={};const E0=endS;window.END=null;endS=(h,t,b)=>{E0(h,t,b);window.END={h,t:t.replace(/<[^>]*>/g,' '),b}};
-window.PLAY=async(start,want)=>{END=null;start();for(let n=0;n<400&&!END;n++){for(let i=0;i<60&&!END&&(!D2||D2.busy)&&!(D2&&D2.tap);i++)await new Promise(r=>setTimeout(r,1));if(END)break;const G=D2;if(!G)break;
- if(G.tap){const i=G.t;while(G.pick&&G.pick.length<3)G.tap(i?R0(6):7+R0(6),4+R0(8));const b=document.querySelector('#hk');b&&b.click();continue}
- let b=null;for(const[c,d]of G.edge(G.t)){const at=c.split(',').map(Number);G.sel={c:at,d};for(const t of[1,2,3]){const r=G.plan(fT(t,3));let v=r.l.length*.15+Math.random()*.6;if(G.M.obj)for(const q of r.l)v+=G.om.has(q+'')?1.5:0;if(G.M.obj&&G.M.k!=='k'){const L=[...G.om].map(s=>s.split(',').map(Number)).filter(([x,y])=>G.a[y][x]!=='.');v-=Math.min(9,...L.map(([x,y])=>Math.min(9,...r.l.map(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)))))*.7}
-  if(G.M.goal)v+=Math.max(0,...r.l.map(q=>q[1]))+r.l.filter(q=>G.a[q[1]][q[0]]==='O').length*3;if(G.M.pts)r.l.forEach(q=>v+=PV[G.a[q[1]][q[0]]]||0);if(G.M.own)v+=r.l.length+r.l.filter(q=>G.a[q[1]][q[0]]==='i').length*5-Math.abs(at[0]-6)*.3;if(G.tr)v+=r.l.length*.2+(at[1]>3?1:0);if(r.ck)v+=.3;if(!b||v>b.v)b={v,c:at,d,t}}}
- G.sel={c:b.c,d:b.d};G.n=(G.n||0)+1;window.TN0=(window.TN0||0)+1;await G.go(b.t)}return END&&{h:END.h,t:END.t,b:END.b}}}"""
+N=int(sys.argv[1]) if len(sys.argv)>1 else 30
+# smart: 宝にいちばん近づく言葉を選ぶ　rand: てきとうに選ぶ
+PLAY="""async([g,q,s,n,mode,mis])=>{DS={...DS,g,q,s,no:true,fast:1,wd:{},got:{},ob:null};DS.ai=()=>Math.random()<mis?0:Math.random()<.5?3:2;const st0=window.setTimeout;window.setTimeout=(f,t,...a)=>st0(f,0,...a);
+const R={found:{},words:0,full:0,types:{},least:9,first:0,trips:n,nocard:0};let all=new Set();for(let i=0;i<n;i++){DS.ob=null;window.END=null;const G=trip();for(let k=0;k<4000&&!window.END;k++){if(G.busy){await new Promise(r=>st0(r,1));continue}R.least=Math.min(R.least,G.cards.length);
+ for(const c of G.cards)for(const j of[0,1])if(!G.p[j?1-c.f:c.f].kn.has(c.x.w[j]))throw Error('ならっていない じ '+c.x.w);
+ const sc=c=>{const l=G.max(c),e=[G.pos,...l];return Math.min(...G.ch.filter(z=>!z.o).map(z=>Math.min(...e.map(p=>Math.hypot(p[0]-z.x,p[1]-z.y)))))-l.length*.05};
+ const c=mode==='smart'?G.cards.slice().sort((a,b)=>sc(a)-sc(b))[0]:G.cards[Math.floor(Math.random()*G.cards.length)];all.add(c.x.w);await G.go(c)}
+ if(!window.END)throw Error('おわらない');const E=window.END;R.found[E.g]=(R.found[E.g]||0)+1;R.words+=E.n;E.t.forEach(t=>R.types[t]=(R.types[t]||0)+1)}
+R.words=(R.words/n).toFixed(1);R.uniq=all.size;return R}"""
 async def main():
     subprocess.run([sys.executable,HERE+'/build_duo.py'],check=True)
     async with async_playwright() as pw:
         b=await pw.chromium.launch();bad=[]
-        async def job(name,s,js):
-            p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto('file://'+OUT+'/duo.html');await p.evaluate(AI);await p.evaluate("s=>{DS.s=s}",s);r=await p.evaluate(js,N);print(name,s,json.dumps(r,ensure_ascii=False),e[:2]);bad.extend(e);await p.close()
-        UP="""async n=>{const r={};for(const[id,k]of STG){const d=[];let w=0;for(let i=0;i<n;i++){TN0=0;let E=await PLAY(()=>digUp({id,k,back(){},win(){}})),q=1;while(E&&!E.h.includes('ほりだした')&&q<9){q++;E=await PLAY(E.b[0][1])}d.push(q);w+=TN0}r[id]=[d.filter(x=>x===1).length+'/'+n,Math.max(...d)+'日',(w/n).toFixed(1)+'字']}return r}"""
-        DP="""async n=>{const d=[];let w=0;for(let i=0;i<n;i++){TN0=0;let f=1,E=await PLAY(()=>deep());while(E&&E.h.includes('とおりぬけた')&&f<25){f++;E=await PLAY(E.b[0][1])}d.push(f);w+=TN0}return[d.sort((a,b)=>a-b).join(),(w/n).toFixed(1)+'字']}"""
-        VS="""async n=>{const r={};for(const[k,f]of[['race',race],['land',land],['hide',hide]])for(const h of[true,false]){DS.hd=h;const q={};let w=0;for(let i=0;i<n;i++){TN0=0;const E=await PLAY(f),z=E.h.includes('ひき')?'分':E.h.slice(0,2);q[z]=(q[z]||0)+1;w+=TN0}q.字=(w/n).toFixed(1);r[k+(h?' はんで':'')]=q}return r}"""
-        await asyncio.gather(*[job('ほりだす',s,UP) for s in([0,0],[0,2],[2,2])],*[job('ふかく',s,DP) for s in([0,0],[0,2],[2,2])],*[job('バトル',s,VS) for s in([1,1],[0,2])])
-        # 本当に字を書いて掘る（わくが すべって 入りおわってから。とちゅうだと、下の画が ボタンに かくれる）。書いたのは その番の人、出る字は その人の学年まで
-        p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto('file://'+OUT+'/duo.html');await p.click('[data-m="race"]')
-        for _ in range(2):
-            await p.wait_for_function("()=>D2&&!D2.busy",timeout=9000);i,g,m=await p.evaluate("()=>{const G=D2,L=[...G.edge(G.t)].map(([c,d])=>({c:c.split(',').map(Number),d})),z=s=>{G.sel=s;return G.plan(4).l.length};C=G.p[G.t].c;P=C.dig.x;G.sel=L.reduce((a,b)=>z(b)>z(a)?b:a);G.ask();window.N0=G.a.flat().filter(t=>t==='.').length;return[G.t,DS.g[G.t],G.plan(fT(1,3)).l.length]}")
-            await p.click('[data-z="1"]');await p.wait_for_selector('#wP');await p.wait_for_function("()=>!document.querySelector('#dg').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations<9)");k=await p.evaluate("()=>[...used].pop()")   # 同じ文の字が ほかにも あるので、文から さがさない
-            assert await p.evaluate("k=>KD[k].g",k)<=g
-            q=await p.evaluate("k=>refPts(k).map(s=>s)",k);r=await p.locator('#wP').bounding_box();S=r['width']/109
-            for s in q:
-                await p.mouse.move(r['x']+s[0][0]*S,r['y']+s[0][1]*S);await p.mouse.down()
-                for x,y in s[1:]:await p.mouse.move(r['x']+x*S,r['y']+y*S)
-                await p.mouse.up()
-            await p.click('#wOK')
-            for _ in range(60):   # かきなおすか きく 画面が出たら、そのまま掘る
-                if await p.evaluate("i=>D2.t!==i&&!D2.busy",i):break
-                for z in ('#wS','#wGo','#wN2'):
-                    if await p.locator(z).count() and await p.locator(z).is_visible():await p.locator(z).click()
-                await p.wait_for_timeout(200)
-            await p.wait_for_function("i=>D2.t!==i&&!D2.busy",arg=i,timeout=15000);n=await p.evaluate("()=>D2.a.flat().filter(t=>t==='.').length-N0");print('書いて掘れた',k,n,'マス（ボタンは',m,'）',e);assert n>=m>0 and not e   # ボタンに 出ていた数より 少なくない
+        async def job(name,*a):
+            p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto('file://'+OUT+'/duo.html');r=await p.evaluate(PLAY,[*a[:3],N,*a[3:]]);print(name,json.dumps(r,ensure_ascii=False),e[:2]);bad.extend(e+([] if r['least']==3 else [name+' 札が3枚そろわない']));await p.close()
+        await asyncio.gather(job('1年はじめ×1年はじめ',[1,1],[1,1],[0,0],'smart',.2),job('1年×4年',[1,4],[2,4],[0,1],'smart',.2),job('1年×4年 てきとう',[1,4],[2,4],[0,1],'rand',.2),job('1年×4年 ぜんぶ まちがい',[1,4],[2,4],[0,1],'smart',1),job('6年×6年 つよい',[6,6],[4,4],[2,2],'smart',.1))
+        # 本当に字を書いて、言葉を2つ作る（枠がすべって入り終わってから書く）
+        p=await b.new_page(viewport={'width':375,'height':667});e=[];p.on('pageerror',lambda x:e.append(str(x)));await p.goto('file://'+OUT+'/duo.html');await p.click('#b0')
+        for n in range(2):
+            await p.wait_for_function("()=>D2&&!D2.busy",timeout=15000);await p.locator('.wc').nth(n).click();w,m=await p.evaluate("()=>{window.N0=D2.a.flat().filter(t=>t==='.').length;return[D2.sel.x.w,D2.max(D2.sel).length]}");await p.click('#wgo')
+            for k in w:
+                await p.wait_for_function("([i])=>document.querySelector('#wP')&&document.querySelector('.dhp.on')&&(!i||document.querySelector('.prm img'))&&!document.querySelector('#dg').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations<9)",arg=[w.index(k)],timeout=15000)
+                assert k not in await p.inner_text('.prm'),'答えの字が見えている'
+                q=await p.evaluate("k=>refPts(k)",k);r=await p.locator('#wP').bounding_box();S=r['width']/109
+                for s in q:
+                    await p.mouse.move(r['x']+s[0][0]*S,r['y']+s[0][1]*S);await p.mouse.down()
+                    for x,y in s[1:]:await p.mouse.move(r['x']+x*S,r['y']+y*S)
+                    await p.mouse.up()
+                await p.click('#wOK')
+            await p.wait_for_function("n=>!D2||D2.n>n",arg=n,timeout=20000);g=await p.evaluate("()=>D2?D2.a.flat().filter(t=>t==='.').length-N0:-1");print('書いて掘れた',w,g,'マス（見こみ',m,'）',e);assert g in(-1,m) and not e
         await b.close();assert not bad,bad[:3]
 asyncio.run(main())
