@@ -26,7 +26,6 @@ python3 story_text.py out/story.txt
 | `music-archive/` | **作った曲の保管庫**。使わなかった案（A〜F、C案の和風、ピコピコなど）と、前の本番の曲も全部ある。`index.html` を開くと聞ける。一覧と使い方は、その中の `README.md` |
 | `test_music_archive.py` | 保管庫の全部の曲が鳴るか |
 | `build_thumb.py` | 一覧ページの絵 `../thumb.png` を作る |
-| `test_duo.py` | 協力の試作「ゆめの あな」（`build_duo.py` で作る `out/duo.html`。中身は `duo-tools.html`、言葉の表は `duo-words.txt`。本番には入らない）を自動で何回も最後まで遊んで確かめる。変な所に閉じこめられて、向かい合って同時に書いて掘り出る8か所（`PL` に並べる）と、前に作った3つの夢。門の開き方と、本当に字を書く流れも見る |
 | `test_all_jobs.py` | 5種類のお願いを、全部の層で、お礼まで流す。層ごとに1回、本当に字を書いて掘る |
 | `test_tutorial.py` | 1回目（井戸を掘って、村へ知らせに行くまで） |
 | `test_dig.py` | 1〜7層を、自動で最後まで遊ぶ。何回目に何が直ったかも出す（遊び手は `dig_player.js`）。引数で層をしぼれる |
