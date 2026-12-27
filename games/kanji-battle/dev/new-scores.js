@@ -81,3 +81,29 @@ KBM.SCORE.F=arr(KBM.SCORE.D,(p,n,c)=>{
  if(p.i==='cello')return n==='nushi'&&p.m?[X(p,'cello',.55),X(p,'pom',.95)]:n==='nushi'?p:X(p,'ub',1.5,{st:0});
  if(p.i==='bass'){const q=X(p,'ub',1.75);if(WK[n])q.p='b . . b f . 2 .|b . 3 . f . 2 1';if(n==='village2')q.p='b . . . f .|b . 2 . f .';if(n==='gate')q.p='b . . . f . . .';if(n==='cave')q.p='b . . b . . f .|. . b . . . 2 .';return q}
  const m=FM[p.i];return m?X(p,m[0],m[1]):p},(n,c)=>({wet:c.wet*.6,...(c.bt!==3&&/title|village|fun|ending|victory|wall/.test(n)?{sw:.15}:{})}))}
+
+/* ========== G「新しいベース」 F を もとに、地下は D（木のおと）、しょうりは 本番の 今の 曲を ベースむけに 編曲、ふっこうした 村は 新しい 曲 ==========
+   village2: 村の 旋律・拍・はやさの まま。1音 あかるい 調で はじまり、まんなかで もう1音 あがる。ぜんぶの たてものの おとが 鳴り、8小節めは 1つずつ じゅんばんに 鳴る */
+{const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],J=(...a)=>a.join(' | '),
+ up=(m,k)=>m.replace(/([A-G]#?)(\d)/g,(_,a,o)=>{const n=SH.indexOf(a)+12*o+k;return SH[n%12]+Math.floor(n/12)}),upC=(c,k)=>c.replace(/[A-G]#?/g,a=>SH[(SH.indexOf(a)+k)%12]),
+ N='G4:.5 A4:.5 C5 C5:.5 A4:.5 C5 | D5 E5 C5:2 | E5:.5 G5:.5 A5 G5:.5 E5:.5 D5 | E5:3 - | G4:.5 A4:.5 C5 C5:.5 A4:.5 C5 | D5 E5 G5:2 | A5:.5 G5:.5 E5 D5:.5 C5:.5 A4 | C5:3 -',NC='C | Am7 | F | C/E | C | Am7 | Dm7,G | C',
+ W='A5:2 G5 E5 | G5:2 E5:2 | D5 E5 G5 E5 | D5:3 - | A5:2 G5 E5 | C6:2 A5:2 | G5 E5 D5 E5 | ',WC='F | C/E | G | G | F | Am7 | C/G,G | ',
+ M=J(N,W+'C5:2 C#5 E5',up(N,2),up(W,2)+'D5:2 B4 D5'),CH=J(NC,WC+'C,A7',upC(NC,2),upC(WC,2)+'D,G7'),
+ R8=' | | | | | | | ',W2=J(R8,W+'C5:2 -:2',R8,up(W,2)+'D5:2 -:2'),
+ /* a,b: ふだんの 2小節　f: 8小節めの、じゅんばんに 鳴る ところ */
+ T=(a,b,f)=>[a,b,a,b,a,b,a,f].join('|'),F=KBM.SCORE.F,
+ /* 今の しょうりの 曲（index.html の makeVictorySong の 旋律。16分の いち） */
+ vm=[[84,0,0,79,0,76,0,79,84,0,0,88,0,84,0,0],[83,0,0,79,0,74,0,79,83,0,0,86,0,83,0,0],[81,0,0,76,0,72,0,76,81,0,0,84,0,81,0,0],[77,0,81,0,84,0,81,0,79,0,77,0,79,0,84,0]].map(b=>b.map((n,i)=>{if(!n)return'';let l=1;while(i+l<16&&!b[i+l])l++;return SH[n%12]+(Math.floor(n/12)-1)+':'+l/4}).filter(Boolean).join(' ')).join(' | ');
+KBM.SCORE.G={...F,cave:KBM.SCORE.D.cave,
+ village2:{bpm:108,slow:.26,sw:F.village.sw,wet:.14,blk:16,tr:2,ch:CH,parts:[{i:'pom',v:.72,tr:-12,m:M},{i:'gtr',v:.2,pan:.2,m:M},{i:'kali',v:.15,m:M},{i:'whis',v:.2,m:W2},{i:'reed',v:.13,tr:-12,m:W2,pan:-.2},
+   {i:'ub',v:.54,p:'b . . b f . 2 .|b . 3 . f . 2 1',lo:'C2'},{i:'gtr',v:.2,p:'. . x . . . x .',lo:'E3',pan:-.25},{i:'shk',v:.13,h:'x o x o x o x o'},
+   {i:'kick',v:.24,h:T('x . . x . . x .','x . . x . . x .','x . . . . . . x')},
+   {i:'wod2',v:.2,pan:.25,h:T('x x . x . . x .','x . x x . x x .','. x . . . . . x')},
+   {i:'clank',v:.13,pan:-.5,h:T('. . x . . . x x','. . x . . x x .','. . x . . . . x')},
+   {i:'drop',v:.3,pan:.4,h:T('x . . . . . x .','. . x . . x . .','. . . x . . . x')},
+   {i:'clap',v:.17,h:T('. . x . . . x .','. . x . . . x x','. . . . x . . x')},{i:'snap',v:.14,pan:.15,h:'. . x . . . x .'},
+   {i:'brush',v:.26,pan:-.3,h:T('x . x x x . x x','x . x x x . x x','. . . . . x . x')},
+   {i:'stone',v:.19,pan:.35,lo:'C5',p:T('. 3 . 4 . 5 . 4','. 3 . 5 . 4 . 3','. . . . . . 3 .')},
+   {i:'bell',v:.15,pan:-.2,lo:'C5',p:T('4 . . .','2 . . 3','. . . . . . . 5')},{i:'vib',v:.1,pan:-.35,lo:'C4',p:'. x . x'},{i:'str',v:.075,p:'x - - -',lo:'E4'}]},
+ victory:{bpm:120,wet:.13,blk:4,ch:'C | G | Am | F',parts:[{i:'pom',v:.7,tr:-12,m:vm},{i:'gtr',v:.22,tr:-12,pan:.2,m:vm},{i:'vib',v:.15,m:vm},{i:'whis',v:.13,on:'.x',st:.7,m:vm},{i:'ub',v:.56,p:'b . . b b . f .|b . . b b . 2 1',lo:'C2'},{i:'gtr',v:.2,p:'. x . x . x . x',lo:'E3',pan:-.25},
+   {i:'kick',v:.26,h:'x . . x x . . .'},{i:'brush',v:.3,h:'. . x . . . x .',pan:-.2},{i:'snap',v:.17,h:'. . x . . . x .',pan:.2},{i:'shk',v:.12,h:'x o x o x o x o'},{i:'bell',v:.1,p:'4 . . .',lo:'C5',on:'.x'}]}}}

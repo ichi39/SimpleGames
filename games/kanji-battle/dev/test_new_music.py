@@ -21,7 +21,7 @@ async def main():
                 for j,q in enumerate(l):
                     if q=='battle':continue   # 2曲のどちらか
                     await p.evaluate("MT.pick(1)");await p.click(f'[data-g="{i}.{j}"]')
-                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=q if s in 'DEF' else q.replace('2',''),timeout=9000)
+                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=q if s in 'DEFG' else q.replace('2',''),timeout=9000)
             await p.close();print(s,'場面ごとの曲 OK')
         async def flow():
             p=await page();await p.evaluate("MT.setS('A')");J="n=>{const f=MT.SCENES.flatMap(x=>x[1]).findIndex(x=>x[0].startsWith(n));document.querySelectorAll('[data-g]')[f].click()}"
@@ -47,13 +47,13 @@ async def main():
                 await p.wait_for_timeout(70);n=await p.evaluate("KBM.now&&KBM.now.name");c=c if c and c[-1]==n else c+[n]
                 if await p.locator('#sNx').count() and await p.evaluate("document.querySelector('#mp').hidden"):await p.click('#sNx')
             c=[x for x in c if x];print('わらうな',c);assert c[c.index('fun'):][:2]==['fun','sad'],c;await p.close()
-        async def rebuild():   # B改: 建物が6つ直ると、村の曲が「復興後」に変わる。B案は変わらない
-            for s,w in (('D',['village']*6+['village2']*4),('B',['village']*10)):
+        async def rebuild():   # 建物が 新ベース（G）は9つ、B改は6つ 直ると、村の曲が「復興後」に変わる。B案は変わらない
+            for s,w in (('G',['village']*9+['village2']),('D',['village']*6+['village2']*4),('B',['village']*10)):
                 p=await page();await p.evaluate("s=>MT.setS(s)",s);await p.mouse.click(5,60);await p.click('[data-g="0.2"]');r=[]
                 for i in range(10):
                     await p.wait_for_function("()=>KBM.now&&KBM.now.key===KBM.key");await p.wait_for_timeout(60);r.append(await p.evaluate("KBM.now.name"))
                     if i<9:await p.click('#vb')
                 print(s,'村を直す',r);assert r==w,r;await p.close()
         p=await page();r=await p.evaluate(SCORE);print('楽譜のまちがい',r);assert not r;await p.close()
-        await asyncio.gather(*[loud(s) for s in 'ABDEF' if 'loud' in W],*[scenes(s) for s in 'ABDEF' if 'scenes' in W],*([flow(),rebuild()] if 'flow' in W else []));print('ERR',e);await b.close();assert not e
+        await asyncio.gather(*[loud(s) for s in 'ABDEFG' if 'loud' in W],*[scenes(s) for s in 'ABDEFG' if 'scenes' in W],*([flow(),rebuild()] if 'flow' in W else []));print('ERR',e);await b.close();assert not e
 asyncio.run(main())
