@@ -22,7 +22,7 @@ async def main():
             await p.evaluate("([x,y])=>tapG(x,y)",[x,y])
             if i==0:await s()
             await p.click('[data-t="1"]');await p.wait_for_selector('#wP');await p.wait_for_timeout(100);print('pad下端',(lambda b:b['y']+b['height'])(await p.locator('#wP').bounding_box()),'バー上端',(await p.locator('#wB').bounding_box())['y'])
-            t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>r[2].replace(/[【】]/g,'')===t.trim())[0]",t);pts=await p.evaluate("k=>refPts(k)",k);bb=await p.locator('#wP').bounding_box();S=bb['width']/109
+            t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t.trim())[0]",t);pts=await p.evaluate("k=>refPts(k)",k);bb=await p.locator('#wP').bounding_box();S=bb['width']/109
             for q in pts:
                 await p.mouse.move(bb['x']+q[0][0]*S,bb['y']+q[0][1]*S);await p.mouse.down()
                 for x,y in q[1::3]+[q[-1]]:await p.mouse.move(bb['x']+x*S,bb['y']+y*S)

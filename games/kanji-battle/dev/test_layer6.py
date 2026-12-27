@@ -12,7 +12,7 @@ async def main():
             for _ in range(60):
                 await p.wait_for_timeout(60)
                 if await p.locator('#wP').count():
-                    k=await p.evaluate("()=>{const t=document.querySelector('.prm').innerText.trim();return KDATA.find(r=>r[2].replace(/[【】]/g,'')===t)[0]}");t.append('書'+k)
+                    k=await p.evaluate("()=>{const t=document.querySelector('.prm').innerText.trim();return KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t)[0]}");t.append('書'+k)
                     pts=await p.evaluate("k=>refPts(k)",k);bb=await p.locator('#wP').bounding_box();S=bb['width']/109
                     for q in pts:
                         await p.mouse.move(bb['x']+q[0][0]*S,bb['y']+q[0][1]*S);await p.mouse.down()

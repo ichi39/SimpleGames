@@ -26,7 +26,7 @@ async def main():
         # 1回だけ本当に掘る
         await p.click('#gD');await p.wait_for_timeout(300);await p.screenshot(path=OUT+'/board.png')
         await p.evaluate("()=>tapG(6,3)");await p.click('[data-t="1"]');await p.wait_for_selector('#wP')
-        t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>r[2].replace(/[【】]/g,'')===t.trim())[0]",t);await draw(p,'#wP',k);await p.click('#wOK');await p.wait_for_function('()=>!busy',timeout=20000);await p.click('#xh');await p.wait_for_selector('#sNx,#gD')
+        t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t.trim())[0]",t);await draw(p,'#wP',k);await p.click('#wOK');await p.wait_for_function('()=>!busy',timeout=20000);await p.click('#xh');await p.wait_for_selector('#sNx,#gD')
         print('A2',await walk(p))
         print('dug',k,await p.evaluate("()=>{const o=inkOf(DB.chars[0]);return [o.n,o.f,o.l,o.x]}"),'runs',await p.evaluate("()=>DB.chars[0].dig.runs"))
         for r in [1,1,3,5,5,8,12]:

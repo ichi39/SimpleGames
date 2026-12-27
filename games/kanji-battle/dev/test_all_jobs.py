@@ -11,7 +11,7 @@ async def write(p,L):
     """本物の入力で1回掘る。掘ったマスと、押す前に出ていたマスを返す"""
     await p.evaluate("""L=>{const c={name:'ホリ',color:2,rank:Math.min(6,L+1),m:{},layer:L,kn:BYG[1].join('')+BYG[Math.min(6,L+1)].join('')};DB.chars[0]=c;const D=digInit(c);D.runs=60;D.ask=D.scr=60;STORY.filter(s=>s.L<=L).forEach((s,i)=>D.seen[s.id]=i+1);xIn(c);P.b[0]=2;P.hv={};QS.forEach(q=>P.hv[q.id]=1);P.nw=0;P.rq=[];P.w=gen(L);dive();const a=[...vis.air].map(s=>s.split(',').map(Number));for(const[x,y]of a)for(const[u,v]of NB)if(!sel&&y+v>2&&!('.'+BLK).includes(getT(P.w,x+u,y+v)))tapG(x+u,y+v);window.DOT=()=>P.w.g.join('').replace(/[^.]/g,'').length;window.D0=DOT()}""",L)
     await p.wait_for_timeout(200);await p.click('[data-t="1"]');await p.wait_for_selector('#wP')
-    t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>r[2].replace(/[【】]/g,'')===t.trim())[0]",t);R=await p.evaluate("k=>refPts(k).map(s=>s.filter((_,i)=>i%3===0||i===s.length-1))",k);bb=await p.locator('#wP').bounding_box();S=bb['width']/109
+    t=await p.inner_text('.prm');k=await p.evaluate("t=>KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t.trim())[0]",t);R=await p.evaluate("k=>refPts(k).map(s=>s.filter((_,i)=>i%3===0||i===s.length-1))",k);bb=await p.locator('#wP').bounding_box();S=bb['width']/109
     for s in R:
         await p.mouse.move(bb['x']+s[0][0]*S,bb['y']+s[0][1]*S);await p.mouse.down()
         for x,y in s[1:]:await p.mouse.move(bb['x']+x*S,bb['y']+y*S)

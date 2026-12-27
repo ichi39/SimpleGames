@@ -16,7 +16,7 @@ async def main():
         # 字の代筆: 村が戻った、という表示や日記は出ない
         await p.evaluate(MK,[{'runs':9,'vp':3},S]);await p.evaluate("()=>{P.g.board=1;P.rq=[{t:'kaku',i:SCRIBE.findIndex(x=>!x[1]),p:12}];P.rt=9;guild();boardS()}");await p.click('.up [data-k].btn');await p.click('#sGo')
         for i in range(4):
-            await p.wait_for_selector('#wP');await p.wait_for_timeout(500);k=await p.evaluate("()=>{const t=document.querySelector('.prm').innerText.trim();return KDATA.find(r=>r[2].replace(/[【】]/g,'')===t)[0]}");pts=await p.evaluate("k=>refPts(k)",k);bb=await p.locator('#wP').bounding_box();z=bb['width']/109
+            await p.wait_for_selector('#wP');await p.wait_for_timeout(500);k=await p.evaluate("()=>{const t=document.querySelector('.prm').innerText.trim();return KDATA.find(r=>(SCEX[r[0]]||r[2]).replace(/[【】]/g,'')===t)[0]}");pts=await p.evaluate("k=>refPts(k)",k);bb=await p.locator('#wP').bounding_box();z=bb['width']/109
             for q in pts:
                 await p.mouse.move(bb['x']+q[0][0]*z,bb['y']+q[0][1]*z);await p.mouse.down()
                 for x,y in q[1::3]+[q[-1]]:await p.mouse.move(bb['x']+x*z,bb['y']+y*z)
