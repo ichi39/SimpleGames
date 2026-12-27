@@ -39,9 +39,9 @@ const TX={D:{battle:'変えた: A案の曲。速いピアノと弦'},
  E:{title:'四角い音の旋律に、こだまが付く',village:'直した店の音も、ピコッという音になる。6つ直すと曲が変わる',village2:'3拍子。細かく動く音がきらきら回る',cave:'音は少なめ。層ごとに合いの手が違う',nushi:'低い四角い音の問いかけ。昔のゲームのボスの前のような静けさ',gate:'丸い音で静かに',fun:'はねる電子音と、ピョイという音',sad:'丸い音（三角の波）ひとつ',wall:'細かい音がかけ上がって重なる',ending:'ピコピコの合奏',battle:'A案の曲を、昔のゲームの戦い風に',victory:'短いファンファーレ風'},
  F:{title:'はずむベースと、指鳴らし',village:'直した店の音が、ベースの上に加わる。6つ直すと曲が変わる',village2:'3拍子。ベースがワルツを刻み、木の笛が歌う',cave:'ベースがぽつぽつ。すき間が多い',nushi:'弓で弾く低い音と、足音のようなベース',gate:'ゆっくりしたベースと、鉄琴',fun:'とぼけたベースのかけ合い',sad:'低い弦をはじく音だけ',wall:'ベースが歩きだし、みんなが重なる',ending:'ベースが引っぱる合奏',battle:'A案の曲を、走るベースで',victory:'ベースがはずむ合奏'}};
 TX.G={...TX.F,village:'直した店の音が、ベースの上に加わる。9つ全部直すと、明るい曲に変わる',village2:'変えた: 村と同じリズム。明るい調で始まり、途中でもう1段上がる。全部の建物の音が鳴る',cave:'変えた: 木琴のB改と同じ。短い合いの手と、長い休み',victory:'変えた: 前の本番の曲を、ベースと指鳴らしで'};
-const G=k=>document.getElementById(k),CUE={title:'title',xvill:'village',wall:'wall',nushi:'nushi',xgate:'gate',xfun:'fun',xsad:'sad',ending:'ending',battle:'battle',battle2:'battle2',victory:'victory'},READ=[['b1','門'],['c1','主'],['e1','敵'],['f1','閉'],['f5','私']];
+const G=k=>document.getElementById(k),CUE={title:'title',xvill:'village',wall:'wall',nushi:'nushi',nushi2:'gate',xgate:'gate',xfun:'fun',xsad:'sad',ending:'ending',battle:'battle',battle2:'battle2',victory:'victory'},READ=[['b1','門'],['c1','主'],['e1','敵'],['f1','閉'],['f5','私']];
 for(let i=2;i<5;i++){NOTE['gate'+i]=NOTE.gate}
-Object.assign(TX.G,{nushi:'変えた: 前回の対戦の曲（A案の旋律）。走るベース',battle:'変えた: 前の本番の対戦曲2つを、旋律も速さもそのままベース向けに編曲。ラウンドごとに入れ替わる',gate:'村の曲をゆっくり。ベースと鉄琴（いま本番に仮で入れてある）',gate2:'あたたかい: 半分の速さで、和音を明るく変えた。木の笛と鉄琴が歌う',gate3:'静かな問いかけ: 低い弦が問い、鉄琴が答える。心臓のような太鼓',gate4:'どっしり: ゆっくり歩く太鼓と弦。大きなぬしの重さ'});
+Object.assign(TX.G,{nushi:'変えた: 前回の対戦の曲（A案の旋律）。走るベース',battle:'変えた: 前の本番の対戦曲2つを、旋律も速さもそのままベース向けに編曲。ラウンドごとに入れ替わる',gate:'村の曲をゆっくり。ベースと鉄琴（本番では門の前の場面に使用）',gate2:'あたたかい: 半分の速さで、和音を明るく変えた。木の笛と鉄琴が歌う',gate3:'本番で使用。静かな問いかけ: 低い弦が問い、鉄琴が答える。心臓のような太鼓',gate4:'どっしり: ゆっくり歩く太鼓と弦。大きなぬしの重さ'});
 let GC='';   // ぬしの 曲の アレンジ
 let SET='G',NAME='title',SCN=null,WALL=0;
 /* いまの ようす: 読めた字は、見た場面（物語の途中なら、そこまでの場面）で決まる */
@@ -66,7 +66,7 @@ const vs=()=>{at(3);C.rank=3;const S=(n,f)=>({f,id:n,swaps:SWAPS,hand:null,write
 const sPic=p=>{for(const s of STORY){const q=s.S.find(x=>x.pic===p);if(q)return q}return{pic:p}},BG=(b,p)=>(cv,g)=>{if(p)drawPic(cv,typeof p==='string'?sPic(p):p,chNow());else{g.scale(1.5,1.5);drawBG(g,320,180,b)}},VL=n=>(cv,g)=>{drawBG(g.scale(1.5,1.5)||g,320,180,'village');if(n<1){g.fillStyle=`rgba(70,62,60,${.62*(1-n)})`;g.fillRect(0,0,320,180)}};
 const SCENES=[['はじまりと村',[['さいしょの画面','title',BG('village'),()=>{at(0);title()}],['村　こわれたまま（0/10）','village',VL(0),()=>{at(0,0);village()}],['村　建物を1つずつ直す','village',VL(.5),()=>{at(0,0);village();G('vb').hidden=false}],['村　すっかり元気（10/10）','village2',VL(1),()=>{at(6);village()}],['ギルド','village',BG('guild'),()=>{at(2);guild()}]]],
  ['地下（掘って、字を書ける）',LAYERS.slice(1).map((n,i)=>[`${i+1}層　${n}`,'cave',BG('cave'+Math.min(6,i+1)),cave(i)])],
- ['ぬし',[['1〜4層のぬし','nushi',BG(0,'boss'),()=>{nushi(2)();gbT()}],...['',2,3,4].map((g,i)=>['5〜6層のぬし　'+(g?'案'+i:'いまの曲'),'gate'+g,BG(0,'ocha'),()=>{GC=g;nushi(4)();gbT()}])]],
+ ['ぬし',[['1〜4層のぬし','nushi',BG(0,'boss'),()=>{nushi(2)();gbT()}],...['',2,3,4].map((g,i)=>['5〜6層のぬし　'+(g?'案'+i:'もとの曲'),'gate'+g,BG(0,'ocha'),()=>{GC=g;nushi(4)();gbT()}])]],
  ['物語',[['「門」の字を書いて読む','cave',BG(0,{pic:'rock',k:'門'}),story('b1',1)],['しろい しっぽ','fun',BG(0,'nabe'),story('c65')],['よるの テツ','sad',BG(0,'nightcave'),story('c5')],['わらうな（途中で曲が変わる）','fun',BG(0,'ground'),story('e5')],['ぬしに きく','gate',BG('cave5'),story('e3')],['わたし（手紙が全部読める）','cave',BG(0,{pic:'letter',known:['主','門','敵','閉','私']}),story('f5',1)],['もんの まえ','gate',BG(0,'hug'),story('z1')],['せんせいの はなし','sad',BG(0,'old4'),story('z2')]]],
  ['エンディング',[['自分の字が光る壁','wall',BG('cave6'),()=>{const c=at(5);SCN={id:'z3',L:6,k:''};glowWall(c,0).then(()=>{SCN=null;pick(1)})}],['ただいま','ending',BG(0,'hugm'),story('z5')],['さいごの絵巻','ending',BG('town'),()=>{const c=at(5);endRoll(c,1).then(()=>pick(1))}]]],
  ['対戦',[['たいせん','battle',(cv,g)=>{drawBG(g.scale(1.5,1.5)||g,320,180,'village');[2,4].forEach((c,i)=>{const s=heroSprite(c,6);g.drawImage(s,60+i*130,170-s.height)})},()=>{const [a,b]=vs();playVs(a,b)}],['しょうり','victory',(cv,g)=>{g.scale(1.5,1.5);g.fillStyle='#d8a030';g.fillRect(0,0,320,180);const s=heroSprite(2,8);g.drawImage(s,160-s.width/2,172-s.height)},()=>{const [a,b]=vs();a.got=4;b.got=2;vsResult(a,b,a,'はたを 4ほん こわした!',null)}]]]];
@@ -79,7 +79,7 @@ const vbT=()=>{const q=QS.find(z=>!P.b[z.b]);vb.textContent=q?`つぎは「${q.n
 vb.onclick=()=>{const q=vbT();if(q){P.b[q.b]=1;village();thud();vbT()}};
 /* ぬしの 部屋で、アレンジを つぎつぎに かえる */
 const gb=document.createElement('button');gb.id='gb';gb.hidden=true;document.body.append(gb);
-const GN=['いまの曲','案1 あたたかい','案2 静かな問いかけ','案3 どっしり'],gbT=()=>{gb.hidden=false;const n=(+GC||1)-1;gb.textContent=`${GN[n]} ♪　つぎ: ${GN[(n+1)%4]}`};
+const GN=['もとの曲','案1 あたたかい','案2 静かな問いかけ','案3 どっしり'],gbT=()=>{gb.hidden=false;const n=(+GC||1)-1;gb.textContent=`${GN[n]} ♪　つぎ: ${GN[(n+1)%4]}`};
 gb.onclick=()=>{const n=(+GC||1)%4+1;GC=n>1?n:'';SET==='G'?0:setS('G');apply();gbT()};
 const card=s=>`<button data-s="${s}"><b>${PLAN[s][0]}</b><small>${PLAN[s][1]}</small></button>`;
 box.innerHTML=`<h1>新しい音楽の案</h1><p>上のバーで案を切りかえ、下から場面を選んで聞けます。場面はどれも本物のゲーム画面で、そのまま遊べます。どの案も、字を書いているあいだは旋律が休みます。</p><div class="ma">${['G','F','D','0'].map(card).join('')}</div>`+SCENES.map(([t,l],i)=>`<h2>${t}</h2><div class="ms">${l.map((x,j)=>`<button data-g="${i}.${j}"><canvas width="480" height="270"></canvas><span><b>${x[0]}</b><small data-c="${x[1]}"></small></span></button>`).join('')}</div>`).join('')+`<h2>前の案</h2><div class="ma">${['E','A','B'].map(card).join('')}</div>`;

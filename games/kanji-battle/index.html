@@ -732,6 +732,16 @@ const SONGS=(()=>{const
   {i:'kick',v:.36,h:'x . . x x . . .'},
   {i:'brush',v:.352,h:'. . x . . . x .'},
   {i:'brush',v:.11,h:'x o x o x o x o'}]},
+ /* 5〜6そうの ぬし。nushi と おなじ 旋律で、ひくい 弦が とい、鉄琴が こたえる */
+ nushi2:{bpm:80,wet:.45,rv:'cave',lv:-19.6,ch:'Am | C6 | F | G | Am | C6 | Dm | E | F | C | Dm | Am | F | G | Am,E | Am',parts:[
+  {i:'cello',v:.34,m:m6,tr:-24,on:'x.x.'},
+  {i:'pom',v:.4,m:m6,tr:-12,on:'x.x.'},
+  {i:'vib',v:.36,m:m6,on:'.x.x'},
+  {i:'gtr',v:.2,m:m6,tr:-12,pan:.2,on:'.x.x'},
+  {i:'ub',v:.4,p:'b . . . . . b .|b . . . . . . .',lo:'A1'},
+  {i:'taiko',v:.24,h:'x o . . . . . .'},
+  {i:'pad',v:.09,p:'x - - -',lo:'A3'},
+  {i:'stone',v:.09,p:'. . . . . . 3 .|. . . .',lo:'A4',pan:.35}]},
  /* ぬしと わかりあう、もんの まえ */
  xgate:{bpm:74,wet:.3,rv:'cave',blk:8,lv:-20.6,ch:'C | Am7 | Fmaj7 | C | C | Am7 | Am7,F | C | F | C | G | G | F | Am | C,G | C',parts:[
   {i:'pom',v:.693,m:m1,tr:-12},
@@ -3166,7 +3176,7 @@ function makeBossScene(cv,R,heroSpr,pal,FL){   // FL: ゆかの たかさ。そ�
 async function nushiRoom(ch,R,jump){
   const D=digInit(ch),ni=jump?null:nushiInfo(ch),mid=ni&&!ni.final,L=jump?0:ni.L,vis=jump?Math.min(R,7):Math.min(L,7);
   const qs=ni&&ni.long?examQsLong(ch):ni&&ni.part?examQsPart(ch):mid?examQsMid(ch,R):examQs(ch,R),NU=NUSHI[vis]||NUSHI[1],rankBefore=ch.rank,ally=!jump&&R<=ELEM&&L>=5;let ok=0,ng=0;   // ally: ぬしは てきでは ないと わかった あと
-  BGS=ally?'xgate':'nushi';
+  BGS=ally?'nushi2':'nushi';
   const go=await new Promise(res=>{screen(`<h2>ぬしの へや</h2><div class="panel" style="text-align:center"><img class="bossimg" src="${bossURL(vis)}" alt=""><p style="font-size:20px;margin:4px 0">${NU.n}</p>${jump?'':`<p class="small">${LAYERS[Math.min(L,7)]}の でぐち</p>`}
     <p>${EXAM_N}もん。${EXAM_PASS}もん かたちが あっていれば${ally?'、ぬしが みちを あけて くれる!':' ぬしを くずせる!'}</p><p class="small">てほんは つかえません。かきじゅんが ちがっても、かたちが あっていれば できたことに なります。${ally?'できなくても':'くずせなくても'} だいじょうぶ。2かい ほったら、また いどめるよ</p>
     ${D.runs>=5?`<p class="small"><img src="${rivalURL()}" style="width:28px;vertical-align:middle;image-rendering:pixelated" alt=""> ${RIVAL.n}:「${ally?'いそがなくて いい。ぬしは、まってて くれる。':['ぬしは かたい。かたちを ていねいに かけ。','あせるな。ぬしは にげない。','てほんは ない。おぼえた じを しんじろ。'][vis%3]}」</p>`:''}</div>

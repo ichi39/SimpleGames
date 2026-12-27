@@ -1,6 +1,6 @@
 """新しい音楽の案を、ゲームの場面で聞きくらべるページを作る: out/music.html。
 本番に入れたのは「新しいベース」（G）。本番の楽譜は ../index.html の SONGS で、ここを直しても本番は変わらない。
-曲は new-music.js（音を作って鳴らす）、new-scores.js（楽譜）、new-levels.js（大きさの調整）。画面は music-tools.html"""
+曲は music-archive/ の engine.js（音を作って鳴らす）、scores.js（楽譜）、levels.js（大きさの調整）。画面は music-tools.html"""
 import re
 from paths import *
 R=lambda f:open(HERE+'/'+f,encoding='utf8').read()
@@ -12,5 +12,5 @@ s=rep(s,'<title>かんじほりびと</title>','<title>ほりびと 新しい音
 s=rep(s,"const KEY='kanjiBattle.v1'","const KEY='kanjiBattle.music'")   # 本番の記録と混ざらないようにする
 h,b=s.split('</style>',1);h=h.replace('100dvh','(100dvh - 50px)').replace('100vh','(100vh - 50px)');h=re.sub(r'min-height:\((100d?vh - 50px)\)',r'min-height:calc(\1)',h);s=h+'</style>'+b   # 上のバーの分だけ、画面を低くする
 i=s.rindex('</body>')
-s=s[:i]+R('preview-tools.html')+'<script>\n'+R('new-music.js')+R('new-scores.js')+R('new-levels.js')+'</script>\n'+R('music-tools.html')+s[i:]
+s=s[:i]+R('preview-tools.html')+'<script>\n'+R('music-archive/engine.js')+R('music-archive/scores.js')+R('music-archive/levels.js')+'</script>\n'+R('music-tools.html')+s[i:]
 open(OUT+'/music.html','w',encoding='utf8').write(s);print(OUT+'/music.html',len(s))

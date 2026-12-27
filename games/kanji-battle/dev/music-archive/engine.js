@@ -1,4 +1,4 @@
-/* あたらしい きょくの 案（A・B・D=B案の改良）。音声ファイルは つかわず、がっきの おとを はじめに つくって（BANK）ならす。
+/* 作った きょくを ぜんぶ 鳴らせる 音源（KBM）。きょくの 一覧は README.md。音声ファイルは つかわず、がっきの おとを はじめに つくって（BANK）ならす。
    がくふ: きょく = {bpm, ch: 和音（| で しょうせつ、, で はんぶん）, parts}
    part: {i:がっき, v:おおきさ, m:'C5:2 E5 -:1 |…'（メロディ。:は はくの かず、#は その じが よめるまで ならない）}
       または {i, v, p:'0 . 2 3'（和音の おとを したから かぞえた ばんごう。b=ベース f=5ど x=ぜんぶ . =やすみ）, lo:いちばん ひくい おと}
@@ -38,6 +38,10 @@ Object.assign(I,{
  ub:[f=>hit([[1,.62,2],[2,.5,2.7],[3,.3,3.9],[4,.17,5.4],[5,.1,7.5],[6.03,.05,10]].map(([r,v,d])=>[r,v,d*Math.pow(f/90,.35)]),2.2,.3,.006)(f),0,.8],
  pom:[f=>hit([[1,.75,4.2],[2,.32,6.5],[3,.17,10],[4,.07,15],[5,.04,20]].map(([r,v,d])=>[r,v,d*Math.pow(f/220,.3)]),1.4,.32,.005)(f),0,.8],
  gtr:[pluck(1.1,.24,1.35,5,.3,.18),0,.72],vib:[hit([[1,.7,1.7],[4,.16,5],[9.9,.03,14]],2.6,.03),0,.5]});
+/* C案: 琴、三味線、尺八 */
+Object.assign(I,{koto:[pluck(3.2,.14,.95,1.5,.2,.35,.008),0,1.05],
+ sham:[pluck(1,.08,.7,6,.12,.8,.006),0,1.1],
+ shaku:[sus(6,[1,.3,.16,.05,.02],.06,0,.0075,.6,.028),1,.23]});
 const nz=(sec,f)=>()=>buf(sec,(a,n)=>{for(let i=0;i<n;i++)a[i]=f(i/SR,i)});
 const bp=(fc,q)=>{let l=0,b=0;const w=2*Math.sin(Math.PI*fc/SR);return x=>{l+=w*b;const h=x-l-q*b;b+=w*h;return b}};
 const drum=(f0,f1,k,d,v,ns)=>()=>{let p=0;const B=bp(900,.8);return buf(d*4,(a,n)=>{for(let i=0;i<n;i++){const t=i/SR;p+=2*Math.PI*(f1+(f0-f1)*Math.exp(-t/k))/SR;a[i]=(Math.sin(p)*v*Math.exp(-t/d)+B(rnd())*ns*Math.exp(-t/.018))*Math.min(1,i/40)*Math.min(1,(n-i)/900)}})};
@@ -53,6 +57,12 @@ const D={
 /* ピコピコ版の だがっき: r=ざつおんの あらさ, lp=くりかえす ながさ（みじかいと きんぞくの おと） */
 const cn=(sec,r,de,lp=0)=>()=>{const T=lp?Array.from({length:lp},rnd):0;let v=0,k=-1;return buf(sec,(a,n)=>{for(let i=0;i<n;i++){const q=Math.floor(i/r);if(q!==k){k=q;v=T?T[q%lp]:rnd()}a[i]=v*.5*Math.exp(-i/SR*de)*Math.min(1,(n-i)/200)}})},cb=(f0,f1,sec,de)=>()=>{let p=0;return buf(sec,(a,n)=>{for(let i=0;i<n;i++){p+=(f0+(f1-f0)*i/n)/SR;const x=p%1;a[i]=(x<.5?1:-1)*.4*Math.exp(-i/SR*de)*Math.min(1,(n-i)/100)}})};
 Object.assign(D,{nk:[drum(190,55,.025,.08,.95,.1),.7],ns:[cn(.16,3,24),.5],nh:[cn(.05,1,75),.4],nb:[cn(.12,2,28),.35],bl:[cb(1180,1180,.035,30),.3],bl2:[cb(780,780,.04,30),.32],mt:[cn(.4,2,10,31),.3],swp:[cb(420,1500,.09,9),.3],snap:[()=>{const B=bp(2500,.35);return nz(.12,t=>B(rnd())*Math.exp(-t/.016))()},.6]});
+/* C案: 小さい太鼓、拍子木、鉦、鈴、風 */
+Object.assign(D,{tko:[drum(210,130,.02,.09,.7,.4),.5],
+ hyo:[met([[1850,.5,42],[3900,.35,60],[5200,.12,90]],.25,.3),.5],
+ kane:[met([[1230,.35,14],[2870,.3,16],[4410,.2,24]],.5,.15),.35],
+ rin:[met([[620,.4,.9],[1690,.22,1.5],[3180,.1,2.6]],4,.02),.4],
+ wind:[()=>{let l=0;const B=bp(500,.5);return nz(5,t=>B(rnd())*.5*Math.pow(Math.sin(Math.PI*t/5),2))()},.5]});
 const B2=new WeakMap();
 let need=null;   // need: 曲を ならす まえに、いる おとを しらべて いる あいだ
 const abuf=(key,mkf)=>{if(need){need.set(key,mkf);return null}let m=B2.get(ctx);if(!m)B2.set(ctx,m=new Map());let b=m.get(key);if(!b){const a=mkf();b=ctx.createBuffer(1,a.length,SR);b.getChannelData(0).set(a);m.set(key,b)}return b};

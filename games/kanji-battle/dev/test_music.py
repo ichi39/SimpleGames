@@ -21,7 +21,7 @@ async def main():
         for i,w in W.items():
             r=await p.evaluate("i=>SC(i)",i);print(i,r);assert r==[w,'xvill'],(i,r,w)
         # ぬし。本当に その曲が鳴りだすまで待つ
-        for L0,w in ((0,'nushi'),(4,'xgate')):
+        for L0,w in ((0,'nushi'),(4,'nushi2')):
             await p.evaluate("L=>{C.layer=L;C.ln=null;nushiRoom(C,C.rank)}",L0);await p.wait_for_selector('#nGo');n=await p.evaluate("()=>SND.song");print('ぬし',L0+1,n);assert n==w;await p.wait_for_function(N,arg=w,timeout=9000)
         assert await p.evaluate("()=>[-1,0,1,3,6,9].map(caveSong)")==['xcave1','xcave1','xcave2','xcave4','xcave7','xcave7']
         # 村: 9つ全部 直ると、曲が変わる。途中は、直した店の音だけが鳴る

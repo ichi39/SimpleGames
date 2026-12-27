@@ -30,7 +30,7 @@ async def main():
                 if await p.locator('#wP').count():break
                 if await p.locator('#sNx').count():await p.click('#sNx')
                 await p.wait_for_timeout(60)
-            await p.wait_for_timeout(500);d=await p.evaluate("[KBM.now.ml.gain.value,KBM.now.ac.gain.value]");print('書く間の 旋律と伴奏',d);assert d[0]<.1<.4<d[1]
+            await p.wait_for_function("()=>KBM.now&&KBM.now.ml.gain.value<.03",timeout=9000);d=await p.evaluate("[KBM.now.ml.gain.value,KBM.now.ac.gain.value]");print('書く間の 旋律と伴奏',d);assert d[0]<.1<.4<d[1]
             z=await p.locator('#wP').bounding_box();S=z['width']/109
             for s in await p.evaluate("()=>refPts('門').map(s=>s.filter((_,i)=>i%3===0||i===s.length-1))"):
                 await p.mouse.move(z['x']+s[0][0]*S,z['y']+s[0][1]*S);await p.mouse.down()

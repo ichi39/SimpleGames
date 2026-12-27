@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ほりびと 音楽の保管庫</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201426;color:#fff6e0;font:16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 100px}h1,h2{color:#ffd84a;text-wrap:balance}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:28px 0 2px}p{margin:0 0 10px;color:#d8c8e0;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+button{min-height:48px;padding:6px 10px;border:2px solid #5a3a6a;border-radius:8px;background:#2f2038;color:inherit;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}button.on{background:#ffd84a;color:#2b1b2e;border-color:#ffd84a}button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+footer{position:fixed;left:0;right:0;bottom:0;padding:8px 16px;background:#120a18;border-top:2px solid #5a3a6a;display:flex;gap:12px;align-items:center;justify-content:center}footer span{min-width:0;font-size:14px}#st{flex:none;background:#2a5a4a;border-color:#4a8a70}
+</style></head><body><main><h1>ほりびと 音楽の保管庫</h1><p>これまでに作った曲の全部。押すと鳴り、止めるまで繰り返す。初めて鳴らす曲は、始まるまで1秒ほどかかることがある。</p><div id="L"></div></main>
+<footer><button id="st">止める</button><span id="nw" aria-live="polite">まだ鳴っていない</span></footer>
+<script src="engine.js"></script><script src="scores.js"></script><script src="levels.js"></script><script src="old-songs.js"></script>
+<script>
+const NM={title:'さいしょの画面',village:'村',village2:'村（復興後）',cave:'地下',nushi:'1〜4層のぬし',gate:'ぬしと分かりあう、門の前',fun:'笑える場面',sad:'しんみり',wall:'自分の字が光る壁',ending:'エンディング',battle:'対戦 1',battle2:'対戦 2',victory:'勝利'},
+ON={xcave:'地下 1〜2層',xcave2:'地下 3〜4層',xcave3:'地下 5層から',xvill:'村',xfun:'笑える場面',xsad:'しんみり',xgate:'ぬしと分かりあう、門の前'},
+S=[['G','新しいベース（本番）','ウッドベースが主役。いま本番に入っている曲。5〜6層のぬしは「静かな問いかけ」を使っている。',{gate2:'ぬしのアレンジ あたたかい（未使用）',gate3:'5〜6層のぬし 静かな問いかけ',gate4:'ぬしのアレンジ どっしり（未使用）'}],
+['A','A案 けされた うた','オルゴール、ピアノ、弦。手紙の文を旋律にした曲。'],['B','B案 みんなの どうぐばこ','木琴、親指ピアノ、石、金づち。'],['C','C案 ふでの おと','琴、尺八、太鼓。日本の音階で、間が多い。'],
+['D','B改 木のおと','B案をもとに、3つの曲をA案の感じに寄せた。復興後の村は3拍子。'],['E','B改 ピコピコ','昔のゲーム機のような四角い音。'],['F','前のベース','新しいベースのもと。復興後の村は3拍子。'],
+['H','ぬしの候補','5〜6層のぬし向けに作り、採用しなかった曲。',{gate2:'前の本番の「門の前」をベースで',gate3:'A案の手紙の旋律をベースで',gate5:'B案のぬしをベースで'}],
+['0','前の本番の曲','2026年12月まで本番で鳴っていた曲。']];
+const $=i=>document.getElementById(i);let ctx=null;
+$('L').innerHTML=S.map(([k,t,d,x={}])=>{const q=k==='0'?Object.keys(OLD.SONGS):Object.keys(KBM.SCORE[k]).flatMap(n=>n==='cave'?[1,2,3,4,5,6,7].map(l=>'cave'+l):[n]);return`<h2>${t}</h2><p>${d}</p><div class="g">${q.map(n=>`<button data-k="${k}" data-n="${n}">${x[n]||(k==='0'&&ON[n])||NM[n]||'地下 '+n.slice(4)+'層'}</button>`).join('')}</div>`}).join('');
+const stop=()=>{KBM.stop();OLD.stop();document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));$('nw').textContent='止まっている'};
+const out=()=>{const g=ctx.createGain();g.gain.value=.7;g.connect(ctx.destination);return g};let G0;
+$('L').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();G0=out();KBM.init(ctx,G0)}ctx.resume();stop();b.classList.add('on');const{k,n}=b.dataset;$('nw').textContent='♪ '+b.closest('.g').previousElementSibling.previousElementSibling.textContent+' / '+b.textContent;
+ if(k==='0')return OLD.play(n,ctx,G0);const c=/^cave/.test(n),st={L:c?n[4]-1:0,I:1,b:Array(9).fill(1),k:'主敵門閉私'};KBM.start(k,c?'cave':n,k+n,()=>st)};
+$('st').onclick=stop;
+</script></body></html>
