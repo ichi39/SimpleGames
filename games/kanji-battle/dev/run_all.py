@@ -10,6 +10,6 @@ def one(f):
     # どのテストも、画面で起きたエラーの一覧を最後に出す。空（[]）なら合格
     ok=r.returncode==0 and bool(re.search(r'\[\]\s*$',t,re.M));open(OUT+'/'+n+'.log','w').write(t);return n,ok,'' if ok else t.strip().split('\n')[-1][:200]
 L=[f for f in sorted(glob.glob(HERE+'/test_*.py')) if len(sys.argv)<2 or any(a in f for a in sys.argv[1:])]
-with ThreadPoolExecutor(2) as p:R=list(p.map(one,L))
+with ThreadPoolExecutor(3) as p:R=list(p.map(one,L))
 for n,ok,m in R:print('OK ' if ok else 'NG ',n,m)
 sys.exit(not all(r[1] for r in R))
