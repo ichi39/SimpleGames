@@ -3671,7 +3671,9 @@ const oilMax=()=>P.lamp+1,qAll=()=>QS.filter(z=>!bOn(z.b)&&z.L<=P.lv),qNow=()=>{
    X: おおいわ（ほれない。まわりみちを さがす）  h: かたい いわ（つよい じで ほれる。よわいと ひびだけ はいる）  ~: みず  A: かなとこ  P: おおきな ねんど（2x2） */
 /* いしが のこり すくなく なったら、ギルドに あたらしい あなが でる。いくか どうかは じぶんで えらぶ。みつけおわった ものは、もう うめない */
 const oreN=()=>P.w.g.join('').replace(/[^wcyni]/g,'').length;
-function newHole(){P.w=gen(wL());P.rq=P.rq.filter(q=>!hereQ(q)||q.ok||rqPlace(q));xSave()}
+/* あたらしい あなへ: おねがいも いっしょに うつす。つくりかけの へやは、ほった マスを そのまま、いりぐちと つながらない あなぐらに して おく */
+function newHole(){const dug=new Map(P.rq.filter(q=>q.t==='room'&&hereQ(q)&&!q.ok).map(q=>[q,roomC(q).map((c,i)=>getT(P.w,...c)==='.'?i:-1).filter(i=>i>=0)]));
+ P.w=gen(wL());P.rq=P.rq.filter(q=>!hereQ(q)||q.ok||(dug.get(q)||[]).length&&rqMove(q,dug.get(q))||rqPlace(q));xSave()}
 const lowOre=()=>!P.w.well&&oreN()<30;
 const setT=(w,x,y,v)=>{w.g[y]=w.g[y].slice(0,x)+v+w.g[y].slice(x+1)},getT=(w,x,y)=>y<0?' ':(w.g[y]||'')[x]||'X';
 const pickOre=(y,r)=>y<8?(r<.42?'w':r<.72?'c':r<.94?'y':'n'):y<20?(r<.2?'w':r<.38?'c':r<.52?'y':r<.76?'n':'i'):(r<.12?'w':r<.28?'c':r<.42?'y':r<.68?'n':'i');
@@ -4109,7 +4111,7 @@ function guild(g,msg,fix,visit,opn){
  spot('gS',K.shelf?'ずかん':'こわれた たな',2,by-2,54,W0-by,()=>K.shelf?gemDex(C):rep('shelf'),(K.shelf?'':br('shelf'))+' lf');
  if(D.runs){const nb=[...pgOf(C)].length-D.bs;spot('gK','てほんちょう'+(nb>0?' +'+nb:''),18,W0-4,44,39,()=>kanjiBook(C),'lf lw'+(nb>0?' nw':''))}
  spot('gV',cu.length&&!rdQ?`${TOOL[cu[0]].n}を つよく できる!`:q&&bOn(0)&&K.board&&P.hd!==q.id?`${q.n}の はなしを きこう`:`むら　ふっこう ${bCnt()} / 10`,4,T,HW-8,wh+6,()=>village(cu.length&&!rdQ?{open:'kaji'}:{}),(cu.length||q&&bOn(0)&&K.board&&(P.hd!==q.id||P.hv[q.id]&&!lackOf().length)?'gl ':'')+'hi');
- const sh=!bOn(0)&&P.hv.ido;spot('gD',bOn(0)?'ちかへ もぐる':sh?'むらへ しらせに いく':'いどへ いく',80,FB-8,80,34,sh?tellWell:dive,'dv');if(lowOre())spot('gN','あたらしい<br>あな',182,FB-8,50,44,()=>{const o=sheet(`<h2>あたらしい あなへ いく?</h2><p>みちも いしの ばしょも、まえとは ちがう。いしも、また たくさん ある。</p><p>いまの あなには、もう もどれないよ。のこりの いしは ${oreN()}マス。</p><button class="btn" id="hY">あたらしい あなへ いく</button><button class="btn sub" id="sX">まだ いまの あなを ほる</button>`);on(o,'#hY',()=>{newHole();dive()})},'bk nw dv');
+ const sh=!bOn(0)&&P.hv.ido;spot('gD',bOn(0)?'ちかへ もぐる':sh?'むらへ しらせに いく':'いどへ いく',80,FB-8,80,34,sh?tellWell:dive,'dv');if(lowOre())spot('gN','あたらしい<br>あな',182,FB-8,50,44,()=>{const o=sheet(`<h2>あたらしい あなへ いく?</h2><p>みちも いしの ばしょも、まえとは ちがう。いしも、また たくさん ある。</p>${rqKeep()}<p>のこして いく いしは ${oreN()}マス。いまの あなには、もう もどれないよ。</p><button class="btn" id="hY">あたらしい あなへ いく</button><button class="btn sub" id="sX">まだ いまの あなを ほる</button>`);on(o,'#hY',()=>{newHole();dive()})},'bk nw dv');
  if(P.lv){spot('gO','ほかの<br>そう',10,FB-8,52,44,()=>otherL(),'bk dv');if(!K.room)spot('gR','ゆかの あな',180,W0+7,46,31,()=>rep('room'),br('room'))}
  const tzN=Object.keys(P.tz||{}).length;if(allG()&&tzN)spot('gT','たからもの '+tzN,182,by-12,56,38,tzS,'hi');if(opn)setTimeout(()=>rep(opn),30);
  if(den)spot('gE',nok?'ぬしの へやへ いく':NI.ready?`ぬしの へや（あと ${D.examAt+2-D.runs}かい ほったら）`:P.nd?`ぬしまで かんじ あと ${doorNeed()}こ`:'？？？',74,A.bot,92,Math.max(20,U-A.bot),nok?()=>nushiRoom(C,C.rank):()=>AW?say('','そこの ほうから、おおきな いきの おとが きこえる。'):say('u',`そこの ほうから、おおきな いきの おとが きこえるね。${P.lv?'つぎの ぬしだね。とびらを さがして ごらん。':'…なにかが いるのかも しれないよ。'}`),(nok?'gl ':'')+'hns');
@@ -4124,7 +4126,7 @@ function guild(g,msg,fix,visit,opn){
  else if(P.nw&&!visit){P.nw=0;const lf=P.lf;P.lf=0;xSave();newL(lf)}
  else if(P.ar===1&&!visit){P.ar=2;xSave();sheet(`<h2>むらの アーチが できた!</h2><p>むらの いりぐちに、アーチが たった。これで、むらの ふっこうは ぜんぶ おわり。</p><p class="gt3"><b>ふっこう 10 / 10</b></p>${close1}`);screenConfetti(60)}
  else if(P.tn&&!visit){const L=P.tn;P.tn=0;xSave();tzS(L)}
- else if(lowOre()&&!P.w.nh&&!visit){P.w.nh=1;xSave();sheet(`<div class="hln"><img src="${charURL('u',1)}" alt=""><span><b>うけつけ</b><br>いまの あなは、いしが すくなく なって きたね。となりに、あたらしい あなを よういしたよ。</span></div><p>いまの あなを、まだ ほって いても いいんだよ。いきたく なったら「あたらしい あな」を おして おくれ。</p>${close1}`)}
+ else if(lowOre()&&!P.w.nh&&!visit){P.w.nh=1;xSave();sheet(`<div class="hln"><img src="${charURL('u',1)}" alt=""><span><b>うけつけ</b><br>いまの あなは、いしが すくなく なって きたね。となりに、あたらしい あなを よういしたよ。</span></div><p>いまの あなを、まだ ほって いても いいんだよ。いきたく なったら「あたらしい あな」を おして おくれ。${P.rq.length?'うけて いる おねがいは、どちらの あなでも できるからね。':''}</p>${close1}`)}
  if(visit)visitFX(visit,man(charURL(visit.who,1),158,FB-4,36,null,'gst'),s);
  if(P.fill){const n=Math.min(P.fill,oilMax()),go=()=>{if(hb.isConnected&&!hb.querySelector('.sheet'))refill(n)};P.fill=0;xSave();visit?setTimeout(go,5200):go()}
 }
@@ -4231,6 +4233,16 @@ function deskUI(msg){
 function boardS(){const m=mainGoal(),o=sheet(`<h2>いらいボード</h2><div class="up mg"><div class="mgh">むらの ふっこう　${bCnt()} / 10</div><div style="display:flex;gap:8px;align-items:center;grid-column:1/-1"><img src="${charURL(m.who,m.who==='u')}" alt="" style="width:50px;image-rendering:pixelated"><div><b style="font-size:18px">${m.t}</b><small>${m.s}</small></div></div><div style="grid-column:1/-1">${m.st.map((z,i)=>`<div class="qst${z[0]?' ok':''}"><i>${z[0]?'✓':i+1}</i><div>${z[1]}${z[2]||''}</div></div>`).join('')}</div>${m.go?`<button class="btn${m.st.every(z=>z[0])?'':' sub'}" id="mG" style="grid-column:1/-1">${m.gl||(m.st.every(z=>z[0])?'むらへ いって なおす':'むらで はなしを きく')}</button>`:''}</div>
   <h3 class="sh">むらの ひとの おねがい</h3><p class="small">「さがす」と「つくる」は、ちかに みずいろの しるしが でるよ</p>${P.rq.length?'':'<p>いまは ないよ。ほって もどると、また とどく。</p>'}${P.rq.map((q,i)=>`<div class="up"><div style="display:flex;gap:8px;align-items:center;grid-column:1/-1"><img src="${charURL(rqWho(q))}" alt="" style="width:40px;image-rendering:pixelated"><div><small>${rqAsk(q)}</small></div></div><div class="its" style="margin:2px 0;justify-content:flex-start"><span class="rtg t-${q.t}">${RTN[q.t]}</span>${q.t==='get'?chip(RQ[q.i][0],`${IT[RQ[q.i][0]]} ${IV[RQ[q.i][0]]}/${q.n}`,!rqOK(q)):q.t==='kaku'?`<span class="it">ならった じを ${q.n||4}つ</span>`:q.t==='pol'?`<span class="it"><img src="${rqURL(q)}" alt="">みがいた ${gemOf(q.k).n} ${rqOK(q)?1:0}/1</span>`:`<span class="it">${rqLab(q)}</span>${hereQ(q)||q.ok?'':`<span class="it">${DLAYER[q.L||0]}</span>`}`}${chip('o','+'+q.p)}</div>${q.t==='kaku'?`<button class="btn" data-k="${i}">かく</button>`:q.t==='pol'&&!rqOK(q)?`<button class="btn sub" data-p="1">こうぼうで みがく</button>`:q.t==='get'||q.t==='pol'?`<button class="btn" data-q="${i}"${rqOK(q)?'':' disabled'}>わたす</button>`:rqOK(q)?`<button class="btn" data-q="${i}">おれいを もらう</button>`:''}</div>`).join('')}${close1}`);
  on(o,'#mG',()=>m.go());o.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>rqPay(+b.dataset.q));o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>workshop(C));o.querySelectorAll('.up [data-k].btn').forEach(b=>b.onclick=()=>rqKaku(P.rq[+b.dataset.k]))}
+/* つくりかけの へやを うつす。d: ほって あった マス（roomC の ばんごう）。ばしょが なければ false */
+function rqMove(q,d){const w=P.w;lookAt();const deep=Math.max(...[...vis.air].map(k=>+k.split(',')[1])),l=[];
+ for(let y=4;y<w.H-7;y++)for(let x=0;x<w.W-2;x++){const c=roomC({at:[x,y]});
+  if(c.every(([a,b])=>'tsdwcyni'.includes(getT(w,a,b))&&!(w.ct&&w.ct[0]===a)&&!NB.some(([u,v])=>vis.air.has((a+u)+','+(b+v))))&&d.every(i=>getT(w,c[i][0],c[i][1]-1)!=='u')&&rqReach(c))l.push([x,y,Math.max(0,y-Math.max(9,deep+7))+Math.random()*3])}   // うえが すなだと、くずれて しまう
+ if(!l.length)return false;q.at=l.sort((a,b)=>a[2]-b[2])[0].slice(0,2);const c=roomC(q);d.forEach(i=>setT(w,...c[i],'.'));return true}
+/* ほって いける ところか */
+function rqReach(c){const w=P.w,S=new Set(vis.air),q=[...S].map(k=>k.split(',').map(Number));for(let i=0;i<q.length;i++)for(const[u,v]of NB){const n=[q[i][0]+u,q[i][1]+v],k=n+'';if(n[1]>1&&!S.has(k)&&!('h'+BLK).includes(getT(w,...n))){S.add(k);q.push(n)}}return c.some(p=>S.has(p+''))}
+/* 「あたらしい あな」の まえに みせる、うけて いる おねがい。へやの マスを ひきつぐ ことは、おはなしが こわれるので かかない */
+function rqKeep(){if(!P.rq.length)return'';
+ return`<div class="up" style="display:block"><b>うけて いる おねがいは、あたらしい あなでも できるよ</b>${P.rq.map(q=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><img src="${rqURL(q)}" alt="" style="width:28px;height:28px;object-fit:contain;image-rendering:pixelated"><span>${rqOK(q)&&q.t!=='get'?'できた! おれいを もらえるよ':q.t==='get'?`${IT[RQ[q.i][0]]}を あつめる ${Math.min(q.n,IV[RQ[q.i][0]])}/${q.n}`:q.t==='kaku'?`ならった じを ${q.n||4}つ かく`:q.t==='pol'?`みがいた ${gemOf(q.k).n}を わたす`:rqLab(q)}</span></div>`).join('')}</div>`}
 /* ---- むら ---- */
 /* かざりの ばしょ [なまえ, x, たかさの わりあい] */
 const DECO_AT=[['flower',76,.86],['bench',150,.88],['flag',82,.56],['lantern',150,.66],['tree',196,.88],['fountain',30,.92],['kakasi',154,.3],['himawari',58,.44],['buranko',150,.5],['ike',58,.7],['koi',12,.2],['fusha',164,.1]];
