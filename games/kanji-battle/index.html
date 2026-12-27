@@ -446,6 +446,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
  document.addEventListener('touchstart',e=>{const t=e.target;if(t&&t.closest&&t.closest('canvas.pad,#pc'))e.preventDefault();else if(!inp(e)){const s=getSelection&&getSelection();if(s&&s.rangeCount&&!s.isCollapsed)s.removeAllRanges()}},{passive:false});
  document.addEventListener('touchmove',e=>{if(e.target&&e.target.closest&&e.target.closest('canvas.pad,#pc'))e.preventDefault()},{passive:false})}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* じを かく ところの ゆびの うごき（ぜんぶの かく がめんで つかう）。ok: かいて よいか　pt: ばしょ　gap: てんの あいだ　down・move・up: 1かくの はじめ・とちゅう・おわり
+   さっと はらうと、とちゅうの move が こない ことが ある。はなした ばしょも かならず 1かくに いれる。
+   ゆびや てのひらが かさなっても せんを なくさない ように、ゆびごとに 1かくを もつ。かえすのは、いま かいて いる 1かくの あつまり */
+function penOn(cv,{ok,pt,gap,down,move,up}){
+  const on=new Map(),live=new Set();
+  const add=(u,e)=>{const p=pt(e),l=u[u.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<gap)return false;u.push(p);return true};
+  const end=id=>{const u=on.get(id);on.delete(id);live.delete(u);if(u.length===1)u.push([u[0][0]+.1,u[0][1]]);up(u)};   // おなじ てん 2つの せんは、canvas では なにも かかれない。すこし ずらす
+  cv.onpointerdown=e=>{
+    [...on.keys()].forEach(id=>{if(e.isPrimary||id===e.pointerId)end(id)});   // isPrimary: ほかに ゆびは ない。のこって いたら、はなした しらせが こなかった せん
+    if(!ok())return;e.preventDefault();const u=[pt(e)];on.set(e.pointerId,u);live.add(u);down(u);
+    try{cv.setPointerCapture(e.pointerId)}catch(x){}};   // もう はなれた ゆびだと capture は しっぱいする
+  cv.onpointermove=e=>{const u=on.get(e.pointerId);if(u&&add(u,e)&&move)move()};
+  cv.onpointerup=e=>{const u=on.get(e.pointerId);if(u){add(u,e);end(e.pointerId)}};
+  cv.onpointercancel=e=>{if(on.has(e.pointerId))end(e.pointerId)};   // cancel の ばしょは あてに ならない
+  return live;
+}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const FONT='"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif';
@@ -472,7 +488,7 @@ const inkEnc=(ss,sz)=>ss.slice(0,40).map(s=>{const k=63/(sz||360),p=s.map(([x,y]
   return r.map(([x,y])=>INK_A[clamp(Math.round(x),0,63)]+INK_A[clamp(Math.round(y),0,63)]).join('')}).join('.');
 const inkDec=t=>t.split('.').map(s=>{const r=[];for(let i=0;i+1<s.length;i+=2)r.push([INK_A.indexOf(s[i]),INK_A.indexOf(s[i+1])]);return r});
 function inkDraw(g,t,x,y,s,col,w){g.save();g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';const k=s/63;
-  inkDec(t).forEach(p=>{if(!p.length)return;g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(x+a*k,y+b*k):g.moveTo(x+a*k,y+b*k));if(p.length===1)g.lineTo(x+p[0][0]*k+.1,y+p[0][1]*k);g.stroke()});g.restore()}
+  inkDec(t).forEach(p=>{if(!p.length)return;g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(x+a*k,y+b*k):g.moveTo(x+a*k,y+b*k));if(p.every(q=>q[0]===p[0][0]&&q[1]===p[0][1]))g.lineTo(x+p[0][0]*k+.1,y+p[0][1]*k);g.stroke()});g.restore()}
 function inkOf(ch){
   if(!ch.iid){ch.iid=Date.now().toString(36)+Math.random().toString(36).slice(2,7);save()}
   if(INK[ch.iid])return INK[ch.iid];
@@ -1259,7 +1275,7 @@ function writeKanji(host,k,f,opts){
        <div id="wBR" style="display:none"></div>
      </div>`;
     const $h=s=>host.querySelector(s),cv=$h('#wP'),c=cv.getContext('2d'),cU=$h('#cU'),cM=$h('#cM');
-    let user=[],cur=null,hint=false,used=false,done=false,tries=0,best=null,knew=true,tok=0,rs=0,first=null,playing=false;
+    let user=[],hint=false,used=false,done=false,tries=0,best=null,knew=true,tok=0,rs=0,first=null,playing=false;
     bgmDuck(true);const rock=opts.rock?rockPad(opts.rock):null;
     function grid(g){
       g.setTransform(1,0,0,1,0,0);g.setLineDash([]);if(rock){g.drawImage(rock,0,0);return}g.fillStyle='#fffaf0';g.fillRect(0,0,SZ,SZ);
@@ -1299,7 +1315,7 @@ function writeKanji(host,k,f,opts){
     const boxM=$h('#cboxM'),capM=$h('#capM');
     const lookOff=()=>{boxM.classList.remove('dim','look');capM.textContent='ただしい かきじゅん'};
     function reset(){
-      rs++;tok++;user=[];cur=null;hint=!!opts.hintOn;used=!!opts.hintOn;done=false;playing=false;lookOff();
+      rs++;tok++;user=[];hint=!!opts.hintOn;used=!!opts.hintOn;done=false;playing=false;lookOff();
       hide('#wCmp',1);hide('#wPW');hide('.chart');hide('#wBW');hide('#wBR',1);$h('#wTools').style.display='';
       $h('#wH').classList.toggle('on',hint);
       $h('#wN').textContent=!tries?(opts.hintNote!==undefined?opts.hintNote:'ヒントを つかうと せいこうに なりにくいよ')
@@ -1311,9 +1327,8 @@ function writeKanji(host,k,f,opts){
       $h('#wR').innerHTML='';phase('write');redraw();updLive();
     }
     const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
-    cv.onpointerdown=e=>{if(done||playing)return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pt(e)];user.push(cur);redraw()};
-    cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.5)return;cur.push(p);redraw()};
-    cv.onpointerup=cv.onpointercancel=()=>{if(cur&&cur.length===1)cur.push(cur[0].slice());cur=null};
+    const live=()=>{if(!done&&!playing)redraw()};
+    penOn(cv,{ok:()=>!done&&!playing,pt,gap:1.5,down:u=>{user.push(u);redraw()},move:live,up:live});
     on(host,'#wH',()=>{if(done||playing)return;hint=!hint;if(hint)used=true;$h('#wH').classList.toggle('on',hint);
       $h('#wN').textContent=used?(opts.hintUsedNote||'ヒントを つかったので、せいこうには なりにくいよ（でも ひつような かんじは おぼえやすい!）'):'';redraw();updLive()});
     on(host,'#wU',()=>{if(!done&&!playing){user.pop();redraw()}});
@@ -1691,7 +1706,7 @@ const TCOL=['','#6fd16f','#ffc43a','#ff7a5a'];
 function digPad(dg,shaft,k,ch,t,first0,paper,ex){   // paper: じの だいひつ。かけるまで なんどでも かく　ex: ぬしの もんだい。てほん なしで 1かいだけ かく。かけた じは ex.win、かけなかった じは ex.fail が うごかす
   return new Promise(res=>{
     const SZ=360,DP=2,S=SZ/109,R=refPts(k),RS=R.map(a=>resample(a,NP)),n=R.length,L=groundOf(ch),body=dg.querySelector('#dgb'),F=DIG_F[t];
-    let user=[],tm=[],cur=null,hint=false,used=false,done=false,tries=0,knew=true,first=null,alive=true,hintT=0,lit=0,bad=null;
+    let user=[],tm=[],cur=new Set(),hint=false,used=false,done=false,tries=0,knew=true,first=null,alive=true,hintT=0,lit=0,bad=null;
     dg.classList.add('wr');bgmDuck(true);
     body.innerHTML=`<div class="dgp"${ex?` style="top:${ex.top}px"`:''}><div class="prm">${promptHTML(k)}</div></div><div class="dgw"${ex?` style="top:${ex.top+42}px"`:''}><canvas id="wP" class="pad dgk${paper?' pp':''}" width="${SZ*DP}" height="${SZ*DP}"></canvas></div><div id="wR"></div>
       <div class="dgt" id="wB"><div class="dgn" id="wN"></div><div class="row4"><button class="btn sub" id="wH">てほん<br><small>みて かく</small></button><button class="btn sub" id="wU">1かく<br>もどす</button><button class="btn sub" id="wC">ぜんぶ<br>けす</button><button class="btn sub" id="wUnk">ならって<br>いない</button></div><button class="btn big" id="wOK"></button></div>`;
@@ -1713,10 +1728,9 @@ function digPad(dg,shaft,k,ch,t,first0,paper,ex){   // paper: じの だいひ�
       if(!alive||!cv.isConnected){alive=false;return}
       requestAnimationFrame(loop);c.globalAlpha=1;c.drawImage(bgC,0,0,SZ,SZ);
       if(hint&&!done){const w=user.length;RZ.forEach((r,q)=>{if(q>=w)line(c,r,paper?'#ff7828':'#ffcf7a',q===w?5:4,q===w?.55:.26)});
-        if(w<n&&!cur){hintT=hintT||now;const r=RZ[w],len=r.reduce((a,q,x)=>x?a+Math.hypot(q[0]-r[x-1][0],q[1]-r[x-1][1]):0,0),D=300+len*2.6,q=(now-hintT)%(D+600),m=Math.max(1,Math.round(Math.min(1,q/D)*(r.length-1))),e=r[m];line(c,r.slice(0,m+1),paper?'#ff6a10':'#ffe2a0',6,.95,['#ff9a2a',7]);c.fillStyle=paper?'#ff6a10':'#fff8e0';c.beginPath();c.arc(e[0],e[1],8,0,7);c.fill()}}
+        if(w<n&&!cur.size){hintT=hintT||now;const r=RZ[w],len=r.reduce((a,q,x)=>x?a+Math.hypot(q[0]-r[x-1][0],q[1]-r[x-1][1]):0,0),D=300+len*2.6,q=(now-hintT)%(D+600),m=Math.max(1,Math.round(Math.min(1,q/D)*(r.length-1))),e=r[m];line(c,r.slice(0,m+1),paper?'#ff6a10':'#ffe2a0',6,.95,['#ff9a2a',7]);c.fillStyle=paper?'#ff6a10':'#fff8e0';c.beginPath();c.arc(e[0],e[1],8,0,7);c.fill()}}
       c.drawImage(inkC,0,0,SZ,SZ);
-      if(!done)user.forEach((u,i)=>{const h=1-(now-tm[i])/320;if(u!==cur&&h>0&&!paper)stroke(c,u,h)});
-      if(cur)stroke(c,cur,.4);
+      if(!done)user.forEach((u,i)=>{const h=1-(now-tm[i])/320;if(cur.has(u))stroke(c,u,.4);else if(h>0&&!paper)stroke(c,u,h)});
       if(lit){const m=(now-lit)/LT*n;user.forEach((u,i)=>{if(i<=m)line(c,u,paper?'#ffb020':'#fff2c0',paper?12:9,1,['#ffb020',16])})}
     })(T());
     const LT=paper?120:230;
@@ -1725,13 +1739,11 @@ function digPad(dg,shaft,k,ch,t,first0,paper,ex){   // paper: じの だいひ�
       $h('#wOK').innerHTML=paper?'これで みる!':XM?xBtn(t,used,tries):`ほる! <span class="gm${used?' lo':''}">${used?`<s>${m}</s> ${DIG_S}m`:m}</span>`;$h('#wH').classList.toggle('on',hint);$h('#wUnk').style.display=tries||paper?'none':'';
       body.querySelector('.row4').style.gridTemplateColumns=`repeat(${tries||paper?3:4},1fr)`};
     const note=t=>{$h('#wN').textContent=t;fit()};
-    const reset=()=>{user=[];tm=[];cur=null;hint=false;used=false;done=false;bad=null;hintT=0;lit=0;ink.clearRect(0,0,SZ,SZ);$h('#wR').innerHTML='';$h('#wB').style.display='';cv.style.visibility='';upd();note(!tries?(first0?'いろの ついた ところを かんじで かいてね。わからないときは「てほん」で だいじょうぶ!':''):'もういちど、ゆっくり かいて みよう')};
+    const reset=()=>{user=[];tm=[];hint=false;used=false;done=false;bad=null;hintT=0;lit=0;ink.clearRect(0,0,SZ,SZ);$h('#wR').innerHTML='';$h('#wB').style.display='';cv.style.visibility='';upd();note(!tries?(first0?'いろの ついた ところを かんじで かいてね。わからないときは「てほん」で だいじょうぶ!':''):'もういちど、ゆっくり かいて みよう')};
     const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*SZ/r.width,(e.clientY-r.top)*SZ/r.height]};
-    cv.onpointerdown=e=>{if(done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pt(e)];user.push(cur);tm.push(T())};
-    cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>=1.5)cur.push(p)};
-    cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;const u=cur;cur=null;if(u.length===1)u.push(u[0].slice());tm[tm.length-1]=T();hintT=0;stroke(ink,u,0);
+    cur=penOn(cv,{ok:()=>!done,pt,gap:1.5,down:u=>{user.push(u);tm.push(T())},up:u=>{const q=user.indexOf(u);if(q<0)return;tm[q]=T();hintT=0;stroke(ink,u,0);   // q<0: かいて いる あいだに「もどす」「けす」を おした
       const p=Math.min(1,user.length/n);
-      sfx.pop(Math.min(7,Math.round(p*7)))};
+      sfx.pop(Math.min(7,Math.round(p*7)))}});
     on(body,'#wH',()=>{if(done)return;hint=!hint;if(hint)used=true;hintT=0;upd();note(hint?'ひかりを おって かこう。'+(paper||RETRY.length-tries<2?'':XM?'そのあと みないで かけたら、もっと ほれるよ':`そのあと みないで かけたら、${F-DIG_S}m ほれるよ`):'')});
     on(body,'#wU',()=>{if(done)return;user.pop();tm.pop();hintT=0;bake()});
     on(body,'#wC',()=>{if(done)return;user=[];tm=[];hintT=0;bake()});
@@ -2222,7 +2234,7 @@ function doorDist(u,k){
 function doorJudge(u,gd){if(!u.length)return'';const l=DOOR_K.map(k=>[k,doorDist(u,k)]).sort((a,b)=>a[1]-b[1]),op=l.find(x=>x[0]==='開')[1];return op<16&&op-l[0][1]<(gd?3:.8)?'open':l[0][1]<13&&l[0][0]==='閉'?'close':'other'}   // gd: てほんちょうを みた あとは、もっと ゆるく
 function lastDoor(ch,re){return new Promise(res=>{
   if(re){res();return}
-  const SZ=360,DP=2,S=SZ/109,lights=[];let user=[],cur=null,tries=0,over=0,guide=false,seenG=false,fade=null;
+  const SZ=360,DP=2,S=SZ/109,lights=[];let user=[],tries=0,over=0,guide=false,seenG=false,fade=null;
   screen(`<div class="ldr"><canvas id="ldW" width="720" height="104"></canvas><canvas id="ldP" class="pad" width="${SZ*DP}" height="${SZ*DP}"></canvas><div class="ldn" id="ldN"><span>もんには「とじる」と かいて ある。ここに、なんて かこう?</span></div><div id="ldK"></div>
     <div class="row2b" id="ldB"><button class="btn sub" id="ldU">1かく もどす</button><button class="btn sub" id="ldC">ぜんぶ けす</button></div><button class="btn big" id="ldO">もんに ふれる</button></div>`);
   const cv=$('#ldP'),c=cv.getContext('2d'),say=(t,w)=>{$('#ldN').innerHTML=w?`<img src="${charURL('t2')}" alt=""><span><b>${CHR[w].n}</b><br>「${t}」</span>`:`<span>${t}</span>`};c.scale(DP,DP);
@@ -2233,7 +2245,7 @@ function lastDoor(ch,re){return new Promise(res=>{
     if(guide&&!over)refPts('開').forEach(p=>ln(p.map(([x,y])=>[x*S,y*S]),'#ffd98a',7,.8,'#ffa030'));if(fade){const k=1-(now-fade.t)/900;if(k>0)fade.u.forEach(p=>ln(p,'#ffe2a0',9,k*.8));else fade=null}
     const e=over?clamp((now-over)/900,0,1):0;user.forEach(p=>{ln(p,'#120b0c',14,1);ln(p,over?'#fff6d0':'#ffc060',over?7+e*3:6,1,over?'#ffd040':'#ff9a2a')});if(over){c.fillStyle=`rgba(255,240,190,${.28*Math.sin(e*Math.PI)})`;c.fillRect(0,0,SZ,SZ)}requestAnimationFrame(f)})(performance.now());
   const pt=e=>{const q=cv.getBoundingClientRect();return[(e.clientX-q.left)*SZ/q.width,(e.clientY-q.top)*SZ/q.height]};
-  cv.onpointerdown=e=>{if(over)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}cur=[pt(e)];user.push(cur)};cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>=1.5)cur.push(p)};cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;if(cur.length===1)cur.push(cur[0].slice());cur=null;sfx.pop(Math.min(7,user.length))};
+  penOn(cv,{ok:()=>!over,pt,gap:1.5,down:u=>user.push(u),up:()=>sfx.pop(Math.min(7,user.length))});
   on(App,'#ldU',()=>{if(!over)user.pop()});on(App,'#ldC',()=>{if(!over)user=[]});
   on(App,'#ldO',()=>{if(over)return;const u=user.filter(p=>p.length>1);if(!u.length){say('もんの じの うえに、ゆびで かけるよ。');return}
     const v=doorJudge(u.map(p=>p.map(([x,y])=>[x/S,y/S])),seenG);tries++;
@@ -2829,7 +2841,7 @@ const strokeTake=(u,R,i,loose)=>strokeOK(u,R[i],loose)&&!R.some((r,x)=>x>i&&stro
 function sealWrite(ch,st){
   return new Promise(res=>{
     const k=st.k,R=refPts(k).map(a=>resample(a,NP)),n=R.length,SZ=360,DP=Math.min(3,Math.max(2,devicePixelRatio||1)),M=26,S=(SZ-M*2)/109,know=kstat(ch.m,k)>=2,INTRO=know?500:1500;
-    let i=0,cur=null,done=[],old=[],pts=[],hintT=0,t0=performance.now(),last=t0+INTRO,peek=false,helped=0,over=0,alive=true,lt=t0;
+    let i=0,cur=new Set(),done=[],old=[],pts=[],hintT=0,t0=performance.now(),last=t0+INTRO,peek=false,helped=0,over=0,alive=true,lt=t0;
     const now=()=>performance.now(),P=(x,y)=>[M+x*S,M+y*S],ease=x=>x*x*(3-2*x);
     screen(`<div class="slh">${promptHTML(k)}</div><div class="padwrap"><canvas id="slP" class="pad seal" width="${SZ*DP}" height="${SZ*DP}"></canvas></div><div class="nmsg" id="slM"></div>
       <div class="row2b" id="slB"><button class="btn sub" id="slL">あとで</button><button class="btn sub" id="slR">てほんを みる</button></div>`);
@@ -2865,24 +2877,23 @@ function sealWrite(ch,st){
       if(peek)R.forEach((r,q)=>{if(q>=i)line(mc,r,GC[0],3,.42)});
       mc.drawImage(inkC,0,0,SZ,SZ);
       done.forEach(d=>{if(d.b)return;const a=Math.min(1,(t-d.t)/300);stroke(mc,d.u,1-a);if(a>=1){d.b=1;stroke(ink,d.u,0)}});
-      if(!cur&&!over&&i<n&&t-t0>INTRO*.92){
+      if(!cur.size&&!over&&i<n&&t-t0>INTRO*.92){
         if(!hintT&&(know?t-last>2800:t-last>(done.length?140:0))){hintT=t;if(know)helped++}
         if(hintT){const r=R[i],len=r.reduce((a,q,x)=>x?a+Math.hypot(q[0]-r[x-1][0],q[1]-r[x-1][1]):0,0),D=320+len*9,q=(t-hintT)%(D+850),f=ease(Math.min(1,q/D)),o=smooth(r,3),m=Math.max(2,Math.round(o.length*f)),al=q>D+350?1-(q-D-350)/500:1;   // ながい かくほど ゆっくり
           line(mc,o,GC[0],2,.28);line(mc,o.slice(0,m),GC[0],4,.95*al,[GC[2],7]);const [x,y]=P(...o[m-1]);mc.save();mc.globalAlpha=al;mc.shadowColor=GC[2];mc.shadowBlur=12*DP;mc.fillStyle=GC[1];mc.beginPath();mc.arc(x,y,5.5,0,7);mc.fill();mc.restore();
           const [x0,y0]=P(...r[0]),w=(t/900)%1;mc.strokeStyle=GC[0];mc.globalAlpha=1-w;mc.lineWidth=2;mc.beginPath();mc.arc(x0,y0,7+w*13,0,7);mc.stroke();mc.globalAlpha=1}}
-      if(cur){stroke(mc,cur,.35);if(Math.random()<.35){const [x,y]=P(...cur[cur.length-1]);spark(x,y,1,SPC)}}
+      cur.forEach(u=>{stroke(mc,u,.35);if(Math.random()<.35){const [x,y]=P(...u[u.length-1]);spark(x,y,1,SPC)}});
       pts=pts.filter(q=>(q.l-=dt)>0);pts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=190*dt;q.vx*=.97;mc.globalAlpha=Math.min(1,q.l*2.4);mc.fillStyle=q.c;mc.beginPath();mc.arc(q.x,q.y,q.s,0,7);mc.fill()});mc.globalAlpha=1;
       if(over){const e=ease(clamp((t-over)/600,0,1));done.forEach(d=>line(mc,d.u,'#fff2c0',3+e*5,e,['#ffb020',8+e*22]))}   // ひかるのは、じぶんの かいた じ
       requestAnimationFrame(loop)})(t0);
     const guide=()=>say(know?'おもいだして ほって みよう':done.length?'ひかりを おって ほろう':'この かたちに なるよ');
     const pt=e=>{const q=cv.getBoundingClientRect(),z=SZ/q.width;return[((e.clientX-q.left)*z-M)/S,((e.clientY-q.top)*z-M)/S]};
-    cv.onpointerdown=e=>{if(over)return;e.preventDefault();cv.setPointerCapture(e.pointerId);if(now()-t0<INTRO){t0=now()-INTRO;last=now()}cur=[pt(e)]};       // またずに かきはじめても いい
-    cv.onpointermove=e=>{if(!cur)return;const q=pt(e),l=cur[cur.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.6)cur.push(q)};
-    cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;const u=cur;cur=null;if(over||i>=n)return;const long=u.reduce((a,q,x)=>x?a+Math.hypot(q[0]-u[x-1][0],q[1]-u[x-1][1]):0,0);
+    cur=penOn(cv,{ok:()=>!over,pt,gap:.6,down:()=>{if(now()-t0<INTRO){t0=now()-INTRO;last=now()}},up:u=>{       // またずに かきはじめても いい
+      if(over||i>=n)return;const long=u.reduce((a,q,x)=>x?a+Math.hypot(q[0]-u[x-1][0],q[1]-u[x-1][1]):0,0);
       if(long<3&&strokeFit(u,R[i]).len>8){last=now();return}                       // かるく さわった だけ
       if(strokeTake(u,R,i,!know)){{const z=u.length>2?resample(u,Math.max(NP,Math.min(48,u.length))):u;done.push({u:z,t:now()});spark(...P(...z[z.length-1]),7,SPC)}i++;hintT=0;last=now();sfx.pop(Math.min(7,Math.round(done.length/n*7)));if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}guide();if(i>=n)setTimeout(next,330);return}
       if(old.push(u)<=8)scratch(ink,u);hintT=now();if(know)helped++;last=now();sfx.place();
-      const q=strokeFit(u,R[i]);say(q.rev?'ひかりの はしる ほうへ、もういちど ほって みよう':R.some((r,x)=>x>i&&strokeOK(u,r))?'そこも あとで ほるよ。さきに、ひかって いる ところから':'だいじょうぶ。ひかって いる ところを、もういちど ほって みよう')};
+      const q=strokeFit(u,R[i]);say(q.rev?'ひかりの はしる ほうへ、もういちど ほって みよう':R.some((r,x)=>x>i&&strokeOK(u,r))?'そこも あとで ほるよ。さきに、ひかって いる ところから':'だいじょうぶ。ひかって いる ところを、もういちど ほって みよう')}});
     const next=()=>{if(!cv.isConnected)return;
       over=now();peek=false;const ok=know&&helped<=Math.max(1,Math.floor(n*.15)),strokes=done.map(d=>d.u.map(([x,y])=>[clamp(x,0,109)*360/109,clamp(y,0,109)*360/109]));
       recordFull(ch.m,k,{first:{raw:ok?90:60,acc:ok?.9:.7,order:1,used:!know}});inkAdd(ch,k,strokes,true,!know);save();
