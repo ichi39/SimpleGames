@@ -21,7 +21,7 @@ async def main():
                 for j,q in enumerate(l):
                     if q=='battle':continue   # 2曲のどちらか
                     await p.evaluate("MT.pick(1)");await p.click(f'[data-g="{i}.{j}"]')
-                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=q if s in 'DEFG' else q.replace('2',''),timeout=9000)
+                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=await p.evaluate("([s,q])=>KBM.SCORE[s][q]?q:q.replace(/\\d$/,'')",[s,q]),timeout=9000)
             await p.close();print(s,'場面ごとの曲 OK')
         async def flow():
             p=await page();await p.evaluate("MT.setS('A')");J="n=>{const f=MT.SCENES.flatMap(x=>x[1]).findIndex(x=>x[0].startsWith(n));document.querySelectorAll('[data-g]')[f].click()}"

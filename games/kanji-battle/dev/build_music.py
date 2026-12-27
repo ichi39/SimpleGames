@@ -1,4 +1,5 @@
-"""新しい音楽の案を、ゲームの場面で聞きくらべるページを作る: out/music.html（本番には入らない）。
+"""新しい音楽の案を、ゲームの場面で聞きくらべるページを作る: out/music.html。
+本番に入れたのは「新しいベース」（G）。本番の楽譜は ../index.html の SONGS で、ここを直しても本番は変わらない。
 曲は new-music.js（音を作って鳴らす）、new-scores.js（楽譜）、new-levels.js（大きさの調整）。画面は music-tools.html"""
 import re
 from paths import *
