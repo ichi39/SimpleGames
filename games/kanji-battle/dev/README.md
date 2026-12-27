@@ -24,7 +24,7 @@ python3 story_text.py out/story.txt
 | `build_music.py` | 新しい音楽の案（A・B・B案の改良）を、本物の場面で聞きくらべるページ `out/music.html` を作る。本番には入らない。`new-music.js`（音を作って鳴らす）、`new-scores.js`（楽譜。書き方はファイルの先頭）、`new-levels.js`（曲ごとの大きさ）、`music-tools.html`（画面と、場面から曲への対応） |
 | `test_new_music.py` | その楽譜の拍、大きさ、場面ごとの曲、読めた字で旋律が戻ること、書く間は旋律が休むこと |
 | `build_thumb.py` | 一覧ページの絵 `../thumb.png` を作る |
-| `test_duo.py` | 協力の試作「ふたりで ことばぼり」（`build_duo.py` で作る `out/duo.html`。中身は `duo-tools.html`、言葉の表は `duo-words.txt`。本番には入らない）を、自動で何回ももぐって確かめる |
+| `test_duo.py` | 協力の試作「ゆめの あな」（`build_duo.py` で作る `out/duo.html`。中身は `duo-tools.html`、言葉の表は `duo-words.txt`。本番には入らない）を自動で何回も最後まで遊んで確かめる。2人でないとできない4つのしくみ（1画ずつ交代、二人羽織、二人三脚、せーの）と、前に作った3つの夢。門の開き方と、本当に字を書く流れも見る |
 | `test_all_jobs.py` | 5種類のお願いを、全部の層で、お礼まで流す。層ごとに1回、本当に字を書いて掘る |
 | `test_tutorial.py` | 1回目（井戸を掘って、村へ知らせに行くまで） |
 | `test_dig.py` | 1〜7層を、自動で最後まで遊ぶ。何回目に何が直ったかも出す（遊び手は `dig_player.js`）。引数で層をしぼれる |
