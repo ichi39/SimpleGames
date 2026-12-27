@@ -28,7 +28,7 @@ const NOTE={
  ending:['抜けていた歌が、全部そろって鳴る','村じゅうの道具で合奏する'],
  battle:['速いピアノと弦','木と石の打ち合い'],victory:['短いファンファーレ風','村の曲の合奏']};
 /* B改で 変えた 場面の せつめい。ほかは B案と おなじ */
-const NEW={village2:'変えた: 3拍子でゆったり流れる。木の笛が加わり、店の音はそのまま残る',fun:'変えた: はねて、止まって、返事をする。木琴と、とぼけたファゴット',nushi:'変えた: 低いチェロが問いかけ、親指ピアノが答える。下で木琴が脈を打つ'};NOTE.village2=NOTE.village;
+const NEW={village:'直した建物の音だけが鳴る。6つ直すと、復興後の曲に変わる',village2:'変えた: 3拍子でゆったり流れる。木の笛が加わり、店の音はそのまま残る',fun:'変えた: はねて、止まって、返事をする。木琴と、とぼけたファゴット',nushi:'変えた: 低いチェロが問いかけ、親指ピアノが答える。下で木琴が脈を打つ'};NOTE.village2=NOTE.village;
 const G=k=>document.getElementById(k),CUE={title:'title',xvill:'village',xcave:'cave',xcave2:'cave',xcave3:'cave',nushi:'nushi',xgate:'gate',xfun:'fun',xsad:'sad',ending:'ending',battle:'battle',battle2:'battle2',victory:'victory'},READ=[['b1','門'],['c1','主'],['e1','敵'],['f1','閉'],['f5','私']];
 let SET='D',NAME='title',SCN=null,WALL=0;
 /* いまの ようす: 読めた字は、見た場面（物語の途中なら、そこまでの場面）で決まる */
@@ -58,7 +58,7 @@ const SCENES=[['はじまりと村',[['さいしょの画面','title',BG('villag
  ['エンディング',[['自分の字が光る壁','wall',BG('cave6'),()=>{const c=at(5);SCN={id:'z3',L:6,k:''};glowWall(c,0).then(()=>{SCN=null;pick(1)})}],['ただいま','ending',BG(0,'hugm'),story('z5')],['さいごの絵巻','ending',BG('town'),()=>{const c=at(5);endRoll(c,1).then(()=>pick(1))}]]],
  ['対戦',[['たいせん','battle',(cv,g)=>{drawBG(g.scale(1.5,1.5)||g,320,180,'village');[2,4].forEach((c,i)=>{const s=heroSprite(c,6);g.drawImage(s,60+i*130,170-s.height)})},()=>{const [a,b]=vs();playVs(a,b)}],['しょうり','victory',(cv,g)=>{g.scale(1.5,1.5);g.fillStyle='#d8a030';g.fillRect(0,0,320,180);const s=heroSprite(2,8);g.drawImage(s,160-s.width/2,172-s.height)},()=>{const [a,b]=vs();a.got=4;b.got=2;vsResult(a,b,a,'はたを 4ほん こわした!',null)}]]]];
 const box=G('mp').firstChild,vb=document.createElement('button');vb.id='vb';vb.hidden=true;document.body.append(vb);
-const bars=()=>{document.querySelectorAll('#mb [data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===SET);b.setAttribute('aria-pressed',b.dataset.s===SET)});box.querySelectorAll('.ma button').forEach(b=>b.classList.toggle('on',b.dataset.s===SET));box.querySelectorAll('[data-c]').forEach(x=>{const n=x.dataset.c,d=SET==='D'&&NEW[n];x.textContent=SET==='0'?'':SET==='A'?NOTE[n][0]:d||NOTE[n][1];x.classList.toggle('nw',!!d)})};
+const bars=()=>{document.querySelectorAll('#mb [data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===SET);b.setAttribute('aria-pressed',b.dataset.s===SET)});box.querySelectorAll('.ma button').forEach(b=>b.classList.toggle('on',b.dataset.s===SET));box.querySelectorAll('[data-c]').forEach(x=>{const n=x.dataset.c,d=SET==='D'&&NEW[n];x.textContent=SET==='0'?'':SET==='A'?NOTE[n][0]:d||NOTE[n][1];x.classList.toggle('nw',!!d&&d.startsWith('変えた'))})};
 const setS=s=>{SET=s;bars();if(SND.ctx||s==='0')apply()};
 /* 場面えらび。いまの 場面の 音は、開いている あいだも 続く */
 const pick=on=>{G('mp').hidden=!on;G('mS').textContent=on?'場面へ戻る':'場面を選ぶ'};

@@ -19,7 +19,7 @@ async def main():
                 for j,q in enumerate(l):
                     if q=='battle':continue   # 2曲のどちらか
                     await p.evaluate("MT.pick(1)");await p.click(f'[data-g="{i}.{j}"]')
-                    await p.wait_for_function("q=>KBM.now&&KBM.now.name.replace("2","")===q.replace("2","")",arg=q,timeout=9000)
+                    await p.wait_for_function("q=>KBM.now&&KBM.now.name===q",arg=q if s=='D' else q.replace('2',''),timeout=9000)
             await p.close();print(s,'場面ごとの曲 OK')
         async def flow():
             p=await page();await p.click('#mb [data-s="A"]');J="n=>{const f=MT.SCENES.flatMap(x=>x[1]).findIndex(x=>x[0].startsWith(n));document.querySelectorAll('[data-g]')[f].click()}"
@@ -45,6 +45,13 @@ async def main():
                 await p.wait_for_timeout(70);n=await p.evaluate("KBM.now&&KBM.now.name");c=c if c and c[-1]==n else c+[n]
                 if await p.locator('#sNx').count() and await p.evaluate("document.querySelector('#mp').hidden"):await p.click('#sNx')
             c=[x for x in c if x];print('わらうな',c);assert c[c.index('fun'):][:2]==['fun','sad'],c;await p.close()
+        async def rebuild():   # B改: 建物が6つ直ると、村の曲が「復興後」に変わる。B案は変わらない
+            for s,w in (('D',['village']*6+['village2']*4),('B',['village']*10)):
+                p=await page();await p.click(f'#mb [data-s="{s}"]');await p.click('[data-g="0.2"]');r=[]
+                for i in range(10):
+                    await p.wait_for_function("()=>KBM.now&&KBM.now.key===KBM.key");await p.wait_for_timeout(60);r.append(await p.evaluate("KBM.now.name"))
+                    if i<9:await p.click('#vb')
+                print(s,'村を直す',r);assert r==w,r;await p.close()
         p=await page();r=await p.evaluate(SCORE);print('楽譜のまちがい',r);assert not r;await p.close()
-        await asyncio.gather(*[loud(s) for s in 'ABD'],*[scenes(s) for s in 'ABD'],flow());print('ERR',e);await b.close();assert not e
+        await asyncio.gather(*[loud(s) for s in 'ABD'],*[scenes(s) for s in 'ABD'],flow(),rebuild());print('ERR',e);await b.close();assert not e
 asyncio.run(main())
