@@ -98,19 +98,18 @@ KBM.SCORE.F=arr(KBM.SCORE.D,(p,n,c)=>{
  vm=q([[84,0,0,79,0,76,0,79,84,0,0,88,0,84,0,0],[83,0,0,79,0,74,0,79,83,0,0,86,0,83,0,0],[81,0,0,76,0,72,0,76,81,0,0,84,0,81,0,0],[77,0,81,0,84,0,81,0,79,0,77,0,79,0,84,0]],4),
  b1=q([[76,0,0,76,74,0,72,0,74,0,76,0,81,0,0,0],[77,0,0,77,76,0,74,0,72,0,74,0,77,0,0,0],[79,0,0,79,77,0,76,0,74,0,76,0,79,0,83,0],[81,0,0,81,79,0,76,0,74,0,72,0,76,0,81,0]],4),
  b2=q([[81,0,0,81,0,79,77,0,74,0,77,0,79,0,0,0],[77,0,0,77,0,74,70,0,74,0,77,0,82,0,0,0],[79,0,0,79,0,76,72,0,76,0,79,0,84,0,0,0],[81,0,81,0,79,0,76,0,73,0,76,0,81,0,0,0]],4),
- g2=q([[74,0,0,0,78,0,0,0],[76,0,0,0,0,0,73,0],[74,0,0,0,78,0,81,0],[79,0,0,0,0,0,0,0],[78,0,0,0,0,0,74,0],[71,0,0,0,74,0,0,0],[76,0,0,0,73,0,0,0],[74,0,0,0,0,0,0,0]],2),
  fight=(m,o)=>({wet:.09,blk:4,...o,parts:[{i:'pom',v:.72,tr:-12,m},{i:'gtr',v:.26,pan:.15,m},{i:'vib',v:.1,m,on:'.x'},{i:'ub',v:o.uv,p:o.ub,lo:'A1'},{i:'gtr',v:.13,p:o.arp,lo:'A3',pan:-.3},{i:'kick',v:.36,h:o.k},{i:'brush',v:.36,h:o.s},{i:'snap',v:.13,h:'. . x . . . x .',pan:.2},{i:'shk',v:.12,h:o.hh}]}),
- A=KBM.SCORE.A,B=KBM.SCORE.B,plain=m=>m.replace(/#[^\x00-\x7f]/g,'');
+ {m:NM}=F.battle.parts[0],NA=F.battle.ch;
 KBM.SCORE.G={...F,cave:KBM.SCORE.D.cave,
  /* 1〜4そうの ぬしは、F の たいせんの 曲。たいせんは、まえの 本番の 2曲（makeBattleSong, makeBattleSong2）の 編曲 */
  nushi:F.battle,
  battle:fight(b1,{uv:.56,bpm:132,ch:'Am | F | G | Am',ub:'b b b f b b b f',arp:'0 1 2 1 0 1 2 1 0 1 2 1 0 1 2 1',k:'x . . . x . . . x . x . x . . .',s:'. . . . x . . . . . . . x . . .|. . . . x . . . . . . . x . . .|. . . . x . . . . . . . x . . .|. . . . x . . . . . . . x x x x',hh:'. x o x . x o x . x o x . x o x'}),
  battle2:fight(b2,{uv:.42,bpm:138,ch:'Dm | Bb | C | A',ub:'b . b b b . b b f . b b b . b b',arp:'0 . 1 . 2 . 1 . 2 . 1 . 0 . 1 .',k:'x . . . . . x . x . . . . . x .',s:'. . . . x . . . . . . . x . . .|. . . . x . . . . . . . x . . .|. . . . x . . . . . . . x . . .|. . . . x . . . . . x x x x x x',hh:'o x o x o x o x o x o x o x o x'}),
- /* 5〜6そうの ぬしの 候補（gate が 1つめ） */
- gate2:{bpm:62,wet:.36,rv:'cave',blk:8,ch:'D | A | Bm | G | D | G | A | D',parts:[{i:'reed',v:.26,m:g2},{i:'vib',v:.26,m:g2},{i:'gtr',v:.2,p:'0 2 3 4 5 4 3 2',lo:'D3',pan:-.2},{i:'ub',v:.42,p:'b . . . f . . .',lo:'A1'},{i:'pad',v:.1,p:'x - - -',lo:'D4'},{i:'brush',v:.14,h:'. . x . . . x .',on:'.x',pan:.2}]},
- gate3:{...A.gate,$:0,wet:.36,parts:A.gate.parts.map(p=>{const m={str:['reed',.95],mbox:['vib',1.2],harp:['gtr',1.05],bass:['ub',2],pad:['pad',.9]}[p.i];return{...p,i:m[0],v:p.v*m[1],...(p.m?{m:plain(p.m)}:{}),...(p.i==='bass'?{p:'b . . . f . . .',lo:'A1'}:{})}})},
- gate4:F.nushi,
- gate5:{bpm:84,wet:.28,rv:'cave',ch:B.nushi.ch,parts:[{i:'pom',v:.7,m:B.nushi.parts[0].m},{i:'gtr',v:.3,m:B.nushi.parts[0].m,pan:.15},{i:'vib',v:.2,on:'..xx',pan:.3,m:B.nushi.parts[2].m},{i:'ub',v:.5,p:'b . . b . . f .',lo:'A1'},{i:'pad',v:.07,p:'x - - -',lo:'A3'},{i:'taiko',v:.22,h:'x . . . . . o .'},{i:'snap',v:.13,h:'. . x . . . x .',pan:-.3}]},
+ /* ぬしの 曲の アレンジ 3つ。旋律は どれも nushi（A案の たいせん）と おなじ
+    gate2 あたたかい: はんぶんの はやさ。和音を 長調に かえる　gate3 しずかな といかけ: ひくい 弦が とい、鉄琴が こたえる　gate4 どっしり: ゆっくり あるく 太鼓と 弦 */
+ gate2:{bpm:68,wet:.36,rv:'cave',ch:'Fmaj7 | C6 | F | G | Am7 | C6 | F | G | F | C | Dm7 | C | F | G | Am7,E7 | Am7',parts:[{i:'reed',v:.2,tr:-12,m:NM},{i:'vib',v:.3,m:NM},{i:'gtr',v:.2,p:'0 2 3 4 5 4 3 2',lo:'C3',pan:-.2},{i:'ub',v:.42,p:'b . . . f . . .',lo:'C2'},{i:'pad',v:.11,p:'x - - -',lo:'E3'},{i:'whis',v:.09,m:NM,on:'..xx'},{i:'brush',v:.13,h:'. . x . . . x .',on:'..xx',pan:.2}]},
+ gate3:{bpm:80,wet:.45,rv:'cave',ch:NA,parts:[{i:'cello',v:.34,tr:-24,m:NM,on:'x.x.'},{i:'pom',v:.4,tr:-12,m:NM,on:'x.x.'},{i:'vib',v:.36,m:NM,on:'.x.x'},{i:'gtr',v:.2,tr:-12,m:NM,on:'.x.x',pan:.2},{i:'ub',v:.4,p:'b . . . . . b .|b . . . . . . .',lo:'A1'},{i:'taiko',v:.24,h:'x o . . . . . .'},{i:'pad',v:.09,p:'x - - -',lo:'A3'},{i:'stone',v:.09,p:'. . . . . . 3 .|. . . .',lo:'A4',pan:.35}]},
+ gate4:{bpm:100,wet:.28,rv:'cave',ch:NA,parts:[{i:'pom',v:.62,tr:-12,m:NM},{i:'cello',v:.22,tr:-12,m:NM},{i:'gtr',v:.2,m:NM,pan:.2},{i:'ub',v:.56,p:'b . f . b . 2 .|b . f . b . 2 1',lo:'A1'},{i:'taiko',v:.42,h:'x . . . x . o .|x . . o x . o o'},{i:'snap',v:.13,h:'. . x . . . x .',pan:.2},{i:'brush',v:.2,h:'. . x . . . x .',pan:-.2},{i:'str',v:.08,p:'x - x -',lo:'A3',on:'..xx'},{i:'clank',v:.06,h:'. . . . . . . .|. . . . . . x .',pan:-.4}]},
  village2:{bpm:108,slow:.26,sw:F.village.sw,wet:.14,blk:16,tr:2,ch:CH,parts:[{i:'pom',v:.72,tr:-12,m:M},{i:'gtr',v:.2,pan:.2,m:M},{i:'kali',v:.15,m:M},{i:'whis',v:.2,m:W2},{i:'reed',v:.13,tr:-12,m:W2,pan:-.2},
    {i:'ub',v:.54,p:'b . . b f . 2 .|b . 3 . f . 2 1',lo:'C2'},{i:'gtr',v:.2,p:'. . x . . . x .',lo:'E3',pan:-.25},{i:'shk',v:.13,h:'x o x o x o x o'},
    {i:'kick',v:.24,h:T('x . . x . . x .','x . . x . . x .','x . . . . . . x')},
