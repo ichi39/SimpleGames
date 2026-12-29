@@ -1098,8 +1098,8 @@ const wrote=ch=>Object.keys(ch.m).filter(k=>KD[k]&&kstat(ch.m,k)>=2).length;
      新 → 前 {kb:'ready',v:1} ／ 前 → 新 {kb:'data',v:1,chars,ink,pz,muted} ／ 新 → 前 {kb:'done',v:1,sids}
    - あて先は かならず MV_TO。'*' に すると、ほかの サイトに わたることが ある
    - こちらの きろくは けさない。キャラに ID（sid）を つけるので、なんど やっても ふえない */
-/* MV_URL が からの あいだは、ボタンを 出さない */
-const MV_URL='',MV_TO=MV_URL&&new URL(MV_URL).origin,MV_KEY='kanjiBattle.moved',SID_A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+/* MV_URL を からに すると、ボタンは 出ない */
+const MV_URL='https://kanji-horibito.ichirizuka.workers.dev/',MV_TO=MV_URL&&new URL(MV_URL).origin,MV_KEY='kanjiBattle.moved',SID_A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const newSid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>SID_A[x%31]).join('');
 const moved=()=>{try{return localStorage.getItem(MV_KEY)==='1'}catch(e){return false}};
 /* わたす ものを まとめる。べつの タブで 進んでいることが あるので、しまってある きろくを 読みなおす */
