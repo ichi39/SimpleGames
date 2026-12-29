@@ -19,6 +19,7 @@ python3 story_text.py out/story.txt
 | ファイル | 内容 |
 |---|---|
 | `test_first_play.py` | キャラを作って、1回掘るまで。書いた字の保存も見る |
+| `check_sync_shape.py` | ゲームが保存する記録が、同期サーバーの検査（`../server/src/shape.js`）を通るか。**保存する項目を増やしたら流す** |
 | `test_menu.py` | キャラを作ってから、ゲームを選ぶまで。もどる先、はみ出し（375と320幅）、対戦の相手選びと結果からのもどり |
 | `test_music.py` | 楽譜の拍、大きさ、場面・ぬし・エンディングで合う曲に変わるか。村を直すと音が増えて9つで曲が変わること、書く間は旋律が休むこと、音を消したときに止まること |
 | `build_music.py` | 新しい音楽の案（A・B・B案の改良と、その楽器ちがいのピコピコ、ウッドベース、新しいベースG）を、本物の場面で聞きくらべるページ `out/music.html` を作る。本番に入れたのはG。**本番の楽譜は `../index.html` の `SONGS`** で、こちらを直しても本番は変わらない。`music-archive/engine.js`（音を作って鳴らす）、`music-archive/scores.js`（楽譜。書き方はファイルの先頭）、`music-archive/levels.js`（曲ごとの大きさ）、`music-tools.html`（画面と、場面から曲への対応） |

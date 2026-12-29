@@ -9,7 +9,7 @@ let mf, db, seq = 0;
 
 async function start(bindings = {}) {
   mf = new Miniflare(convertV4MiniflareOptions({
-    modules: ['src/index.js', 'src/check.js'].map(p => ({ type: 'ESModule', path: p, contents: read(p) })),
+    modules: ['src/index.js', 'src/shape.js', 'src/ink.js'].map(p => ({ type: 'ESModule', path: p, contents: read(p) })),
     modulesRoot: '.', compatibilityDate: '2026-12-01', d1Databases: ['DB'],
     bindings: { ADMIN_KEY: ADMIN, ALLOWED_ORIGINS: ORIGIN, ALLOWED_COUNTRIES: 'JP', ...bindings },
   }));
@@ -51,15 +51,16 @@ test('鍵がなければ、何も読めない・書けない', async () => {
 
 test('管理用の鍵: ちがえば断る。小文字や区切りなしでも通る。DBに鍵そのものは残らない', async () => {
   assert.equal((await call('POST', '/register', { body: { adminKey: 'nope' } })).b.error, 'admin_key');
-  const r = await call('POST', '/register', { body: { adminKey: ADMIN.toLowerCase().replaceAll('-', ''), name: '<b>iPad' } });
-  assert.equal(r.s, 200); assert.equal(r.b.name, 'biPad');
+  const r = await call('POST', '/register', { body: { adminKey: ADMIN.toLowerCase().replaceAll('-', ''), name: 'リビングの iPad' } });
+  assert.equal(r.s, 200); assert.equal(r.b.name, 'リビングの iPad');
+  assert.equal((await call('POST', '/register', { body: { adminKey: ADMIN, name: '<b>iPad' } })).b.field, 'name');
   assert.ok(!JSON.stringify((await db.prepare('SELECT * FROM devices').all()).results).includes(r.b.token));
 });
 
 test('管理用の鍵の総当たりを止める（ほかのIPは止めない）', async () => {
-  for (let i = 0; i < 10; i++) assert.equal((await call('POST', '/register', { body: { adminKey: 'x' + i } })).s, 403);
+  for (let i = 0; i < 10; i++) assert.equal((await call('POST', '/register', { body: { adminKey: 'x' + i, name: 'x' } })).s, 403);
   assert.equal((await call('POST', '/register', { body: { adminKey: ADMIN } })).s, 429);
-  assert.equal((await call('POST', '/register', { ip: '203.0.113.9', body: { adminKey: ADMIN } })).s, 200);
+  assert.equal((await call('POST', '/register', { ip: '203.0.113.9', body: { adminKey: ADMIN, name: 'x' } })).s, 200);
 });
 
 test('つなぐ数字: 1回だけ使える。全角でもよい。QR用の値でも同じ', async () => {
@@ -68,28 +69,28 @@ test('つなぐ数字: 1回だけ使える。全角でもよい。QR用の値で
   const wide = p.code.replace(/\d/g, c => String.fromCharCode(c.charCodeAt(0) + 0xfee0));
   const r = await call('POST', '/pair/claim', { body: { code: wide, name: 'スマホ' } });
   assert.equal(r.s, 200); assert.equal((await call('GET', '/chars', { token: r.b.token })).s, 200);
-  assert.equal((await call('POST', '/pair/claim', { body: { code: p.code } })).b.error, 'code');
-  assert.equal((await call('POST', '/pair/claim', { body: { link: p.link } })).b.error, 'code');
+  assert.equal((await call('POST', '/pair/claim', { body: { code: p.code, name: 'スマホ' } })).b.error, 'code');
+  assert.equal((await call('POST', '/pair/claim', { body: { link: p.link, name: 'スマホ' } })).b.error, 'code');
   const q = (await call('POST', '/pair/new', { token: t })).b;
-  assert.equal((await call('POST', '/pair/claim', { body: { link: q.link } })).s, 200);
+  assert.equal((await call('POST', '/pair/claim', { body: { link: q.link, name: 'スマホ' } })).s, 200);
 });
 
 test('つなぐ数字: 同時に使っても1台だけ。期限切れは使えない', async () => {
   const t = await first(), p = (await call('POST', '/pair/new', { token: t })).b;
-  const rs = await Promise.all([1, 2, 3, 4].map(() => call('POST', '/pair/claim', { body: { code: p.code } })));
+  const rs = await Promise.all([1, 2, 3, 4].map(() => call('POST', '/pair/claim', { body: { code: p.code, name: 'スマホ' } })));
   assert.equal(rs.filter(r => r.s === 200).length, 1);
   const q = (await call('POST', '/pair/new', { token: t })).b;
   await db.prepare('UPDATE pair_codes SET expires_at = ?').bind(Date.now() - 1).run();
-  assert.equal((await call('POST', '/pair/claim', { body: { code: q.code } })).b.error, 'code');
+  assert.equal((await call('POST', '/pair/claim', { body: { code: q.code, name: 'スマホ' } })).b.error, 'code');
 });
 
 test('つなぐ数字の総当たりは、IPを変えても全体で止まる', async () => {
   const t = await first(), p = (await call('POST', '/pair/new', { token: t })).b;
   let n = 0;
-  for (let i = 0; i < 60; i++) if ((await call('POST', '/pair/claim', { ip: '198.51.100.' + i, body: { code: 'x' } })).s === 403) n++;
+  for (let i = 0; i < 60; i++) if ((await call('POST', '/pair/claim', { ip: '198.51.100.' + i, body: { code: 'x', name: 'スマホ' } })).s === 403) n++;
   assert.equal(n, 50);
-  assert.equal((await call('POST', '/pair/claim', { ip: '192.0.2.1', body: { code: p.code } })).s, 429);
-  assert.equal((await call('POST', '/pair/claim', { ip: '192.0.2.1', body: { link: p.link } })).s, 200);
+  assert.equal((await call('POST', '/pair/claim', { ip: '192.0.2.1', body: { code: p.code, name: 'スマホ' } })).s, 429);
+  assert.equal((await call('POST', '/pair/claim', { ip: '192.0.2.1', body: { link: p.link, name: 'スマホ' } })).s, 200);
 });
 
 test('端末を外す: 自分はそのまま、ほかの端末は管理用の鍵がいる。外したら使えない', async () => {
@@ -141,8 +142,18 @@ test('返事だけ失われても、自分の記録とぶつかったことに�
 
 test('形のおかしい記録、大きすぎる記録、古いゲームからの保存を断る', async () => {
   const t = await first();
-  const bad = [['name', { name: 'ななもじのなまえ' }], ['color', { color: 99 }], ['rank', { rank: '3' }], ['m', { m: { 一: 1 } }], ['m', { m: [] }], ['content', { dig: { x: '<img src=x>' } }], ['content', { kn: '<' }]];
-  for (const [f, d] of bad) { const r = await save(t, A, 0, {}, d); assert.equal(r.s, 400); assert.equal(r.b.field, f); }
+  const x = o => ({ dig: { x: { w: { W: 1, H: 1, g: ['G'], p: [0, 0], ...o } } } });
+  const bad = [
+    ['data.name', { name: 'ななもじのなまえ' }], ['data.name', { name: '<b>' }], ['data.name', { name: 'a"b' }], ['data.name', { name: '&lt;' }], ['data.name', { name: '' }],
+    ['data.color', { color: 99 }], ['data.rank', { rank: '3' }], ['data.kn', { kn: '一"' }], ['data.kn', { kn: 'onerror' }],
+    ['data.m.*', { m: { 一: 1 } }], ['data.m', { m: [] }], ['data.m.?', { m: { 'x" onerror=': { n: 1 } } }], ['data.m.*.n', { m: { 一: { n: '1' } } }], ['data.m.*.zz', { m: { 一: { n: 1, zz: 1 } } }],
+    ['data.memo', { memo: 1 }], ['data.dig.memo', { dig: { memo: 'x' } }], ['data.dig.coin', { dig: { coin: '<img src=x onerror=alert(1)>' } }], ['data.dig.coin', { dig: { coin: -1 } }], ['data.dig.coin', { dig: { coin: 1.5 } }],
+    ['data.dig.box[].k', { dig: { box: [{ L: 1, k: "'", n: 1 }] } }], ['data.dig.diary[].a.id', { dig: { diary: [{ t: 1, k: 'gem', a: { id: 'a"b' } }] } }], ['data.dig.diary[].k', { dig: { diary: [{ t: 1, k: 'zzz', a: {} }] } }],
+    ['data.dig.x.w', x({ g: ['<script>'] })], ['data.dig.x.w', x({ dr: { '1,1': 'n"' } })], ['data.dig.x.w', x({ d: { __proto__x: 1 } })], ['data.constructor', { constructor: 1 }],
+  ];
+  for (const [f, d] of bad) { const r = await save(t, A, 0, {}, d); assert.equal(r.s, 400, f); assert.equal(r.b.field, f); }
+  assert.equal((await save(t, A, 0, { memo: 1 })).b.field, 'memo');
+  assert.equal((await call('PUT', '/chars/' + A, { token: t, raw: JSON.stringify({ base: 0, op: op(), fmt: 2, wrote: 1, data: hero() }).replace('"color"', '"__proto__":{"a":1},"color"') })).b.field, 'data.__proto__');
   assert.equal((await save(t, A, 0, { base: -1 })).b.field, 'base');
   assert.equal((await save(t, 'K7M4Q0', 0)).b.error, 'id');
   assert.equal((await call('PUT', '/chars/' + A, { token: t, raw: '{"base":0,"data":{"__proto__":{}' })).b.error, 'json');
@@ -194,7 +205,7 @@ test('筆跡: 足し合わせ、へった分で消さない。同時でも失わ
   assert.deepEqual(await get(), { n: 7, f: { 一: 'AA', 二: 'BB', 三: 'FF' }, l: { 一: 'GG' }, x: [['一', 'DD'], ['二', 'HH']], w: { 一: 'EE' }, r: '三' });
   const rs = await Promise.all(['四', '五', '六'].map(k => put({ l: { [k]: 'AB' } })));
   assert.ok(rs.every(r => r.s === 200)); assert.equal(Object.keys((await get()).l).length, 4);
-  assert.equal((await put({ f: { 一: '<b>' } })).s, 400);
+  for (const b of [{ f: { 一: '<b>' } }, { f: { a: 'AA' } }, { x: [['一', '"']] }, { r: '<' }, { z: 1 }]) assert.equal((await put(b)).s, 400);
   assert.equal((await call('PUT', `/chars/${B}/ink`, { token: t, body: { n: 1 } })).s, 404);
 });
 
@@ -204,7 +215,7 @@ test('台数とキャラ数の上限', async () => {
   assert.equal((await save(t, 'ZZZZZZ', 0)).b.error, 'too_many_chars');
   for (let i = 0; i < 19; i++) await db.prepare('INSERT INTO devices VALUES (?, ?, ?, 0, 0)').bind('d' + i, 'x', 'h' + i).run();
   const p = (await call('POST', '/pair/new', { token: t })).b;
-  assert.equal((await call('POST', '/pair/claim', { body: { code: p.code } })).b.error, 'too_many_devices');
+  assert.equal((await call('POST', '/pair/claim', { body: { code: p.code, name: 'スマホ' } })).b.error, 'too_many_devices');
 });
 
 test('いちばん大きい記録と筆跡が入る', async () => {

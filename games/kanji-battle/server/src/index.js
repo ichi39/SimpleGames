@@ -1,6 +1,8 @@
 /* かんじほりびとの同期サーバー（Cloudflare Workers + D1）。使い方と決まりは ../README.md */
-import { MAX_CHAR, MAX_INK, ID_RE, checkSave, checkInk, mergeInk } from './check.js';
+import { okId, okName, checkSave, checkInk } from './shape.js';
+import { mergeInk } from './ink.js';
 
+const MAX_CHAR = 400_000, MAX_INK = 1_500_000;   // 送れる大きさ（バイト）
 const MIN = 60e3, DAY = 864e5;
 const PAIR_MS = 5 * MIN;          // つなぐ数字の期限
 const MAX_DEVICES = 20, MAX_CHARS = 40;   // キャラは、消して30日たっていないものも数える
@@ -18,7 +20,7 @@ const normKey = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin'), okOrigin = list(env.ALLOWED_ORIGINS).includes(origin);
-    const head = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
+    const head = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", Vary: 'Origin' };
     if (okOrigin) Object.assign(head, {
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
@@ -57,7 +59,7 @@ async function route(req, env) {
   if (at('DELETE', 'devices', '*')) return removeDevice(req, env, dev, b);
   if (at('GET', 'chars')) return chars(env);
   if (a === 'chars' && b) {
-    if (!ID_RE.test(b)) throw new Err(400, 'id');
+    if (!okId(b)) throw new Err(400, 'id');
     if (at('GET', 'chars', '*')) return getChar(req, env, b);
     if (at('PUT', 'chars', '*')) return putChar(req, env, dev, b);
     if (at('DELETE', 'chars', '*')) return setDeleted(env, b, true);
@@ -113,7 +115,7 @@ async function checkAdmin(req, env, key) {
 }
 
 async function addDevice(env, name) {
-  name = String(name || '').replace(/[<>\x00-\x1f]/g, '').trim().slice(0, 20) || 'たんまつ';
+  if (!okName(name, 20)) throw new Err(400, 'invalid', { field: 'name' });
   const id = random(9), token = random(32), now = Date.now();
   const r = await env.DB.prepare('INSERT INTO devices (id, name, token_hash, created_at, seen_at) SELECT ?1, ?2, ?3, ?4, ?4 WHERE (SELECT COUNT(*) FROM devices) < ?5').bind(id, name, await sha(token), now, MAX_DEVICES).run();
   if (!r.meta.changes) throw new Err(409, 'too_many_devices');
@@ -136,10 +138,11 @@ async function pairNew(env, dev) {
 }
 async function claim(req, env) {
   const b = await readJson(req, 2000), byLink = typeof b.link === 'string';
+  if (!okName(b.name, 20)) throw new Err(400, 'invalid', { field: 'name' });   // 数字をむだに使わない
   const v = byLink ? b.link : String(b.code || '').normalize('NFKC').replace(/\D/g, '');
   await countTry(req, env, byLink ? 'link' : 'code', byLink ? 0 : LIMIT_CODE);
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM devices').first('n');
-  if (n >= MAX_DEVICES) throw new Err(409, 'too_many_devices');   // 数字をむだに使わない
+  if (n >= MAX_DEVICES) throw new Err(409, 'too_many_devices');
   const hit = await env.DB.prepare(`DELETE FROM pair_codes WHERE ${byLink ? 'link_hash' : 'code_hash'} = ? AND expires_at > ? RETURNING device_id`)
     .bind(await pairHash(env, byLink ? 'link' : 'code', v), Date.now()).first();
   if (!hit) throw new Err(403, 'code');
