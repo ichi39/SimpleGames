@@ -1093,52 +1093,18 @@ function on(root,s,fn){const el=root.querySelector(s);if(el)el.onclick=fn;return
 let HM=-1;   // いま あそんでいる キャラの ばんごう
 const toHome=()=>DB.chars[HM]?home(HM):title();
 const wrote=ch=>Object.keys(ch.m).filter(k=>KD[k]&&kstat(ch.m,k)>=2).length;
-/* ---------- あたらしい サイトへの ひっこし ----------
-   きろくは サイトの住所ごとに しまわれるので、あたらしい サイトからは 読めない。こちらから postMessage で 手わたす。
-     新 → 前 {kb:'ready',v:1} ／ 前 → 新 {kb:'data',v:1,chars,ink,pz,muted} ／ 新 → 前 {kb:'done',v:1,sids}
-   - あて先は かならず MV_TO。'*' に すると、ほかの サイトに わたることが ある
-   - こちらの きろくは けさない。キャラに ID（sid）を つけるので、なんど やっても ふえない */
-/* MV_URL を からに すると、ボタンは 出ない */
-const MV_URL='https://kanji-horibito.ichirizuka.workers.dev/',MV_TO=MV_URL&&new URL(MV_URL).origin,MV_KEY='kanjiBattle.moved',SID_A='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const newSid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>SID_A[x%31]).join('');
-const moved=()=>{try{return localStorage.getItem(MV_KEY)==='1'}catch(e){return false}};
-/* わたす ものを まとめる。べつの タブで 進んでいることが あるので、しまってある きろくを 読みなおす */
-function moveData(){
-  const o=JSON.parse(localStorage.getItem(KEY));if(!o||o.ver!==DB_VER||!Array.isArray(o.chars))return null;
-  DB.chars=o.chars.map(c=>c&&typeof c==='object'&&c.m&&typeof c.m==='object'?c:null);if(o.pz)DB.pz=o.pz;
-  DB.chars.forEach(c=>{if(c&&!/^[2-9A-HJKMNP-Z]{6}$/.test(c.sid))do c.sid=newSid();while(DB.chars.some(x=>x&&x!==c&&x.sid===c.sid))});save();
-  const ink={};DB.chars.forEach(c=>{if(c&&c.iid)try{const k=JSON.parse(localStorage.getItem(INK_KEY+c.iid));if(k)ink[c.iid]=k}catch(e){}});
-  return{kb:'data',v:1,chars:DB.chars.filter(Boolean),ink,pz:DB.pz||null,muted:SND.muted};
-}
-let mvEnd=()=>{};
-function moveStart(){
-  mvEnd();const w=window.open(MV_URL+'#hikkoshi'),say=t=>{const e=$('#mvS');if(e)e.textContent=t};
-  if(!w)return say('あたらしい サイトを ひらけませんでした。ポップアップを ゆるして、もういちど おしてね');
-  say('あたらしい サイトを ひらいて います…');
-  const t=setTimeout(()=>say('つながりませんでした。Safari や Chrome で この ページを ひらいて、もういちど やってね'),20e3);let sent=false;
-  const f=e=>{if(e.origin!==MV_TO||e.source!==w||!e.data||typeof e.data!=='object')return;
-    if(e.data.kb==='ready'&&!sent){let d=null;try{d=moveData()}catch(x){}if(!d)return say('きろくを よみこめませんでした');sent=true;clearTimeout(t);w.postMessage(d,MV_TO);say('わたしました。あたらしい サイトで「うけとる」を おしてね')}
-    else if(e.data.kb==='done'&&sent){mvEnd();const n=Array.isArray(e.data.sids)?e.data.sids.filter(s=>DB.chars.some(c=>c&&c.sid===s)).length:0,all=DB.chars.filter(Boolean).length;
-      if(n===all){try{localStorage.setItem(MV_KEY,'1')}catch(x){}}if($('#mvS'))movePage();say(n===all?`${n}にん ぜんぶ うつりました。これからは、あたらしい サイトで あそんでね`:`${all}にんの うち ${n}にんが うつりました。のこりは、この サイトに あります`)}};
-  mvEnd=()=>{removeEventListener('message',f);clearTimeout(t);mvEnd=()=>{}};addEventListener('message',f);
-}
-function movePage(){
-  BGS='title';const has=DB.chars.some(Boolean);
-  screen(`<h2>あたらしい サイトへ ひっこし</h2><p>かんじほりびとは、あたらしい サイトに ひっこしました。${has?'キャラと かいた じを うつせます。':''}</p>
-   ${has?`<p class="small">いつも あそんでいる たんまつで、1だいずつ やってね。ここの きろくは けさずに のこします。</p><button class="btn big" id="mvG">${moved()?'もういちど キャラを うつす':'キャラを うつす'}</button>`:''}
-   <p class="small" id="mvS" role="status"></p>${moved()||!has?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${MV_URL}">あたらしい サイトを ひらく</a>`:''}<button class="btn sub" id="bB">← もどる</button>`);
-  on(App,'#mvG',()=>{sfx.tap();moveStart()});on(App,'#bB',title);
-}
+/* あたらしい サイトに ひっこした（2026年12月）。ここの きろくは、ひかえとして のこしてある */
+const MV_URL='https://kanji-horibito.ichirizuka.workers.dev/';
 function title(){
   BGS='title';HM=-1;const has=DB.chars.some(Boolean),e=DB.chars.findIndex(x=>!x);
   screen(`<div class="tl"><h1>かんじほりびと</h1><p class="sub">かんじを かいて、ちかを ほろう</p>
-   ${MV_URL?`<button class="btn" id="bMv">${moved()?'ひっこし しました。あたらしい サイトへ':'あたらしい サイトへ ひっこし'}</button>`:''}
+   <p class="small">かんじほりびとは、あたらしい サイトに ひっこしました。ここで あそんだ ぶんは、あたらしい サイトには うつりません。</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="${MV_URL}">あたらしい サイトを ひらく</a>
    <canvas id="tt" class="hmc" width="320" height="${has?120:180}"></canvas>${has?`<h2 class="tlq">だれが あそぶ?</h2><div class="grid2">${DB.chars.map((ch,i)=>ch?`<button class="slot who" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}</b><span>${GNAME[ch.rank]}</span></button>`:'').join('')}${e>=0?`<button class="slot empty" id="bN">＋ あたらしい キャラ</button>`:''}</div>`
    :`<p class="tlp">まず、じぶんの キャラを つくろう。<br>どの ゲームも、おなじ キャラで あそべるよ</p><button class="btn big" id="bN">キャラを つくる</button>`}
    <div class="tlf"><a class="link" href="../../">← ゲームいちらんへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
   homePic($('#tt'),has?DB.chars.filter(Boolean).slice(0,5).map(c=>c.color):[0,1,2,3]);
   App.querySelectorAll('.who').forEach(b=>b.onclick=()=>{sfx.tap();home(+b.dataset.i)});
-  on(App,'#bN',()=>createChar(e,title,()=>home(e)));on(App,'#bMv',()=>{sfx.tap();movePage()});
+  on(App,'#bN',()=>createChar(e,title,()=>home(e)));
 }
 function homePic(cv,cs){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,cv.height-180);drawBG(g,320,180,'village');cs.forEach((c,i)=>{const im=heroSprite(c,4),n=cs.length;g.drawImage(im,Math.round(160+(i-(n-1)/2)*62-im.width/2),176-im.height)})}
 /* キャラの へや: ここから ゲームを えらぶ */
