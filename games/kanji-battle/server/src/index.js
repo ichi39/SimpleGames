@@ -6,7 +6,7 @@ const MAX_CHAR = 400_000, MAX_INK = 1_500_000;   // 送れる大きさ（バイ�
 const MIN = 60e3, DAY = 864e5;
 const PAIR_MS = 5 * MIN;          // つなぐ数字の期限
 const MAX_DEVICES = 20, MAX_CHARS = 40;   // キャラは、消して30日たっていないものも数える
-const KEEP_LAST = 20, KEEP_DAYS = 30;
+const KEEP_LAST = 20, KEEP_DAYS = 30, KEEP_INK = 7;
 const LIMIT_MS = 10 * MIN, LIMIT_IP = 10, LIMIT_CODE = 50;   // 10分あたりの試せる回数（IPごと／8けたの数字は全体でも）
 
 class Err extends Error { constructor(status, code, extra) { super(code); this.status = status; this.extra = extra; } }
@@ -93,10 +93,18 @@ async function auth(req, env) {
   return dev;
 }
 
+/* IPv6 は、家ごとの範囲（先頭の64ビット）でまとめる。「::」の省略は、もどしてから切る */
+export const ipGroup = ip => {
+  if (!ip.includes(':')) return ip;
+  const [a, b] = ip.toLowerCase().split('::').map(s => s ? s.split(':') : []);
+  if (b) while (a.length + b.length < 8) a.push('0');
+  return [...a, ...(b || [])].slice(0, 4).map(s => s.replace(/^0+(?=.)/, '')).join(':');
+};
+
 /* 試した回数を、確かめる前に数える（同時にたくさん送っても、すり抜けない）。IPはそのまま残さない */
 async function countTry(req, env, kind, all) {
   let ip = req.headers.get('CF-Connecting-IP') || '?';
-  if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':');   // IPv6 は、家ごとの範囲でまとめる
+  ip = ipGroup(ip);
   const now = Date.now(), w = Math.floor(now / LIMIT_MS);
   const hit = async (k, max) => {
     const old = await env.DB.prepare('SELECT n FROM attempts WHERE k = ?').bind(k).first('n');
@@ -114,10 +122,10 @@ async function checkAdmin(req, env, key) {
   if (a !== b) throw new Err(403, 'admin_key');   // ハッシュどうしの比較なので、かかる時間から鍵は推測できない
 }
 
-async function addDevice(env, name) {
+async function addDevice(env, name, by = null) {
   if (!okName(name, 20)) throw new Err(400, 'invalid', { field: 'name' });
   const id = random(9), token = random(32), now = Date.now();
-  const r = await env.DB.prepare('INSERT INTO devices (id, name, token_hash, created_at, seen_at) SELECT ?1, ?2, ?3, ?4, ?4 WHERE (SELECT COUNT(*) FROM devices) < ?5').bind(id, name, await sha(token), now, MAX_DEVICES).run();
+  const r = await env.DB.prepare('INSERT INTO devices (id, name, token_hash, created_at, seen_at, invited_by) SELECT ?1, ?2, ?3, ?4, ?4, ?6 WHERE (SELECT COUNT(*) FROM devices) < ?5').bind(id, name, await sha(token), now, MAX_DEVICES, by).run();
   if (!r.meta.changes) throw new Err(409, 'too_many_devices');
   return { deviceId: id, name, token };
 }
@@ -146,11 +154,11 @@ async function claim(req, env) {
   const hit = await env.DB.prepare(`DELETE FROM pair_codes WHERE ${byLink ? 'link_hash' : 'code_hash'} = ? AND expires_at > ? RETURNING device_id`)
     .bind(await pairHash(env, byLink ? 'link' : 'code', v), Date.now()).first();
   if (!hit) throw new Err(403, 'code');
-  return addDevice(env, b.name);
+  return addDevice(env, b.name, hit.device_id);
 }
 
 async function devices(env, dev) {
-  const { results } = await env.DB.prepare('SELECT id, name, created_at AS createdAt, seen_at AS seenAt FROM devices ORDER BY created_at').all();
+  const { results } = await env.DB.prepare('SELECT id, name, invited_by AS invitedBy, created_at AS createdAt, seen_at AS seenAt FROM devices ORDER BY created_at').all();
   return { devices: results.map(d => ({ ...d, me: d.id === dev.id })) };
 }
 async function removeDevice(req, env, dev, id) {
@@ -214,7 +222,7 @@ async function putChar(req, env, dev, id) {
     write,
     DB.prepare(`INSERT OR IGNORE INTO versions (id, rev, op, fmt, at, day, rank, layer, wrote, device_id, data)
       SELECT id, rev, op, fmt, ?3, ?4, rank, layer, wrote, device_id, ?5 FROM chars WHERE id = ?1 AND op = ?2`).bind(id, b.op, now, jstDay(now), JSON.stringify(b.data)),
-    DB.prepare('DELETE FROM versions WHERE id = ?1 AND rev <= ?2 AND (day < ?3 OR rev NOT IN (SELECT MAX(rev) FROM versions WHERE id = ?1 GROUP BY day))')
+    DB.prepare('DELETE FROM versions WHERE id = ?1 AND rev <= ?2 AND (day < ?3 OR rev NOT IN (SELECT MAX(rev) FROM versions WHERE id = ?1 GROUP BY day UNION SELECT MIN(rev) FROM versions WHERE id = ?1 GROUP BY day))')
       .bind(id, rev - KEEP_LAST, jstDay(now) - KEEP_DAYS),
   ]);
   if (w.meta.changes) return { rev };
@@ -258,6 +266,12 @@ async function putInk(req, env, id) {
     const data = JSON.stringify(mergeInk(cur ? JSON.parse(cur.data) : {}, add));
     if (cur && cur.data === data) return { ok: true };
     if (new TextEncoder().encode(data).length > MAX_INK) throw new Err(413, 'too_large');
+    /* その日はじめて変えるとき、前の状態を残す（7日。もどすときは README の手順） */
+    const today = jstDay(Date.now());
+    if (cur) await env.DB.batch([
+      env.DB.prepare('INSERT OR IGNORE INTO ink_versions (id, day, data) SELECT id, ?2, data FROM ink WHERE id = ?1').bind(id, today),
+      env.DB.prepare('DELETE FROM ink_versions WHERE id = ?1 AND day <= ?2').bind(id, today - KEEP_INK),
+    ]);
     const r = cur
       ? await env.DB.prepare('UPDATE ink SET rev = rev + 1, data = ? WHERE id = ? AND rev = ?').bind(data, id, cur.rev).run()
       : await env.DB.prepare('INSERT INTO ink (id, rev, data) VALUES (?, 1, ?) ON CONFLICT (id) DO NOTHING').bind(id, data).run();
@@ -273,6 +287,7 @@ async function cleanup(env, now) {
     env.DB.prepare('DELETE FROM pair_codes WHERE expires_at < ?').bind(now),
     env.DB.prepare('DELETE FROM attempts WHERE expires_at < ?').bind(now),
     env.DB.prepare(`DELETE FROM versions WHERE id IN (${gone})`).bind(old),
+    env.DB.prepare(`DELETE FROM ink_versions WHERE id IN (${gone})`).bind(old),
     env.DB.prepare(`DELETE FROM ink WHERE id IN (${gone})`).bind(old),
     env.DB.prepare('DELETE FROM chars WHERE deleted_at < ?').bind(old),
   ]);

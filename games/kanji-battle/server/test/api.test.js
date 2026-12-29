@@ -176,7 +176,7 @@ test('けす・もどす。30日たつと本当に消える', async () => {
   await db.prepare('UPDATE chars SET deleted_at = ? WHERE id = ?').bind(Date.now() - 31 * 864e5, A).run();
   await w.scheduled({ cron: '17 19 * * *' });
   assert.equal((await call('POST', `/chars/${A}/undelete`, { token: t })).s, 404);
-  for (const q of ['versions', 'ink', 'chars']) assert.equal(await db.prepare(`SELECT COUNT(*) n FROM ${q} WHERE id = ?`).bind(A).first('n'), 0);
+  for (const q of ['versions', 'ink', 'ink_versions', 'chars']) assert.equal(await db.prepare(`SELECT COUNT(*) n FROM ${q} WHERE id = ?`).bind(A).first('n'), 0);
   assert.equal((await call('GET', '/chars/' + B, { token: t })).s, 200);
 });
 
@@ -184,14 +184,14 @@ test('履歴: 直近20回と、1日1回を30日', async () => {
   const t = await first(); await save(t, A, 0);
   const now = Date.now(), day = Math.floor((now + 9 * 36e5) / 864e5);
   for (let i = 1; i < 25; i++) await save(t, A, i, {}, { dig: { coin: i } });
-  assert.equal((await call('GET', `/chars/${A}/history`, { token: t })).b.versions.length, 20);
+  assert.equal((await call('GET', `/chars/${A}/history`, { token: t })).b.versions.length, 21);   // 直近20回と、その日の最初
   // 5日前の3回と、40日前の1回があったことにする
   await db.prepare('UPDATE versions SET day = ? WHERE rev IN (6,7,8)').bind(day - 5).run();
   await db.prepare('DELETE FROM versions WHERE rev = 9').run();
   await db.prepare("INSERT INTO versions SELECT id, 2, 'old-op-1', fmt, at, ?, rank, layer, wrote, device_id, data FROM versions WHERE rev = 10").bind(day - 40).run();
   for (let i = 25; i < 35; i++) await save(t, A, i);
   const v = (await call('GET', `/chars/${A}/history`, { token: t })).b.versions.map(x => x.rev);
-  assert.deepEqual(v, [...Array.from({ length: 20 }, (_, i) => 35 - i), 8]);
+  assert.deepEqual(v, [...Array.from({ length: 20 }, (_, i) => 35 - i), 8, 6, 1]);
   assert.equal((await call('GET', `/chars/${A}/history/8`, { token: t })).b.data.dig.coin, 7);
   assert.equal((await call('GET', `/chars/${A}/history/7`, { token: t })).s, 404);
 });
@@ -209,11 +209,31 @@ test('筆跡: 足し合わせ、へった分で消さない。同時でも失わ
   assert.equal((await call('PUT', `/chars/${B}/ink`, { token: t, body: { n: 1 } })).s, 404);
 });
 
+test('筆跡: 空の線では消えない。前の日の状態が7日残る', async () => {
+  const t = await first(); await save(t, A, 0);
+  const put = body => call('PUT', `/chars/${A}/ink`, { token: t, body });
+  await put({ l: { 一: 'AA' }, w: { 一: 'BB' } }); await put({ l: { 一: '' }, w: { 一: '' } });
+  assert.deepEqual((await call('GET', `/chars/${A}/ink`, { token: t })).b.data.l, { 一: 'AA' });
+  await db.prepare('INSERT INTO ink_versions VALUES (?, 1, ?)').bind(A, '{}').run();
+  await put({ l: { 一: 'CC' } }); await put({ l: { 一: 'DD' } });
+  const r = (await db.prepare('SELECT data FROM ink_versions').all()).results;
+  assert.equal(r.length, 1); assert.equal(JSON.parse(r[0].data).l['一'], 'AA');
+});
+
+test('IPv6 は、書き方がちがっても家ごとにまとめる。だれがつないだ端末か分かる', async () => {
+  const t = await first(); let n = 0;
+  for (let i = 1; i <= 15; i++) if ((await call('POST', '/register', { ip: `2400:4050::${i}:1`, body: { adminKey: 'x', name: 'x' } })).s === 403) n++;
+  assert.equal(n, 10);
+  assert.equal((await call('POST', '/register', { ip: '2400:4050:0:0:9:9:9:9', body: { adminKey: ADMIN, name: 'x' } })).s, 429);
+  const p = (await call('POST', '/pair/new', { token: t })).b; await call('POST', '/pair/claim', { body: { code: p.code, name: 'スマホ' } });
+  const d = (await call('GET', '/devices', { token: t })).b.devices; assert.equal(d.find(x => x.name === 'スマホ').invitedBy, d.find(x => x.me).id); assert.equal(d.find(x => x.me).invitedBy, null);
+});
+
 test('台数とキャラ数の上限', async () => {
   const t = await first(), ids = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
   for (let i = 0; i < 40; i++) assert.equal((await save(t, 'AAAA' + ids[i / 31 | 0] + ids[i % 31], 0)).s, 200);
   assert.equal((await save(t, 'ZZZZZZ', 0)).b.error, 'too_many_chars');
-  for (let i = 0; i < 19; i++) await db.prepare('INSERT INTO devices VALUES (?, ?, ?, 0, 0)').bind('d' + i, 'x', 'h' + i).run();
+  for (let i = 0; i < 19; i++) await db.prepare('INSERT INTO devices (id, name, token_hash, created_at, seen_at) VALUES (?, ?, ?, 0, 0)').bind('d' + i, 'x', 'h' + i).run();
   const p = (await call('POST', '/pair/new', { token: t })).b;
   assert.equal((await call('POST', '/pair/claim', { body: { code: p.code, name: 'スマホ' } })).b.error, 'too_many_devices');
 });

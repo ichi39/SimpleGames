@@ -424,6 +424,8 @@ ruby rt{font-size:.5em;line-height:1}
 <script src="data/kdata-g7.js?v=82b12a80"></script>
 <script src="sync.js"></script>
 <script nonce="kb">
+/* ここから先は、この ファイルの中の プログラムも 新しくは 動かさない（あとから きびしい CSP を重ねる）。nonce を知っていても、まぎれこんだ <script> や srcdoc は 動かない */
+{const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="script-src 'self'; frame-src 'none'";if(document.querySelector('meta[http-equiv="Content-Security-Policy"]'))document.head.appendChild(m)}
 'use strict';
 /* =====================================================================
    かんじほりびと
@@ -467,14 +469,14 @@ const SID_A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',newSid=()=>{for(;;){const b=crypto
 const sidFmt=s=>/^[2-9A-HJKMNP-Z]{6}$/.test(s)?s.slice(0,3)+'-'+s.slice(3):'';
 const sidAll=()=>DB.chars.reduce((n,c)=>c&&!sidFmt(c.sid)?(c.sid=newSid(),true):n,false);
 /* どうき（sync.js）。ないときは、なにもしない */
-const SY=window.KBSync||{touch(){},ink(){},open:async()=>true,boot:()=>false,onTitle(){},detail(){}};
-function save(){sidAll();for(let i=0;i<12;i++){try{localStorage.setItem(KEY,JSON.stringify(DB));SY.touch();return}catch(e){if(!inkShrink())return}}}   // いっぱいの ときは、ひっせきを へらして しんこうを まもる
+const SY=window.KBSync||{old:false,touch(){},ink(){},open:async()=>true,boot:()=>false,onTitle(){},detail(){}};
+function save(){if(SY.old)return false;sidAll();for(let i=0;i<12;i++){try{localStorage.setItem(KEY,JSON.stringify(DB));SY.touch();return true}catch(e){if(!inkShrink())return false}}return false}   // いっぱいの ときは、ひっせきを へらして しんこうを まもる
 
 /* ---------- かいた じ（ひっせき）の きろく ----------
    ものがたりの さいごに、かいてきた じを かべいちめんに だすために のこす。しんこうの きろくとは べつの キー（キャラごと）。
    o={n:かいた かいすう, f:{じ:さいしょの じ}, l:{じ:さいごに かけた じ}, x:[[じ,うまく いかなかった じ]…], w:{じ:ギルドの かべの じ}}
    1画を 8てんまでに へらし、64×64の ますめに まるめて、1ざひょうを 1もじで あらわす。画の くぎりは「.」 */
-const INK_KEY='kanjiBattle.ink.v1.',INK_A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',INK_X=300,INK={};
+const INK_KEY='kanjiBattle.ink.v1.',INK_A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',INK_X=300,INK=Object.create(null);
 function rdp(p,e){
   if(p.length<3)return p.slice();
   const [ax,ay]=p[0],[bx,by]=p[p.length-1],L=Math.hypot(bx-ax,by-ay);let m=0,mi=0;
@@ -1114,7 +1116,7 @@ function title(){
    <div id="sy"></div><div class="tlf"><a class="link" href="../../">← ゲームいちらんへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
   homePic($('#tt'),has?DB.chars.filter(Boolean).slice(0,5).map(c=>c.color):[0,1,2,3]);
   App.querySelectorAll('.who').forEach(b=>b.onclick=async()=>{sfx.tap();const i=+b.dataset.i;await SY.open(i)&&DB.chars[i]?home(i):title()});
-  on(App,'#bN',()=>createChar(e,title,()=>home(e)));SY.onTitle();
+  on(App,'#bN',()=>createChar(e,title,home));SY.onTitle();
 }
 function homePic(cv,cs){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,cv.height-180);drawBG(g,320,180,'village');cs.forEach((c,i)=>{const im=heroSprite(c,4),n=cs.length;g.drawImage(im,Math.round(160+(i-(n-1)/2)*62-im.width/2),176-im.height)})}
 /* キャラの へや: ここから ゲームを えらぶ */
@@ -1147,7 +1149,8 @@ function createChar(i,back,done,o){
   App.querySelectorAll('.rk').forEach(b=>b.onclick=()=>{o.rank=+b.dataset.g;sfx.tap();sy()});App.querySelectorAll('.pr').forEach(b=>b.onclick=()=>{o.prog=+b.dataset.n;sfx.tap();sy()});
   on(App,'#bOK',()=>{const {color,rank,prog}=o,c={name:o.name||'ホリ',color,rank,st0:rank,m:{},layer:0};
     let s='';for(let g=1;g<rank;g++)s+=BYG[g].join('');s+=BYG[rank].slice(0,Math.round(BYG[rank].length*PROG[prog][1])).join('');c.kn=s;
-    DB.chars[i]=c;save();sfx.good();done()});
+    if(DB.chars[i])i=DB.chars.findIndex(x=>!x);if(i<0){alert('キャラの わくが いっぱいです');return title()}   // つくっている あいだに、ほかの たんまつの キャラが はいる ことが ある
+    DB.chars[i]=c;save();sfx.good();done(i)});
   on(App,'#bB',()=>createChar(i,back,done,o))};
   screen(`<h2>あたらしい キャラ <small class="stp">1 / 2</small></h2>
    <label>なまえ（6もじまで）</label><input type="text" id="nm" maxlength="6" placeholder="ホリ">

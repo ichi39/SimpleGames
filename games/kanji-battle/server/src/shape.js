@@ -80,7 +80,7 @@ const dig = obj({
   gear: tools(small), pc: tools(arr(count, 4, 4)),
   gems: map(WORD, obj({ n: count, k: count, p: count, cut: word }), 80),
   box: arr(obj({ L: small, k: kanji, n: small, rare: flag, sealed: flag }), 0, 9999),
-  diary: arr(diary, 0, 300), ord: arr(word, 0, 99), hs: map(/^\w{1,12}$/, count, 99), deco: map(WORD, flag, 40),
+  diary: arr(diary, 0, 300), ord: arr(word, 0, 99), hs: map(/^[A-Za-z0-9]{1,12}$/, count, 99), deco: map(WORD, flag, 40),
   seen: map(WORD, count, 300), hlp: map(/^[a-z0-9]{1,6}$/, count, 40), bk: map(TOWN, flag, 12),
   hl: obj({ L: small, r: run, s: arr(small, 0, 99), i: small }), sl: arr(small, 0, 3),
   sp: obj({ L: small, n: count, pt: small, p: num(0, 1), last: run }),

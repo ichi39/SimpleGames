@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS devices (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   token_hash TEXT NOT NULL UNIQUE,
+  invited_by TEXT,
   created_at INTEGER NOT NULL,
   seen_at INTEGER NOT NULL
 );
@@ -44,6 +45,12 @@ CREATE TABLE IF NOT EXISTS versions (
   device_id TEXT NOT NULL,
   data TEXT NOT NULL,
   PRIMARY KEY (id, rev)
+);
+CREATE TABLE IF NOT EXISTS ink_versions (
+  id TEXT NOT NULL,
+  day INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  PRIMARY KEY (id, day)
 );
 CREATE TABLE IF NOT EXISTS ink (
   id TEXT PRIMARY KEY,

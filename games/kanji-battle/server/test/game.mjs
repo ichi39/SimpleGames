@@ -115,14 +115,50 @@ try {
     await db.prepare("UPDATE chars SET name = '<img src=x onerror=window.X=1>' WHERE id = ?").bind(id).run(); await top(b); await b.click('.syl'); await until(async () => !/よみこみちゅう/.test(await text(b)), '一覧'); assert.ok(!(await b.innerText('#sO')).includes(id.slice(3)));
     await db.prepare("UPDATE chars SET name = 'ホリ' WHERE id = ?").bind(id).run();
     // もし画面に入りこんでも、CSP で動かず、よそへも送れない
-    assert.equal(await b.evaluate(async () => { const d = document.createElement('div'); d.innerHTML = '<img src="x" onerror="window.X=1"><iframe srcdoc="<script>parent.X=1</script>"></iframe>'; document.body.append(d); await sleep(300); d.remove(); let sent = 1; try { await fetch(location.origin.replace(/\d+$/, '1')); } catch { sent = 0; } return [window.X, sent].join(); }), ',0');
+    assert.equal(await b.evaluate(async () => { const d = document.createElement('div'); d.innerHTML = '<img src="x" onerror="window.X=1"><iframe srcdoc="<script>parent.X=1</script>"></iframe><iframe srcdoc="<script nonce=kb>parent.X=1</script>"></iframe>'; document.body.append(d); await sleep(300); d.remove(); let sent = 1; try { await fetch(location.origin.replace(/\d+$/, '1')); } catch { sent = 0; } return [window.X, sent].join(); }), ',0');
   });
   await step('QR: 読んで開くとつながる。値はアドレスに残らない。外した端末は使えなくなる', async () => {
     await top(a); await a.click('.syl'); let link; await a.route('**/pair/new', async r => { const x = await r.fetch(), j = await x.json(); link = j.link; await r.fulfill({ response: x, json: j }); });
     await a.click('#sP'); await until(() => link, 'リンク'); const c = await device(GAME + '#link=' + link); await c.waitForSelector('#sL'); assert.equal(new URL(c.url()).hash, ''); await c.click('#sL'); await c.waitForSelector('#sP');
-    await top(a); await a.click('.syl'); await a.click('#sD'); await a.waitForSelector('.syr'); await snap(a, 'devices'); assert.equal(await a.locator('.syr').count(), 3);
-    const o = a.locator('.syr').nth(2).locator('.btn'); await o.click(); await until(async () => /かぎが ちがいます/.test(await text(a)), '鍵なし'); await a.fill('#sA', ADMIN); await o.click(); await until(async () => await a.locator('.syr').count() === 2, '外す');
+    // つないだ端末が、さらに知らない端末をつなぐ
+    await c.evaluate(async u => { const S = JSON.parse(localStorage.getItem('kanjiBattle.sync.v1')), f = (p, b, h) => fetch(u + '/v1/pair/' + p, { method: 'POST', headers: h, body: JSON.stringify(b) }).then(r => r.json()); const { link } = await f('new', undefined, { Authorization: 'Bearer ' + S.token }); await f('claim', { link, name: 'しらない' }, {}); }, api);
+    await top(a); await a.click('.syl'); await a.click('#sD'); await a.waitForSelector('.syr'); await snap(a, 'devices'); assert.equal(await a.locator('.syr').count(), 4); assert.match(await text(a), /「パソコン」から つないだ/);
+    const o = a.locator('.syr').nth(2).locator('.btn'); await o.click(); await until(async () => /かぎが ちがいます/.test(await text(a)), '鍵なし'); await a.fill('#sA', ADMIN); await o.click(); await until(async () => await a.locator('.syr').count() === 2, '足した端末もいっしょに外れる');
     await make2(c); await flush(c); await top(c); assert.match(await text(c), /はずされました/); assert.equal((await who(c)).length, 1);
+  });
+  await step('2つのタブ: あとから書かれた方のタブは止まり、新しい記録を古い記録で上書きしない', async () => {
+    const srv = async i => { const r = await db.prepare('SELECT data FROM versions WHERE id = ? ORDER BY rev DESC').bind(i).first('data'); return JSON.parse(r).dig.coin; };
+    const d = await device(); await d.evaluate(([k, v]) => localStorage.setItem(k, v), ['kanjiBattle.sync.v1', await a.evaluate(() => localStorage.getItem('kanjiBattle.sync.v1'))]);
+    await d.evaluate(() => { const s = JSON.parse(localStorage.getItem('kanjiBattle.sync.v1')); s.c = {}; localStorage.setItem('kanjiBattle.sync.v1', JSON.stringify(s)); }); await d.reload();
+    await make(d, 'ふた'); await play(d, 0, 5); await flush(d); const x = await sid(d, 0);
+    await top(b); await b.click('.syl'); await b.waitForSelector('#sO .btn'); await b.click(`.syr:has-text("${x.slice(3)}") .btn`); const bi = () => b.evaluate(x => DB.chars.findIndex(c => c && c.sid === x), x); await until(async () => await bi() >= 0, 'よぶ');
+    const t2 = await d.context().newPage(); t2.on('pageerror', e => errs.push(e.message)); await t2.goto(GAME);
+    await play(b, await bi(), 500); await flush(b); await top(d); await d.click('.who'); await d.waitForSelector('.hmw'); assert.equal((await who(d))[0][3], 500);
+    await t2.waitForSelector('.syo button'); await t2.evaluate(() => { digInit(DB.chars[0]).ld = 7; save(); }); await flush(d); assert.equal(await srv(x), 500);
+    // 知らせが間に合わず、古い記録が書かれてしまっても、番号も古いので上書きにならない
+    const oldDB = await d.evaluate(() => { const o = JSON.parse(localStorage.getItem(KEY)); o.chars[0].srev = 1; o.chars[0].dig.coin = 5; return JSON.stringify(o); });
+    await d.evaluate(v => localStorage.setItem(KEY, v), oldDB); await flush(d); assert.equal(await srv(x), 500); await d.context().close();
+  });
+  await step('いれものが いっぱい: 取り込めなければ元にもどし、古い記録を送らない', async () => {
+    const d = await device(); await d.evaluate(v => localStorage.setItem('kanjiBattle.sync.v1', v), await a.evaluate(() => { const s = JSON.parse(localStorage.getItem('kanjiBattle.sync.v1')); s.c = {}; return JSON.stringify(s); })); await d.reload();
+    await make(d, 'まん'); await play(d, 0, 5); await flush(d); const x = await sid(d, 0);
+    const j = JSON.parse(await db.prepare('SELECT data FROM versions WHERE id = ?').bind(x).first('data')); j.dig.coin = 999; j.dig.runs = 9; j.pass = {}; for (let i = 0; i < 1500; i++) j.m[String.fromCharCode(0x4e01 + i)] = { n: 1, v: 1, d: 1 };
+    await db.batch([db.prepare("INSERT INTO versions SELECT id, rev + 1, 'zzzzzzzz', fmt, at, day, rank, layer, wrote, device_id, ? FROM versions WHERE id = ? ORDER BY rev DESC LIMIT 1").bind(JSON.stringify(j), x), db.prepare("UPDATE chars SET rev = rev + 1, op = 'zzzzzzzz' WHERE id = ?").bind(x)]);
+    await d.evaluate(() => { let s = 'x'.repeat(1 << 20); for (let i = 0; s.length > 500;) try { localStorage.setItem('fill' + i++, s); } catch { s = s.slice(s.length / 2); } });
+    await top(d); await d.click('.who'); await d.waitForTimeout(1500); await flush(d);
+    assert.equal(JSON.parse(await db.prepare('SELECT data FROM versions WHERE id = ? ORDER BY rev DESC').bind(x).first('data')).dig.coin, 999); await d.context().close();
+  });
+  await step('1人の筆跡が送れなくても、ほかのキャラは送る。日付だけのちがいでは分かれない', async () => {
+    const d = await device(), e = await device(), tok = await a.evaluate(() => { const s = JSON.parse(localStorage.getItem('kanjiBattle.sync.v1')); s.c = {}; return JSON.stringify(s); });
+    for (const p of [d, e]) { await p.evaluate(v => localStorage.setItem('kanjiBattle.sync.v1', v), tok); await p.reload(); }
+    await make(d, 'あか'); await play(d, 0, 1); await d.click('#bC'); await make(d, 'あお'); await play(d, 1, 1); await flush(d);
+    const [x, y] = [await sid(d, 0), await sid(d, 1)]; await db.prepare('UPDATE chars SET deleted_at = 1 WHERE id = ?').bind(x).run();
+    await d.evaluate(() => { inkAdd(DB.chars[0], '二', [[[1, 1], [9, 9]]], true, false); }); await play(d, 1, 77); await flush(d);
+    assert.equal(JSON.parse(await db.prepare('SELECT data FROM versions WHERE id = ? ORDER BY rev DESC').bind(y).first('data')).dig.coin, 77);
+    await e.click('.syl'); await e.waitForSelector('#sO .btn'); await e.click(`.syr:has-text("${y.slice(3)}") .btn`); await until(async () => (await who(e)).length === 1, 'よぶ');
+    await online(e, false); await play(e, 0, 88); await d.evaluate(() => { digInit(DB.chars[1]).ld = 3; save(); }); await flush(d); await online(e, true); await flush(e);
+    assert.deepEqual((await who(e)).map(w => [w[1], w[3]]), [[y, 88]]); assert.equal(JSON.parse(await db.prepare('SELECT data FROM versions WHERE id = ? ORDER BY rev DESC').bind(y).first('data')).dig.coin, 88);
+    await d.context().close(); await e.context().close();
   });
   await step('はみ出しがない（幅320）', async () => {
     for (const p of [a, b]) { await p.setViewportSize({ width: 320, height: 568 }); for (const f of ['title()', 'charDetail(0)', 'rename(0)']) { await p.evaluate(f); await p.waitForTimeout(150); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), f); } }

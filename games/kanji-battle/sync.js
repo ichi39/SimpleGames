@@ -6,10 +6,13 @@
 window.KBSync=(()=>{
 const URL_=((document.querySelector('meta[http-equiv="Content-Security-Policy"]')||{}).content||'').match(/connect-src\s+(https?:\/\/[^\s;]+)/)?.[1]?.replace(/\/$/,'')||'';
 const ON=!!URL_&&/^https?:$/.test(location.protocol),SK='kanjiBattle.sync.v1',WAIT=30e3,INK_WAIT=5*60e3,SLOTS=10;
-/* S.c[キャラのID]={rev:取り込んだ版, h:送れた記録の印, sig:その中の「進み具合」の印, tried:返事が来ていない op, last:最後に送ったもの, iq:まだ送っていない筆跡の字（nullなら全部）, it:筆跡を送った時} */
+/* S.c[キャラのID]={h:送れた記録の印, sig:その中の「進み具合」の印, r:sig が どの版の ものか, tried:返事が来ていない op, last:最後に送ったもの, iq:まだ送っていない筆跡の字（nullなら全部）, it:筆跡を送った時}
+   取り込んだ版の番号は、ここではなく 記録の中（キャラの srev）に 置く。べつべつに 保存すると、「中身は古いのに 番号は新しい」組み合わせが できて、サーバーの新しい記録を 上書きしてしまう */
 const S=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem(SK))}catch(e){}o=o&&typeof o==='object'?o:{};o.c=o.c&&typeof o.c==='object'?o.c:{};o.want=Array.isArray(o.want)?o.want:[];return o})();
-const keep=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
-const live=()=>ON&&!!S.token;
+/* old: べつの タブが 記録を書いた。この タブの中身は もう古いので、なにも 書かない・送らない */
+let old=false;
+const keep=()=>{if(old)return;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const live=()=>ON&&!!S.token&&!old;
 let shape=null;const loadShape=async()=>shape||(shape=await import(new URL('server/src/shape.js',document.baseURI).href));
 
 /* ---------- 通信 ---------- */
@@ -29,46 +32,57 @@ let Q=Promise.resolve();const lock=f=>{const p=Q.then(f);Q=p.catch(()=>{});retur
 
 /* ---------- 記録 ---------- */
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)};
-const strip=({sid,from,...d})=>d;   // sid と from は べつに送る
+const strip=({sid,from,srev,...d})=>d;   // これらは べつに送る
 /* 「進み具合」だけの印。画面を開いただけで変わる項目（日付、ひとことなど）は入れない */
 const sig=d=>{const g=d.dig||{},x=g.x||{};return hash(JSON.stringify([d.name,d.color,d.rank,d.layer||0,d.kn||'',d.m,g.runs||0,g.coin||0,g.vp||0,g.jobs||0,g.gems||{},(g.box||[]).length,Object.keys(g.deco||{}),Object.keys(g.seen||{}).length,x.b||0,x.pick||0,x.lamp||0,x.helm||0]))};
 /* 遊んでいる途中の書きかけではなく、さいごに保存した記録を送る */
 const saved=sid=>{try{const o=JSON.parse(localStorage.getItem(KEY));return o.chars.find(c=>c&&c.sid===sid)||null}catch(e){return null}};
-const st=sid=>S.c[sid]||(S.c[sid]={rev:0,tried:[],iq:null});
+const st=sid=>S.c[sid]||(S.c[sid]={tried:[],iq:null});
 const byId=sid=>DB.chars.find(c=>c&&c.sid===sid),slot=()=>DB.chars.findIndex(c=>!c);
 const newIid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const mark=(s,rev,d)=>{const t=JSON.stringify(d);Object.assign(s,{rev,h:hash(t),sig:sig(d),tried:[],last:null,bad:null})};
+const mark=(s,d,r)=>{Object.assign(s,{r,h:hash(JSON.stringify(d)),sig:sig(d),tried:[],last:null,bad:null})};
+/* 取り込んだ版から、進み具合が 変わっていないか。版がちがう印とは くらべない（古い記録を 新しいと まちがえないため） */
+const same=(s,d,rev)=>s.r===rev&&s.sig===sig(d);
+const rv=sid=>{const c=saved(sid);return c&&Number.isInteger(c.srev)?c.srev:0};
+/* 送れた番号を、保存してある記録に 書きこむ。送ったときの記録と 番号がちがえば（べつの タブが書いた など）さわらない */
+function setRev(sid,a,b){
+  try{const o=JSON.parse(localStorage.getItem(KEY)),c=o.chars.find(c=>c&&c.sid===sid);if(old||!c||(c.srev||0)!==a)return false;c.srev=b;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return false}
+  const l=byId(sid);if(l)l.srev=b;return true;
+}
 function drop(ch){const i=DB.chars.indexOf(ch);if(i<0)return;if(ch.iid){delete INK[ch.iid];try{localStorage.removeItem(INK_KEY+ch.iid)}catch(e){}}DB.chars[i]=null;save();delete S.c[ch.sid];keep()}
 
 /* ずれたとき: この たんまつの キャラを、新しいIDの キャラに する。遊んでいる途中でも、そのまま続けられる */
 function split(ch,want=true){
   const old=ch.sid,ink=ch.iid?JSON.stringify(inkOf(ch)):null,oi=ch.iid;
-  ch.from=old;ch.sid=newSid();
+  ch.from=old;ch.sid=newSid();delete ch.srev;
   if(ink){ch.iid=newIid();INK[ch.iid]=JSON.parse(ink);if(inkSave(ch)){delete INK[oi];try{localStorage.removeItem(INK_KEY+oi)}catch(e){}}}
   save();delete S.c[old];st(ch.sid);if(want&&!S.want.includes(old))S.want.push(old);
   S.note=`「${ch.name}」は、ほかの たんまつの きろくと ずれたので、2つに わけました。この たんまつの つづきは ${sidFmt(ch.sid)} です。いらない ほうは けして ください`;keep();
 }
 
 async function push(ch,o={}){
-  const s=st(ch.sid),sid=ch.sid,full=saved(sid);if(!full)return'same';
+  const s=st(ch.sid),sid=ch.sid,full=saved(sid);if(!full)return'same';const base=full.srev||0;
   const d=strip(full),t=JSON.stringify(d),h=hash(t);if(h===s.h||s.bad&&s.bad.h===h)return'same';
   const re=s.last&&s.last.h===h,op=re?s.last.op:newSid()+newSid()+newSid();   // 同じ中身の送りなおしは、同じ番号で
   const tried=s.tried.filter(x=>x!==op).slice(-49);s.tried=[...tried,op];s.last={op,h};keep();
-  const body={base:s.rev,op,tried,fmt:DB_VER,wrote:wrote(d),origin:full.from||null,data:d};
+  const body={base,op,tried,fmt:DB_VER,wrote:wrote(d),origin:full.from||null,data:d};
   try{
     const e=(await loadShape()).checkSave(body);if(e)throw fail('invalid',{field:e});
     const r=await req('PUT','chars/'+sid,body,{keep:o.keep&&t.length<18e3});   // keepalive は 64KB まで（漢字は3バイト）
     if(!Number.isInteger(r.rev))throw fail('unavailable');
-    if(r.stale){const rev=s.rev;mark(s,rev,d)}else mark(s,r.rev,d);keep();return'ok';
+    if(r.stale)mark(s,d,base);else if(setRev(sid,base,r.rev))mark(s,d,r.rev);else s.h=null;   // 番号を書けなければ、送った番号（tried）を残しておく
+    keep();return'ok';
   }catch(e){
     const cur=byId(sid);
     if(e.code==='conflict'||e.code==='deleted'){
-      s.tried=[];s.last=null;
       if(!cur)return'gone';
-      if(s.sig===sig(d)){s.h=h;keep();return'behind'}   // 遊んではいない。つぎに開くとき 取り込む
+      /* サーバー側が、開いただけ（日付など）の ちがいなら、ずれでは ない。番号だけ合わせて 送りなおす */
+      if(e.code==='conflict'&&base&&!o.again&&s.r===base&&s.sig!==sig(d)){const r=await req('GET','chars/'+sid);if(!await bad(r)&&sig(r.data)===s.sig&&setRev(sid,base,r.rev)){s.r=r.rev;s.tried=[];s.last=null;keep();return push(ch,{...o,again:true})}}
+      if(old||byId(sid)!==cur)return'gone';s.tried=[];s.last=null;
+      if(same(s,d,base)){s.h=h;keep();return'behind'}   // 遊んではいない。つぎに開くとき 取り込む
       split(cur,e.code==='conflict');kick();return'split';
     }
-    if(e.code==='not_found'&&s.rev>0){Object.assign(s,{rev:0,h:null,tried:[],last:null,iq:null});keep();kick();return'fail'}   // サーバーを作りなおしたとき: もういちど 登録する
+    if(e.code==='not_found'&&base>0&&setRev(sid,base,0)){Object.assign(s,{h:null,tried:[],last:null,iq:null});keep();kick();return'fail'}   // サーバーを作りなおしたとき: もういちど 登録する
     if(['invalid','too_large','old_game','too_many_chars'].includes(e.code)){s.bad={h,code:e.code,field:e.field};s.tried=tried;s.last=null;keep();return'bad'}
     throw e;
   }
@@ -76,7 +90,7 @@ async function push(ch,o={}){
 
 /* ---------- 筆跡 ---------- */
 async function pushInk(ch){
-  const s=st(ch.sid),q=s.iq;if(!s.rev||q===''||!ch.iid&&q===null&&!Object.keys(ch.m).length)return;
+  const s=st(ch.sid),q=s.iq;if(!rv(ch.sid)||q===''||!ch.iid&&q===null&&!Object.keys(ch.m).length)return;
   const o=inkOf(ch),pick=m=>q===null?m:Object.fromEntries([...q].filter(k=>m[k]).map(k=>[k,m[k]]));
   const b=JSON.parse(JSON.stringify({n:o.n,f:pick(o.f),l:pick(o.l),w:pick(o.w),x:q===null?o.x:o.x.filter(e=>q.includes(e[0]))}));if(o.r)b.r=o.r;
   s.iq='';let ok=false;
@@ -99,8 +113,10 @@ async function flush(o={}){
   if(!live())return;
   return lock(async()=>{try{
     for(const ch of DB.chars.slice()){if(!ch||!live()||!DB.chars.includes(ch))continue;
-      const r=await push(ch,o);if(r==='ok'||r==='same'){const s=st(ch.sid);if(o.ink||s.iq===null||Date.now()-(s.it||0)>INK_WAIT)await pushInk(ch)}}
-    S.ok=Date.now();S.err=null;keep();
+      /* 1人の しっぱいで、ほかの キャラまで 止めない。つながらないとき などは、全部 やめる */
+      try{const r=await push(ch,o);if(r==='ok'||r==='same'){const s=st(ch.sid);if(o.ink||s.iq===null||Date.now()-(s.it||0)>INK_WAIT)await pushInk(ch)}}
+      catch(e){if(!['deleted','not_found','too_large','invalid','conflict'].includes(e.code))throw e;st(ch.sid).it=Date.now()}}
+    if(old)return;S.ok=Date.now();S.err=null;keep();
   }catch(e){S.err=e.code||'offline';keep();if(live())later(60e3)}});
 }
 /* save() のたびに よばれる。1回ほりおえたら すぐ、ほかは 30秒ごと */
@@ -108,15 +124,18 @@ function touch(){if(!live())return;let now=false;for(const c of DB.chars){const 
 function ink(ch,k){if(!ON||!S.c[ch.sid])return;const s=S.c[ch.sid];if(s.iq!==null&&!s.iq.includes(k)){s.iq+=k;keep()}}
 let hid=0;
 document.addEventListener('visibilitychange',()=>{if(!live())return;if(document.hidden){hid=Date.now();flush({keep:true,ink:true})}else if(Date.now()-hid>60e3)back()});
+/* 同じ たんまつで 2つの タブを開いているとき: ほかの タブが書いたら、こちらは とめる（save() も 書かなくなる） */
+addEventListener('storage',e=>{if(e.key!==KEY&&e.key!==null||!live())return;old=true;clearTimeout(timer);
+  const o=document.createElement('div');o.className='syo';o.innerHTML='<div class="panel"><p>べつの がめん（タブ）で あそんで います。こちらは とめました。</p><button class="btn big">こちらで あそぶ</button></div>';document.body.appendChild(o);o.querySelector('button').onclick=()=>location.reload()});
 addEventListener('pagehide',()=>flush({keep:true}));addEventListener('online',kick);
 /* 画面を開いたまま、ほかの たんまつで 進んでいたとき。つづけて遊ぶと ずれるので、先に 知らせる */
 const back=()=>lock(async()=>{
-  const ch=DB.chars[HM];if(!ch||!live())return;const sid=ch.sid,s=st(sid);if(!s.rev)return;
+  const ch=DB.chars[HM];if(!ch||!live())return;const sid=ch.sid,s=st(sid);if(!rv(sid))return;
   if(s.tried.length&&await push(ch)!=='ok')return;
-  const r=await req('GET',`chars/${sid}?rev=${s.rev}`),d=saved(sid);if(r.same||!d||byId(sid)!==ch||sig(strip(d))!==s.sig)return;
+  const r=await req('GET',`chars/${sid}?rev=${rv(sid)}`),d=saved(sid);if(r.same||!d||byId(sid)!==ch||!same(s,strip(d),d.srev))return;
   if(await bad(r))return;
   const o=document.createElement('div');o.className='syo';o.innerHTML=`<div class="panel"><p>「${esc(ch.name)}」は、ほかの たんまつで さきに すすんで います。</p><button class="btn big">つづきを よみこむ</button></div>`;document.body.appendChild(o);
-  o.querySelector('button').onclick=()=>{put(DB.chars.indexOf(ch),sid,r);try{sessionStorage.setItem('kb.home',DB.chars.findIndex(c=>c&&c.sid===sid));sessionStorage.removeItem('kb.back')}catch(e){}location.reload()};
+  o.querySelector('button').onclick=()=>{try{put(DB.chars.indexOf(ch),sid,r)}catch(e){alert(msg(e));o.remove();return}try{sessionStorage.setItem('kb.home',DB.chars.findIndex(c=>c&&c.sid===sid));sessionStorage.removeItem('kb.back')}catch(e){}location.reload()};
 }).catch(()=>{});
 
 /* ---------- 取り込む ---------- */
@@ -125,11 +144,12 @@ async function bad(r){
   if(!Number.isInteger(r.rev)||!Number.isInteger(r.fmt))return'invalid';if(r.fmt!==DB_VER)return'old_game';
   return(await loadShape()).checkSave({base:0,op:'12345678',fmt:r.fmt,wrote:0,origin:r.origin??null,data:r.data})?'invalid':null;
 }
-/* 記録を先に書き、版番号をあとに書く。途中で閉じられても、古い記録で上書きすることは ない */
+/* 記録と版番号を いっしょに書く。書けなければ（いれものが いっぱい など）、もとに もどす */
 function put(i,sid,r){
-  const old=DB.chars[i],c={...r.data,sid};if(r.origin)c.from=r.origin;
-  if(old&&old.iid)c.iid=old.iid;else if(c.iid&&DB.chars.some(o=>o&&o.iid===c.iid))c.iid=newIid();
-  DB.chars[i]=c;save();const s=st(sid);mark(s,r.rev,r.data);if(!old)s.iq='';
+  const was=DB.chars[i],c={...r.data,sid,srev:r.rev};if(r.origin)c.from=r.origin;
+  if(was&&was.iid)c.iid=was.iid;else if(c.iid&&DB.chars.some(o=>o&&o.iid===c.iid))c.iid=newIid();
+  DB.chars[i]=c;if(!save()||rv(sid)!==r.rev){DB.chars[i]=was;throw fail('space')}
+  const s=st(sid);mark(s,r.data,r.rev);if(!was)s.iq='';
   if(c.iid!==r.data.iid)s.h=hash(JSON.stringify(strip(c)));keep();return c;
 }
 /* 一覧から、空いた わくへ */
@@ -140,16 +160,16 @@ async function adopt(id){
 }
 async function pull(ch,dead){
   const sid=ch.sid,s=st(sid);if(s.tried.length&&await push(ch)==='split')return false;
-  if(!s.rev)return true;
-  let r;try{r=await req('GET',`chars/${sid}?rev=${s.rev}`)}catch(e){
-    if(e.code==='deleted'&&!dead()&&byId(sid)===ch){if(sig(strip(saved(sid)))===s.sig){S.note=`「${ch.name}」（${sidFmt(sid)}）は、ほかの たんまつで けされました`;drop(ch)}else split(ch,false);return false}
-    if(e.code==='not_found'){Object.assign(s,{rev:0,h:null,iq:null});keep()}
+  const rev=rv(sid);if(!rev)return true;
+  let r;try{r=await req('GET',`chars/${sid}?rev=${rev}`)}catch(e){
+    if(e.code==='deleted'&&!dead()&&byId(sid)===ch){if(same(s,strip(saved(sid)),rev)){S.note=`「${ch.name}」（${sidFmt(sid)}）は、ほかの たんまつで けされました`;drop(ch)}else split(ch,false);return false}
+    if(e.code==='not_found'&&setRev(sid,rev,0)){Object.assign(s,{h:null,iq:null});keep()}
     return true}
   if(r.same||dead())return true;
   const e=await bad(r);if(e){S.err=e;keep();return true}
   const d=saved(sid);if(dead()||!d||byId(sid)!==ch)return true;
-  if(sig(strip(d))!==s.sig){split(ch);await want();return false}
-  const c=put(DB.chars.indexOf(ch),sid,r);await pullInk(c).catch(()=>{});return true;
+  if(!same(s,strip(d),rev)){split(ch);await want();return false}
+  let c;try{c=put(DB.chars.indexOf(ch),sid,r)}catch(e){alert(msg(e));return false}await pullInk(c).catch(()=>{});return true;
 }
 async function want(){for(const id of S.want.slice()){if(slot()<0)return;try{await adopt(id)}catch(e){if(e.code==='deleted'||e.code==='not_found'){S.want=S.want.filter(x=>x!==id);keep()}else return}}}
 /* キャラを えらんだとき。true なら そのまま遊ぶ。false なら キャラが変わったので、えらぶ画面に もどる */
@@ -161,7 +181,7 @@ async function open(i){
 
 /* ---------- 画面 ---------- */
 const MSG={offline:'つながりませんでした。でんぱを たしかめてね',country:'にほんの そとからは つながりません',admin_key:'かんりの かぎが ちがいます',code:'すうじが ちがうか、じかんぎれです。もういちど だしてね',too_many:'なんども まちがえたので、10ぷん まってね',too_many_devices:'つなげる たんまつは 20だいまでです',too_many_chars:'ほぞんできる キャラが いっぱいです。いらない キャラを「ぜんぶの たんまつから」けしてね',
-  full:'キャラの わくが いっぱいです。1つ はずしてからに してね',deleted:'この キャラは けされています',old_game:'ゲームが ふるいようです。ページを よみこみなおしてね',invalid:'つかえない きろく でした',token:'この たんまつは、どうきから はずされています',not_configured:'サーバーの せっていが まだです',too_large:'きろくが おおきすぎます'};
+  full:'キャラの わくが いっぱいです。1つ はずしてからに してね',deleted:'この キャラは けされています',old_game:'ゲームが ふるいようです。ページを よみこみなおしてね',invalid:'つかえない きろく でした',token:'この たんまつは、どうきから はずされています',not_configured:'サーバーの せっていが まだです',too_large:'きろくが おおきすぎます',space:'この たんまつの いれものが いっぱいで、つづきを よみこめませんでした。いらない キャラを はずしてね'};
 const msg=e=>MSG[e&&e.code||e]||'うまく いきませんでした。すこし まってね';
 const when=t=>{const d=new Date(t);return Number.isFinite(t)?`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`:''};
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
@@ -220,10 +240,13 @@ function trash(){
 }
 function devices(){
   page('<h2>つないで ある たんまつ</h2><div id="sO" class="small">よみこみちゅう…</div><label for="sA">ほかの たんまつを はずす ときは、かんりの かぎ</label><input type="password" id="sA" autocomplete="off">',dash);
-  const box=$('#sO');lock(async()=>{await loadShape();return req('GET','devices')}).then(r=>{if(!box.isConnected)return;const l=(r.devices||[]).filter(d=>d&&/^[\w-]{12}$/.test(d.id));
-    box.innerHTML=l.map((d,i)=>`<div class="syr"><div><b>${esc(devName(d.name))}${d.me?'（これ）':''}</b><small>さいごに つかった ひ ${when(d.seenAt)}</small></div><button class="btn red" data-n="${i}">はずす</button></div>`).join('');
+  const box=$('#sO');lock(async()=>{await loadShape();return req('GET','devices')}).then(r=>{if(!box.isConnected)return;const l=(r.devices||[]).filter(d=>d&&/^[\w-]{12}$/.test(d.id)),by=d=>d.invitedBy?(x=>x?`「${devName(x.name)}」から つないだ`:'はずした たんまつから つないだ')(l.find(x=>x.id===d.invitedBy)):'かんりの かぎで とうろく';
+    box.innerHTML=l.map((d,i)=>`<div class="syr"><div><b>${esc(devName(d.name))}${d.me?'（これ）':''}</b><small>${when(d.createdAt)}　${esc(by(d))}</small><small>さいごに つかった ひ ${when(d.seenAt)}</small></div><button class="btn red" data-n="${i}">はずす</button></div>`).join('');
     box.querySelectorAll('button').forEach(b=>act(b,async()=>{const d=l[+b.dataset.n];if(!confirm(`「${devName(d.name)}」を はずしますか?\n（その たんまつの なかの きろくは のこります）`))return;
-      if(d.me)await flush({ink:true});await lock(()=>req('DELETE','devices/'+d.id,null,{admin:d.me?'':$('#sA').value}));if(d.me){S.token=null;S.note=null;keep();title()}else devices()}))}).catch(e=>{if(box.isConnected)box.textContent=msg(e)});
+      /* なくした たんまつが、しらない たんまつを つないで いることが ある */
+      const kids=[];for(let q=[d.id];q.length;){const p=q.pop();l.forEach(x=>{if(x.invitedBy===p&&!x.me&&x!==d&&!kids.includes(x)){kids.push(x);q.push(x.id)}})}
+      const more=!d.me&&kids.length&&confirm(`そこから つないだ ${kids.map(x=>`「${devName(x.name)}」`).join('')}も はずしますか?\n（なくした・ぬすまれた ときは「OK」）`);
+      const key=$('#sA').value;if(d.me)await flush({ink:true});for(const x of[d,...(more?kids:[])])await lock(()=>req('DELETE','devices/'+x.id,null,{admin:d.me?'':key}));if(d.me){S.token=null;S.note=null;keep();title()}else devices()}))}).catch(e=>{if(box.isConnected)box.textContent=msg(e)});
 }
 /* まえの きろく: 上書きせず、新しいIDの キャラとして 出す */
 function history(i){
@@ -242,9 +265,9 @@ function detail(i){
   App.querySelector('#bD').textContent='ぜんぶの たんまつから けす';
   on(App,'#sH',()=>history(i));
   act($('#sU'),async()=>{if(!confirm(`${ch.name}（${sidFmt(ch.sid)}）を この たんまつから はずしますか?\n（「ほかの たんまつ」から また よべます）`))return;
-    await flush({ink:true});const s=st(ch.sid),d=saved(ch.sid);if(!s.rev||!d||sig(strip(d))!==s.sig)throw fail(s.bad?s.bad.code:S.err||'offline');drop(ch);title()});
+    await flush({ink:true});const s=st(ch.sid),d=saved(ch.sid);if(!rv(ch.sid)||!d||!same(s,strip(d),d.srev))throw fail(s.bad?s.bad.code:S.err||'offline');drop(ch);title()});
   act($('#bD'),async()=>{if(!confirm(`${ch.name}（${sidFmt(ch.sid)}）を、ぜんぶの たんまつから けしますか?\n（30にちの あいだは もどせます）`))return;
-    await lock(async()=>{if(st(ch.sid).rev||st(ch.sid).tried.length)try{await req('DELETE','chars/'+ch.sid)}catch(e){if(e.code!=='not_found')throw e}});drop(ch);title()});
+    await lock(async()=>{if(rv(ch.sid)||st(ch.sid).tried.length)try{await req('DELETE','chars/'+ch.sid)}catch(e){if(e.code!=='not_found')throw e}});drop(ch);title()});
 }
 /* えらぶ画面に 足す ぶぶん */
 function onTitle(){
@@ -259,6 +282,7 @@ function boot(){
   if(!ON)return false;const m=/^#link=([\w-]{32})$/.exec(location.hash);if(!m)return false;
   history_();if(live()){S.note='この たんまつは、もう つながって います';keep();return false}menu(m[1]);return true;
 }
+addEventListener('hashchange',()=>{if(ON&&/^#link=/.test(location.hash)&&!boot())title()});
 const history_=()=>{try{window.history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
 
 /* ---------- QRコード（バージョン5・誤り訂正L・マスク0 だけ。106文字まで） ---------- */
@@ -280,5 +304,5 @@ function qr(t){
 }
 function qrDraw(cv,m){const s=6,q=4,n=m.length+q*2;cv.width=cv.height=n*s;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n*s,n*s);g.fillStyle='#000';m.forEach((r,y)=>r.forEach((v,x)=>{if(v)g.fillRect((x+q)*s,(y+q)*s,s,s)}))}
 
-return{touch,ink,open,boot,onTitle,detail,flush,qr,get live(){return live()}};
+return{get old(){return old},touch,ink,open,boot,onTitle,detail,flush,qr,get live(){return live()}};
 })();
