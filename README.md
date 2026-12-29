@@ -9,7 +9,7 @@
 ## 収録ゲーム
 - [ナマステ食堂](games/namaste-shokudo/) — インド料理店のタイムマネジメントゲーム（[ドキュメント](games/namaste-shokudo/README.md)）
 - [銀河一のクッキー屋さん](games/ginga-cookie/) — 焼くと売るが分かれたクリッカー。商店街から日本・世界・太陽系・銀河へ全5章、スキルツリーの分かれ道と転向、転生の伝説ツリーつき（[ドキュメント](games/ginga-cookie/README.md)）
-- [かんじほりびと](games/kanji-battle/) — 漢字を書いて地下を掘り、村を直していく書き取りの物語（旧名: かんじバトル）。1〜6年生の漢字1,026字、2人対戦つき（[ドキュメント](games/kanji-battle/README.md)）
+- [かんじほりびと](https://kanji-horibito.ichirizuka.workers.dev/) — 漢字を書いて地下を掘り、村を直していく書き取りの物語（旧名: かんじバトル）。1〜6年生の漢字1,026字、2人対戦つき（開発は別のリポジトリ。[引っ越し前の版](games/kanji-battle/)）
 
 ### 試作品コーナー（[prototypes/](prototypes/)）
 - [ひとこと相棒](games/hitokoto-aibo/) — 英語しか通じないトランクに声をかけて進む、大人向けの発音リズムゲーム。旅の一言30個・全10ステージ、マイクで拍と強弱を判定、通信なし
