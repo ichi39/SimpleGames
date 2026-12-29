@@ -19,10 +19,10 @@ class H(http.server.BaseHTTPRequestHandler):
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=S.serve_forever,daemon=True).start()
 JS="const SYNC=(()=>{"+re.sub(r'^export ','',open(GAME+'/server/src/shape.js').read(),flags=re.M)+""";let n=0;const did=new Set(),send=o=>navigator.sendBeacon('http://127.0.0.1:%d/',JSON.stringify(o));
  const go=(e,v)=>{if(e?!did.has(e):!(n++%%20)){did.add(e);send({e,v:String(JSON.stringify(v)).slice(0,200)})}};
- return{c:()=>DB.chars.forEach(ch=>{if(!ch)return;const d=JSON.parse(JSON.stringify(ch)),e=checkSave({base:0,op:'12345678',fmt:DB_VER,wrote:0,data:d});go(e,e&&e.split('.').slice(1).reduce((a,k)=>a&&!/[*?\\]]/.test(k)?a[k]:a,d))}),i:o=>{const e=checkInk(JSON.parse(JSON.stringify(o)));go(e&&'ink '+e,'')}}})();
+ return{c:()=>DB.chars.forEach(ch=>{if(!ch)return;const{sid,from,...d}=JSON.parse(JSON.stringify(ch)),e=checkSave({base:0,op:'12345678',fmt:DB_VER,wrote:0,data:d});go(e,e&&e.split('.').slice(1).reduce((a,k)=>a&&!/[*?\\]]/.test(k)?a[k]:a,d))}),i:o=>{const e=checkInk(JSON.parse(JSON.stringify(o)));go(e&&'ink '+e,'')}}})();
 """%S.server_port
-s=open(GAME+'/index.html').read()
-for a,b in (('function save(){',JS+'function save(){SYNC.c();'),('function inkSave(ch){const o=inkOf(ch),k=INK_KEY+ch.iid;','function inkSave(ch){const o=inkOf(ch),k=INK_KEY+ch.iid;SYNC.i(o);')):
+s=plain(open(GAME+'/index.html').read())
+for a,b in (('function save(){',JS+'function save(){sidAll();SYNC.c();'),('function inkSave(ch){const o=inkOf(ch),k=INK_KEY+ch.iid;','function inkSave(ch){const o=inkOf(ch),k=INK_KEY+ch.iid;SYNC.i(o);')):
     assert s.count(a)==1,a+' が見つからない';s=s.replace(a,b)
 open(T+'/index.html','w').write(s)
 if os.environ.get('CHROMIUM'):

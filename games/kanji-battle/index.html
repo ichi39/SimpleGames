@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- 動かしてよいプログラムと、通信してよい相手を決める（CSP）。どうきサーバーを使うときは、connect-src の 'none' を、その https の URL に変える -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'nonce-kb'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>かんじほりびと</title>
 <!--
   かんじほりびと - 漢字を書いて掘る書き取りゲーム
@@ -403,6 +405,10 @@ ruby rt{font-size:.5em;line-height:1}
 .vl2{position:relative;border:3px solid var(--line);border-radius:10px;overflow:hidden;line-height:0}.vl2 canvas{width:100%;image-rendering:pixelated}.lot{position:absolute;width:24%;bottom:3%;height:52%;padding:0;background:none;border:0;cursor:pointer;font:inherit;line-height:1.3}.lot i{position:absolute;left:12%;right:12%;bottom:0;padding:3px 0;border:2px dashed #6a4a2a;border-radius:7px;background:#fff6e0d8;color:#4a3220;font-size:13px;font-style:normal;font-weight:bold}
 .its{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.up{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:8px 0;padding:10px;background:var(--card);border:2px solid var(--line);border-radius:10px}.up b{color:var(--accent);font-size:16px}.up small{display:block;color:#e8d8f0;font-size:13px;line-height:1.5}.up .btn{width:auto;min-width:92px;margin:0;padding:10px 8px;font-size:15px}.up .its{grid-column:1/-1;margin:0}.up .its .it{background:#0005}
 .hv{margin:0 0 8px;padding:10px 12px;background:#f3e6c4;color:#3a2a1a;border-radius:10px;font-size:15px;line-height:1.5}.hv .its{margin:4px 0 0}
+.cid{display:block;font-size:10px!important;color:#cdb8d8;opacity:.6;letter-spacing:.08em}.sym{white-space:pre-line;min-height:1.6em;margin:6px 0}.syl{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
+.syr{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px;background:var(--card);border:2px solid var(--line);border-radius:8px;color:var(--text)}.syr img{width:40px;image-rendering:pixelated}.syr>div{flex:1;min-width:0}.syr b{font-size:15px}.syr small{display:block;font-size:11px;color:#cdb8d8}.syr .btn{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.syq{text-align:center}.syq canvas{width:min(70vw,260px);image-rendering:pixelated;border-radius:8px}.syq b{display:block;font-size:32px;letter-spacing:.08em;margin:8px 0}.syd{margin:22px 0 0;font-size:14px;color:#cdb8d8}input[type=password]{width:100%;font:inherit;font-size:18px;padding:10px;border-radius:6px;border:3px solid var(--line);background:#fff6e0;color:var(--ink)}
+.syo{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:#1f1426d9;color:#fff6e0;text-align:center}
 </style>
 </head>
 <body>
@@ -416,7 +422,8 @@ ruby rt{font-size:.5em;line-height:1}
 <script src="data/kdata-g5.js?v=a313f043"></script>
 <script src="data/kdata-g6.js?v=7de09b88"></script>
 <script src="data/kdata-g7.js?v=82b12a80"></script>
-<script>
+<script src="sync.js"></script>
+<script nonce="kb">
 'use strict';
 /* =====================================================================
    かんじほりびと
@@ -455,7 +462,13 @@ const COLORS=[['#e04a4a','#3d6fd9'],['#f2a33a','#2f9e6a'],['#e8d24a','#8a4ad6'],
 const KEY='kanjiBattle.v1';
 const DB_VER=2;                 // 保存形式の版。ちがう版の きろくは よみこまず、さいしょから はじめる
 let DB=(()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.ver===DB_VER&&Array.isArray(o.chars)){o.chars=o.chars.map(c=>c&&typeof c==='object'&&c.m&&typeof c.m==='object'?c:null);while(o.chars.length<10)o.chars.push(null);return o}}catch(e){}return{chars:Array(10).fill(null),ver:DB_VER}})();
-function save(){for(let i=0;i<12;i++){try{localStorage.setItem(KEY,JSON.stringify(DB));return}catch(e){if(!inkShrink())return}}}   // いっぱいの ときは、ひっせきを へらして しんこうを まもる
+/* キャラのID（6もじ）: 名前が同じでも見分けられるように、画面に小さく出す。sid=ID、from=分かれる前のID */
+const SID_A='23456789ABCDEFGHJKMNPQRSTUVWXYZ',newSid=()=>{for(;;){const b=crypto.getRandomValues(new Uint8Array(24)),s=[...b].filter(x=>x<248).slice(0,6).map(x=>SID_A[x%31]).join('');if(s.length===6&&!DB.chars.some(c=>c&&c.sid===s))return s}};
+const sidFmt=s=>/^[2-9A-HJKMNP-Z]{6}$/.test(s)?s.slice(0,3)+'-'+s.slice(3):'';
+const sidAll=()=>DB.chars.reduce((n,c)=>c&&!sidFmt(c.sid)?(c.sid=newSid(),true):n,false);
+/* どうき（sync.js）。ないときは、なにもしない */
+const SY=window.KBSync||{touch(){},ink(){},open:async()=>true,boot:()=>false,onTitle(){},detail(){}};
+function save(){sidAll();for(let i=0;i<12;i++){try{localStorage.setItem(KEY,JSON.stringify(DB));SY.touch();return}catch(e){if(!inkShrink())return}}}   // いっぱいの ときは、ひっせきを へらして しんこうを まもる
 
 /* ---------- かいた じ（ひっせき）の きろく ----------
    ものがたりの さいごに、かいてきた じを かべいちめんに だすために のこす。しんこうの きろくとは べつの キー（キャラごと）。
@@ -486,7 +499,7 @@ function inkAdd(ch,k,strokes,good,used){
   const o=inkOf(ch),t=inkEnc(strokes);o.n++;o.r=k;
   if(!o.f[k])o.f[k]=t;
   if(good){if(!used)o.l[k]=t}else{o.x.push([k,t]);if(o.x.length>INK_X)o.x.splice(50+Math.floor(Math.random()*(INK_X-50)),1)}
-  inkSave(ch);
+  inkSave(ch);SY.ink(ch,k);
 }
 /* いれものが いっぱいの とき: ひっせきから へらす（うまく いかなかった じ → さいしょの じ → さいごの じ）。かべの じと、しんこうの きろくは へらさない */
 function inkShrink(){
@@ -1096,12 +1109,12 @@ const wrote=ch=>Object.keys(ch.m).filter(k=>KD[k]&&kstat(ch.m,k)>=2).length;
 function title(){
   BGS='title';HM=-1;const has=DB.chars.some(Boolean),e=DB.chars.findIndex(x=>!x);
   screen(`<div class="tl"><h1>かんじほりびと</h1><p class="sub">かんじを かいて、ちかを ほろう</p>
-   <canvas id="tt" class="hmc" width="320" height="${has?120:180}"></canvas>${has?`<h2 class="tlq">だれが あそぶ?</h2><div class="grid2">${DB.chars.map((ch,i)=>ch?`<button class="slot who" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}</b><span>${GNAME[ch.rank]}</span></button>`:'').join('')}${e>=0?`<button class="slot empty" id="bN">＋ あたらしい キャラ</button>`:''}</div>`
+   <canvas id="tt" class="hmc" width="320" height="${has?120:180}"></canvas>${has?`<h2 class="tlq">だれが あそぶ?</h2><div class="grid2">${DB.chars.map((ch,i)=>ch?`<button class="slot who" data-i="${i}"><img src="${heroThumb(ch.color)}" alt=""><b>${esc(ch.name)}${ch.from?'（2）':''}</b><span>${GNAME[ch.rank]}</span><small class="cid">${sidFmt(ch.sid)}</small></button>`:'').join('')}${e>=0?`<button class="slot empty" id="bN">＋ あたらしい キャラ</button>`:''}</div>`
    :`<p class="tlp">まず、じぶんの キャラを つくろう。<br>どの ゲームも、おなじ キャラで あそべるよ</p><button class="btn big" id="bN">キャラを つくる</button>`}
-   <div class="tlf"><a class="link" href="../../">← ゲームいちらんへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
+   <div id="sy"></div><div class="tlf"><a class="link" href="../../">← ゲームいちらんへ</a><button class="mt mt-inline" data-mute></button></div></div>`);
   homePic($('#tt'),has?DB.chars.filter(Boolean).slice(0,5).map(c=>c.color):[0,1,2,3]);
-  App.querySelectorAll('.who').forEach(b=>b.onclick=()=>{sfx.tap();home(+b.dataset.i)});
-  on(App,'#bN',()=>createChar(e,title,()=>home(e)));
+  App.querySelectorAll('.who').forEach(b=>b.onclick=async()=>{sfx.tap();const i=+b.dataset.i;await SY.open(i)&&DB.chars[i]?home(i):title()});
+  on(App,'#bN',()=>createChar(e,title,()=>home(e)));SY.onTitle();
 }
 function homePic(cv,cs){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,cv.height-180);drawBG(g,320,180,'village');cs.forEach((c,i)=>{const im=heroSprite(c,4),n=cs.length;g.drawImage(im,Math.round(160+(i-(n-1)/2)*62-im.width/2),176-im.height)})}
 /* キャラの へや: ここから ゲームを えらぶ */
@@ -1146,11 +1159,18 @@ function createChar(i,back,done,o){
 }
 function charDetail(i){
   const ch=DB.chars[i];
-  screen(`<h2>キャラの せってい</h2><div class="panel" style="text-align:center"><img src="${heroThumb(ch.color)}" style="width:64px;image-rendering:pixelated" alt=""><p style="margin:4px 0"><b>${esc(ch.name)}</b>　${GNAME[ch.rank]}</p></div>
-   <button class="btn sub" id="bK">ならった かんじを かえる</button><button class="btn sub" id="bB">← もどる</button><button class="btn red dl" id="bD">この キャラを けす</button>`);
+  screen(`<h2>キャラの せってい</h2><div class="panel" style="text-align:center"><img src="${heroThumb(ch.color)}" style="width:64px;image-rendering:pixelated" alt=""><p style="margin:4px 0"><b>${esc(ch.name)}${ch.from?'（2）':''}</b>　${GNAME[ch.rank]}</p><small class="cid">${sidFmt(ch.sid)}${sidFmt(ch.from)?'　もとは '+sidFmt(ch.from):''}</small></div>
+   <button class="btn sub" id="bNm">なまえを かえる</button>
+   <button class="btn sub" id="bK">ならった かんじを かえる</button><div id="sy"></div><button class="btn sub" id="bB">← もどる</button><button class="btn red dl" id="bD">この キャラを けす</button>`);
+  on(App,'#bNm',()=>rename(i));
   on(App,'#bK',()=>rangeSettings(ch,()=>charDetail(i)));
-  on(App,'#bD',()=>{if(confirm(ch.name+' を けしますか?\n（きろくも ぜんぶ きえます）')){if(ch.iid){delete INK[ch.iid];try{localStorage.removeItem(INK_KEY+ch.iid)}catch(e){}}DB.chars[i]=null;save();title()}});
-  on(App,'#bB',toHome);
+  on(App,'#bD',()=>{if(confirm(ch.name+'（'+sidFmt(ch.sid)+'）を けしますか?\n（きろくも ぜんぶ きえます）')){if(ch.iid){delete INK[ch.iid];try{localStorage.removeItem(INK_KEY+ch.iid)}catch(e){}}DB.chars[i]=null;save();title()}});
+  on(App,'#bB',toHome);SY.detail(i);
+}
+function rename(i){
+  const ch=DB.chars[i];
+  screen('<h2>なまえを かえる</h2><label for="nm">なまえ（6もじまで）</label><input type="text" id="nm" maxlength="6"><button class="btn big" id="bOK">これに する</button><button class="btn sub" id="bB">← もどる</button>');
+  $('#nm').value=ch.name;on(App,'#bOK',()=>{ch.name=$('#nm').value.trim().slice(0,6)||'ホリ';save();sfx.good();charDetail(i)});on(App,'#bB',()=>charDetail(i));
 }
 
 /* ---------- ずかん ---------- */
@@ -2077,7 +2097,7 @@ async function sceneWrite(ch,k,lab){
     {const g=$('#wS').getContext('2d');if(own){g.drawImage(rockPad(L),0,0,240,240);carve(g,(q,w)=>inkDraw(g,enc,12,12,216,q,w),8)}else inkDraw(g,enc,12,12,216,'#2b1b2e',11)}
     if(!good)$('#cc').insertAdjacentHTML('beforebegin','<p class="small" style="text-align:center">'+(++miss<3?'すこし ちがう かたちに なって いるみたい。なんどでも かけるよ':'がんばって かいた じだね。この じで つづきへ いっても いいよ')+'</p>');
     const v=await choose($('#cc'),good?[{t:own?'この じで ほる':'これを わたす',v:'ok',cls:'big'},{t:'もういちど かく',v:'re',cls:'sub'}]:[{t:'もういちど かく',v:'re',cls:'big'},{t:'なぞって かく',v:'tr',cls:'sub'},...(miss>2?[{t:own?'この じで ほる':'これを わたす',v:'ok',cls:'sub'}]:[])]);
-    if(v==='ok'){inkOf(ch).w[k]=enc;inkSave(ch);return}
+    if(v==='ok'){inkOf(ch).w[k]=enc;inkSave(ch);SY.ink(ch,k);return}
     trace=v==='tr';
   }
 }
@@ -2237,7 +2257,7 @@ function lastDoor(ch,re){return new Promise(res=>{
   on(App,'#ldU',()=>{if(!over)user.pop()});on(App,'#ldC',()=>{if(!over)user=[]});
   on(App,'#ldO',()=>{if(over)return;const u=user.filter(p=>p.length>1);if(!u.length){say('もんの じの うえに、ゆびで かけるよ。');return}
     const v=doorJudge(u.map(p=>p.map(([x,y])=>[x/S,y/S])),seenG);tries++;
-    if(v==='open'){over=performance.now();const t=inkEnc(u),o=inkOf(ch);o.n++;o.w['開']=t;if(!o.f['開'])o.f['開']=t;o.l['開']=t;inkSave(ch);$('#ldB').style.visibility=$('#ldO').style.visibility='hidden';$('#ldK').innerHTML='';say('　');sfx.perfect();setTimeout(res,1900);return}
+    if(v==='open'){over=performance.now();const t=inkEnc(u),o=inkOf(ch);o.n++;o.w['開']=t;if(!o.f['開'])o.f['開']=t;o.l['開']=t;inkSave(ch);SY.ink(ch,'開');$('#ldB').style.visibility=$('#ldO').style.visibility='hidden';$('#ldK').innerHTML='';say('　');sfx.perfect();setTimeout(res,1900);return}
     /* かいた じは、どれも ひかって のこる。まちがいには しない */
     sfx.good();fade={u:user,t:performance.now()};lights.push([inkEnc(u),performance.now()]);user=[];
     if(tries>=4&&!$('#ldH')){$('#ldK').innerHTML='<button class="btn sub" id="ldH">てほんちょうを ひらく</button>';on(App,'#ldH',()=>{guide=!guide;seenG=true;$('#ldH').textContent=guide?'てほんちょうを とじる':'てほんちょうを ひらく';if(guide)say('てほんちょうの「ひらく」の ページだ。')})}
@@ -4927,8 +4947,9 @@ function credits(){
   on(App,'#bB',toHome);
 }
 
+if(sidAll())save();
 /* ほるのを やめた ときは、よみこみなおして ギルドへ もどる */
-{let b=null;try{b=sessionStorage.getItem('kb.back');sessionStorage.removeItem('kb.back')}catch(e){}const c=b!==null&&DB.chars[+b];let h=null;try{h=sessionStorage.getItem('kb.home');sessionStorage.removeItem('kb.home')}catch(e){}c&&c.dig?digHub(c):h!==null&&DB.chars[+h]?home(+h):title()}
+{let b=null;try{b=sessionStorage.getItem('kb.back');sessionStorage.removeItem('kb.back')}catch(e){}const c=b!==null&&DB.chars[+b];let h=null;try{h=sessionStorage.getItem('kb.home');sessionStorage.removeItem('kb.home')}catch(e){}SY.boot()||(c&&c.dig?digHub(c):h!==null&&DB.chars[+h]?home(+h):title())}
 </script>
 </body>
 </html>

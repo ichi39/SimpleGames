@@ -6,7 +6,7 @@ from paths import *
 R=lambda f:open(HERE+'/'+f,encoding='utf8').read()
 def rep(s,a,b,n=1):
     assert s.count(a)==n,(a,s.count(a));return s.replace(a,b)
-s=open(GAME+'/index.html',encoding='utf8').read()
+s=plain(open(GAME+'/index.html',encoding='utf8').read())
 s=re.sub(r'<script src="(data/kdata-g\d\.js)\?v=\w+"></script>',lambda m:'<script>'+open(GAME+'/'+m[1],encoding='utf8').read()+'</script>',s)
 s=rep(s,'<title>かんじほりびと</title>','<title>ほりびと 新しい音楽の案</title><meta name="claude:search" content="漢字を書いて地下を掘るドット絵ゲームの、新しい音楽を聞きくらべるページ。上のバーで、いまの曲と案（木琴のやさしい音、レトロゲーム風のピコピコ、はずむウッドベースなど）を切りかえながら、村、地下、ぬし、物語、エンディング、対戦の場面を選んで遊べる。サウンドトラックの試聴、BGMの比較用。">').replace(',viewport-fit=cover','',1)
 s=rep(s,"const KEY='kanjiBattle.v1'","const KEY='kanjiBattle.music'")   # 本番の記録と混ざらないようにする

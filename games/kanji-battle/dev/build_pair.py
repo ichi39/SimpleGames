@@ -1,7 +1,7 @@
 """2人で遊ぶ「ふたりの あな」の試作ページを作る: out/pair.html（本番には入らない）。掘る画面・書く画面は index.html のものをそのまま使う"""
 import re,json
 from paths import *
-s=open(GAME+'/index.html',encoding='utf8').read()
+s=plain(open(GAME+'/index.html',encoding='utf8').read())
 s=re.sub(r'<script src="(data/kdata-g\d\.js)\?v=\w+"></script>',lambda m:'<script>'+open(GAME+'/'+m[1],encoding='utf8').read()+'</script>',s)
 def sub(a,b):
     global s
