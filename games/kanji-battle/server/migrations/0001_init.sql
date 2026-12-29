@@ -1,0 +1,52 @@
+CREATE TABLE IF NOT EXISTS devices (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL,
+  seen_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pair_codes (
+  device_id TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  link_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS attempts (
+  k TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS chars (
+  id TEXT PRIMARY KEY,
+  origin TEXT,
+  rev INTEGER NOT NULL,
+  op TEXT NOT NULL,
+  fmt INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  color INTEGER NOT NULL,
+  rank INTEGER NOT NULL,
+  layer INTEGER NOT NULL,
+  wrote INTEGER NOT NULL,
+  device_id TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS versions (
+  id TEXT NOT NULL,
+  rev INTEGER NOT NULL,
+  op TEXT NOT NULL,
+  fmt INTEGER NOT NULL,
+  at INTEGER NOT NULL,
+  day INTEGER NOT NULL,
+  rank INTEGER NOT NULL,
+  layer INTEGER NOT NULL,
+  wrote INTEGER NOT NULL,
+  device_id TEXT NOT NULL,
+  data TEXT NOT NULL,
+  PRIMARY KEY (id, rev)
+);
+CREATE TABLE IF NOT EXISTS ink (
+  id TEXT PRIMARY KEY,
+  rev INTEGER NOT NULL,
+  data TEXT NOT NULL
+);

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kanji-sync",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // ひみつの値（ADMIN_KEY）は ここに書かない。Cloudflare の画面で「シークレット」に入れる
+  "vars": {
+    "ALLOWED_ORIGINS": "https://ichi39.github.io",
+    "ALLOWED_COUNTRIES": "JP"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kanji-sync",
+      // D1 を作ったあと、画面に出る ID に置きかえる（ID は公開されても問題ない）
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // 毎日 4:17（日本時間）に、期限切れのものを片づける
+  "triggers": { "crons": ["17 19 * * *"] }
+}
